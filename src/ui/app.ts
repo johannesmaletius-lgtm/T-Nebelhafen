@@ -799,7 +799,7 @@ export class App {
     const { nr, end } = this.chapter;
     const next = CHAPTERS.find((c) => c.nr === nr + 1);
     const mode = this.state!.mode;
-    this.show(h('section', { class: 'titel epilog', 'aria-label': `Ende von Kapitel ${nr}` },
+    this.show(h('section', { class: `titel epilog${end.bright ? ' hell' : ''}`, 'aria-label': `Ende von Kapitel ${nr}` },
       h('div', { class: 'titelbild', 'aria-hidden': 'true', style: `background-image:url(${art(`rooms/${end.plate}.webp`)})` }), h('div', { class: 'raster', 'aria-hidden': 'true' }),
       h('p', { class: 'klein oben' }, `Ende von Kapitel ${nr}`),
       h('h1', {}, end.struck ? h('s', {}, end.headline) : end.headline),

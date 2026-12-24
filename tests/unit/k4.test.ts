@@ -1,0 +1,163 @@
+import { describe, expect, it } from 'vitest';
+import { content } from '../../src/chapters/k4/content';
+import { ZETTEL } from '../../src/chapters/k4/docs';
+import { Engine } from '../../src/core/engine';
+import { parse, serialize } from '../../src/core/save';
+import { CHARS, type Action, type GameState, type Mode } from '../../src/core/types';
+import { Player, rng, run, type Step } from './helpers';
+
+const engine = new Engine(content);
+const neu = (mode: Mode = 'standard') => new Player(mode, undefined, engine);
+const std = (p: Player) => p.state.mode === 'standard';
+const HALLE = 'k4-fischhalle';
+const KUEHL = 'k4-kuehlraum';
+const KRAN = 'k4-kranhaus';
+const KONTOR = 'k4-kontor';
+
+// Jeder Schritt funktioniert aus jedem Zustand, auch nach einem Moduswechsel mittendrin.
+const chainA: Step[] = [
+  ['a_band', (p) => p.as('bodo').go(HALLE).verb('ansehen', 'band')],
+  ['a_waage', (p) => (std(p) ? p.bring('nachweis', 'bodo').as('bodo').go(HALLE).verb('geben', 'matthes', 'nachweis') : p.as('bodo').go(HALLE).topic('matthes', 'mt_waage_kurz'))],
+  ['a_liste', (p) => p.as('bodo').go(KONTOR).topic('quast', 'qu_liste')],
+  ['A', (p) => p.bring('k4-frachtliste', 'bodo').as('bodo').go(HALLE).panel('k4-waage')],
+];
+const chainB: Step[] = [
+  ['b_takt', (p) => p.as('ada').go(KUEHL).verb('ansehen', 'aggregat')],
+  ['b_zettel', (p) => p.as('ada').go(KUEHL).verb('ansehen', 'entnahme')],
+  ['b_scheibe', (p) => p.as('ada').go(KUEHL).panel('k4-scheibe')],
+  ['b_streifen', (p) => {
+    if (!std(p)) return p.as('ada').go(KRAN).verb('oeffnen', 'kranschreiber');
+    if (!p.has('b_karte')) p.as('ada').go(KONTOR).verb('nehmen', 'kartenkasten');
+    return p.bring('k4-karte', 'ada').as('ada').go(KRAN).verb('benutzen', 'kranschreiber', 'k4-karte');
+  }],
+];
+const chainC: Step[] = [
+  ['c_mappe', (p) => {
+    if (!std(p)) return p.as('mara').go(HALLE).topic('matthes', 'mt_mappe_kurz');
+    if (!p.has('c_auftrag')) p.as('mara').go(HALLE).topic('matthes', 'mt_mappe');
+    if (!p.has('c_brot')) p.bring('k4-brot', 'mara').as('mara').go(KONTOR).verb('geben', 'quast', 'k4-brot');
+    return p.bring('k4-quittung', 'mara').as('mara').go(HALLE).verb('geben', 'matthes', 'k4-quittung');
+  }],
+  ['c_zettel', (p) => p.bring('k4-mappe', 'mara').as('mara').go(HALLE).panel('k4-zettel')],
+  ['c_platz', (p) => p.as('mara').go(KUEHL).verb('ansehen', 'regal')],
+];
+const schluss: Step[] = [
+  ['D', () => undefined],
+  ['d_luke', (p) => p.bring('k4-protokoll', 'bodo').as('bodo').go(HALLE).verb('geben', 'matthes', 'k4-protokoll')],
+  ['d_kran', (p) => p.as('ada').go(KRAN).panel('k4-kran')],
+  ['EIS', (p) => p.as('bodo').go(HALLE).panel('k4-kiste')],
+  ['q_ankunft', (p) => p.go(KONTOR)],
+  ['q_gewicht', (p) => p.bring('k4-protokoll', 'bodo').as('bodo').go(KONTOR).verb('geben', 'quast', 'k4-protokoll')],
+  ['q_kran', (p) => p.bring('k4-kranstreifen', 'ada').as('ada').go(KONTOR).topic('quast', 'qu_kran')],
+  ['q_eis', (p) => p.bring('k4-eisblock', 'mara').as('mara').go(KONTOR).verb('geben', 'quast', 'k4-eisblock')],
+  ['E', (p) => p.go(KONTOR).panel('k4-vermerk')],
+];
+const finish = (p: Player, order: Step[][] = [chainA, chainB, chainC], after?: (p: Player) => void) => run(p, [...order.flat(), ...schluss], after);
+const orders = [[chainA, chainB, chainC], [chainA, chainC, chainB], [chainB, chainA, chainC], [chainB, chainC, chainA], [chainC, chainA, chainB], [chainC, chainB, chainA]];
+const modes: Mode[] = ['standard', 'entspannt'];
+
+describe('Kapitel 4: Rätselgraph', () => {
+  for (const mode of modes) {
+    it(`${mode}: alle sechs Reihenfolgen führen zum Ende`, () => {
+      for (const order of orders) expect(finish(neu(mode), order).last.ended).toBe(true);
+    });
+    it(`${mode}: verschränkte Ketten mit Figurwechsel nach jedem Schritt`, () => {
+      const mix: Step[] = [];
+      for (let i = 0; i < 5; i++) for (const ch of [chainC, chainB, chainA]) if (ch[i]) mix.push(ch[i]!);
+      expect(finish(neu(mode), [mix]).last.ended).toBe(true);
+    });
+    it(`${mode}: Speichern und Laden nach jedem Schritt ändert nichts`, () => {
+      const p = finish(neu(mode), undefined, (x) => {
+        const back = parse(content, serialize(content, x.state));
+        expect(back).toEqual(x.state);
+        x.state = back!;
+      });
+      expect(p.has('E')).toBe(true);
+    });
+  }
+
+  it('hält die Abhängigkeiten ein: ohne Vorstufe keine Lösung', () => {
+    const p = neu();
+    for (const x of content.panels) for (const who of CHARS) p.as(who).go(x.room).panel(x.id);
+    expect(Object.keys(p.state.flags)).toEqual([]);
+  });
+
+  it('Entspannt spart Umwege: Scheibe ohne Vorwissen, Kranschreiber ohne Karte, Waage und Mappe auf Nachfrage', () => {
+    const p = neu('entspannt').as('ada').go(KUEHL).verb('ansehen', 'schreiber_temp');
+    expect(p.last.panel).toBe('k4-scheibe');
+    p.panel('k4-scheibe').go(KRAN).verb('oeffnen', 'kranschreiber');
+    expect(p.has('B')).toBe(true);
+    expect(neu('standard').as('ada').go(KUEHL).verb('ansehen', 'schreiber_temp').last.panel).toBeUndefined();
+  });
+
+  it('nimmt die drei Belege in jeder Reihenfolge an', () => {
+    const [g, k, e] = [schluss[5]!, schluss[6]!, schluss[7]!];
+    for (const o of [[g, k, e], [g, e, k], [k, g, e], [k, e, g], [e, g, k], [e, k, g]]) {
+      const p = run(neu(), [chainA, chainB, chainC].flat());
+      run(p, [...schluss.slice(0, 5), ...o]);
+      expect(p.has('Q')).toBe(true);
+      expect(run(p, [schluss[8]!]).last.ended).toBe(true);
+    }
+  });
+
+  it('verrät das Eis erst beim Öffnen und den Paketinhalt gar nicht', () => {
+    const texte = JSON.stringify([content.intro, content.dialogues.flatMap((d) => d.topics.filter((t) => !JSON.stringify(t.if ?? '').includes('EIS'))).map((t) => [t.text, t.lines])]);
+    expect(texte).not.toMatch(/Eisbl|ist Eis/);
+    expect(JSON.stringify(content)).not.toMatch(/rosa|Durchschl/i);
+  });
+
+  it('endet mit Stempel bei Bodo und ungeöffnetem Paket bei Mara', () => {
+    const p = finish(neu());
+    expect(p.owner('k4-stempel')).toBe('bodo');
+    expect(p.owner('paket')).toBe('mara');
+    expect(p.last.beats.at(-1)).toEqual({ who: 'mara', text: 'Dann beeil dich. Ich habe hier ein Paket für dich.' });
+  });
+
+  it('lässt auf den Frachtzetteln genau die 17 übrig', () => {
+    const ersetzt = new Set(ZETTEL.filter((z) => z.lieferung === '41/78').flatMap((z) => z.ersetzt));
+    expect(Array.from({ length: 41 }, (_, i) => i + 1).filter((n) => !ersetzt.has(n))).toEqual([17]);
+    for (const z of ZETTEL.filter((x) => x.lieferung !== '41/78')) expect(z.ersetzt).toContain(17);
+  });
+
+  it('lässt aus jedem Zufallszustand mit Übergaben, Fehlern und Moduswechsel das Ende zu', () => {
+    for (let seed = 1; seed <= 120; seed++) {
+      const r = rng(seed);
+      const pick = <T,>(l: readonly T[]) => l[Math.floor(r() * l.length)]!;
+      const p = neu(pick(modes));
+      let flags = 0;
+      for (let i = 0; i < 250; i++) {
+        p.act(randomAction(p.state, pick, r));
+        const owned = CHARS.flatMap((c) => p.state.inv[c]);
+        expect(new Set(owned).size).toBe(owned.length);
+        const n = Object.keys(p.state.flags).length;
+        expect(n).toBeGreaterThanOrEqual(flags);
+        flags = n;
+      }
+      finish(p);
+      expect(p.has('E'), `Seed ${seed}`).toBe(true);
+    }
+  });
+});
+
+function randomAction(s: GameState, pick: <T>(l: readonly T[]) => T, r: () => number): Action {
+  const spots = engine.hotspots(s).map((h) => h.id);
+  const inv = s.inv[s.active];
+  const people = engine.company(s);
+  const x = r();
+  if (x < 0.1) return { t: 'switch', who: pick(s.unlocked) };
+  if (x < 0.18) return { t: 'travel', to: pick(s.discovered) };
+  if (x < 0.2) return { t: 'mode', mode: pick(modes) };
+  if (x < 0.35 && people.length && inv.length) return { t: 'verb', verb: 'geben', on: pick(people), item: pick(inv) };
+  if (x < 0.5 && inv.length) return { t: 'verb', verb: pick(['benutzen', 'geben'] as const), on: pick(spots), item: pick(inv) };
+  if (x < 0.55 && inv.length) return { t: 'verb', verb: pick(['ansehen', 'oeffnen'] as const), on: pick(inv) };
+  if (x < 0.68) {
+    const d = pick(content.dialogues);
+    const t = engine.topics(s, d.npc);
+    if (t.length) return { t: 'topic', npc: d.npc, topic: pick(t).id };
+  }
+  if (x < 0.78) {
+    const p = pick(content.panels);
+    return { t: 'panel', panel: p.id, answer: r() < 0.5 ? p.solution : Object.fromEntries(p.fields.map((f) => [f.id, pick(f.options).id])) };
+  }
+  return { t: 'verb', verb: pick(['ansehen', 'nehmen', 'benutzen', 'reden', 'oeffnen'] as const), on: pick(spots) };
+}

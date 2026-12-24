@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { chapter1 } from '../../src/content/chapter1';
 import { parse, serialize } from '../../src/core/save';
 import { CHARS, type Action, type GameState, type Mode } from '../../src/core/types';
-import { Player, chainA, chainB, chainC, engine, finish, rng } from './helpers';
+import { Player, chainA, chainB, chainC, chainP, engine, finish, rng } from './helpers';
 
 const orders = [
   [chainA, chainB, chainC], [chainA, chainC, chainB], [chainB, chainA, chainC],
@@ -31,6 +31,15 @@ describe('Rätselgraph', () => {
       expect(p.has('E')).toBe(true);
     });
   }
+
+  it('gibt das Funkrätsel in Entspannt ohne Senderkalender frei, in Standard nicht', () => {
+    for (const mode of modes) {
+      const p = new Player(mode);
+      const kette = chainB.filter(([flag]) => flag !== 'b_kalender' && flag !== 'B2');
+      for (const [, tu] of [...chainP, ...kette]) tu(p);
+      expect(p.has('b_signal'), mode).toBe(mode === 'entspannt');
+    }
+  });
 
   it('hält die Abhängigkeiten ein: ohne Vorstufe keine Lösung', () => {
     const p = new Player();

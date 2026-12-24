@@ -4,5 +4,6 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   base: './',
   build: { target: 'es2022', chunkSizeWarningLimit: 1600, assetsInlineLimit: 0 },
-  test: { include: ['tests/unit/**/*.test.ts'] },
+  // Die Vollsuche eines Kapitels dauert auf langsamen Rechnern mehrere Sekunden.
+  test: { include: ['tests/unit/**/*.test.ts'], testTimeout: 20_000 },
 });

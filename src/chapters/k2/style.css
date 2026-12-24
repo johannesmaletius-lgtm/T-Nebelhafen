@@ -1,0 +1,180 @@
+/* Kapitel 2: Rätselansichten. Farben und Schriften kommen aus src/ui/style.css. */
+.dokument .k2-eng { width: min(460px, 90vw); max-height: 74vh; overflow: auto; padding: 24px 30px; font-size: 0.98em; gap: 8px; }
+.k2-eng th, .k2-eng td { padding: 3px 0; }
+.k2-eng th { font-weight: 700; padding-top: 8px; }
+.k2-eng td:first-child { width: 3em; }
+.k2-eng li, .k2-blatt li { margin-bottom: 0.3em; }
+.k2-blatt { padding: 18px 22px; font-size: 0.95em; display: grid; gap: 10px; align-content: start; }
+.k2-blatt ol { list-style: decimal; padding-left: 1.4em; }
+.k2-zug { width: 100%; max-width: 230px; display: block; }
+.schrift path { fill: none; stroke: #26366e; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.schrift circle { fill: #26366e; }
+.k2-seite { display: grid; gap: 16px; align-content: start; }
+.k2-seite > .haupt { justify-self: start; }
+
+/* Viele Themen: Zweizeilige Fragen behalten ihre Höhe und schieben sich nicht übereinander. */
+[data-kapitel='2'] .themen { grid-auto-rows: max-content; }
+.k2-abschrift { margin-top: 8px; columns: 2; font-size: 0.8em; }
+.k2-abschrift b { margin-right: 0.6em; }
+
+/* P */
+.k2-sendung { display: grid; grid-template-columns: 1fr 1.15fr; gap: 30px; align-items: center; }
+.k2-fassade svg { width: 100%; max-height: 56vh; display: block; }
+.k2-fassade .dach { fill: #26303e; }
+.k2-fassade .wand { fill: #4a2f30; }
+.k2-fassade .uhr { fill: #ded3b8; }
+.k2-fassade .zeiger { fill: none; stroke: #1b2230; stroke-width: 2; }
+.k2-fassade .tor { fill: #1f4440; }
+.k2-fassade g rect { fill: #131f33; stroke: #8d8169; stroke-width: 3; }
+.k2-fassade g path { fill: none; stroke: #8d8169; stroke-width: 1.5; }
+.k2-fassade .an rect { fill: var(--licht); filter: drop-shadow(0 0 14px rgb(228 160 76 / 0.9)); }
+.k2-fassade .wasser { fill: none; stroke: #6f93a0; stroke-width: 2.5; }
+.k2-fassade text { fill: var(--leise); font: 600 13px var(--text); text-anchor: middle; }
+.k2-fassade .hafen { fill: var(--creme); }
+.k2-schild { padding: 14px 18px; display: grid; gap: 6px; }
+.k2-schild section { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; padding-bottom: 6px; border-bottom: 1px solid rgb(27 34 48 / 0.25); }
+.overlay .k2-schild button { display: grid; grid-template-columns: 1.9em 1fr; align-items: center; padding: 3px 6px; border-color: transparent; text-align: left; line-height: 1.15; }
+
+/* A1 */
+.k2-teetisch { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 26px; align-items: center; }
+.k2-tasse svg { width: 100%; max-height: 38vh; display: block; }
+.k2-tasse .porzellan { fill: #ded3b8; }
+.k2-tasse .henkel { fill: none; stroke: #ded3b8; stroke-width: 9; }
+.k2-tasse .tee { fill: #8a4a22; }
+.k2-tasse .glas { fill: rgb(236 226 204 / 0.16); stroke: var(--creme); stroke-width: 1.5; }
+.k2-tasse .saeule { fill: #c4493d; }
+.k2-tasse .skala, .k2-tasse .dampf path { fill: none; stroke: var(--creme); stroke-width: 2; }
+.k2-tasse .dampf path { opacity: 0.4; stroke-width: 4; stroke-linecap: round; }
+.k2-tasse text { fill: var(--licht); font: 600 22px var(--weich); }
+.k2-stellen { display: grid; justify-items: center; gap: 12px; }
+.k2-uhr svg { width: min(200px, 30vh); display: block; fill: none; stroke: var(--creme); stroke-width: 3; stroke-linecap: round; }
+.k2-uhr .gross { stroke: var(--licht); stroke-width: 5; }
+.k2-uhr .kurz { stroke-width: 8; }
+.k2-drehen { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.k2-drehen output { min-width: 2.7em; text-align: center; font: 600 1.9em / 1 var(--weich); }
+.overlay .k2-drehen button.rund { font-size: 0.82em; }
+
+/* A2 */
+.k2-tresor { display: grid; grid-template-columns: auto 1fr; gap: 44px; align-items: center; }
+.k2-rad { width: min(330px, 50vh); touch-action: none; cursor: grab; }
+.k2-rad:active { cursor: grabbing; }
+.k2-rad svg { display: block; width: 100%; }
+.k2-rad .scheibe circle { fill: #20313a; stroke: #6d7d80; stroke-width: 3; }
+.k2-rad .scheibe .knauf { fill: #3a4d54; }
+.k2-rad .scheibe path { stroke: var(--creme); stroke-width: 1.6; }
+.k2-rad .scheibe .griff { stroke: #bfa15f; stroke-width: 12; stroke-linecap: round; }
+.k2-rad text { fill: var(--creme); font: 600 15px var(--text); text-anchor: middle; }
+.k2-rad .zeiger { fill: var(--licht); }
+.k2-bedien { display: grid; gap: 22px; justify-items: start; }
+.k2-bedien ol { display: flex; gap: 12px; }
+.k2-bedien li { display: grid; min-width: 5.2em; padding: 8px 12px 10px; border: 1px solid var(--linie); border-radius: 3px; }
+.k2-bedien li.dran { border-color: var(--licht); }
+.k2-bedien li b { font: 600 2em / 1 var(--weich); }
+
+/* B1 */
+.k2-zentrale { display: grid; grid-template-columns: 1.7fr 1fr; gap: 28px; align-items: start; }
+.k2-brett { position: relative; padding: 16px; display: grid; gap: 26px; background: #131820; border: 1px solid var(--linie-stark); border-radius: 4px; }
+.k2-buchsen { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.overlay .k2-buchsen button { display: grid; justify-items: center; gap: 3px; padding: 6px 0 4px; border-color: transparent; }
+.k2-buchsen i { width: 20px; height: 20px; border-radius: 50%; background: #05070b; border: 4px solid #bfa15f; }
+.k2-buchsen span { font-size: 0.86em; }
+.k2-kabelreihe { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.overlay .k2-stecker { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; line-height: 1.15; text-align: center; border-color: var(--linie); }
+.overlay .k2-stecker[aria-pressed='true'] { border-color: var(--licht); background: rgb(228 160 76 / 0.12); }
+.k2-stecker i { width: 12px; height: 22px; border-radius: 3px 3px 5px 5px; }
+.k2-stecker.telex i { background: #b5493d; }
+.k2-stecker.rohr i { background: #ded3b8; }
+.k2-stecker.pater i { background: #5fa396; }
+.k2-kabel { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+.k2-kabel path { fill: none; stroke-width: 6; stroke-linecap: round; opacity: 0.92; }
+.k2-kabel .telex { stroke: #b5493d; }
+.k2-kabel .rohr { stroke: #ded3b8; stroke-dasharray: 14 7; }
+.k2-kabel .pater { stroke: #5fa396; stroke-dasharray: 2 9; }
+
+/* B2 */
+.k2-telex { display: grid; gap: 24px; }
+.k2-streifen { padding: 16px 22px; display: flex; flex-wrap: wrap; align-items: end; gap: 10px 24px; }
+.k2-kopf { white-space: pre; padding-bottom: 6px; }
+.k2-zellen { display: flex; gap: 5px; flex: 1; max-width: 640px; }
+.k2-zellen > span { flex: 1; min-width: 0; display: grid; justify-items: center; font-size: 1.5em; line-height: 1.25; border-bottom: 3px solid rgb(27 34 48 / 0.25); }
+.k2-zellen i { font-style: normal; color: #97352e; }
+.k2-zellen b { min-height: 1.25em; }
+.k2-zellen .dran { border-color: var(--tinte); background: rgb(228 160 76 / 0.4); }
+.k2-tasten { display: grid; gap: 7px; }
+.k2-tasten > div { display: flex; justify-content: center; gap: 7px; }
+.overlay .k2-tasten button { flex: 0 1 56px; min-width: 0; min-height: 54px; padding: 0; display: grid; align-content: center; justify-items: center; line-height: 1.1; background: #1b2431; }
+.k2-tasten small { font: 700 1.05em / 1.1 var(--akte); color: var(--licht); }
+
+/* C1 */
+.k2-dienstweg { display: grid; grid-template-columns: 1.9fr 1fr; gap: 28px; align-items: start; }
+.k2-plan { position: relative; aspect-ratio: 1.72; max-height: 58vh; width: 100%; container-type: inline-size; }
+.k2-plan svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.k2-plan path { fill: none; stroke: #b3a582; stroke-width: 12; }
+.k2-plan path.war { stroke: #97352e; stroke-width: 5; stroke-dasharray: 9 5; }
+.overlay .k2-plan button { position: absolute; transform: translate(-50%, -50%); padding: 0 10px; min-height: 40px; background: #efe6cf; border-color: var(--tinte); white-space: nowrap; font-family: var(--akte); /* Drei Schilder müssen nebeneinander passen, auch bei großer Schrift. */ font-size: min(1em, calc((31cqw - 16px) / 8.6)); }
+.overlay .k2-plan button:hover:not(:disabled):not(.haupt) { background: #fbf6e6; }
+.overlay .k2-plan button.war { border: 2px solid #97352e; }
+.overlay .k2-plan button.da, .overlay .k2-plan button.da:hover:not(:disabled):not(.haupt) { background: var(--tinte); color: var(--papier); }
+.overlay .k2-plan button.ziel { border-style: dashed; }
+.k2-vermerke .da { color: #97352e; font-weight: 700; }
+
+/* C2 */
+.k2-lupe { position: relative; width: min(100%, calc((100vh - 250px) * 1.636)); justify-self: center; align-self: center; cursor: crosshair; touch-action: manipulation; }
+.k2-lupe svg { display: block; width: 100%; }
+/* Einfache Klassen: In <use> greifen Regeln mit Vorfahren nicht. */
+.k2-blatt1, .k2-grund { fill: #ded3b8; }
+.k2-blatt2 { fill: #efe6cf; }
+.k2-notiz { font: 700 11px var(--akte); fill: #55534a; }
+.k2-lupe .glas { pointer-events: none; }
+.k2-lupe .glas > circle { fill: rgb(255 255 255 / 0.05); stroke: #bfa15f; stroke-width: 6; }
+.k2-lupe .glas > path { stroke: #5a3a26; stroke-width: 12; stroke-linecap: round; }
+.overlay .k2-lupe button { position: absolute; min-height: 0; padding: 0; border-color: transparent; cursor: crosshair; }
+.overlay .k2-lupe button:hover:not(:disabled) { border-color: transparent; }
+
+/* E */
+.k2-bescheid { display: grid; gap: 18px; }
+.k2-bescheid ol { display: grid; gap: 7px; }
+.k2-bescheid li { display: grid; grid-template-columns: 1.35fr 1fr; }
+.k2-rand { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding-left: 20px; box-shadow: none; }
+.k2-rand b, .k2-rand p span, .k2-anlage b, .k2-anlage small { display: block; }
+.k2-siegel { display: block; height: 88px; width: 44px; }
+.k2-siegel g { fill: none; stroke: currentColor; stroke-width: 3; stroke-linejoin: round; }
+.overlay .k2-anlage { display: flex; gap: 14px; align-items: center; padding: 0 16px 0 0; min-height: 88px; border: 0; border-left: 1px dashed rgb(27 34 48 / 0.5); border-radius: 0; text-align: left; box-shadow: none; }
+.overlay .k2-anlage.papier:hover:not(:disabled):not(.haupt) { background-color: #ebe2ca; color: var(--tinte); }
+.overlay .k2-anlage.leer { border: 1px dashed var(--linie-stark); padding-left: 44px; }
+.overlay .k2-anlage.gewaehlt { outline: 3px solid var(--licht); outline-offset: -3px; }
+.geloest .k2-anlage { transform: none; }
+
+@media (max-width: 760px) {
+  .k2-sendung, .k2-tresor, .k2-zentrale, .k2-dienstweg, .k2-teetisch { grid-template-columns: 1fr; gap: 18px; }
+  .k2-fassade svg { max-height: 26vh; }
+  .k2-schild { padding: 10px; font-size: 0.88em; }
+  .overlay .k2-schild button { padding: 3px 2px; min-height: 40px; }
+  .k2-teetisch { grid-template-columns: 0.7fr 1fr; }
+  .k2-teetisch .k2-blatt { grid-column: 1 / 3; }
+  .k2-rad { width: min(270px, 40vh); justify-self: center; }
+  .k2-bedien { justify-items: center; }
+  .k2-streifen { padding: 12px; }
+  .k2-zellen { flex-basis: 100%; gap: 3px; }
+  .k2-tasten > div { gap: 3px; }
+  .k2-plan { aspect-ratio: 0.95; }
+  .overlay .k2-plan button { padding: 0 6px; }
+  .k2-bescheid li { grid-template-columns: 1.1fr 1fr; }
+  .k2-rand { padding-left: 10px; gap: 4px; font-size: 0.8em; line-height: 1.25; }
+  .overlay .k2-anlage { gap: 6px; padding-right: 4px; font-size: 0.8em; line-height: 1.25; }
+  .overlay .k2-anlage.leer { padding-left: 34px; }
+  .k2-siegel { height: 72px; width: 36px; }
+}
+@media (max-height: 480px) {
+  /* Flach ist das Rätsel höher als das Fenster: Die Antwort bleibt unten stehen. */
+  [data-kapitel='2'] .raetsel { max-height: none; }
+  [data-kapitel='2'] .antwort:not(:empty) { position: sticky; bottom: 0; z-index: 5; padding: 10px 0; background: var(--nacht); }
+  .k2-telex { gap: 12px; }
+  .k2-streifen { padding: 8px 16px; }
+  .overlay .k2-tasten button { min-height: 44px; }
+  .k2-brett { padding: 8px 12px; gap: 10px; }
+  .k2-buchsen { gap: 2px 8px; }
+  .k2-fassade svg { max-height: 60vh; }
+  .k2-plan { max-height: none; }
+  .k2-lupe { width: min(100%, 480px); }
+}
