@@ -69,6 +69,10 @@ export class Spiel {
   async has(flag) {
     return !!(await this.state()).flags[flag];
   }
+  /** foto = true oder ein Text, der vor jedem Bildnamen steht, etwa 'handy-'. */
+  get vorn() {
+    return typeof this.foto === 'string' ? this.foto : '';
+  }
   shot(name) {
     return this.page.screenshot({ path: join(SHOTS, `${name}.png`) });
   }
@@ -111,8 +115,53 @@ export class Spiel {
     }
   }
 
+  /** Wischt mit dem Finger, sonst zieht die Maus. */
+  async wisch(dx) {
+    const b = await this.page.locator('.scene').boundingBox();
+    const y = b.y + b.height * 0.55;
+    const x = b.x + b.width / 2 - dx / 2;
+    if (this.finger) {
+      const send = (type, px) => this.finger.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: px, y }] });
+      await send('touchStart', x);
+      for (let i = 1; i <= 6; i++) await send('touchMove', x + (dx * i) / 6);
+      await send('touchEnd');
+    } else {
+      await this.page.mouse.move(x, y);
+      await this.page.mouse.down();
+      await this.page.mouse.move(x + dx, y, { steps: 6 });
+      await this.page.mouse.up();
+    }
+  }
+  async halten(x, y) {
+    await this.finger.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    await this.page.waitForTimeout(650);
+    await this.finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  }
+  /** Wartet, bis die Kamera steht, und holt das Ziel bei Bedarf ins Bild. */
+  async insBild(id) {
+    for (let i = 0; i < 8; i++) {
+      let last = '';
+      await until('Kamera steht', async () => {
+        const now = await this.page.evaluate(() => document.querySelector('.layer').style.transform);
+        const same = now === last;
+        last = now;
+        return same;
+      });
+      const d = await this.page.evaluate((id) => {
+        const r = document.querySelector(`.spot[data-ziel="${id}"]`)?.getBoundingClientRect();
+        const s = document.querySelector('.scene').getBoundingClientRect();
+        if (!r) return 0;
+        const seen = Math.min(r.right, s.right) - Math.max(r.left, s.left);
+        return seen >= Math.min(r.width, 40) * 0.9 ? 0 : (s.left + s.right - r.left - r.right) / 2;
+      }, id);
+      if (!d) return;
+      await this.wisch(Math.sign(d) * Math.min(Math.abs(d), 240));
+    }
+  }
+
   /** Sucht einen Punkt, an dem das Ziel wirklich oben liegt. Verdeckte Ziele fallen so auf. */
   async point(id) {
+    await this.insBild(id);
     const p = await this.page.evaluate((id) => {
       const el = document.querySelector(`.spot[data-ziel="${id}"]`);
       if (!el) return null;
@@ -180,12 +229,28 @@ export class Spiel {
     await click();
     await until('Rückmeldung', () => this.page.evaluate(() => (document.querySelector('.antwort')?.textContent ?? '').length > 5));
     assert(JSON.stringify((await this.state()).flags) === before, 'Falsche Antwort hat Fortschritt gemacht');
+    const off = await this.page.evaluate(() => {
+      const r = document.querySelector('.antwort').getBoundingClientRect();
+      // Die Einblendung beginnt 5 px tiefer.
+      return Math.round(Math.max(-r.top, r.bottom - innerHeight - 5));
+    });
+    if (off > 1) this.problems.push(`Rätsel ${await this.page.getAttribute('.raetsel', 'data-panel')}: Antwort liegt ${off} px außerhalb`);
   }
   async raetsel(id, how) {
     await this.page.waitForSelector(`.raetsel[data-panel="${id}"]`);
-    if (this.foto) await this.shot(`raetsel-${id}`);
+    if (this.foto) await this.shot(`${this.vorn}raetsel-${id}`);
+    for (const p of await layout(this.page)) this.problems.push(`Rätsel ${id}: ${p}`);
+    if (await this.page.evaluate(() => document.querySelector('.overlay').scrollTop > 0)) this.problems.push(`Rätsel ${id} öffnet sich verrutscht`);
     await this.act(() => this.plan.loesung[id](this, how));
   }
+}
+
+/** Fenster eines Telefons hochkant. Danach finger(g), damit jeder Klick eine Berührung ist. */
+export const TELEFON = [{ width: 390, height: 664 }, { text: 'klick' }, { hasTouch: true, isMobile: true, deviceScaleFactor: 2 }];
+export async function finger(g) {
+  g.finger = await g.page.context().newCDPSession(g.page);
+  g.page.click = (sel) => g.page.tap(sel);
+  g.page.mouse.click = (x, y) => g.page.touchscreen.tap(x, y);
 }
 
 /** Dreht ein Feld mit ‹ › so lange, bis der Wert dasteht. */

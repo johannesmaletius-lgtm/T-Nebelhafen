@@ -7,6 +7,12 @@ export const stage: Stage = {
     { key: 'dutt', room: 'fundbuero', at: [0.592, 0.5815] },
     { key: 'kater', room: 'fundbuero', at: [0.334, 0.706], scale: 0.92 },
     { key: 'schenk', room: 'hafentor', at: [0.139, 0.5535] },
+    // Zifferblätter über den gemalten Uhren. Ihre Zeiten stimmen mit den Belegen überein.
+    { key: 'uhr-platz', room: 'hafenplatz', at: [647 / 1672, 184 / 941], svg: true },
+    { key: 'uhr-tor', room: 'hafentor', at: [412 / 1672, 310 / 941], svg: true },
+    { key: 'uhr-turm-band', room: 'leuchtturm', at: [720 / 1672, 398 / 941], svg: true, if: (s) => !!s.flags.e_uhren },
+    { key: 'uhr-turm-plan', room: 'leuchtturm', at: [858 / 1672, 402 / 941], svg: true, if: (s) => !!s.flags.e_uhren },
+    { key: 'uhr-turm-register', room: 'leuchtturm', at: [990 / 1672, 399 / 941], svg: true, if: (s) => !!s.flags.e_uhren },
   ],
   lights: {
     hafenplatz: [[197, 262, 170], [1412, 352, 130], [1590, 335, 90], [1253, 130, 70]],
