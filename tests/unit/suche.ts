@@ -44,19 +44,13 @@ function* successors(engine: Engine, s: GameState): Generator<[Action, GameState
 }
 
 /** Zählt alle erreichbaren Zustände und nennt die, aus denen kein Weg zum Ende führt. */
-export function suche(engine: Engine, mode: Mode): { states: number; stuck: string[]; gesperrt: string[] } {
-  const gesperrt = new Set<string>();
+export function suche(engine: Engine, mode: Mode): { states: number; stuck: string[] } {
   const start = engine.newGame(mode).state;
   const states = new Map([[progress(start), start]]);
   const next = new Map<string, Set<string>>();
   const queue = [start];
   for (let s = queue.pop(); s; s = queue.pop()) {
     const key = progress(s);
-    // `denied` erklärt nur, warum `if` nicht gilt. Es darf nichts sperren, was `if` erlaubt.
-    for (const p of engine.content.panels) for (const who of s.unlocked) {
-      const at = { ...s, active: who, pos: { ...s.pos, [who]: { ...s.pos[who], room: p.room } } };
-      if (!at.flags[p.done] && engine.holds(at, p.if) && p.denied?.some((d) => engine.holds(at, d.if))) gesperrt.add(p.id);
-    }
     const out = new Set<string>();
     next.set(key, out);
     for (const [, to] of successors(engine, s)) {
@@ -74,5 +68,5 @@ export function suche(engine: Engine, mode: Mode): { states: number; stuck: stri
     grew = false;
     for (const [k, outs] of next) if (!good.has(k) && [...outs].some((o) => good.has(o))) { good.add(k); grew = true; }
   }
-  return { states: states.size, stuck: [...states.keys()].filter((k) => !good.has(k)), gesperrt: [...gesperrt] };
+  return { states: states.size, stuck: [...states.keys()].filter((k) => !good.has(k)) };
 }

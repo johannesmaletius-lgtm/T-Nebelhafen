@@ -131,6 +131,7 @@ export interface Panel {
   room: RoomId;
   /** Muss beim Öffnen und beim Lösen gelten. */
   if?: Condition;
+  /** Begründung, solange `if` nicht gilt. Sperrt selbst nichts. */
   denied?: { if: Condition; lines: Line[] }[];
   fields: PanelField[];
   solution: Record<string, string>;

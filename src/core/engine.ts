@@ -236,12 +236,10 @@ export class Engine {
 
   private deny(state: GameState, p: Panel): Beat[] | undefined {
     if (state.flags[p.done]) return [{ who: state.active, text: 'Das ist erledigt. Zweimal erledigt wäre schon wieder ein Vorgang.' }];
+    // Allein `if` entscheidet. `denied` erklärt nur, was fehlt, und sperrt nichts, was `if` in Entspannt erlässt.
+    if (state.pos[state.active].room === p.room && this.holds(state, p.if)) return undefined;
     const d = p.denied?.find((x) => this.holds(state, x.if));
-    if (d) return this.lines(state, d.lines);
-    if (state.pos[state.active].room !== p.room || !this.holds(state, p.if)) {
-      return [{ who: state.active, text: 'Dafür fehlt mir noch etwas.' }];
-    }
-    return undefined;
+    return d ? this.lines(state, d.lines) : [{ who: state.active, text: 'Dafür fehlt mir noch etwas.' }];
   }
 
   private solve(state: GameState, id: string, answer: Record<string, string>): Outcome {

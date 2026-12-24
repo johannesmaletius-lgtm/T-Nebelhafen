@@ -82,7 +82,7 @@ export const panels: Panel[] = [
     denied: [
       { if: { any: [{ is: 'mara' }, { is: 'bodo' }] }, lines: ['Es blinkt. Mehr sollte ich dazu nicht sagen. Ada?'] },
       { if: '!b_ein', lines: ['Der Empfänger hört nur Knacken. Erst muss das Prüfmodul laufen.'] },
-      { if: { all: ['!b_kalender', { mode: 'standard' }] }, lines: ['Drei Lichter. Ohne Senderkalender könnte ich nur raten. Ich rate nicht.'] },
+      { if: '!b_kalender', lines: ['Drei Lichter. Ohne Senderkalender könnte ich nur raten. Ich rate nicht.'] },
     ],
     fields: [
       { id: 'sender', label: 'Sender', options: [{ id: 'wetter', label: 'Wetterdienst' }, { id: 'feuer', label: 'Leuchtfeuer' }, { id: 'hafen', label: 'Hafenamt' }] },
