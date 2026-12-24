@@ -106,7 +106,7 @@ describe.each(CHAPTERS.map((k) => ({ name: `Kapitel ${k.nr}`, k })))('$name', ({
       ...[
         ...[...c.rooms.map((r) => r.plate), k.cover, k.end.plate].map((p) => `rooms/${p}.webp`),
         ...c.items.map((i) => `items/${i.id}.png`),
-        ...k.stage.props.map((p) => `props/${p.key}.png`),
+        ...k.stage.props.map((p) => `props/${p.key}.${p.svg ? 'svg' : 'png'}`),
       ].filter((f) => !existsSync(new URL(`../../public/art/${f}`, import.meta.url))),
     ];
     expect(missing).toEqual([]);

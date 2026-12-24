@@ -35,7 +35,7 @@ Quast hat sich nie bereichert: „Ich habe nie etwas gestohlen. Ich habe nur nie
 | Figur | Rolle | Stimme |
 | --- | --- | --- |
 | **Dr. Harm Quast** | Leiter des Hafen- und Ordnungsamts | Müde, höflich, nie laut. Spricht im Passiv: „Es wurde entschieden.“ Kein Schurke mit Lachen |
-| **Fräulein Tidemann** | Fundbüro. Hilft, ohne es zuzugeben, streng nach Vorschrift | Trocken, knapp. Bis Kapitel 5 sieht man nur ihren Dutt |
+| **Fräulein Tidemann** | Fundbüro. Hilft, ohne es zuzugeben, streng nach Vorschrift | Trocken, knapp. Sitzt immer hinter ihrem Tresen, steht erst in Kapitel 5 auf |
 | **Schenk** | Wächter am Hafentor | Stoisch, leicht gerührt von korrekten Papieren |
 | **Alwin Rux** | Nachtpförtner im Rathaus (ab K2) | Flüstert, damit das Gebäude nicht aufwacht. Kennt jeden Schlüssel, aber keinen Grund |
 | **Swantje Boysen** | Kapitänin der Henriette (ab K3) | Laut, herzlich, wetterfest. Laut Fahrplan noch nicht angekommen, darf also nicht von Bord |

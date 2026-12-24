@@ -4,12 +4,16 @@ import type { Chapter } from '../chapters/types';
 import { Engine } from '../core/engine';
 import { parse, serialize } from '../core/save';
 import { CHARS, type Action, type Beat, type CharId, type GameState, type Hotspot, type Mode, type Outcome, type VerbId } from '../core/types';
-import { PLATE, SceneView, type View } from '../render/scene';
+import { PLATE, frame, pickTarget, type Target } from '../core/view';
+import { SceneView, type View } from '../render/scene';
 import { art, h, wait } from './dom';
 import { AUTO, SLOTS, loadOptions, read, saveOptions, write, type Options } from './store';
+import { byFinger, gestures } from './touch';
 
 const VERBS: [VerbId, string][] = [['ansehen', 'Ansehen'], ['nehmen', 'Nehmen'], ['benutzen', 'Benutzen'], ['reden', 'Reden'], ['oeffnen', 'Öffnen'], ['geben', 'Geben']];
 const NAMES: Record<CharId, string> = { mara: 'Mara', bodo: 'Bodo', ada: 'Ada' };
+/** So weit darf ein Finger danebenliegen, in CSS-Pixeln. */
+const SLACK = 12;
 
 interface Saved {
   chapter: Chapter;
@@ -42,6 +46,7 @@ export class App {
   private focusBack: HTMLElement | null = null;
   /** Wer gerade spricht; null = niemand, '' = Erzähler. */
   private speaker: string | null = null;
+  private left = 0;
   private top = 0;
 
   private readonly canvas = h('div', { class: 'canvas', 'aria-hidden': 'true' });
@@ -79,11 +84,40 @@ export class App {
     tool('menue', 'Menü', () => this.menu());
 
     this.catcher.addEventListener('click', () => this.advance?.(false));
-    this.scene.addEventListener('click', (e) => this.floor(e));
+    gestures(this.scene, {
+      pan: (dx) => this.view.pan((-dx * PLATE.w) / this.layer.clientWidth),
+      hold: (x, y) => {
+        const id = this.meant(x, y);
+        this.cancel();
+        if (id) void this.target(id, false, 'ansehen');
+      },
+      tap: (x, y) => {
+        const id = this.meant(x, y);
+        if (id) void this.target(id, false);
+        else this.floor(x, y);
+      },
+    });
+    gestures(this.bag, {
+      hold: (x, y) => {
+        const id = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-item]')?.dataset.item;
+        if (id) this.inspect(id);
+      },
+    });
+    // Der Finger trifft ungenau: Gemeint ist das kleine Ding daneben, nicht die Wand dahinter.
+    this.scene.addEventListener('click', (e) => {
+      if (!byFinger() || e.detail === 0) return;
+      const id = this.meant(e.clientX, e.clientY);
+      if (!id) return;
+      e.stopPropagation();
+      void this.target(id, e.detail >= 2);
+    }, true);
+    this.scene.addEventListener('click', (e) => this.floor(e.clientX, e.clientY));
     this.scene.addEventListener('contextmenu', (e) => e.preventDefault());
     document.addEventListener('keydown', (e) => this.key(e));
     window.addEventListener('resize', () => this.layout());
     window.visualViewport?.addEventListener('resize', () => this.layout());
+    // Die Leiste wächst mit Inventar und Figuren. Die Szene bekommt immer genau den Rest.
+    new ResizeObserver(() => this.root.dataset.bereit && this.layout()).observe(this.hud);
 
     await this.view.boot(this.canvas);
     this.view.use(this.chapter.stage);
@@ -102,7 +136,7 @@ export class App {
     if (this.root.dataset.bereit) this.layout();
   }
 
-  /** Szene so groß wie möglich: volle Breite, höchstens 15 % der Höhe über die Kamera. */
+  /** Szene so groß wie möglich: volle Breite, höchstens 15 % der Höhe über die Kamera. Auf dem Telefon hochkant schwenkt sie seitlich. */
   private layout(): void {
     const w = this.root.clientWidth;
     const hh = this.root.clientHeight;
@@ -112,26 +146,31 @@ export class App {
     const hud = side ? 0 : Math.max(this.hud.offsetHeight, 96);
     const roomW = side ? w - 250 : w;
     const roomH = hh - hud;
-    const aspect = Math.max(16 / 9, Math.min(2.16, roomW / roomH));
-    const sw = Math.min(roomW, roomH * aspect);
+    const f = frame(roomW, roomH, !side && w < 620);
+    const sw = Math.min(roomW, roomH * f.aspect);
     this.scene.style.width = `${Math.floor(sw)}px`;
-    this.scene.style.height = `${Math.floor(sw / aspect)}px`;
+    this.scene.style.height = `${Math.floor(sw / f.aspect)}px`;
     this.stage.style.setProperty('--breite', `${Math.floor(sw)}px`);
-    this.view.resize(aspect);
+    this.view.resize(f);
     const dpr = window.devicePixelRatio || 1;
-    this.canvas.classList.toggle('pixel', (sw * dpr) / PLATE.w >= 1);
+    this.canvas.classList.toggle('pixel', (sw * dpr) / f.width >= 1);
+    if (this.speaker !== null) this.placeBubble();
   }
 
   /** Klickflächen und Text folgen der Kamera. */
   private align(v: View): void {
-    const k = this.scene.clientWidth / PLATE.w;
+    const k = this.scene.clientWidth / v.width;
+    this.layer.style.width = `${PLATE.w * k}px`;
     this.layer.style.height = `${PLATE.h * k}px`;
-    this.layer.style.transform = `translateY(${-v.top * k}px)`;
+    this.layer.style.transform = `translate(${-v.left * k}px, ${-v.top * k}px)`;
+    this.scene.classList.toggle('mehr-links', v.left > 4);
+    this.scene.classList.toggle('mehr-rechts', v.left + v.width < PLATE.w - 4);
     for (const c of CHARS) {
       const el = this.spots.querySelector<HTMLElement>(`[data-ziel="${c}"]`);
       const b = this.view.box(c);
       if (el && b) box(el, [b.x, b.y, b.w, b.h]);
     }
+    this.left = v.left * k;
     this.top = v.top * k;
     if (this.speaker !== null) this.placeBubble();
   }
@@ -212,6 +251,7 @@ export class App {
     void this.view.preload(this.chapter.content.rooms.map((r) => r.plate));
     await this.after(o);
     if (o.state.flags[this.chapter.content.end]) this.epilogue();
+    else if (o.beats.length && byFinger()) this.notice('Wischen: umsehen. Lange drücken: ansehen.', true);
   }
 
   private save(slot: string = AUTO): boolean {
@@ -257,14 +297,19 @@ export class App {
       el.addEventListener('contextmenu', (e) => {
         e.preventDefault();
         e.stopPropagation();
+        if (byFinger()) return; // übernimmt das Halten
         this.cancel();
         void this.target(id, false, 'ansehen');
       });
       const on = () => { this.hover = id; this.drawSentence(); };
       const off = () => { if (this.hover === id) this.hover = null; this.drawSentence(); };
-      el.addEventListener('pointerenter', on);
+      el.addEventListener('pointerenter', (e) => e.pointerType !== 'touch' && on());
       el.addEventListener('pointerleave', off);
-      el.addEventListener('focus', on);
+      el.addEventListener('focus', () => {
+        on();
+        // Mit der Tastatur angesteuerte Ziele kommen ins Bild.
+        if (el.matches(':focus-visible')) this.view.bring((el.offsetLeft + el.offsetWidth / 2) / this.layer.clientWidth);
+      });
       el.addEventListener('blur', off);
       return el;
     };
@@ -287,10 +332,10 @@ export class App {
       ...inv.map((id) => {
         const name = this.engine.nameOf(s, id);
         const b = h('button', { type: 'button', class: 'fach', 'data-item': id, 'aria-label': name, 'aria-pressed': String(this.item === id), onclick: () => void this.useItem(id) }, h('img', { src: art(`items/${id}.png`), alt: '', draggable: 'false' }));
-        b.addEventListener('contextmenu', (e) => { e.preventDefault(); this.cancel(); void this.run({ t: 'verb', verb: 'ansehen', on: id }); });
+        b.addEventListener('contextmenu', (e) => { e.preventDefault(); if (!byFinger()) this.inspect(id); });
         const on = () => { this.hover = id; this.drawSentence(); };
         const off = () => { if (this.hover === id) this.hover = null; this.drawSentence(); };
-        b.addEventListener('pointerenter', on);
+        b.addEventListener('pointerenter', (e) => e.pointerType !== 'touch' && on());
         b.addEventListener('pointerleave', off);
         b.addEventListener('focus', on);
         b.addEventListener('blur', off);
@@ -362,6 +407,20 @@ export class App {
     this.refreshHud();
   }
 
+  private inspect(id: string): void {
+    this.cancel();
+    void this.run({ t: 'verb', verb: 'ansehen', on: id });
+  }
+
+  /** Ziel unter oder dicht neben dem Finger. */
+  private meant(x: number, y: number): string | null {
+    const list = ([...this.spots.children] as HTMLElement[]).sort((a, b) => Number(a.style.zIndex) - Number(b.style.zIndex));
+    return pickTarget(list.map((el): Target => {
+      const { left, top, width, height } = el.getBoundingClientRect();
+      return { id: el.dataset.ziel!, left, top, width, height };
+    }), x, y, SLACK);
+  }
+
   private async useItem(id: string): Promise<void> {
     if (this.busy) return;
     if (this.item && this.item !== id && this.verb !== 'geben') {
@@ -391,13 +450,13 @@ export class App {
     await this.run({ t: 'switch', who: c });
   }
 
-  private floor(e: MouseEvent): void {
+  private floor(x: number, y: number): void {
     const s = this.state;
     if (!s || this.busy) return;
     if (this.npc) return this.endTalk();
     if (this.verb || this.item) return this.cancel();
     const r = this.layer.getBoundingClientRect();
-    void this.view.walk(s.active, [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]).then(() => this.keepPlace(true));
+    void this.view.walk(s.active, [(x - r.left) / r.width, (y - r.top) / r.height]).then(() => this.keepPlace(true));
   }
 
   private async target(id: string, fast: boolean, force?: VerbId): Promise<void> {
@@ -409,7 +468,15 @@ export class App {
     if (verb === 'geben' && !item) return this.notice('Erst einen Gegenstand im Inventar wählen.');
     const spot = this.engine.hotspots(s).find((x) => x.id === id);
     const order = ++this.order;
-    if (!(await this.approach(s.active, id, spot, fast)) || order !== this.order || this.busy) return;
+    // Ohne Mauszeiger zeigt die Satzzeile, was gleich passiert.
+    const touched = byFinger();
+    if (touched) {
+      this.hover = id;
+      this.drawSentence();
+    }
+    const there = await this.approach(s.active, id, spot, fast);
+    if (touched && this.hover === id) this.hover = null;
+    if (!there || order !== this.order || this.busy) return touched ? this.drawSentence() : undefined;
     this.cancel();
     await this.run({ t: 'verb', verb, on: id, ...(item ? { item } : {}) });
   }
@@ -510,6 +577,7 @@ export class App {
     this.advance = null;
     this.catcher.hidden = true;
     this.speaker = null;
+    this.view.light(null);
     this.bubble.className = 'bubble';
     this.bubble.replaceChildren();
   }
@@ -519,6 +587,7 @@ export class App {
     this.bubble.replaceChildren(...(name ? [h('b', {}, name)] : []), h('span', {}, b.text));
     this.bubble.className = `bubble an ${b.who === '' ? 'erzaehlt' : ''}`;
     this.speaker = b.who;
+    this.view.light(this.head(b.who)?.x ?? null);
     this.placeBubble();
   }
 
@@ -527,7 +596,7 @@ export class App {
     const head = this.head(this.speaker ?? '');
     const { clientWidth: w, clientHeight: hh } = this.scene;
     const { offsetWidth: bw, offsetHeight: bh } = this.bubble;
-    const x = Math.max(bw / 2 + 12, Math.min(w - bw / 2 - 12, (head?.x ?? 0.5) * w));
+    const x = Math.max(bw / 2 + 12, Math.min(w - bw / 2 - 12, head ? head.x * this.layer.clientWidth - this.left : w / 2));
     const y = head ? head.y * this.layer.clientHeight - this.top - bh - 14 : hh - bh - 26;
     this.bubble.style.left = `${x}px`;
     this.bubble.style.top = `${Math.max(12, Math.min(hh - bh - 12, y))}px`;
@@ -551,6 +620,7 @@ export class App {
     this.overlay.replaceChildren(content);
     this.overlay.dataset.art = kind;
     this.overlay.hidden = false;
+    this.overlay.scrollTop = 0;
     this.stage.inert = true;
     (content.querySelector<HTMLElement>('[data-fokus]') ?? content.querySelector<HTMLElement>('button, [tabindex]'))?.focus({ preventScroll: true });
   }
@@ -706,13 +776,18 @@ export class App {
           h('div', { class: 'reihe' },
             h('button', { type: 'button', 'data-menue': 'titel', onclick: () => { this.close(true); this.title(); } }, 'Zum Titel'),
             h('button', { type: 'button', 'data-menue': 'neu', onclick: () => this.confirm('Kapitel neu beginnen?', 'Der automatische Spielstand geht verloren.', 'Neu beginnen', () => void this.begin(this.engine.newGame(s.mode)), () => this.menu()) }, 'Neu beginnen'),
-            h('a', { href: `${import.meta.env.BASE_URL}lizenzen.txt`, target: '_blank', rel: 'noopener' }, 'Lizenzen'))),
+            h('button', { type: 'button', class: 'leise', 'data-menue': 'lizenzen', onclick: () => void this.licences() }, 'Lizenzen'))),
         h('section', {}, h('h3', {}, 'Einstellungen'),
           choice('Rätsel', s.mode, [['standard', 'Standard'], ['entspannt', 'Entspannt']], (v) => { this.state = this.engine.dispatch(this.state!, { t: 'mode', mode: v }).state; this.save(); set({ mode: v }); }),
           choice('Text', this.options.flow, [[true, 'Läuft weiter'], [false, 'Auf Klick']], (v) => set({ flow: v })),
           choice('Schrift', this.options.text, [['normal', 'Normal'], ['gross', 'Groß']], (v) => set({ text: v })),
           choice('Bewegung', this.options.calm, [[false, 'Voll'], [true, 'Reduziert']], (v) => set({ calm: v })),
           choice('Markierungen', this.options.marks, [[false, 'Aus'], [true, 'Immer']], (v) => set({ marks: v })))))); 
+  }
+
+  private async licences(): Promise<void> {
+    const text = await fetch(`${import.meta.env.BASE_URL}lizenzen.txt`).then((r) => (r.ok ? r.text() : Promise.reject())).catch(() => 'Die Datei lizenzen.txt ließ sich nicht laden.');
+    this.show(this.sheet('Lizenzen', 'Fremde Bausteine in diesem Spiel.', '', h('pre', { class: 'lizenz', tabindex: '0' }, text)));
   }
 
   private confirm(title: string, text: string, yes: string, go: () => void, back: () => void): void {
@@ -735,8 +810,9 @@ export class App {
         h('button', { type: 'button', 'data-start': 'umsehen', onclick: () => this.close() }, 'Weiter umsehen'))), 'voll');
   }
 
-  private notice(text: string): void {
+  private notice(text: string, long = false): void {
     this.toast.textContent = text;
+    this.toast.classList.toggle('lang', long);
     this.toast.classList.remove('an');
     void this.toast.offsetWidth;
     this.toast.classList.add('an');

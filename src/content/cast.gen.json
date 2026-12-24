@@ -1,11 +1,11 @@
 {
   "mara": {
     "frameWidth": 126,
-    "frameHeight": 219,
+    "frameHeight": 224,
     "height": 210,
     "anchor": [
       0.5,
-      1.0
+      0.9744
     ],
     "idle": [
       0,
@@ -27,11 +27,11 @@
   },
   "bodo": {
     "frameWidth": 146,
-    "frameHeight": 190,
+    "frameHeight": 196,
     "height": 182,
     "anchor": [
       0.5,
-      1.0
+      0.9716
     ],
     "idle": [
       0,
@@ -53,11 +53,11 @@
   },
   "ada": {
     "frameWidth": 126,
-    "frameHeight": 207,
+    "frameHeight": 213,
     "height": 199,
     "anchor": [
       0.5,
-      1.0
+      0.9744
     ],
     "idle": [
       0,
