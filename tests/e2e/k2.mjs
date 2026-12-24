@@ -63,7 +63,7 @@ const loesung = {
     await g.page.click('.k2-zentrale .haupt');
   },
   async telex(g, how) {
-    const wort = (await g.state()).mode === 'standard' ? 'KREISBLATT' : 'LATT';
+    const wort = (await g.state()).mode === 'standard' ? 'KREISBLATT' : 'BLATT';
     await g.falsch(() => g.page.click('[data-taste="Q"]'));
     for (const b of wort) {
       if (how === 'tasten') await g.page.keyboard.press(b.toLowerCase());
@@ -141,14 +141,14 @@ const C = [
   ['c_zettel', async (g) => (await als(g, 'bodo', FOYER)).rede('rux', 'rx_vier')],
   ['c_ordnung', async (g) => (await als(g, 'bodo', FOYER)).spot('hausordnung')],
   ['C1', async (g) => {
-    await (await als(g, 'bodo', FOYER)).verb('benutzen', 'hausplan', 'laufzettel');
+    await (await als(g, 'bodo', FOYER)).verb('benutzen', 'hausplan', 'k2-laufzettel');
     await g.raetsel('dienstweg');
   }],
-  ['c_offen', async (g) => (await als(g, 'bodo', ZEIT)).verb('benutzen', 'tuer_vier', 'schluessel')],
+  ['c_offen', async (g) => (await als(g, 'bodo', ZEIT)).verb('benutzen', 'tuer_vier', 'k2-schluessel')],
   ['c_brief', async (g) => (await als(g, 'bodo', VIER)).spot('korb')],
   ['c_liste', async (g) => (await als(g, 'bodo', VIER)).spot('kaffeeliste')],
   ['C2', async (g) => {
-    await (await als(g, 'bodo', VIER)).verb('benutzen', 'kaffeeliste', 'ruecktritt');
+    await (await als(g, 'bodo', VIER)).verb('benutzen', 'kaffeeliste', 'k2-ruecktritt');
     await g.raetsel('unterschrift');
   }],
 ];
@@ -250,7 +250,30 @@ async function fenster(neu, gross) {
   await g.geh(FOYER);
   await alle('foyer', true);
   await g.verb('reden', 'rux');
-  await alle('gespraech');
+  // Viele Themen dürfen rollen, aber nie übereinanderliegen und müssen alle erreichbar sein.
+  for (const [w, h] of GROESSEN) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.waitForTimeout(120);
+    g.problems.push(...(await page.evaluate((wo) => {
+      const box = document.querySelector('.themen').getBoundingClientRect();
+      const l = [...document.querySelectorAll('.themen button')];
+      const out = [];
+      l.forEach((b, i) => {
+        const r = b.getBoundingClientRect();
+        const n = l[i + 1]?.getBoundingClientRect();
+        if (n && n.left < r.right - 2 && n.top < r.bottom - 2 && r.left < n.right - 2) out.push(`${wo} Gespräch: ${b.textContent} liegt auf dem nächsten Thema`);
+      });
+      for (const b of l) {
+        b.scrollIntoView({ block: 'nearest' });
+        const r = b.getBoundingClientRect();
+        if (r.top < box.top - 2 || r.bottom > box.bottom + 2) out.push(`${wo} Gespräch: ${b.textContent} ist nicht erreichbar`);
+      }
+      return out;
+    }, `${w}×${h}`)));
+    if (w === 390 || w === 844) await g.shot(`k2-${art}-gespraech-${w}`);
+  }
+  await page.setViewportSize({ width: 1280, height: 720 });
+  ansichten++;
   await page.click('[data-thema="ende"]');
   await g.geh(ZEIT);
   await alle('zeitstelle', true);

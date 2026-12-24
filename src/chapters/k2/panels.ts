@@ -92,7 +92,7 @@ export const panels: Panel[] = [
     ],
     otherwise: [['mara', 'Nichts. Irgendwo in diesem Zimmer steht ein Tag, der jedes Jahr wiederkommt.']],
     done: 'A2',
-    effects: [{ gain: 'akte', who: 'mara' }],
+    effects: [{ gain: 'k2-akte', who: 'mara' }],
     lines: [
       ['', 'Der Panzerschrank geht auf. Darin liegt eine einzige Mappe, dick wie ein Telefonbuch.'],
       ['mara', 'Lieferung 41/78. Empfänger: Abteilung IV. Stand: in Zustellung.'],
@@ -150,7 +150,7 @@ export const panels: Panel[] = [
     otherwise: [['ada', 'Ein Zeichen passt nicht. Such es auf den Tasten, darunter steht der Buchstabe.']],
     presetIn: 'entspannt',
     done: 'B2',
-    effects: [{ gain: 'fernschreiben', who: 'ada' }],
+    effects: [{ gain: 'k2-fernschreiben', who: 'ada' }],
     lines: [
       ['ada', 'Kreisblatt. Um 23:47 Uhr ging das an die Zeitung.'],
       ['', 'Ada legt den Umschalter um. Der Rest druckt sich in lesbaren Buchstaben: „Freitag, 12. November, fällt aus. Abdruck Ausgabe 6 Uhr. Bescheid liegt bei Abteilung IV. Bestätigung Schiff folgt.“'],
@@ -183,7 +183,7 @@ export const panels: Panel[] = [
     ],
     otherwise: [['rux', 'Drei Vermerke. Ich zähle leise mit.']],
     done: 'C1',
-    effects: [{ lose: 'laufzettel' }, { gain: 'schluessel', who: 'bodo' }],
+    effects: [{ lose: 'k2-laufzettel' }, { gain: 'k2-schluessel', who: 'bodo' }],
     lines: [
       ['', 'Rux geht den Weg ab. Er kommt mit einer Postmütze, dann mit Ärmelschonern, zuletzt mit einem Hammer.'],
       ['rux', 'Poststelle, in Vertretung: Rux. Registratur, in Vertretung: Rux. Hausverwaltung, in Vertretung: Rux.'],

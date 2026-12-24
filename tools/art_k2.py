@@ -781,17 +781,17 @@ def items():
     for y in (11, 15, 19):
         d.rectangle((7, y, 10, y + 2), outline=(58, 46, 36))
         d.line((13, y + 1, 20, y + 1), fill=(110, 94, 76))
-    save(im, "items", "laufzettel", 3)
+    save(im, "items", "k2-laufzettel", 3)
     im, d = sheet((184, 150, 100))
     d.rectangle((1, 3, 20, 26), fill=(196, 160, 104), outline=(58, 46, 36))
     d.rectangle((5, 7, 16, 12), fill=(228, 218, 190), outline=(110, 94, 76))
     d.line((1, 19, 20, 19), fill=(150, 44, 46))
     d.line((10, 3, 10, 26), fill=(150, 44, 46))
-    save(im, "items", "akte", 3)
+    save(im, "items", "k2-akte", 3)
     im, d = sheet((232, 224, 200))
     lines(d, (5, 8, 11))
     d.line([(8, 20), (10, 16), (11, 21), (13, 18), (14, 20), (17, 18), (18, 20)], fill=(34, 48, 110))
-    save(im, "items", "ruecktritt", 3)
+    save(im, "items", "k2-ruecktritt", 3)
     im = Image.new("RGBA", (27, 27), CLEAR)
     d = ImageDraw.Draw(im)
     d.polygon([(1, 8), (25, 5), (25, 15), (1, 19)], fill=(228, 218, 176), outline=(58, 46, 36))
@@ -799,7 +799,7 @@ def items():
         d.point((x, 9 + (x * 7) % 3), fill=INK)
         d.point((x, 14 + (x * 5) % 2), fill=INK)
     d.line((3, 12, 22, 10), fill=(150, 44, 46))
-    save(im, "items", "fernschreiben", 3)
+    save(im, "items", "k2-fernschreiben", 3)
     im = Image.new("RGBA", (27, 27), CLEAR)
     d = ImageDraw.Draw(im)
     g = (214, 172, 88)
@@ -810,7 +810,7 @@ def items():
     d.line((18, 19, 22, 15), fill=g, width=2)
     d.line((21, 22, 25, 18), fill=g, width=2)
     d.rectangle((13, 2, 23, 9), fill=(226, 214, 184), outline=INK)
-    save(im, "items", "schluessel", 3)
+    save(im, "items", "k2-schluessel", 3)
 
 
 def main():

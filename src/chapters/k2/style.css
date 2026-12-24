@@ -12,6 +12,11 @@
 .k2-seite { display: grid; gap: 16px; align-content: start; }
 .k2-seite > .haupt { justify-self: start; }
 
+/* Viele Themen: Zweizeilige Fragen behalten ihre Höhe und schieben sich nicht übereinander. */
+[data-kapitel='2'] .themen { grid-auto-rows: max-content; }
+.k2-abschrift { margin-top: 8px; columns: 2; font-size: 0.8em; }
+.k2-abschrift b { margin-right: 0.6em; }
+
 /* P */
 .k2-sendung { display: grid; grid-template-columns: 1fr 1.15fr; gap: 30px; align-items: center; }
 .k2-fassade svg { width: 100%; max-height: 56vh; display: block; }
@@ -45,7 +50,7 @@
 .k2-uhr .kurz { stroke-width: 8; }
 .k2-drehen { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .k2-drehen output { min-width: 2.7em; text-align: center; font: 600 1.9em / 1 var(--weich); }
-.overlay .k2-drehen button.rund { font-size: 0.9em; }
+.overlay .k2-drehen button.rund { font-size: 0.82em; }
 
 /* A2 */
 .k2-tresor { display: grid; grid-template-columns: auto 1fr; gap: 44px; align-items: center; }
@@ -114,9 +119,10 @@
 /* C2 */
 .k2-lupe { position: relative; width: min(100%, calc((100vh - 250px) * 1.636)); justify-self: center; align-self: center; cursor: crosshair; touch-action: manipulation; }
 .k2-lupe svg { display: block; width: 100%; }
-.k2-lupe .blatt1, .k2-lupe .grund { fill: #ded3b8; }
-.k2-lupe .blatt2 { fill: #efe6cf; }
-.k2-lupe text { font: 700 11px var(--akte); fill: #55534a; }
+/* Einfache Klassen: In <use> greifen Regeln mit Vorfahren nicht. */
+.k2-blatt1, .k2-grund { fill: #ded3b8; }
+.k2-blatt2 { fill: #efe6cf; }
+.k2-notiz { font: 700 11px var(--akte); fill: #55534a; }
 .k2-lupe .glas { pointer-events: none; }
 .k2-lupe .glas > circle { fill: rgb(255 255 255 / 0.05); stroke: #bfa15f; stroke-width: 6; }
 .k2-lupe .glas > path { stroke: #5a3a26; stroke-width: 12; stroke-linecap: round; }

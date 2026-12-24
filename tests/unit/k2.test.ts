@@ -28,7 +28,7 @@ const C: Step[] = [
   ['c_ordnung', (p) => p.as('bodo').go(FOYER).verb('ansehen', 'hausordnung')],
   ['C1', (p) => p.as('bodo').go(FOYER).panel('dienstweg')],
   // Der Schlüssel darf inzwischen bei jeder Figur sein.
-  ['c_offen', (p) => p.as(p.owner('schluessel')!).go(ZEIT).verb('benutzen', 'tuer_vier', 'schluessel')],
+  ['c_offen', (p) => p.as(p.owner('k2-schluessel')!).go(ZEIT).verb('benutzen', 'tuer_vier', 'k2-schluessel')],
   ['c_brief', (p) => p.as('bodo').go(VIER).verb('ansehen', 'korb')],
   ['c_liste', (p) => p.as('bodo').go(VIER).verb('ansehen', 'kaffeeliste')],
   ['C2', (p) => p.as('bodo').go(VIER).panel('unterschrift')],

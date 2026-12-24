@@ -170,7 +170,8 @@ const vermittlung: Builder = (c) => {
   };
   new ResizeObserver(linien).observe(brett);
   zeig();
-  return h('div', { class: 'k2-zentrale' }, brett, h('div', { class: 'k2-seite' }, h('div', { class: 'papier plan k2-blatt', html: docs.anschluss!.html() }), los));
+  return h('div', { class: 'k2-zentrale' }, brett, h('div', { class: 'k2-seite' }, h('div', { class: 'papier plan k2-blatt', html: docs.anschluss!.html() }),
+    h('details', {}, h('summary', {}, 'Wegweiser, abgeschrieben'), h('ul', { class: 'k2-abschrift' }, ...Object.entries(ZIMMER).map(([n, t]) => h('li', {}, h('b', {}, n), t)))), los));
 };
 
 // ------------------------------------------------------------------ B2: Fernschreiber im falschen Register
@@ -242,6 +243,7 @@ const dienstweg: Builder = (c) => {
     }
     weg = neu;
     zeig();
+    c.say('');
     if (!fertig && !FLURE.some((x) => !begangen().includes(x) && x.split('-').includes(s))) c.say('Sackgasse. Alle Flure von hier sind schon begangen.');
   };
   const zeig = () => {
@@ -264,18 +266,18 @@ const dienstweg: Builder = (c) => {
   return h('div', { class: 'k2-dienstweg' }, plan, h('div', { class: 'k2-seite' },
     h('div', { class: 'papier plan k2-blatt' }, h('h3', {}, 'Laufzettel'), zettel),
     h('p', { class: 'klein' }, 'Kein Flur zweimal. Nummer vor Vermerk, Siegel zuletzt. Kasse und Personalstelle meiden.'),
-    h('div', { class: 'reihe' }, h('button', { type: 'button', 'data-weg': 'zurueck', onclick: () => { if (!fertig && weg.length > 1) { weg = weg.slice(0, -1); zeig(); } } }, 'Einen Schritt zurück'),
-      h('button', { type: 'button', 'data-weg': 'neu', onclick: () => { if (!fertig) { weg = ['pforte']; zeig(); } } }, 'Neu'))));
+    h('div', { class: 'reihe' }, h('button', { type: 'button', 'data-weg': 'zurueck', onclick: () => { if (!fertig && weg.length > 1) { weg = weg.slice(0, -1); zeig(); c.say(''); } } }, 'Einen Schritt zurück'),
+      h('button', { type: 'button', 'data-weg': 'neu', onclick: () => { if (!fertig) { weg = ['pforte']; zeig(); c.say(''); } } }, 'Neu'))));
 };
 
 // ------------------------------------------------------------------ C2: Lupe über den Unterschriften
 const unterschrift: Builder = (c) => {
   const [W, H] = [540, 330];
-  const echte = ECHT.map(([m, hand], i) => `<g transform="translate(${20 + (i % 2) * 265} ${18 + Math.floor(i / 2) * 84})"><text x="0" y="8">${m}</text><g transform="translate(10 6)">${schrift(hand)}</g></g>`).join('');
+  const echte = ECHT.map(([m, hand], i) => `<g transform="translate(${20 + (i % 2) * 265} ${18 + Math.floor(i / 2) * 84})"><text class="k2-notiz" x="0" y="8">${m}</text><g transform="translate(10 6)">${schrift(hand)}</g></g>`).join('');
   // Rücktritt: Schrift im Maßstab 1,5 ab (100, 210).
-  const szene = `<rect class="blatt1" x="6" y="4" width="528" height="180"/><rect class="blatt2" x="60" y="196" width="420" height="128"/><text x="72" y="213">Rücktritt</text>${echte}<g transform="translate(100 210) scale(1.5)">${schrift(FALSCH)}</g>`;
+  const szene = `<rect class="k2-blatt1" x="6" y="4" width="528" height="180"/><rect class="k2-blatt2" x="60" y="196" width="420" height="128"/><text class="k2-notiz" x="72" y="213">Rücktritt</text>${echte}<g transform="translate(100 210) scale(1.5)">${schrift(FALSCH)}</g>`;
   const root = h('div', { class: 'k2-lupe' });
-  root.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Oben vier echte Unterschriften, jede mit einem Punkt am Ende. Unten der Rücktritt, ohne Punkt."><defs><clipPath id="k2-glas"><circle r="52"/></clipPath><g id="k2-szene">${szene}</g></defs><use href="#k2-szene"/><g class="glas"><g clip-path="url(#k2-glas)"><rect class="grund" x="-60" y="-60" width="120" height="120"/><use href="#k2-szene"/></g><circle r="52"/><path d="M38 38l30 30"/></g></svg>`;
+  root.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Oben vier echte Unterschriften, jede mit einem Punkt am Ende. Unten der Rücktritt, ohne Punkt."><defs><clipPath id="k2-glas"><circle r="52"/></clipPath><g id="k2-szene">${szene}</g></defs><use href="#k2-szene"/><g class="glas"><g clip-path="url(#k2-glas)"><rect class="k2-grund" x="-60" y="-60" width="120" height="120"/><use href="#k2-szene"/></g><circle r="52"/><path d="M38 38l30 30"/></g></svg>`;
   const glas = root.querySelector<SVGGElement>('.glas')!;
   const innen = glas.querySelector('use')!;
   const zu = (x: number, y: number) => {
