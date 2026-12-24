@@ -14,7 +14,7 @@ Von „Neues Spiel“ bis zum Schlussbild, in Standard und Entspannt. Start: sie
 Jede Handlung prüft erst die Bedingungen, ändert dann den Zustand, speichert und spielt zuletzt den Text ab. Ein Abbruch mitten im Text kostet deshalb keinen Fortschritt.
 
 ## Geprüft
-**`npm test`**: 48 Tests. Alle Reihenfolgen der drei Ketten, Übergaben, falsche Antworten, Hinweise, kaputte und alte Spielstände. Eine vollständige Suche (474 Zustände in Standard, 500 in Entspannt) findet von jedem Zustand aus das Ende. Gegenprobe: Eine absichtlich eingebaute Sackgasse ließ den Test fehlschlagen.
+**`npm test`**: 54 Tests. Alle Reihenfolgen der drei Ketten, Übergaben, falsche Antworten, Hinweise, kaputte und alte Spielstände. Eine vollständige Suche (474 Zustände in Standard, 500 in Entspannt) findet von jedem Zustand aus das Ende. Gegenprobe: Eine absichtlich eingebaute Sackgasse ließ den Test fehlschlagen.
 
 **`npm run e2e`**: Chromium mit echten Klicks am fertigen Build unter `/T-Nebelhafen/`.
 
@@ -39,11 +39,12 @@ Einzelne Läufe: `npm run e2e -- standard bedienung`. Jeder Lauf schlägt auch b
 
 ## Bitte von James prüfen
 1. **Figurengröße:** Mara, Bodo und Ada sind größer als die 45–60 Pixel im Spielvertrag. So passen sie zu Türen und Tresen der Räume.
-2. **Platzhalter**, alle aus `tools/build_art.py`: Laufbewegung, Kater, Fräulein Tidemanns Dutt, Schenks Umriss, Zettel und Inventarbilder. Paket und Kassette sind aus dem freigegebenen Konzeptbild ausgeschnitten.
+2. **Platzhalter:** nur noch die Laufbewegung. Kater, Tidemann, Schenk, Zettel, Inventarbilder und die fünf Zifferblätter kommen jetzt aus `design/p1-polish`. Ein Test liest die Zeiger ab und vergleicht sie mit den Uhrzeiten der Geschichte.
 3. **Ergänzungen zur Geschichte:** Datum 11. November 1993, Stempel NZ 4, aufgelöste Abteilung IV, Schlussgespräch und die meisten Nebentexte stammen von mir.
 4. **Weggelassen:** ein Kontextmenü als Ersatz für die Verbleiste. Rechtsklick sieht sich etwas an.
 5. **Ton** fehlt wie abgesprochen.
-6. **Ausschnitt hochkant:** Je nach Bildschirm sind nur 45 bis 70 % der Raumbreite zu sehen. Neue Räume sollten auch so funktionieren.
+6. **Texte aus `d2c292b-polish.patch`** sind noch nicht übernommen. Erst muss geklärt sein, ob das Spiel deutsch bleibt oder englisch wird.
+7. **Ausschnitt hochkant:** Je nach Bildschirm sind nur 45 bis 70 % der Raumbreite zu sehen. Neue Räume sollten auch so funktionieren.
 
 ## Lösung zum Nachspielen
 1. **Hafenplatz:** Mara nimmt das Paket, sieht den Fahrplan an und geht ans Telefon.

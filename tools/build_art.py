@@ -290,6 +290,10 @@ def main() -> None:
     frames = build_cast()
     (ROOT / "src" / "content" / "cast.gen.json").write_text(json.dumps(frames, indent=2) + "\n")
     build_props()
+    # Originalmotive aus design/p1-polish ersetzen die gezeichneten Platzhalter.
+    for folder in ("props", "items"):
+        for asset in sorted((SRC / "p1-polish" / folder).glob("*")):
+            shutil.copyfile(asset, OUT / folder / asset.name)
     print("public/art fertig:", sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file()) // 1024, "KB")
 
 

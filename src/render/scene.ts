@@ -135,11 +135,11 @@ export class SceneView {
 
   /** Lädt Raumplatten und alle Requisiten des Kapitels nach. */
   async preload(rooms: string[]): Promise<void> {
-    const want = [...rooms.map((r) => [`raum-${r}`, `rooms/${r}.webp`] as const), ...this.def.props.map((p) => [`ding-${p.key}`, `props/${p.key}.png`] as const)];
+    const want = [...rooms.map((r) => [`raum-${r}`, `rooms/${r}.webp`] as const), ...this.def.props.map((p) => [`ding-${p.key}`, `props/${p.key}.${p.svg ? 'svg' : 'png'}`] as const)];
     const missing = new Map(want.filter(([key]) => !this.scene.textures.exists(key)));
     if (!missing.size) return;
     await new Promise<void>((done) => {
-      for (const [key, file] of missing) this.scene.load.image(key, art(file));
+      for (const [key, file] of missing) file.endsWith('.svg') ? this.scene.load.svg(key, art(file)) : this.scene.load.image(key, art(file));
       this.scene.load.once(Phaser.Loader.Events.COMPLETE, () => done());
       this.scene.load.start();
     });
