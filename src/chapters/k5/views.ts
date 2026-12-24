@@ -152,7 +152,7 @@ const blaetter: Builder = (c) => {
     year.textContent = String(b.jahr);
     const text: Record<string, string> = { datum: b.datum, stueck: '41 Kisten, Seezeichenlampen', gewicht: `${b.laden} kg beim Laden, ${b.loeschen} kg beim Löschen`, zustellung: 'morgen', vermerk: b.vermerk, name: `H. Quast, ${b.grad}` };
     for (const [id, el] of cells) el.textContent = text[id]!;
-    if (!calm()) sheet.animate([{ transform: 'rotate(-1.4deg) translateY(-5px)' }, { transform: 'none' }], { duration: 140 });
+    if (sheet.isConnected && !calm()) sheet.animate([{ transform: 'rotate(-1.4deg) translateY(-5px)' }, { transform: 'none' }], { duration: 140 });
   };
   show(0);
   return h('div', { class: 'k5-blaettern' },
