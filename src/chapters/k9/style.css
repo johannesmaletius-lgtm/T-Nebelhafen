@@ -20,8 +20,8 @@
 .k5-schrift { display: grid; place-items: center; height: 7em; padding: 8px; background: #f2ecdc; color: #2a3a6a; font: 700 0.86em / 1.25 var(--akte); overflow: hidden; }
 .k5-zettel.gelb .k5-schrift { background: #ecce70; }
 .k5-zettel.rosa .k5-schrift { background: #e8a8ac; }
-.k5-zettel.spiegelverkehrt .k5-schrift { transform: scaleX(-1); opacity: 0.8; }
-.k5-zettel.beidseitig .k5-schrift { text-shadow: -7px 6px 0 rgb(42 58 106 / 0.45); }
+.k5-zettel.mirrored .k5-schrift { transform: scaleX(-1); opacity: 0.8; }
+.k5-zettel.both-sides .k5-schrift { text-shadow: -7px 6px 0 rgb(42 58 106 / 0.45); }
 
 /* Zeitschieber */
 .k5-schieber { display: grid; gap: 14px; }
