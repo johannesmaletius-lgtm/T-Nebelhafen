@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chapter } from '../../src/chapters/k5';
+import { chapter } from '../../src/chapters/k9';
 import { Engine } from '../../src/core/engine';
 import { parse, serialize } from '../../src/core/save';
 import { CHARS, type Action, type GameState, type Mode } from '../../src/core/types';
@@ -59,7 +59,7 @@ function spiele(p: Player, steps: Step[], after?: (p: Player) => void): Player {
 }
 const ende = (p: Player, order: Step[][] = [ketteB, ketteM, ketteA], after?: (p: Player) => void) => spiele(p, [...order.flat(), ...zustellung, ...schluss], after);
 
-describe('Kapitel 5', () => {
+describe('Kapitel 9', () => {
   for (const mode of modes) {
     it(`${mode}: alle sechs Reihenfolgen führen zum Ende`, () => {
       const [a, b, c] = [ketteB, ketteM, ketteA];

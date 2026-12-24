@@ -1,0 +1,96 @@
+/* Shared puzzle views: paper on a dark table, one accent colour. */
+.kit { display: grid; gap: 22px; }
+.kit > .haupt, .kit-side > .haupt { justify-self: start; }
+.kit-side { display: grid; gap: 16px; align-content: center; }
+.kit-moves { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.kit small { display: block; }
+.kit-match { grid-template-columns: 1.1fr 1fr; gap: 34px; align-items: start; }
+.kit-tray { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.overlay .kit-card { display: grid; gap: 3px; align-content: start; padding: 12px 14px; text-align: left; border: 0; border-radius: 1px; font-size: 0.92em; line-height: 1.3; }
+.overlay .kit-card[data-used] { opacity: 0.55; }
+.overlay .kit-card[aria-pressed='true'] { outline: 3px solid var(--licht); opacity: 1; transform: translateY(-3px) rotate(-0.6deg); }
+.kit-board { display: grid; gap: 8px; }
+.overlay .kit-slot { display: grid; gap: 2px; width: 100%; min-height: 58px; padding: 8px 14px; text-align: left; border: 1px dashed var(--linie-stark); }
+.kit-slot span { font-size: 0.86em; color: var(--leise); }
+.kit-slot b { font-weight: 500; opacity: 0.5; }
+.overlay .kit-slot:not([data-wert='']) { border-style: solid; }
+.kit-slot:not([data-wert='']) b { opacity: 1; color: var(--licht); }
+.kit-order { gap: 10px; }
+.kit-line { display: grid; gap: 8px; }
+.kit-line li { display: grid; grid-template-columns: 1.6em 1fr auto; gap: 14px; align-items: center; padding: 10px 16px; margin: 0; }
+.kit-line li i { font: 640 1.7em / 1 var(--weich); opacity: 0.45; font-style: normal; }
+.kit-line li div { display: grid; gap: 1px; line-height: 1.3; }
+.kit-sort .papier { padding: 20px 26px; }
+.kit-row { display: grid; grid-template-columns: 1fr auto; gap: 8px 20px; align-items: center; padding: 10px 0; border-top: 1px solid rgb(27 34 48 / 0.2); }
+.kit-stamps { display: flex; flex-wrap: wrap; gap: 8px; }
+.overlay .kit-stamps button { font-size: 0.86em; }
+.overlay .kit-row [aria-pressed='true'] { color: #97352e; border: 2px solid #97352e; font-weight: 700; transform: rotate(-2deg); }
+.kit-sheet { padding: 20px 26px; align-content: start; }
+.kit-sheet h3 { margin-bottom: 8px; }
+.overlay .kit-text { display: grid; grid-template-columns: 9.5em 1fr auto; gap: 12px; align-items: baseline; width: 100%; min-height: 48px; padding: 9px 4px; text-align: left; border: 0; border-top: 1px solid rgb(27 34 48 / 0.2); border-radius: 0; }
+.kit-text s { opacity: 0.5; }
+.kit-text s + b, .kit-text s ~ b { color: #97352e; }
+.kit-text i { font-style: normal; opacity: 0.5; }
+.kit-news h3 { font: 640 1.9em / 1.02 var(--weich); font-variation-settings: 'SOFT' 100; letter-spacing: -0.03em; }
+.kit-two { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.overlay .kit-detail { display: block; width: 100%; min-height: 50px; padding: 7px 10px; margin: 0; text-align: left; border: 2px solid transparent; border-radius: 18px; }
+.overlay .kit-detail[aria-pressed='true'] { border-color: #97352e; }
+.kit-detail svg { height: 54px; vertical-align: middle; }
+.kit-wheel { grid-template-columns: 1fr 1fr; gap: 34px; align-items: center; }
+.kit-dial svg { width: 100%; max-height: 52vh; display: block; }
+.kit-dial .ring { transform-origin: 160px 160px; transition: transform 0.28s; cursor: pointer; }
+.ruhig .kit-dial .ring { transition: none; }
+.kit-dial .ring circle { fill: var(--papier); stroke: #1b2230; stroke-width: 2; }
+.kit-dial .r1 circle { fill: #cfc3a4; }
+.kit-dial .r2 circle { fill: #e6dcc3; }
+.kit-dial path { stroke: #1b2230; stroke-width: 1.4; }
+.kit-dial text { fill: #1b2230; font: 700 13px var(--akte); }
+.kit-dial .nabe { fill: #2a3040; }
+.kit-dial .marke { fill: var(--licht); stroke: none; }
+.kit-read { font: 640 1.7em / 1.1 var(--weich); font-variation-settings: 'SOFT' 100; letter-spacing: -0.02em; }
+.kit-rings { display: grid; gap: 8px; }
+.kit-rings > div { display: grid; grid-template-columns: 7em 40px minmax(6.4em, 1fr) 40px; gap: 10px; align-items: center; }
+.kit-rings b { text-align: center; }
+.kit-strips, .kit-clocks { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 26px; }
+.kit-strip { display: grid; gap: 10px; justify-items: center; text-align: center; }
+.kit-strip .papier { width: 100%; display: grid; overflow: hidden; }
+.kit-strip .papier span { padding: 10px 6px; opacity: 0.4; }
+.kit-strip .papier b { padding: 14px 6px; border-block: 3px solid var(--licht); font-size: 1.35em; }
+.kit-light { background: radial-gradient(circle at 50% 45%, #f6efdc, #d9cba8 75%); border-radius: 3px; }
+.kit-light svg { width: 100%; max-height: 50vh; display: block; touch-action: none; cursor: grab; color: #1b2230; }
+.kit-light .folie { color: #97352e; opacity: 0.8; }
+.kit-light .folie.passt { filter: drop-shadow(0 0 5px var(--licht)); }
+.kit-light text { fill: currentColor; font: 700 15px var(--akte); }
+.kit-ask { display: grid; gap: 12px; }
+.kit-clock { display: grid; gap: 8px; justify-items: center; text-align: center; }
+.kit-clock > div:not(.kit-moves) { width: min(150px, 100%); }
+.kit-clock svg { width: 100%; display: block; }
+.kit-clock circle { fill: var(--papier); stroke: #6a5c3e; stroke-width: 3; }
+.kit-clock path { stroke: #1b2230; stroke-width: 2; fill: none; stroke-linecap: round; }
+.kit-clock .std { stroke-width: 6; }
+.kit-clock .min { stroke-width: 3.6; }
+.kit-flap { font: 640 2.1em / 1 var(--weich); font-variation-settings: 'SOFT' 100; letter-spacing: -0.03em; }
+.kit-clock output { min-width: 5.4em; }
+.kit-board-host .agency-heading, .kit-board-host .agency-actions [data-agency-undo] { display: none; }
+[data-kapitel] .raetsel .antwort:not(:empty) { position: sticky; bottom: 0; z-index: 1; margin: 0 -16px; padding: 14px 16px 18px; background: linear-gradient(transparent, var(--nacht) 12px); }
+
+@media (max-width: 760px) {
+  .kit { gap: 16px; }
+  .kit-match, .kit-wheel { grid-template-columns: 1fr; gap: 18px; }
+  .overlay .kit-card { padding: 9px 10px; font-size: 0.84em; }
+  .kit-line li { grid-template-columns: 1.2em 1fr; padding: 8px 12px; gap: 6px 10px; }
+  .kit-line .kit-moves { grid-column: 2; justify-content: start; }
+  .kit-sort .papier, .kit-sheet { padding: 14px 16px; }
+  .kit-row { grid-template-columns: 1fr; }
+  .overlay .kit-text { grid-template-columns: 1fr auto; gap: 2px 10px; }
+  .kit-text small { grid-column: 1 / 3; }
+  .kit-two { gap: 8px; }
+  .kit-two .kit-sheet { padding: 12px 6px; font-size: 0.86em; }
+  .kit-dial svg { max-height: 40vh; }
+  .kit-strips, .kit-clocks { gap: 10px; }
+  .kit-clocks { grid-auto-flow: row; }
+  .kit-clock { grid-template-columns: 5.2em 74px 1fr; align-items: center; }
+  .kit-clock > small { display: none; }
+  .kit-clock > div:not(.kit-moves) { width: 74px; }
+  .kit-flap { font-size: 1.5em; }
+}

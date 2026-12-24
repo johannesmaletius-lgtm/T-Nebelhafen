@@ -13,7 +13,7 @@ const themaUndGabe = (npc: string, topic: string): { lines: Line[] } => ({ lines
 const amTisch: Condition = { all: ['B', 'm_frei', '!M2', { is: 'mara' }, { in: 'fundbuero' }] };
 
 export const content: Content = {
-  id: 'nebelhafen-k5',
+  id: 'nebelhafen-k9',
   end: 'E',
   start: {
     room: 'k5-hafenplatz',

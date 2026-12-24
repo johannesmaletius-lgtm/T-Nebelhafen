@@ -166,7 +166,7 @@ async function ende(g) {
   await g.rede('matthes', 'mt_ende');
 }
 
-export const plan = { nr: 5, wege, loesung, optional: ['b_theorie', 'b_stempel'], ende: 'E' };
+export const plan = { nr: 9, wege, loesung, optional: ['b_theorie', 'b_stempel'], ende: 'E' };
 
 export const szenarien = {
   // Standard, jede Zeile gelesen und weitergeklickt, Türen zu Fuß, erst Bodo, dann Mara, dann Ada
