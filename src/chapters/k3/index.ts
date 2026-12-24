@@ -7,13 +7,13 @@ import './style.css';
 
 export const chapter: Chapter = {
   nr: 3,
-  title: 'Einundvierzig Passagiere',
-  date: 'Donnerstag, 25:10 Uhr',
+  title: 'Forty-One Names',
+  date: 'Officially Thu 11 Nov 1993, 25:10',
   cover: 'k3-anleger',
   content,
   stage,
   docs,
   views,
   voices: { boysen: 'kapitaenin', ansage: 'lautsprecher' },
-  end: { plate: 'k3-laderaum', headline: 'Stückgut', text: 'In der Fischhalle brennt noch Licht.' },
+  end: { plate: 'k3-laderaum', headline: 'Freight', text: 'There’s still a light on in the Fish Hall.' },
 };
