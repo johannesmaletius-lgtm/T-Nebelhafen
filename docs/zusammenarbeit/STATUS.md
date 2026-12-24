@@ -8,11 +8,13 @@
 | P1-C: Erstes spielbares Kapitel | Claude | Spielbar in beiden Modi, Tests grün, siehe [P1-CLAUDE](feedback/P1-CLAUDE.md). Wartet auf Review. |
 | P1-M: Kapitel 1 auf dem Telefon | Claude | Fertig: große Szene hochkant, Wischen, Halten, Fingerlauf durch das ganze Kapitel. Echtes iPhone offen, siehe [P1-CLAUDE](feedback/P1-CLAUDE.md). |
 | P1-Q: Blindtest, Rätselgraph, Browser-Review | Beide | Kann beginnen. |
-| P2-C bis P5-C: Kapitel 2 bis 5 | Claude, je ein Chat | In Arbeit auf `claude/nebelhafen-k2` bis `-k5`. Rahmen: [Geschichte](../geschichte.md), Regeln: [KAPITEL](KAPITEL.md). |
+| P2-C bis P5-C: Kapitel 2 bis 5 (Fünf-Kapitel-Fassung) | Claude, je ein Chat | Gebaut und auf `claude/quirky-mayer-mpp56s` zusammengeführt. Lösungen und offene Punkte: [K2](../kapitel/k2.md), [K3](../kapitel/k3.md), [K4](../kapitel/k4.md), [K5](../kapitel/k5.md). Gesamter Browserlauf läuft. |
+| Rückgängig, Neu, Akte über alle Kapitel | James, Claude | Übernommen aus `james/agency-quality-pass`, siehe [Bericht](agency-quality-pass.md). Oberfläche hier deutsch, englische Fassung in `1eb1b57`. |
+| Zehn Kapitel | Claude (Chat „Level 1 bis 10 Durchlauf“) | In Arbeit auf `claude/confident-albattani-hrd09u`: K5 bis K8 neu, altes K5 wird K9 und K10. |
 | Release | Beide | Privat, keine öffentliche Auslieferung. |
 
-**Offen, Entscheidung von Jo:** Auf `james/p1-art` ist das Spiel englisch und hat zehn Kapitel. Kapitel 1 bis 5 sind hier deutsch.
+**Offen, Entscheidung von Jo:** Sprache. Hier ist alles deutsch, auf `james/p1-art` englisch.
 
-Auf Wunsch von Jo starten Kapitel 2 bis 5 jetzt parallel, vor dem Blindtest von Kapitel 1.
+**Bildaufträge für James:** Neue Grafik kommt von James. Offene Platzhalter mit Maßen stehen in `design/handoff/K2-ART.md` bis `K5-ART.md`. Dringend sind die Räume von Kapitel 5 und eine Ganzkörperpose für Rux, Boysen, Schenk und Tidemann.
 
-Nächster Schritt: James prüft Kapitel 1 anhand der offenen Punkte in [P1-CLAUDE](feedback/P1-CLAUDE.md) und liest die [Geschichte](../geschichte.md) gegen. Danach ein Blindtest mit jemandem, der die Lösung nicht kennt.
+**Noch von niemandem geprüft:** Spielzeit und Schwierigkeit mit Menschen, Safari, echte Telefone.
