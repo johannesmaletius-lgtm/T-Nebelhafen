@@ -1,0 +1,72 @@
+{
+  "assets": [
+    {
+      "path": "design/rooms/k2-abteilung4.webp",
+      "bytes": 599938,
+      "sha256": "88c6877196a3648a073226c5d03ab30c342f2108432aa37203c770e573efc433",
+      "gitBlob": "463a220127f4a9a6986f4af378cb8e3f674f1209",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "path": "design/rooms/k2-foyer.webp",
+      "bytes": 624014,
+      "sha256": "2aea36d3e5c14eed3ea570573633c858e868ed5273df4c6e5cf36bf38651db64",
+      "gitBlob": "1a75e4749c38f72fc6168fb475ea8ceb858556e4",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "path": "design/rooms/k2-rathausplatz.webp",
+      "bytes": 610234,
+      "sha256": "b2dce25748b728f807b03a17d4053a7477b4f42cc13c2c7552bd9f2ce8fb5ebd",
+      "gitBlob": "319a495b3d33aa075a46c997c927207d3f4d0e55",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "path": "design/rooms/k2-zeitstelle.webp",
+      "bytes": 586634,
+      "sha256": "3db02d581fef1b1a2d13410d9b4cf68e4a22f1de79446de72ac55562aab20c11",
+      "gitBlob": "0b0b023d9250b06cfc43fd652520ac5b06f07cac",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "path": "design/rooms/k3-anleger.webp",
+      "bytes": 581808,
+      "sha256": "a99752263bb94d0a72036ddd00f6d0d1385f8df6547cb57035cb78633e45eaae",
+      "gitBlob": "7481d8aaee22a079554d6f6a8aa257ce70514eb7",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "path": "design/rooms/k3-bruecke.webp",
+      "bytes": 548562,
+      "sha256": "522f913f3f505e9b616f116a693c4c39dc7b3f8a52702c8c9ab7a01db05160da",
+      "gitBlob": "a7bb55e6f591c26a6ec3286650f44a194b64599b",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "path": "design/rooms/k3-laderaum.webp",
+      "bytes": 494820,
+      "sha256": "bf4dc6ce0d354b91a703169f1c1ed7c8d344b55d386266cc945b0a2b6f32f807",
+      "gitBlob": "6e793a8c763b0528f68ba7447b51d8b035095604",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "path": "design/rooms/k3-salon.webp",
+      "bytes": 569526,
+      "sha256": "79c28bde8ec347d04de0b6961135c1e960bfc56c8fcd177d89d435af359a2801",
+      "gitBlob": "51a92a3c47c4081f905a10823bd65b1eb8dec7c2",
+      "width": 1672,
+      "height": 941
+    }
+  ],
+  "base": [
+    "5303d15469f9d07cca0b7b9ea0bbc0b9778ef351",
+    "1ef213a1949cdf9a7cbba8ab63d3f5f6d63c1cee"
+  ]
+}
