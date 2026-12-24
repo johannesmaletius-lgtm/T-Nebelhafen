@@ -12,7 +12,7 @@ const dalben: Builder = (c) => {
   let min = TIDE.bis;
   const hub = 92;
   const y = (m: number) => 226 - pegel(m) * hub;
-  const strich = y(TIDE.strich) - 60;
+  const strich = y(TIDE.strich) - 70;
   const x = (m: number) => 20 + ((m - TIDE.von) / (TIDE.bis - TIDE.von)) * 560;
   const kurve = Array.from({ length: 87 }, (_, i) => TIDE.von + i * 5).map((m, i) => `${i ? 'L' : 'M'}${x(m).toFixed(1)} ${(62 - pegel(m) * 42).toFixed(1)}`).join('');
   const wrap = h('div', { class: 'k3-dalben' });
