@@ -107,11 +107,11 @@
 
 /* C1 */
 .k2-dienstweg { display: grid; grid-template-columns: 1.9fr 1fr; gap: 28px; align-items: start; }
-.k2-plan { position: relative; aspect-ratio: 1.72; max-height: 58vh; width: 100%; }
+.k2-plan { position: relative; aspect-ratio: 1.72; max-height: 58vh; width: 100%; container-type: inline-size; }
 .k2-plan svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .k2-plan path { fill: none; stroke: #b3a582; stroke-width: 12; }
 .k2-plan path.war { stroke: #97352e; stroke-width: 5; stroke-dasharray: 9 5; }
-.overlay .k2-plan button { position: absolute; transform: translate(-50%, -50%); padding: 0 10px; min-height: 40px; background: #efe6cf; border-color: var(--tinte); white-space: nowrap; font-family: var(--akte); }
+.overlay .k2-plan button { position: absolute; transform: translate(-50%, -50%); padding: 0 10px; min-height: 40px; background: #efe6cf; border-color: var(--tinte); white-space: nowrap; font-family: var(--akte); /* Drei Schilder müssen nebeneinander passen, auch bei großer Schrift. */ font-size: min(1em, calc((31cqw - 16px) / 8.6)); }
 .overlay .k2-plan button:hover:not(:disabled):not(.haupt) { background: #fbf6e6; }
 .overlay .k2-plan button.war { border: 2px solid #97352e; }
 .overlay .k2-plan button.da, .overlay .k2-plan button.da:hover:not(:disabled):not(.haupt) { background: var(--tinte); color: var(--papier); }
@@ -158,7 +158,7 @@
   .k2-zellen { flex-basis: 100%; gap: 3px; }
   .k2-tasten > div { gap: 3px; }
   .k2-plan { aspect-ratio: 0.95; }
-  .overlay .k2-plan button { padding: 0 6px; font-size: 0.78em; }
+  .overlay .k2-plan button { padding: 0 6px; }
   .k2-bescheid li { grid-template-columns: 1.1fr 1fr; }
   .k2-rand { padding-left: 10px; gap: 4px; font-size: 0.8em; line-height: 1.25; }
   .overlay .k2-anlage { gap: 6px; padding-right: 4px; font-size: 0.8em; line-height: 1.25; }
@@ -166,6 +166,9 @@
   .k2-siegel { height: 72px; width: 36px; }
 }
 @media (max-height: 480px) {
+  /* Flach ist das Rätsel höher als das Fenster: Die Antwort bleibt unten stehen. */
+  [data-kapitel='2'] .raetsel { max-height: none; }
+  [data-kapitel='2'] .antwort:not(:empty) { position: sticky; bottom: 0; z-index: 5; padding: 10px 0; background: var(--nacht); }
   .k2-telex { gap: 12px; }
   .k2-streifen { padding: 8px 16px; }
   .overlay .k2-tasten button { min-height: 44px; }
