@@ -318,7 +318,7 @@ const kran: Builder = (c) => {
   feld.addEventListener('contextmenu', (e) => { e.preventDefault(); quer = !quer; draw(); });
   root.addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'd') { quer = !quer; draw(); } });
   draw();
-  root.append(feld, h('div', { class: 'k3-kran-neben' }, h('span', { class: 'k3-rahmen', 'aria-hidden': 'true', html: '<svg viewBox="0 0 130 70"><path d="M6 6H124V64H6Z M6 35H124 M45 6V64 M84 6V64"/><g>' + [6, 45, 84, 124].flatMap((x) => [6, 64].map((y) => `<circle cx="${x}" cy="${y}" r="5"/>`)).join('') + '</g></svg>' }),
+  root.append(feld, h('div', { class: 'k3-kran-neben' }, h('span', { class: 'k3-rahmen', 'aria-hidden': 'true', html: '<svg viewBox="0 0 130 70"><path d="M5 6H125V64H5Z M5 35H125 M35 6V64 M65 6V64 M95 6V64"/></svg>' }),
     dreh, info, h('p', { class: 'klein' }, 'Klick auf einen Abdruck setzt dort die linke obere Ecke. Klick auf einen Rahmen nimmt ihn weg.')));
   return root;
 };

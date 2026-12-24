@@ -129,7 +129,6 @@
 .k3-boden .karre::after { content: ''; position: absolute; left: 32%; right: 32%; top: 22%; bottom: -70%; border-inline: 3px dashed var(--creme); pointer-events: none; z-index: 2; opacity: 0.85; }
 .k3-kran-neben { display: grid; gap: 14px; justify-items: start; }
 .k3-rahmen svg { width: 130px; fill: none; stroke: #bfa15f; stroke-width: 5; display: block; }
-.k3-rahmen circle { fill: var(--licht); stroke: none; }
 
 .k3-block { display: grid; gap: 16px; justify-items: center; }
 .k3-blatt { position: relative; width: min(560px, 100%); padding: 24px 30px 22px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
