@@ -58,7 +58,7 @@ export const docs: Record<string, Doc> = {
     cls: 'plan',
     html: () => `<h3>Switchboard: list of lines</h3><table>
       <tr><td>Teleprinter</td><td>Time Office</td></tr>
-      <tr><td>Tube Mail blower</td><td>Post Room</td></tr>
+      <tr><td>Tube Mail</td><td>Post Room</td></tr>
       <tr><td>Paternoster</td><td>Building Office</td></tr></table>
       <p class="fein">Rooms: see directory. Room changes: see notice case.</p>`,
   },

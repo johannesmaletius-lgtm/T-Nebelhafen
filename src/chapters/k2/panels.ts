@@ -113,7 +113,7 @@ export const panels: Panel[] = [
     ],
     fields: [
       { id: 'telex', label: 'Teleprinter', options: zimmer },
-      { id: 'rohr', label: 'Tube Mail blower', options: zimmer },
+      { id: 'rohr', label: 'Tube Mail', options: zimmer },
       { id: 'pater', label: 'Paternoster', options: zimmer },
     ],
     solution: { telex: '22', rohr: '12', pater: '31' },

@@ -224,7 +224,7 @@ const telex: Builder = (c) => {
 // ------------------------------------------------------------------ C1: Weg über den Hausplan
 /** Lage in Prozent des Plans. */
 const STELLEN: Record<string, { name: string; x: number; y: number }> = {
-  personal: { name: 'Personnel Office', x: 15, y: 14 }, haus: { name: 'Building Office', x: 50, y: 14 }, vier: { name: 'Department IV', x: 85, y: 14 },
+  personal: { name: 'Personnel', x: 15, y: 14 }, haus: { name: 'Building Office', x: 50, y: 14 }, vier: { name: 'Department IV', x: 85, y: 14 },
   kueche: { name: 'Tea Room', x: 69, y: 35 }, pater: { name: 'Paternoster', x: 50, y: 56 }, reg: { name: 'Records Office', x: 85, y: 56 },
   pforte: { name: 'Entrance', x: 15, y: 86 }, post: { name: 'Post Room', x: 50, y: 86 }, kasse: { name: 'Cashier', x: 85, y: 86 },
 };
