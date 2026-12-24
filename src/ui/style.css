@@ -34,7 +34,11 @@ small, .klein, .fein { font-size: 0.8em; color: var(--leise); }
 
 /* ---------------------------------------------------------------- Bühne */
 .stage { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.scene { position: relative; overflow: clip; flex: none; background: var(--tief); user-select: none; -webkit-user-select: none; }
+.scene { position: relative; overflow: clip; flex: none; background: var(--tief); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+/* Hochkant geht das Bild seitlich weiter. */
+.scene::before, .scene::after { content: '‹'; position: absolute; z-index: 30; top: 0; bottom: 0; left: 0; width: 30px; display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity 0.2s; color: var(--creme); font: 400 28px / 1 var(--text); background: linear-gradient(90deg, rgb(10 17 28 / 0.62), transparent); }
+.scene::after { content: '›'; left: auto; right: 0; background: linear-gradient(-90deg, rgb(10 17 28 / 0.62), transparent); }
+.scene.mehr-links::before, .scene.mehr-rechts::after { opacity: 1; }
 .canvas, .canvas canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; }
 .canvas.pixel canvas { image-rendering: pixelated; }
 .layer { position: absolute; left: 0; top: 0; width: 100%; will-change: transform; }
@@ -76,7 +80,7 @@ small, .klein, .fein { font-size: 0.8em; color: var(--leise); }
 .hud button { transition: color 0.12s; }
 .hud button:hover:not(:disabled) { color: var(--licht); }
 .verben button[aria-pressed='true'] { color: var(--licht); background: rgb(228 160 76 / 0.12); }
-.inventar { grid-area: inventar; min-width: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 3.8em); justify-content: center; gap: 6px; }
+.inventar { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; grid-area: inventar; min-width: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 3.8em); justify-content: center; gap: 6px; }
 .fach { aspect-ratio: 1; min-width: 0; display: grid; place-items: center; border: 1px solid var(--linie); border-radius: 4px; }
 .fach img { width: 82%; height: 82%; object-fit: contain; image-rendering: pixelated; pointer-events: none; }
 button.fach:hover { border-color: var(--licht); }
@@ -128,8 +132,11 @@ button.fach[aria-pressed='true'] { border-color: var(--licht); background: rgb(2
 
 .blende { position: absolute; inset: 0; z-index: 70; background: var(--nacht); opacity: 0; pointer-events: none; transition: opacity 0.22s; }
 .blende.zu { opacity: 1; }
-.toast { position: absolute; z-index: 95; left: 50%; bottom: 22px; transform: translateX(-50%); padding: 8px 16px; border-radius: 3px; background: var(--creme); color: var(--tinte); opacity: 0; pointer-events: none; }
+.toast { position: absolute; z-index: 95; left: 50%; bottom: 22px; transform: translateX(-50%); width: max-content; max-width: 92%; text-align: center; text-wrap: balance; padding: 8px 16px; border-radius: 3px; background: var(--creme); color: var(--tinte); opacity: 0; pointer-events: none; }
 .toast.an { animation: toast 2.8s; }
+.toast.an.lang { animation-duration: 6s; }
+/* Auf dem Telefon liegt unten die Leiste. */
+.schmal ~ .toast { top: 14px; bottom: auto; }
 @keyframes toast { 0%, 100% { opacity: 0; } 8%, 80% { opacity: 1; } }
 
 /* ---------------------------------------------------------------- Überlagerungen */
@@ -170,7 +177,8 @@ summary { cursor: pointer; color: var(--leise); }
 .plaetze span { flex: 1; min-width: 0; }
 .plaetze small { display: block; }
 .menue .reihe { margin-top: 18px; align-items: center; }
-.menue a { margin-left: auto; font-size: 0.8em; color: var(--leise); }
+.overlay button.leise { margin-left: auto; padding: 0 4px; border: 0; font-size: 0.8em; color: var(--leise); text-decoration: underline; }
+.lizenz { margin: 0; overflow: auto; font: 0.86em / 1.5 var(--akte); white-space: pre-wrap; overflow-wrap: anywhere; color: #cfc8b6; }
 .wahl { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--linie); }
 .wahl div { display: flex; }
 .wahl button { border-color: transparent; color: var(--leise); }
@@ -283,9 +291,9 @@ summary { cursor: pointer; color: var(--leise); }
 .p-formular .haupt { justify-self: start; font-family: var(--text); }
 
 .p-uhren { display: grid; gap: 22px; }
-.uhrwand { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.uhrwand { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .overlay .uhr { display: grid; justify-items: center; gap: 2px; padding: 14px 8px; border-color: var(--linie); }
-.uhr svg { width: min(120px, 18vh); fill: none; stroke: currentColor; stroke-width: 2.5; display: block; }
+.uhr svg { width: 100%; max-width: min(120px, 18vh); fill: none; stroke: currentColor; stroke-width: 2.5; display: block; }
 .uhr small { min-height: 1.4em; }
 .overlay .uhr.frei { border-color: var(--licht); }
 .belege { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
@@ -311,10 +319,14 @@ summary { cursor: pointer; color: var(--leise); }
   .orte img, .orte .unbekannt { aspect-ratio: 16 / 10; }
 }
 @media (max-width: 760px) {
+  .overlay[data-art='blatt'] { background: rgb(8 13 22 / 0.96); }
+  /* Lange Rätsel rollen. Die Antwort bleibt trotzdem im Blick. */
+  .antwort:not(:empty) { position: sticky; bottom: 0; z-index: 1; margin: 0 -16px; padding: 14px 16px 18px; background: linear-gradient(transparent, var(--nacht) 12px); }
   .p-stempel, .p-signal { grid-template-columns: 1fr; }
   .p-stempel figure { justify-self: center; padding: 16px; }
   .p-stecker { grid-template-columns: 1fr 1fr; }
   .belege { grid-template-columns: 1fr; }
+  .uhrwand { gap: 8px; }
   .kanal { grid-template-columns: 1fr 40px 7.4em 40px; }
   .kanal .licht { grid-column: 1; }
   .kanal .feld { grid-column: 2 / 5; grid-row: 1; }
@@ -324,3 +336,4 @@ summary { cursor: pointer; color: var(--leise); }
 }
 .ruhig * { animation-duration: 0.01ms !important; transition: none !important; }
 .ruhig .toast.an { animation-duration: 2.8s !important; }
+.ruhig .toast.an.lang { animation-duration: 6s !important; }

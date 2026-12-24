@@ -37,12 +37,34 @@ def hard(img: Image.Image, cut: int = 120) -> Image.Image:
     return img
 
 
+def tidy(img: Image.Image, least: int = 60) -> Image.Image:
+    """Entfernt lose Krümel, die beim Zerlegen der Pose übrig bleiben."""
+    w, h = img.size
+    px = img.load()
+    seen = set()
+    for sy in range(h):
+        for sx in range(w):
+            if (sx, sy) in seen or not px[sx, sy][3]:
+                continue
+            seen.add((sx, sy))
+            part = [(sx, sy)]
+            for x, y in part:
+                for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if 0 <= n[0] < w and 0 <= n[1] < h and n not in seen and px[n][3]:
+                        seen.add(n)
+                        part.append(n)
+            if len(part) < least:
+                for q in part:
+                    px[q] = CLEAR
+    return img
+
+
 def build_cast() -> dict:
     frames = {}
     for name, c in CAST.items():
         src = Image.open(SRC / "characters" / f"{name}-idle.webp").convert("RGBA").crop(c["box"])
         w, h = src.size
-        pad = 200
+        pad, sole = 200, 40  # Platz für ausschwingende Stiefel
         upper = Image.new("L", src.size, 0)
         d = ImageDraw.Draw(upper)
         d.polygon([(0, 0), *c["hem"], (w, 0)], fill=255)
@@ -63,17 +85,19 @@ def build_cast() -> dict:
             legs.append(leg)
 
         scale = c["height"] / h
-        cw, ch = w + 2 * pad, h + 60
+        cw, ch = w + 2 * pad, h + 60 + sole
         fw, fh = round(cw * scale), round(ch * scale)
         sheet = Image.new("RGBA", (fw * (IDLE + WALK), fh), CLEAR)
 
         def compose(index: int, angles, lifts, bob: float, close: int = 0):
             cv = Image.new("RGBA", (cw, ch), CLEAR)
             for leg, hip, a, lift, dx in zip(legs, c["hips"], angles, lifts, (close, -close)):
-                r = leg.rotate(a, Image.NEAREST, center=hip)
-                cv.alpha_composite(r, (pad + dx, 60 - round(lift)))
+                # Auf der großen Fläche drehen, sonst kappt der Bildrand die Stiefel.
+                wide = Image.new("RGBA", (cw, ch), CLEAR)
+                wide.paste(leg, (pad + dx, 60 - round(lift)))
+                cv.alpha_composite(wide.rotate(a, Image.NEAREST, center=(pad + dx + hip[0], 60 - round(lift) + hip[1])))
             cv.alpha_composite(body, (pad, 60 + round(bob)))
-            sheet.paste(hard(cv.resize((fw, fh), Image.BOX)), (index * fw, 0))
+            sheet.paste(tidy(hard(cv.resize((fw, fh), Image.BOX))), (index * fw, 0))
 
         px = 1 / scale
         for i in range(IDLE):
@@ -93,8 +117,8 @@ def build_cast() -> dict:
         hard(head.resize((104, 104), Image.BOX)).save(OUT / "cast" / f"{name}-kopf.png", optimize=True)
         frames[name] = dict(
             frameWidth=fw, frameHeight=fh, height=c["height"],
-            # Fußpunkt: Mitte der Figur, Unterkante der Stiefel.
-            anchor=[round((pad + w / 2) / cw, 4), 1.0],
+            # Fußpunkt: Mitte der Figur, Unterkante der stehenden Stiefel.
+            anchor=[round((pad + w / 2) / cw, 4), round((60 + h) / ch, 4)],
             idle=list(range(IDLE)), walk=list(range(IDLE, IDLE + WALK)), placeholder="walk",
         )
     return frames

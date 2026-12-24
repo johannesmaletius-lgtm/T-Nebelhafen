@@ -3,8 +3,8 @@ import Phaser from 'phaser';
 import cast from '../content/cast.gen.json';
 import { findPath } from '../core/nav';
 import { CHARS, type CharId, type GameState, type Point, type Room } from '../core/types';
+import { PLATE, follow, reveal, type Frame } from '../core/view';
 
-export const PLATE = { w: 1672, h: 941 };
 const art = (path: string) => `${import.meta.env.BASE_URL}art/${path}`;
 
 interface Prop {
@@ -37,9 +37,11 @@ interface Figure {
   x: number;
   y: number;
 }
+/** Ausschnitt in Plattenpixeln. */
 export interface View {
-  /** Oberkante des Ausschnitts in Plattenpixeln. */
+  left: number;
   top: number;
+  width: number;
   height: number;
 }
 
@@ -54,8 +56,14 @@ export class SceneView {
   private ring: Phaser.GameObjects.Graphics | null = null;
   private walkId = 0;
   private active: CharId = 'mara';
+  private left = 0;
   private top = 0;
+  private width = PLATE.w;
   private height = PLATE.h;
+  /** Von Hand verschobenes Bild. Gilt, bis jemand läuft oder spricht. */
+  private pinned: number | null = null;
+  /** Stelle, die gerade zu sehen sein muss, etwa wer spricht. */
+  private spotlight: number | null = null;
   private jump = true;
   private state: GameState | null = null;
   calm = false;
@@ -120,11 +128,27 @@ export class SceneView {
     }
   }
 
-  /** Sichtbarer Ausschnitt: volle Breite, Höhe nach Fenster. Gekürzt wird nur, was die Kamera nachführen kann. */
-  resize(aspect: number): void {
-    this.height = Math.min(PLATE.h, Math.round(PLATE.w / aspect));
-    this.game.scale.resize(PLATE.w, this.height);
+  /** Gekürzt wird nur, was die Kamera nachführen kann. */
+  resize(f: Frame): void {
+    if (f.width === this.width && f.height === this.height && !this.jump) return;
+    this.width = f.width;
+    this.height = f.height;
+    this.game.scale.resize(f.width, f.height);
     this.jump = true;
+  }
+
+  /** Verschiebt das Bild von Hand, in Plattenpixeln. */
+  pan(dx: number): void {
+    this.left = this.pinned = Math.max(0, Math.min(PLATE.w - this.width, this.left + dx));
+  }
+  /** Holt eine Stelle ins Bild und bleibt dort. */
+  bring(x: number): void {
+    this.pinned = reveal(this.left, this.width, x, this.width * 0.18);
+  }
+  /** Solange jemand spricht, ist er zu sehen. null gibt die Kamera frei. */
+  light(x: number | null): void {
+    this.spotlight = x;
+    if (x !== null) this.pinned = null;
   }
 
   async preload(rooms: string[]): Promise<void> {
@@ -140,6 +164,7 @@ export class SceneView {
   async show(room: Room, state: GameState): Promise<void> {
     await this.preload([room.plate]);
     this.walkId++;
+    this.pinned = null;
     for (const o of this.stage) o.destroy();
     this.stage = [];
     this.rain = [];
@@ -167,6 +192,7 @@ export class SceneView {
     const room = this.room;
     if (!room) return;
     this.state = state;
+    if (this.active !== state.active) this.pinned = null;
     this.active = state.active;
     for (const p of PROPS.filter((x) => x.room === room.id)) {
       const id = `prop-${p.key}`;
@@ -222,6 +248,7 @@ export class SceneView {
     if (!f || !this.room) return true;
     const path = findPath(this.room.walk, [f.x, f.y], to);
     if (path.length < 2 || (Math.abs(f.x - to[0]) < 0.004 && Math.abs(f.y - to[1]) < 0.006)) return true;
+    this.pinned = null;
     if (!this.calm) f.sprite.play(`${c}-walk`, true);
     for (const p of path.slice(1)) {
       if (Math.abs(p[0] - f.x) > 0.003) f.sprite.setFlipX(p[0] < f.x);
@@ -285,11 +312,16 @@ export class SceneView {
   private tick(time: number, delta: number): void {
     const f = this.figures.get(this.active);
     if (f) {
-      const want = Math.max(0, Math.min(PLATE.h - this.height, f.y * PLATE.h - this.height * 0.86));
-      this.top = this.jump || this.calm ? want : this.top + (want - this.top) * Math.min(1, delta / 260);
+      const down = Math.max(0, Math.min(PLATE.h - this.height, f.y * PLATE.h - this.height * 0.86));
+      const home = follow(f.x, this.width);
+      const side = this.pinned ?? (this.spotlight === null ? home : reveal(home, this.width, this.spotlight, this.width * 0.2));
+      const near = (from: number, to: number) => (this.jump || this.calm || Math.abs(to - from) < 1 ? to : from + (to - from) * Math.min(1, delta / 260));
+      this.top = near(this.top, down);
+      this.left = near(this.left, side);
       this.jump = false;
-      this.scene.cameras.main.setScroll(0, Math.round(this.top));
-      this.onView({ top: Math.round(this.top), height: this.height });
+      const v = { left: Math.round(this.left), top: Math.round(this.top), width: this.width, height: this.height };
+      this.scene.cameras.main.setScroll(v.left, v.top);
+      this.onView(v);
     }
     if (this.calm) {
       for (const r of this.rain) r.setVisible(false);

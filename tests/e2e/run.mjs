@@ -117,8 +117,53 @@ class Spiel {
     }
   }
 
+  /** Wischt mit dem Finger, sonst zieht die Maus. */
+  async wisch(dx) {
+    const b = await this.page.locator('.scene').boundingBox();
+    const y = b.y + b.height * 0.55;
+    const x = b.x + b.width / 2 - dx / 2;
+    if (this.finger) {
+      const send = (type, px) => this.finger.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: px, y }] });
+      await send('touchStart', x);
+      for (let i = 1; i <= 6; i++) await send('touchMove', x + (dx * i) / 6);
+      await send('touchEnd');
+    } else {
+      await this.page.mouse.move(x, y);
+      await this.page.mouse.down();
+      await this.page.mouse.move(x + dx, y, { steps: 6 });
+      await this.page.mouse.up();
+    }
+  }
+  async halten(x, y) {
+    await this.finger.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    await this.page.waitForTimeout(650);
+    await this.finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  }
+  /** Wartet, bis die Kamera steht, und holt das Ziel bei Bedarf ins Bild. */
+  async insBild(id) {
+    for (let i = 0; i < 8; i++) {
+      let last = '';
+      await until('Kamera steht', async () => {
+        const now = await this.page.evaluate(() => document.querySelector('.layer').style.transform);
+        const same = now === last;
+        last = now;
+        return same;
+      });
+      const d = await this.page.evaluate((id) => {
+        const r = document.querySelector(`.spot[data-ziel="${id}"]`)?.getBoundingClientRect();
+        const s = document.querySelector('.scene').getBoundingClientRect();
+        if (!r) return 0;
+        const seen = Math.min(r.right, s.right) - Math.max(r.left, s.left);
+        return seen >= Math.min(r.width, 40) * 0.9 ? 0 : (s.left + s.right - r.left - r.right) / 2;
+      }, id);
+      if (!d) return;
+      await this.wisch(Math.sign(d) * Math.min(Math.abs(d), 240));
+    }
+  }
+
   /** Sucht einen Punkt, an dem das Ziel wirklich oben liegt. Verdeckte Ziele fallen so auf. */
   async point(id) {
+    await this.insBild(id);
     const p = await this.page.evaluate((id) => {
       const el = document.querySelector(`.spot[data-ziel="${id}"]`);
       if (!el) return null;
@@ -186,10 +231,18 @@ class Spiel {
     await click();
     await until('Rückmeldung', () => this.page.evaluate(() => (document.querySelector('.antwort')?.textContent ?? '').length > 5));
     assert(JSON.stringify((await this.state()).flags) === before, 'Falsche Antwort hat Fortschritt gemacht');
+    const off = await this.page.evaluate(() => {
+      const r = document.querySelector('.antwort').getBoundingClientRect();
+      // Die Einblendung beginnt 5 px tiefer.
+      return Math.round(Math.max(-r.top, r.bottom - innerHeight - 5));
+    });
+    if (off > 1) this.problems.push(`Rätsel ${await this.page.getAttribute('.raetsel', 'data-panel')}: Antwort liegt ${off} px außerhalb`);
   }
   async raetsel(id, how) {
     await this.page.waitForSelector(`.raetsel[data-panel="${id}"]`);
-    if (this.foto) await this.shot(`raetsel-${id}`);
+    if (this.foto) await this.shot(`${this.foto}raetsel-${id}`);
+    for (const p of await layout(this.page)) this.problems.push(`Rätsel ${id}: ${p}`);
+    if (await this.page.evaluate(() => document.querySelector('.overlay').scrollTop > 0)) this.problems.push(`Rätsel ${id} öffnet sich verrutscht`);
     await this.act(() => LOESUNG[id](this, how));
   }
 }
@@ -364,7 +417,7 @@ async function spiele(g, steps) {
 }
 async function ende(g) {
   assert((await g.page.textContent('.epilog h1')) === 'Freitag', 'Schlussbild fehlt');
-  if (g.foto) await g.shot('schluss');
+  if (g.foto) await g.shot(`${g.foto}schluss`);
   await g.page.click('[data-start="titel"]');
   assert(await g.page.locator('[data-start="weiter"]').count(), 'Titel bietet kein Weiterspielen an');
 }
@@ -404,7 +457,7 @@ const SZENARIEN = {
   // Standard, jede Zeile gelesen und weitergeklickt, Rätsel gezogen, Türen zu Fuß
   async standard(neu) {
     const g = await neu({ width: 1440, height: 900 }, { text: 'klick' });
-    g.foto = true;
+    g.foto = 'laptop-';
     await g.start('standard');
     await spiele(g, [...P, ...A, ...B, ...C, ...FORM, ...D]);
     await ende(g);
@@ -557,6 +610,64 @@ const SZENARIEN = {
     await page.waitForSelector('#app[data-bereit]');
     assert((await page.locator('[data-start="weiter"]').count()) === 0, 'Kaputter Stand wird angeboten');
     return 'Tastatur, Abbruch, Speichern';
+  },
+  // Telefon hochkant, nur mit dem Finger: wischen, halten, tippen, ganzes Kapitel, zwischendurch gedreht
+  async handy(neu) {
+    const g = await neu({ width: 390, height: 664 }, { text: 'klick' }, { hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+    const { page } = g;
+    g.finger = await page.context().newCDPSession(page);
+    page.click = (sel) => page.tap(sel);
+    page.mouse.click = (x, y) => page.touchscreen.tap(x, y);
+    g.karte = 'knoepfe';
+    g.foto = 'handy-';
+    await g.shot('handy-titel');
+    await g.start('standard');
+    await until('Bedienhinweis', () => page.evaluate(() => document.querySelector('.toast.an')?.textContent.includes('Lange drücken')));
+    await page.waitForTimeout(700);
+    await g.shot('handy-start');
+    const scene = await page.locator('.scene').boundingBox();
+    assert(scene.width === 390 && scene.height >= 300, `Szene hochkant nur ${scene.width}×${scene.height}`);
+    for (const p of await layout(page)) g.problems.push(`Handy: ${p}`);
+    const small = await page.evaluate(() => [...document.querySelectorAll('.hud button')].filter((b) => b.checkVisibility({ visibilityProperty: true }) && b.getBoundingClientRect().height < 40).map((b) => b.textContent));
+    assert(!small.length, `Zu flach für den Finger: ${small.join(', ')}`);
+
+    // Wischen zeigt mehr vom Platz, ohne dass jemand losläuft oder etwas ausgelöst wird.
+    const look = () => page.evaluate(() => document.querySelector('.layer').style.transform);
+    const before = [await look(), JSON.stringify(await g.state()), await page.evaluate(() => window.__laeufe)];
+    await g.wisch(160);
+    await page.waitForTimeout(400);
+    assert((await look()) !== before[0], 'Wischen bewegt das Bild nicht');
+    assert(JSON.stringify(await g.state()) === before[1] && (await page.evaluate(() => window.__laeufe)) === before[2], 'Wischen hat etwas ausgelöst');
+
+    // Halten sieht an, statt zu reden.
+    const [bx, by] = await g.point('bodo');
+    await g.act(() => g.halten(bx, by)).catch((e) => { throw new Error(`Halten: ${e.message}`); });
+    assert((await page.locator('.themen:not([hidden])').count()) === 0, 'Halten hat ein Gespräch begonnen');
+
+    // Knapp neben ein kleines Ding getippt zählt trotzdem.
+    await g.insBild('zettel');
+    const r = await page.locator('.spot[data-ziel="zettel"]').boundingBox();
+    await g.act(() => page.touchscreen.tap(r.x - 4, r.y + r.height / 2)).catch((e) => { throw new Error(`Knapp daneben: ${e.message}`); });
+    await page.tap('[data-tool="notizbuch"]');
+    assert((await page.textContent('.gesagt')).includes('Mit Kugelschreiber'), `Tipp neben den Zettel ergab: ${(await page.textContent('.gesagt')).slice(-120)}`);
+    await page.tap('[data-zu]');
+
+    // Lizenzen öffnen im Spiel, ohne neues Fenster.
+    await page.tap('[data-tool="menue"]');
+    await page.tap('[data-menue="lizenzen"]');
+    await until('Lizenztext', async () => ((await page.textContent('.lizenz').catch(() => '')) ?? '').includes('Phaser'));
+    await page.tap('[data-zu]');
+
+    await spiele(g, [...P, ...A, ...B]);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.waitForTimeout(200);
+    await g.shot('handy-quer');
+    for (const p of await layout(page)) g.problems.push(`Quer: ${p}`);
+    await spiele(g, C);
+    await page.setViewportSize({ width: 390, height: 664 });
+    await spiele(g, [...FORM, ...D]);
+    await ende(g);
+    return 'nur Finger, einmal gedreht';
   },
   // Gängige Fenstergrößen, vom iPad bis zum flachen Telefon
   fenster: (neu) => fenster(neu, false),

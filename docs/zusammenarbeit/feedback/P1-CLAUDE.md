@@ -5,7 +5,7 @@ Von „Neues Spiel“ bis zum Schlussbild, in Standard und Entspannt. Start: sie
 ## Aufbau
 | Ordner | Inhalt |
 | --- | --- |
-| `src/core` | Regeln, Spielstand, Wegfindung. Kennt weder Browser noch Phaser. |
+| `src/core` | Regeln, Spielstand, Wegfindung, Bildausschnitt. Kennt weder Browser noch Phaser. |
 | `src/content` | Kapitel 1 als Daten: Räume, Gespräche, Rätsel, Hinweise. |
 | `src/render` | Szene mit Phaser: Bild, Figuren, Regen, Licht. Keine Spiellogik. |
 | `src/ui` | Bedienung als HTML: Verben, Inventar, Gespräche, Rätselansichten, Menü. |
@@ -14,7 +14,7 @@ Von „Neues Spiel“ bis zum Schlussbild, in Standard und Entspannt. Start: sie
 Jede Handlung prüft erst die Bedingungen, ändert dann den Zustand, speichert und spielt zuletzt den Text ab. Ein Abbruch mitten im Text kostet deshalb keinen Fortschritt.
 
 ## Geprüft
-**`npm test`**: 32 Tests. Alle Reihenfolgen der drei Ketten, Übergaben, falsche Antworten, Hinweise, kaputte und alte Spielstände. Eine vollständige Suche (474 Zustände in Standard, 500 in Entspannt) findet von jedem Zustand aus das Ende. Gegenprobe: Eine absichtlich eingebaute Sackgasse ließ den Test fehlschlagen.
+**`npm test`**: 46 Tests. Alle Reihenfolgen der drei Ketten, Übergaben, falsche Antworten, Hinweise, kaputte und alte Spielstände. Eine vollständige Suche (474 Zustände in Standard, 500 in Entspannt) findet von jedem Zustand aus das Ende. Gegenprobe: Eine absichtlich eingebaute Sackgasse ließ den Test fehlschlagen.
 
 **`npm run e2e`**: Chromium mit echten Klicks am fertigen Build unter `/T-Nebelhafen/`.
 
@@ -24,11 +24,18 @@ Jede Handlung prüft erst die Bedingungen, ändert dann den Zustand, speichert u
 | `entspannt` | Umgekehrte Reihenfolge, nach jedem Schritt neu geladen |
 | `verschraenkt` | Ketten abwechselnd, reduzierte Bewegung |
 | `bedienung` | Abgebrochene Szenen, Tastatur, Speicherplätze, Moduswechsel, Hinweise, kaputter Spielstand |
+| `handy` | Nur mit dem Finger bei 390×664: wischen, halten, knapp daneben tippen, alle acht Rätsel, zwischendurch ins Querformat gedreht |
 | `fenster`, `fenster_gross` | Neun Fenstergrößen von 390×844 bis 2560×1440, normale und große Schrift |
 
 Einzelne Läufe: `npm run e2e -- standard bedienung`. Jeder Lauf schlägt auch bei JavaScript-Fehlern, fehlenden Dateien, fremden Anfragen und abgeschnittenem Sprechtext fehl.
 
 **Nicht geprüft:** Safari, echtes iPad, Screenreader im Betrieb, Spielzeit und Rätselgefühl mit Menschen, die das Kapitel nicht kennen.
+
+## Telefon
+- **Hochkant** füllt die Szene den freien Platz und zeigt dafür nur einen Teil des Raums. Die Kamera folgt der Figur und schwenkt zu allen, die sprechen. Pfeile am Rand zeigen, dass es weitergeht.
+- **Wischen** sieht sich um, **langes Drücken** sieht etwas an. Beides steht nach dem Vorspann kurz im Bild.
+- Tipps dürfen 12 Pixel danebenliegen. Neben einem kleinen Ding auf großer Fläche gilt das Ding.
+- Auf Laptop und iPad ist die Szene unverändert.
 
 ## Bitte von James prüfen
 1. **Figurengröße:** Mara, Bodo und Ada sind größer als die 45–60 Pixel im Spielvertrag. So passen sie zu Türen und Tresen der Räume.
@@ -36,6 +43,7 @@ Einzelne Läufe: `npm run e2e -- standard bedienung`. Jeder Lauf schlägt auch b
 3. **Ergänzungen zur Geschichte:** Datum 11. November 1993, Stempel NZ 4, aufgelöste Abteilung IV, Schlussgespräch und die meisten Nebentexte stammen von mir.
 4. **Weggelassen:** ein Kontextmenü als Ersatz für die Verbleiste. Rechtsklick sieht sich etwas an.
 5. **Ton** fehlt wie abgesprochen.
+6. **Ausschnitt hochkant:** Je nach Bildschirm sind nur 45 bis 70 % der Raumbreite zu sehen. Neue Räume sollten auch so funktionieren.
 
 ## Lösung zum Nachspielen
 1. **Hafenplatz:** Mara nimmt das Paket, sieht den Fahrplan an und geht ans Telefon.
