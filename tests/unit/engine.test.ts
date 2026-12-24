@@ -36,9 +36,9 @@ describe('Aktionen', () => {
   it('sagt eine besondere Fehlkombination nur einmal', () => {
     const p = run(new Player(), [...chainP, ...chainA, ...chainB]);
     p.bring('kassette', 'mara').as('mara').go('hafenplatz').verb('benutzen', 'fahrplan', 'kassette');
-    expect(p.last.beats[0]!.text).toContain('Einspruch');
+    expect(p.last.beats[0]!.text).toContain('objection');
     p.verb('benutzen', 'fahrplan', 'kassette');
-    expect(p.last.beats[0]!.text).not.toContain('Einspruch');
+    expect(p.last.beats[0]!.text).not.toContain('objection');
   });
 
   it('nimmt Schenks Belege in beiden Reihenfolgen an und behält sie', () => {
@@ -57,7 +57,7 @@ describe('Aktionen', () => {
     const p = run(new Player(), [...chainP, ...chainB.slice(0, 2)]);
     p.as('ada').panel('stecker', { stecker: 'z2mond' });
     expect(p.last.panel).toBe('stecker');
-    expect(p.last.beats[0]!.text).toContain('drei');
+    expect(p.last.beats[0]!.text).toContain('three');
     expect(p.panel('stecker').has('B1')).toBe(true);
   });
 
