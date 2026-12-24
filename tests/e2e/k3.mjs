@@ -46,12 +46,12 @@ const loesung = {
       await g.page.click(`[data-zeichen="${z}"]`);
     };
     for (const [k, z] of [['grete', 'tonne'], ['ingo', 'boje'], ['jens', 'pricke'], ['wiebke', 'bake'], ['lars', 'spiere'], ['frieda', 'feuer']]) await steck(k, z);
-    await g.falsch(() => g.page.click('.k3-neben .haupt'));
+    await g.falsch(() => g.page.click('.k3-links .haupt'));
     assert((await g.page.locator('.k3-karten button:not(:disabled)').count()) === 2, 'Falsche Karten kommen nicht zurück');
     await steck('jens', 'bake');
     await steck('wiebke', 'pricke');
     if (g.foto) await g.shot(`${g.vorn}raetsel-seekarte-voll`);
-    await g.page.click('.k3-neben .haupt');
+    await g.page.click('.k3-links .haupt');
   },
   async kasse(g) {
     await g.page.click('[data-tarif="H"]');
@@ -287,7 +287,7 @@ export const szenarien = {
       await enter(`[data-karte="${k}"]`);
       await enter(`[data-zeichen="${z}"]`);
     }
-    await g.act(() => enter('.k3-neben .haupt'));
+    await g.act(() => enter('.k3-links .haupt'));
     assert(await g.has('l_namen'), 'Seekarte per Tastatur');
 
     await (await in_(g, 'ada', 'k3-bruecke')).spot('schreiberpult');
