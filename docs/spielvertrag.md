@@ -1,0 +1,36 @@
+# Spielvertrag V0.1 – Nebelhafen
+Arbeitstitel: **Nebelhafen – Morgen fällt aus**. Die genehmigte erste Art Direction ist [hier](../design/concepts/hafenplatz-konzept.webp). Das Bild ist ein visuelles Mock-up, keine fertige UI und kein spielbarer Screenshot. Die dritte Portraitskizze darin ist Platzhalter.
+
+## Vision und USP
+1993. In Nebelhafen wird um 23:47 im Rathaus verkündet: Morgen findet wegen einer verwaltungsrechtlichen Unstimmigkeit nicht statt. Hafenplan, Poststempel und Radio melden unterschiedliche Tage. Eine Fähre liegt leer am Kai; die Passagierliste ist aber voll. Drei Einwohner merken, dass ihre eigenen Probleme zusammenhängen. Sie müssen die Chronologie rekonstruieren, bevor die Behörden das falsche Datum amtlich festschreiben.
+
+Ton: ernste Menschen in absurden Situationen. Keine Kopie einer Mordgeschichte, kein Clown, kein Geist, keine Bundesagenten. Der Ort hat eigene Küstenmythen, deutsche Bürokratie, Hafenarbeit, Radiotechnik und skurrile Einheimische. Düsterer Charme statt Dauer-Zynismus. Die Ursache ist konkret und beweisbar: eine alte zivile Hafen-Zeit-/Schichtplanung wurde manipuliert, um fehlende Fracht und falsche Lieferbelege aus der amtlichen Historie verschwinden zu lassen. Das scheinbar übernatürliche Aussetzen hat beobachtbare Folgen und am Ende eine klare Erklärung. Im ersten Abschnitt noch nicht offenbaren.
+
+### Drei spielbare Figuren
+- **Mara Fink**, Nachtkurierin: direkt, trocken, schnell genervt. Kennt Zugänge, Lieferwege und örtliche Umgangsformen; kann öffentliche Hinweise und Labels verbinden. Mustard-Raincoat, dunkles Rot, große braune Tasche, lange schmale Silhouette.
+- **Bodo Klee**, pensionierter Verwaltungsangestellter: ordentlich, freundlich obsessiv, nimmt absurde Vorschriften ernst. Erkennt Formulare, Zuständigkeiten, widersprüchliche Stempel; hat glaubwürdige Beziehungen zu Angestellten. Kurze breite Silhouette, Olivmantel, silberne Haare, runde Brille, Mappe.
+- **Ada Voss**, Radiotechnikerin: pragmatisch, macht lieber als zu reden, hat trockene Einzeiler. Versteht Signale, Gerätepläne und akustische Muster; niemals allgemeiner magischer Hackerknopf. Dunkelblauer Arbeitsanzug, petrolfarbene Mütze, kupferroter Kurzhaarschnitt, Werkzeugtasche.
+
+Jede braucht eine eigene Motivation und einen Abschluss. Mara muss das falsch adressierte Paket zustellen, Bodo ist auf dem Papier bereits zurückgetreten (obwohl er das nicht getan hat), Ada empfängt ein Signal mit einem zukünftigen Datum. Nach dem Prolog verständigen sie sich auf ein gemeinsames Ziel und bleiben im Finale sichtbar wichtig. Keine Fähigkeitsbar, kein Skillsystem.
+
+## UI & Spielgefühl
+- 2D-Perspektive 3/4 seitlich; begehbare Flächen mit polygonalen Grenzen, Zielpunkten und Tiefenskalierung. Hindernisse die visuell verständlich sind; Vordergrundobjekte überlagern laufende Figuren sinnvoll.
+- 480×270 virtuelle Bildfläche (davon etwa 480×216 Szene, 480×54 UI), alternativ 640×360 falls Lesbarkeitstest dafür spricht. Nächster-Nachbar / Integer-Scaling auf großen Displays; letterboxing. Separat skalierbare, lesbare Menüs/Untertitel. Mobile/kleiner Bildschirm über adaptive Leiste statt winzige Tasten; Laptop Hauptziel.
+- Sechs sichtbare Verben: **Ansehen, Nehmen, Benutzen, Reden, Öffnen, Geben.** Öffnen wechselt zu Schließen wenn passend, situationsabhängiges Bewegen über Benutzen. Normaler Linksklick auf Boden läuft, Klick auf Objekt zeigt Namen und Standardaktion; Rechtsklick oder Ansehen für Beschreibung. Expliziter Szenen-/Gegenstandssatz bei Kombos. Abbruch per Escape, Klick auf freie Fläche, keine Pflicht-Tastenkürzel. Optional verb-hide mit Kontextmenu; keine unbeabsichtigte Änderung an Inventar.
+- Inventar unten, klare Icons, Namen beim Hover/Klick, aktive Auswahl sichtbar, kombinieren durch Wahl eines Items und Ziels (kein Drag-only). Jedes Item stable ID und Eigentümer. Gegenstände bei nahe Figuren übergeben, gemeinsames Journal statt mysteriösem Wissenstransfer.
+- Die drei Porträts rechts; erst freischalten, wenn bereits vorgestellt. Wechsel zu eigener Position, nicht teleportieren. Nach entdeckt markierter Zone Schnellreise für jede Figur (nur wenn begehbar). Kein erzwungenes Wechselspiel nur um ein Item hin und zurück zu tragen.
+- Dialoge: lesbare Untertitel, Blättern, Wiederholung, optionaler Skip nur am Satzende. Frageoptionen mit Gesprächspriorität und bereits gehörten Markern. Kein künstliches Menüklicken für jeden Satz.
+- Notizbuch mit aktueller Frage, bestätigter Erkenntnis, offenen Teilzielen. Optionaler dreistufiger Hinweis (Erinnerung → konkreter Denkimpuls → Handlung). Keine automatisch vorweggenommenen Lösungen. Optional sichtbare Hotspots, keine Pixeljagd.
+- Zwei Modi aus demselben Zustandsgraphen: Standard verschachtelt, Entspannt verkürzt je Kette einzelne kombinatorische Schritte. Keine verlorenen Storyelemente. Keine Echtzeit-Tode, keine irreversible Sperre bei Fehlversuchen; kein Zufallscode.
+
+## Art Direction – genehmigter Hafenplatz
+Kamera ohne 3D-Rotation, handgesetzte harte Pixelkanten, pixelige Cluster statt weichgezeichneter Fotolook. Nachtblau #0E1B30, kaltes Petrol #244B50, warmes Laternenorange #E4A04C, Messing #BFA15F, gemauerte Burgundtöne #553534, ruhiges Schiefergrau. Lichtkontrast warm/kalt. Im Innenraum wärmer, draußen nasser Glanz und kühle Schatten. Charaktere bleiben über Szenen hinweg lesbar und haben ein persönliches Farbsignal.
+- UI: dunkler Rahmen, dünne goldene oder graue Kanten, dezente Auswahlfarbe. Ruhige minimalistische Kontrollleiste. Keine fremden Logos/Schriften. Schriftpixel optional, Lesetext als klarer UI-Font.
+- Jedes Zimmer: originaler Background OHNE Figuren/Texte/UI (Schilder können als separate Props), optional foreground mask, Walkpolygon, Türanker, relevante interaktive Objekt-Layer. Map nicht riesig, dafür jeder Ort eigenständig. Temp-Assets niemals Produktion nennen.
+- Charaktere: zunächst Front/¾ links/rechts/Back Posen, Idle, 6–8-Frame Walk Cycle, Sitzen/Greifen/Dialog. Einheitlicher virtueller Fußpunkt und Höhe (ca. 45–60 px in Standardtiefe, Variation 35–64). Keine generische steife Animatorfigur. Export transparent PNG, getrennte Spritesheets mit JSON-Frame-Daten; keine Foto-Cutouts.
+- Motion Graphics als subtile handanimierte Pixel-Effekte: Regen, Lampenflackern, Spiegelungen, dampfende Tasse, Wassertropfen, Fährenwasser, wehendes Schild; mehrere Tiefen. Keine Dauerablenkung; reduzierte Bewegung respektieren. Szenenübergang kurz, Skips nicht blockieren. Musik/Sound erst getrennt separat besprechen, keine fremden Aufnahmen.
+
+## Umfang und Qualitätsbar
+Zuerst 25–40 Minuten (fünf sinnvolle Orte, drei Kernketten, etwa 8–10 substanzielle Lösungen); kein vollmundiges „fertig“ bis echtes Spielen. Danach 4–5 Kapitel mit 20–30 zusammenhängenden Räumen als Ausgangshypothese. Ziel eher 4–6 Stunden guter Spielzeit, aber erst nach Blindtest an den echten Rätseln entscheiden. Wiederbesuche verändern Dialog/Objekte. Kontrollierte Anzahl bedeutungsvoller Hotspots, nebenbei einige echte lustige Reaktionen.
+
+Design Alternativen (nur wenn Jo später wechseln will): 'Die letzte Durchsage' (verlassene Alpinaussicht-TV-Station in den 80ern, Schnee/Cyan/Rot), 'Hotel ohne Ausgang' (1960er Feriendomizil, sepia/jade/violett). Favorisiert und begonnen: Nebelhafen.
