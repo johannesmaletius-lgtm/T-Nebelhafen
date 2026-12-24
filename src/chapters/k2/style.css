@@ -12,8 +12,6 @@
 .k2-seite { display: grid; gap: 16px; align-content: start; }
 .k2-seite > .haupt { justify-self: start; }
 
-/* Viele Themen: Zweizeilige Fragen behalten ihre Höhe und schieben sich nicht übereinander. */
-[data-kapitel='2'] .themen { grid-auto-rows: max-content; }
 .k2-abschrift { margin-top: 8px; columns: 2; font-size: 0.8em; }
 .k2-abschrift b { margin-right: 0.6em; }
 

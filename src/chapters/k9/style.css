@@ -1,8 +1,6 @@
 /* Rätselansichten von Kapitel 5 */
 .k5-knoepfe { display: flex; align-items: center; justify-content: center; gap: 14px; }
 .k5-rechts { display: grid; gap: 18px; align-content: center; justify-items: start; }
-/* Mit großer Schrift sind Ansichten auch auf dem Laptop höher als das Fenster. */
-[data-kapitel='9'] .raetsel .antwort:not(:empty) { position: sticky; bottom: 0; z-index: 1; margin: 0 -16px; padding: 14px 16px 18px; background: linear-gradient(transparent, var(--nacht) 12px); }
 .k5-rosa { background-color: #e6bcbc; }
 .k5-zahl { font: 640 2.4em / 1 var(--weich); font-variation-settings: 'SOFT' 100; letter-spacing: -0.03em; }
 

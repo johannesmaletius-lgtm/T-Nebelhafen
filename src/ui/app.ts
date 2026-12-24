@@ -46,6 +46,8 @@ export class App {
   private starting = false;
   private warned = false;
   private order = 0;
+  /** Raum und Ziel des letzten Klicks: Ein Doppelklick gilt nur, wenn beide Klicks dasselbe treffen. */
+  private tapped = ['', ''];
   private said: Beat[] = [];
   private focusBack: HTMLElement | null = null;
   /** Wer gerade spricht; null = niemand, '' = Erzähler. */
@@ -459,6 +461,7 @@ export class App {
   private floor(x: number, y: number): void {
     const s = this.state;
     if (!s || this.busy) return;
+    this.tapped = [s.pos[s.active].room, ''];
     if (this.npc) return this.endTalk();
     if (this.verb || this.item) return this.cancel();
     const r = this.layer.getBoundingClientRect();
@@ -468,6 +471,12 @@ export class App {
   private async target(id: string, fast: boolean, force?: VerbId): Promise<void> {
     const s = this.state;
     if (!s || this.busy) return;
+    const [raum, ziel] = this.tapped;
+    const hier = s.pos[s.active].room;
+    // Der erste Klick hat schon durch die Tür geführt. Der zweite galt ihr, nicht dem, was jetzt dort liegt.
+    if (fast && raum !== hier) return;
+    fast &&= ziel === id;
+    this.tapped = [hier, id];
     if (this.npc) this.endTalk();
     const item = this.item ?? undefined;
     const verb = force ?? this.verb ?? this.engine.defaultVerb(s, id);

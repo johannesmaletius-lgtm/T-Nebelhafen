@@ -183,6 +183,21 @@ export const szenarien = {
     g.karte = 'knoepfe';
     await g.start('standard');
     await spiele(g, P);
+    // Gemächlicher Doppelklick: Der zweite Klick darf nicht durch die Tür zurückführen, die im nächsten Raum dort liegt.
+    await (await g.als('ada')).geh('funkwerkstatt');
+    const [x, y] = await g.page.evaluate(() => {
+      const r = document.querySelector('.layer').getBoundingClientRect();
+      return [r.left + r.width * 0.026, r.top + r.height * 0.82];
+    });
+    await g.act(async () => {
+      await g.page.mouse.click(x, y);
+      await g.page.waitForSelector('.scene[data-raum="hafenplatz"]');
+      await g.page.waitForTimeout(100);
+      await g.page.mouse.down({ clickCount: 2 });
+      await g.page.mouse.up({ clickCount: 2 });
+    });
+    await g.page.waitForTimeout(600);
+    assert((await g.room()) === 'hafenplatz', 'Doppelklick auf die Tür führt gleich wieder zurück');
     const mix = [];
     for (let i = 0; i < 7; i++) for (const k of [B, C, A]) if (k[i]) mix.push(k[i]);
     await spiele(g, [...mix, ...FORM, ...D]);
