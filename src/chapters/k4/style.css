@@ -124,6 +124,7 @@
 }
 @media (max-width: 760px) {
   .k4-waage, .k4-scheibe, .k4-zettel { grid-template-columns: minmax(0, 1fr); }
+  .raetsel[data-panel='k4-scheibe'] h2 { font-size: 1.7rem; }
   .k4-lauf { gap: 5px; }
   .k4-zeit { min-width: 0; font-size: 1.4em; }
   .k4-waage .k4-bild { grid-row: auto; }

@@ -33,14 +33,14 @@ export const panels: Panel[] = [
   },
   {
     id: 'k4-scheibe',
-    title: 'Temperaturschreiber',
+    title: 'Kälteprotokoll',
     intro: 'Die Nadel schreibt nach außen, wenn es wärmer wird. Dreh die Scheibe und markiere zwei Stellen.',
     room: 'k4-kuehlraum',
     if: { all: [{ is: 'ada' }, { any: [{ all: ['b_takt', 'b_zettel'] }, { mode: 'entspannt' }] }] },
     denied: [
       { if: others('mara', 'bodo'), lines: ['Eine Scheibe voller Zacken. Ada kann das lesen, ich könnte es höchstens einrahmen.'] },
-      { if: '!b_takt', lines: ['Zacken sehe ich genug. Erst will ich wissen, welche davon das Kühlaggregat selbst macht.'] },
-      { if: '!b_zettel', lines: ['Einen Teil der Zacken macht die Anlage selbst. Und wer war angemeldet hier drin? An der Tür hängt ein Zettel.'] },
+      { if: { all: ['!b_takt', { mode: 'standard' }] }, lines: ['Zacken sehe ich genug. Erst will ich wissen, welche davon das Kühlaggregat selbst macht.'] },
+      { if: { all: ['!b_zettel', { mode: 'standard' }] }, lines: ['Einen Teil der Zacken macht die Anlage selbst. Und wer war angemeldet hier drin? An der Tür hängt ein Zettel.'] },
     ],
     fields: [
       { id: 'tuer', label: 'Tür offen, nicht eingetragen', options: [{ id: 't2450', label: '24:50' }, { id: 't1930', label: '19:30' }, { id: 't2255', label: '22:55' }, { id: 'takt', label: 'Abtautakt' }, { id: 't2600', label: '26:00' }, { id: 'nichts', label: 'glatte Linie' }] },

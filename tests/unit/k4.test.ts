@@ -82,6 +82,14 @@ describe('Kapitel 4: Rätselgraph', () => {
     expect(Object.keys(p.state.flags)).toEqual([]);
   });
 
+  it('Entspannt spart Umwege: Scheibe ohne Vorwissen, Kranschreiber ohne Karte, Waage und Mappe auf Nachfrage', () => {
+    const p = neu('entspannt').as('ada').go(KUEHL).verb('ansehen', 'schreiber_temp');
+    expect(p.last.panel).toBe('k4-scheibe');
+    p.panel('k4-scheibe').go(KRAN).verb('oeffnen', 'kranschreiber');
+    expect(p.has('B')).toBe(true);
+    expect(neu('standard').as('ada').go(KUEHL).verb('ansehen', 'schreiber_temp').last.panel).toBeUndefined();
+  });
+
   it('nimmt die drei Belege in jeder Reihenfolge an', () => {
     const [g, k, e] = [schluss[5]!, schluss[6]!, schluss[7]!];
     for (const o of [[g, k, e], [g, e, k], [k, g, e], [k, e, g], [e, g, k], [e, k, g]]) {
