@@ -37,7 +37,8 @@
 .overlay .k3-tasten button:active { background: var(--licht); color: var(--nacht); }
 
 .k3-seekarte { display: grid; grid-template-columns: 1.35fr 1fr; gap: 24px; align-items: start; }
-.k3-see { position: relative; aspect-ratio: 800 / 520; background: #cfd4c2; border-radius: 2px; box-shadow: 0 18px 50px rgb(0 0 0 / 0.5); overflow: hidden; }
+.k3-links { display: grid; gap: 14px; justify-items: start; }
+.k3-see { width: 100%; position: relative; aspect-ratio: 800 / 520; background: #cfd4c2; border-radius: 2px; box-shadow: 0 18px 50px rgb(0 0 0 / 0.5); overflow: hidden; }
 .k3-see .grund, .k3-see .grund svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .k3-see .land { fill: #b9a77a; }
 .k3-see .tiefe { fill: none; stroke: #8fa6a2; stroke-width: 3; }
@@ -53,9 +54,9 @@
 .k3-karten { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
 .overlay .k3-karten button { border: 0; padding: 0 8px; min-height: 38px; font-size: 0.94em; }
 .overlay .k3-karten .gewaehlt { outline: 3px solid var(--licht); }
-.k3-auszug { padding: 12px 14px; font-size: 0.84em; line-height: 1.3; width: 100%; }
+.k3-auszug { padding: 8px 14px; font-size: 0.8em; line-height: 1.25; width: 100%; }
 .k3-auszug h3, .k3-auszug .fein { display: none; }
-.k3-auszug td, .k3-auszug th { padding-right: 10px !important; }
+.k3-auszug td, .k3-auszug th { padding: 3px 10px 3px 0 !important; }
 .k3-auszug td:first-child { white-space: nowrap; }
 .k3-bon:empty { display: none; }
 

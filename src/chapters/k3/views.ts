@@ -94,7 +94,7 @@ const seekarte: Builder = (c) => {
   const draw = () => {
     const fokus = document.activeElement?.getAttribute('data-karte') ?? document.activeElement?.getAttribute('data-zeichen');
     root.replaceChildren(
-      h('div', { class: `k3-see${fertig ? ' fertig' : ''}` },
+      h('div', { class: 'k3-links' }, h('div', { class: `k3-see${fertig ? ' fertig' : ''}` },
         h('div', { class: 'grund', 'aria-hidden': 'true', html: '<svg viewBox="0 0 800 460" preserveAspectRatio="none"><path d="M0 0H250Q210 80 262 150T190 300Q230 390 120 460H0Z" class="land"/><path d="M300 0Q250 100 320 180T250 330Q290 400 220 460M400 0Q330 120 420 210T340 360Q370 420 330 460" class="tiefe"/><path d="M0 230H800M530 0V460" class="netz"/></svg>' }),
         ...c.panel.fields.map((f) => {
           const z = ZEICHEN[f.id]!;
@@ -113,10 +113,6 @@ const seekarte: Builder = (c) => {
             } },
             h('span', { html: `<svg viewBox="0 0 60 60" aria-hidden="true">${z.bild}</svg>` }), h('b', {}, wer ? label(c.panel, f.id, wer) : '·'), fertig && h('i', {}, String(z.nr)));
         })),
-      h('div', { class: 'k3-neben' },
-        h('div', { class: 'k3-karten' }, ...namen.map((o) => h('button', { type: 'button', class: `papier${hand === o.id ? ' gewaehlt' : ''}`, 'data-karte': o.id, 'aria-pressed': String(hand === o.id), disabled: Object.values(steckt).includes(o.id),
-          onclick: () => { hand = hand === o.id ? null : o.id; draw(); } }, o.label))),
-        h('div', { class: 'papier plan k3-auszug', html: liste() }),
         (() => {
           const b = haupt('Mit der Liste vergleichen', () => {
             fertig = c.submit({ ...steckt });
@@ -128,7 +124,11 @@ const seekarte: Builder = (c) => {
           });
           b.disabled = Object.keys(steckt).length < 6;
           return b;
-        })()));
+        })()),
+      h('div', { class: 'k3-neben' },
+        h('div', { class: 'k3-karten' }, ...namen.map((o) => h('button', { type: 'button', class: `papier${hand === o.id ? ' gewaehlt' : ''}`, 'data-karte': o.id, 'aria-pressed': String(hand === o.id), disabled: Object.values(steckt).includes(o.id),
+          onclick: () => { hand = hand === o.id ? null : o.id; draw(); } }, o.label))),
+        h('div', { class: 'papier plan k3-auszug', html: liste() })));
     if (fokus) root.querySelector<HTMLElement>(`[data-karte="${fokus}"]:not(:disabled), [data-zeichen="${fokus}"]`)?.focus({ preventScroll: true });
   };
   draw();
