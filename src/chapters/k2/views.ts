@@ -2,27 +2,28 @@
 import type { Builder } from '../../ui/panels';
 import { h } from '../../ui/dom';
 import { ECHT, FALSCH, docs, schrift } from './docs';
-import { HELL, STOCK, ZIMMER } from './zimmer';
+import { GESCHOSS, HELL, STOCK, ZIMMER } from './zimmer';
 
 type Answer = Record<string, string>;
-const SPALTEN = ['5', '4', '3', '2', '1'];
+/** Lage der Fenster auf der gezeichneten Fassade: x, y. Oben sechs, unten drei, zwei im Dach. */
+const FENSTER: Record<string, [number, number]> = {
+  '32': [94, 8], '31': [220, 8], '26': [28, 74], '25': [72, 74], '24': [116, 74], '23': [198, 74], '22': [242, 74], '21': [286, 74], '13': [28, 160], '12': [72, 160], '11': [286, 160],
+};
 const knopf = (cls: string, label: string, run: () => void, text: string) => h('button', { type: 'button', class: cls, 'aria-label': label, onclick: run }, text);
 
 // ------------------------------------------------------------------ P: Fassade und Wegweiser
 const empfaenger: Builder = (c) => {
   const leicht = c.state.mode === 'entspannt';
-  const fenster = STOCK.flatMap((s, r) => SPALTEN.map((n, i) => {
-    const x = 34 + i * 62;
-    const y = 40 + r * 62;
-    const an = s + n === HELL;
-    return `<g class="${an ? 'an' : ''}"><rect x="${x}" y="${y}" width="36" height="40"/><path d="M${x + 18} ${y}v40M${x} ${y + 14}h36"/></g>${leicht ? `<text x="${x + 18}" y="${y + 54}">${s + n}</text>` : ''}`;
-  })).join('');
+  const fenster = Object.entries(FENSTER).map(([n, [x, y]]) => {
+    const hoch = n[0] === '3' ? 22 : 44;
+    return `<g class="${n === HELL ? 'an' : ''}"><rect x="${x}" y="${y}" width="28" height="${hoch}"/><path d="M${x + 14} ${y}v${hoch}M${x} ${y + hoch / 3}h28"/></g>${leicht ? `<text x="${x + 14}" y="${y + hoch + 16}">${n}</text>` : ''}`;
+  }).join('');
   return h('div', { class: 'k2-sendung' },
-    h('div', { class: 'k2-fassade', html: `<svg viewBox="0 0 400 290" role="img" aria-label="Rathausfassade mit drei Stockwerken und je fünf Fenstern. Hell ist im zweiten Stock das zweite Fenster von rechts. Rechts liegt der Hafen."><path class="dach" d="M6 28 L34 4 H310 L338 28Z"/><rect class="wand" x="16" y="28" width="312" height="254"/>${fenster}<path class="tor" d="M158 282 V240 a14 14 0 0 1 28 0 V282Z"/><path class="wasser" d="M340 262 q8 -7 16 0 t16 0 t16 0 M340 274 q8 -7 16 0 t16 0 t16 0"/><text class="hafen" x="364" y="246">Hafen</text></svg>` }),
-    h('div', { class: 'papier k2-schild' }, ...STOCK.map((s) => h('section', { 'aria-label': `${s}. Stock` },
+    h('div', { class: 'k2-fassade', html: `<svg viewBox="0 0 400 250" role="img" aria-label="Rathausfassade: unten drei Fenster, oben sechs, zwei im Dach. Hell ist oben das zweite Fenster von rechts. Rechts liegt der Hafen."><path class="dach" d="M8 50 L30 2 H314 L336 50Z"/><rect class="wand" x="16" y="50" width="312" height="190"/><circle class="uhr" cx="171" cy="92" r="17"/><path class="zeiger" d="M171 92v-9M171 92l11 6"/>${fenster}<path class="tor" d="M148 240 V176 a23 23 0 0 1 46 0 V240Z"/><rect class="tor" x="218" y="176" width="20" height="22"/><path class="wasser" d="M344 224 q7 -7 14 0 t14 0 t14 0 M344 236 q7 -7 14 0 t14 0 t14 0"/><text class="hafen" x="366" y="210">Hafen</text></svg>` }),
+    h('div', { class: 'papier k2-schild' }, ...STOCK.map((s) => h('section', { 'aria-label': GESCHOSS[s] },
       ...Object.keys(ZIMMER).filter((n) => n[0] === s).map((n) =>
         h('button', { type: 'button', 'data-wahl': n, onclick: () => c.submit({ zimmer: n }) }, h('b', {}, n), h('span', {}, ZIMMER[n]!))))),
-      h('p', { class: 'fein' }, 'Erste Ziffer: Stockwerk. Zweite Ziffer: Fenster, gezählt vom Hafen her.')));
+      h('p', { class: 'fein' }, 'Erste Ziffer: Geschoss, von unten gezählt. Zweite Ziffer: Fenster, gezählt vom Hafen her.')));
 };
 
 // ------------------------------------------------------------------ A1: Uhr zurückstellen
@@ -124,11 +125,11 @@ const vermittlung: Builder = (c) => {
   const leicht = c.panel.presetIn === c.state.mode;
   const steckt: Answer = leicht ? { telex: c.panel.solution.telex!, pater: c.panel.solution.pater! } : {};
   let hand: string | null = leicht ? 'rohr' : null;
-  const buchsen = STOCK.flatMap((s) => SPALTEN.map((n) => s + n));
+  const buchsen = STOCK.flatMap((s) => Object.keys(ZIMMER).filter((n) => n[0] === s).reverse());
   const kabel = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   kabel.setAttribute('class', 'k2-kabel');
   kabel.setAttribute('aria-hidden', 'true');
-  const jacks = buchsen.map((n) => h('button', { type: 'button', 'data-buchse': n, onclick: () => stecke(n) }, h('i', {}), h('span', {}, n)));
+  const jacks = buchsen.map((n) => h('button', { type: 'button', 'data-buchse': n, style: `grid-area:${4 - Number(n[0])}/${7 - Number(n[1])}`, onclick: () => stecke(n) }, h('i', {}), h('span', {}, n)));
   const cords = c.panel.fields.map((f) => h('button', { type: 'button', class: `k2-stecker ${f.id}`, 'data-kabel': f.id, onclick: () => { hand = hand === f.id ? null : f.id; zeig(); } }, h('i', {}), h('span', {}, f.label), h('small', {})));
   const los = h('button', { type: 'button', class: 'haupt', onclick: () => c.submit({ ...steckt }) }, 'Verbinden');
   const brett = h('div', { class: 'k2-brett' }, kabel, h('div', { class: 'k2-buchsen' }, ...jacks), h('div', { class: 'k2-kabelreihe' }, ...cords));

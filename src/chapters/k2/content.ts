@@ -53,23 +53,20 @@ export const chapter2: Content = {
 
   rules: [
     // ---------------------------------------------------------------- Rathausplatz
-    { id: 'k2_wegweiser', verb: 'ansehen', on: 'wegweiser', doc: 'wegweiser', lines: ['Fünfzehn Stellen, alle vom Hafen aus durchgezählt. Wer im Regen steht, soll wenigstens wissen, vor wem.'] },
+    { id: 'k2_wegweiser', verb: 'ansehen', on: 'wegweiser', doc: 'wegweiser', lines: ['Elf Stellen, alle vom Hafen aus durchgezählt. Wer im Regen steht, soll wenigstens wissen, vor wem.'] },
     { id: 'k2_glaskasten', verb: 'ansehen', on: 'glaskasten', doc: 'glaskasten', lines: ['„Einwände bitte am Freitag einreichen.“ Das hat jemand mit Freude geschrieben.'] },
     { id: 'k2_glaskasten_auf', verb: 'oeffnen', on: 'glaskasten', lines: ['Verschlossen. Die Wahrheit soll nicht nass werden.'] },
-    { id: 'k2_fenster_mara', verb: 'ansehen', on: 'fenster_hell', if: { is: 'mara' }, lines: ['Zweiter Stock. Vom Hafen aus das zweite Fenster. Jemand ist da.'] },
-    { id: 'k2_fenster_bodo', verb: 'ansehen', on: 'fenster_hell', if: { is: 'bodo' }, lines: ['Zweiter Stock, das zweite vom Hafen aus. Nachtarbeit ist genehmigungspflichtig. Von ihm selbst, vermutlich.'] },
-    { id: 'k2_fenster_ada', verb: 'ansehen', on: 'fenster_hell', lines: ['Sechzig Watt, zweiter Stock, zweites Fenster vom Hafen aus. Das Licht flackert nicht. Es wartet.'] },
-    { id: 'k2_klingeln', verb: 'benutzen', on: 'nachtglocke', if: '!P', lines: [['rux', 'Pssst. Ich habe es gehört, bevor Sie gedrückt haben.']] },
+    { id: 'k2_fenster_mara', verb: 'ansehen', on: 'fenster_hell', if: { is: 'mara' }, lines: ['Obergeschoss. Vom Hafen aus das zweite Fenster. Jemand ist da.'] },
+    { id: 'k2_fenster_bodo', verb: 'ansehen', on: 'fenster_hell', if: { is: 'bodo' }, lines: ['Obergeschoss, das zweite vom Hafen aus. Nachtarbeit ist genehmigungspflichtig. Von ihm selbst, vermutlich.'] },
+    { id: 'k2_fenster_ada', verb: 'ansehen', on: 'fenster_hell', lines: ['Sechzig Watt, Obergeschoss, zweites Fenster vom Hafen aus. Das Licht flackert nicht. Es wartet.'] },
     { id: 'k2_klingeln_spaeter', verb: 'benutzen', on: 'nachtglocke', lines: ['Rux ist jetzt drinnen. Wenn ich klingele, muss er zweimal erschrecken.'] },
     { id: 'k2_klappe_leer', verb: 'reden', on: 'klappe', if: 'P', lines: ['Keiner mehr da. Er sitzt drinnen in der Loge und hofft, dass wir leise sind.'] },
-    { id: 'k2_klappe_zu', verb: 'ansehen', on: 'klappe', if: 'P', lines: ['Die Klappe ist leer. Rux ist hinüber in die Loge geschlichen.'] },
+    { id: 'k2_klappe_zu', verb: 'ansehen', on: 'klappe', if: 'P', lines: ['Der Laden ist unten. Rux ist hinüber in die Loge geschlichen.'] },
     { id: 'k2_paket_klappe', verb: 'geben', on: 'klappe', item: 'paket', if: { all: ['p_regel', '!P', { is: 'mara' }] }, panel: 'empfaenger' },
     {
       id: 'k2_paket_frueh', verb: 'geben', on: 'klappe', item: 'paket', if: '!p_regel', effects: [{ set: 'p_regel' }],
       lines: [['rux', 'Pssst. Nachts nehme ich nur Sendungen für Empfänger an, die im Haus sind.'], 'Und wer ist im Haus?', ['rux', 'Das darf ich nicht sagen. Aber wer da ist, hat Licht.']],
     },
-    { id: 'k2_rad', verb: 'benutzen', on: 'dienstrad', lines: ['Ohne Fahrtenbuch fährt es nur im Kreis.'] },
-    { id: 'k2_moewe', verb: 'reden', on: 'moewe_rathaus', lines: ['Sie dreht den Kopf weg. Auch sie führt keine Auskünfte.'] },
 
     // ---------------------------------------------------------------- Foyer
     { id: 'k2_ordnung_bodo', verb: 'ansehen', on: 'hausordnung', if: { is: 'bodo' }, doc: 'hausordnung', effects: [{ set: 'c_ordnung' }],
@@ -86,16 +83,18 @@ export const chapter2: Content = {
     { id: 'k2_zentrale_plan', verb: 'ansehen', on: 'vermittlung', if: { all: [{ is: 'ada' }, '!B1'] }, doc: 'anschluss', effects: [{ set: 'b_plan' }],
       lines: ['Alle drei Kabel gezogen. Nicht gerissen, gezogen. Die Liste sagt, wohin sie gehören. Nur nicht, wo das ist.'] },
     { id: 'k2_zentrale_fertig', verb: 'ansehen', on: 'vermittlung', if: 'B1', lines: ['Drei Kabel, drei Lämpchen. Das Haus hat wieder einen Puls.'] },
-    { id: 'k2_zentrale_andere', verb: 'ansehen', on: 'vermittlung', lines: ['Fünfzehn Löcher und drei Kabel, die ins Nichts hängen. Das ist Adas Abteilung.'] },
+    { id: 'k2_zentrale_andere', verb: 'ansehen', on: 'vermittlung', lines: ['Viele Löcher und drei Kabel, die ins Nichts hängen. Das ist Adas Abteilung.'] },
     { id: 'k2_zentrale_stecken', verb: 'benutzen', on: 'vermittlung', panel: 'vermittlung' },
     { id: 'k2_treppe', verb: 'benutzen', on: 'treppe', lines: [['rux', 'Bitte nicht! Stufe drei!']] },
-    { id: 'k2_schluessel_nehmen', verb: 'nehmen', on: 'postfaecher', lines: [['rux', 'Bitte nicht. Die Post ist gerade eingeschlafen.']] },
+    { id: 'k2_nummer', verb: 'nehmen', on: 'nummern', lines: ['Nummer 4117. Bei gleichbleibendem Tempo bin ich 2011 dran.'] },
+    { id: 'k2_nummer_benutzen', verb: 'benutzen', on: 'nummern', lines: ['Nummer 4117. Bei gleichbleibendem Tempo bin ich 2011 dran.'] },
+    { id: 'k2_schluessel_nehmen', verb: 'nehmen', on: 'schluesselbrett', lines: [['rux', 'Nicht anfassen. Die sind nach Klang sortiert.']] },
     { id: 'k2_uhr_foyer', verb: 'benutzen', on: 'uhr_foyer', lines: ['An Amtsuhren dreht heute schon jemand anders.'] },
     { id: 'k2_paket_rux', verb: 'geben', on: 'rux', item: 'paket', if: { all: ['A1', '!a_datum'] }, lines: [['rux', 'Zurücknehmen darf ich es nicht. Sagen Sie mir erst, was mit dem Empfänger ist.']] },
     { id: 'k2_paket_rux2', verb: 'geben', on: 'rux', item: 'paket', lines: [['rux', 'Persönliche Übergabe, haben Sie gesagt. Ich habe es mir aufgeschrieben. Leise.']] },
 
     // ---------------------------------------------------------------- Zeitstelle
-    { id: 'k2_merkblatt', verb: 'ansehen', on: 'merkblatt', doc: 'merkblatt', lines: ['Merkblatt 7. Neunzig Grad beim Aufguss, vier Grad weniger alle fünf Minuten. Sogar der Tee hat hier Fristen.'] },
+    { id: 'k2_merkblatt', verb: 'ansehen', on: 'merkblatt', doc: 'merkblatt', lines: ['Neunzig Grad beim Aufguss, vier Grad weniger alle fünf Minuten. Sogar der Tee hat hier Fristen.'] },
     {
       id: 'k2_tee_leicht', verb: 'ansehen', on: 'tee_warm', if: { all: [{ is: 'mara' }, '!A1', { mode: 'entspannt' }] }, effects: [{ set: 'A1' }],
       lines: [
@@ -126,10 +125,11 @@ export const chapter2: Content = {
     { id: 'k2_telex_stumm', verb: 'ansehen', on: 'fernschreiber', if: '!B1', lines: ['Eine Schreibmaschine mit Fernweh. Sie brummt, aber sie sagt nichts.'] },
     { id: 'k2_telex_andere', verb: 'ansehen', on: 'fernschreiber', lines: ['Klammern, Fragezeichen, Striche. Entweder ein Code oder ein Wutanfall. Ada kann das lesen.'] },
     { id: 'k2_telex_benutzen', verb: 'benutzen', on: 'fernschreiber', panel: 'telex' },
-    { id: 'k2_quast_mara', verb: 'ansehen', on: 'zimmer_quast', if: { is: 'mara' }, lines: ['Dr. Quast. Ein Sessel, eine Lampe, kein Empfänger.'] },
-    { id: 'k2_quast_bodo', verb: 'ansehen', on: 'zimmer_quast', if: { is: 'bodo' }, lines: ['Der Sessel ist ordentlich herangeschoben. Man ist hier nicht geflohen, man ist gegangen.'] },
-    { id: 'k2_quast_ada', verb: 'ansehen', on: 'zimmer_quast', lines: ['Das Leder ist noch eingedrückt. Es richtet sich gerade wieder auf.'] },
-    { id: 'k2_quast_rein', verb: 'benutzen', on: 'zimmer_quast', lines: ['Ich setze mich nicht auf fremde Verantwortung.'] },
+    { id: 'k2_quast_mara', verb: 'ansehen', on: 'zimmer_quast', if: { is: 'mara' }, lines: ['Dr. Quast. Ich habe geklopft und hineingesehen. Ein Stuhl, ein Fenster, kein Empfänger.'] },
+    { id: 'k2_quast_bodo', verb: 'ansehen', on: 'zimmer_quast', if: { is: 'bodo' }, lines: ['Das Dienstzimmer ist leer. Der Stuhl ist ordentlich herangeschoben. Man ist hier nicht geflohen, man ist gegangen.'] },
+    { id: 'k2_quast_ada', verb: 'ansehen', on: 'zimmer_quast', lines: ['Dunkel und leer. Die Heizung ist an. Für wen?'] },
+    { id: 'k2_quast_rein', verb: 'benutzen', on: 'zimmer_quast', lines: ['Leer. Ein Stuhl, drei Meter Teppich, und keine Spur, die nicht schon gesaugt wäre.'] },
+    { id: 'k2_quast_auf', verb: 'oeffnen', on: 'zimmer_quast', lines: ['Nicht abgeschlossen. Dahinter ist es dunkel, warm und leer. Sie schließt sich von selbst. Lautlos.'] },
     { id: 'k2_schublade', verb: 'oeffnen', on: 'schreibtisch_amt', lines: ['Bleistifte, nach Härte sortiert. Und ein Teesieb.'] },
     { id: 'k2_siegel_schluessel', verb: 'benutzen', on: 'tuer_vier', item: 'k2-schluessel', effects: [{ set: 'c_offen' }, { lose: 'k2-schluessel' }],
       lines: [['', 'Der Schlüssel dreht sich ohne einen Laut. Das Siegel reißt sauber in der Mitte.'], ['bodo', 'Mit drei Vermerken. Sonst wäre es Siegelbruch.'], 'Die Tür zu Abteilung IV ist offen.'] },
@@ -141,9 +141,9 @@ export const chapter2: Content = {
     // ---------------------------------------------------------------- Abteilung IV
     ...(['ansehen', 'nehmen', 'oeffnen', 'benutzen'] as const).map((verb): Content['rules'][number] => ({
       id: `k2_korb_${verb}`, verb, on: 'korb', if: { all: [{ is: 'bodo' }, '!c_brief'] }, doc: 'ruecktritt', effects: [{ set: 'c_brief' }, { gain: 'k2-ruecktritt', who: 'bodo' }],
-      lines: ['Mein Rücktritt. Auf meinem eigenen Schreibtisch. Ungeöffnet.', 'Das Zimmer ist seit April versiegelt. Der Brief ist von heute.', 'Und unterschrieben habe ich ihn auch. Angeblich.'],
+      lines: ['Mein Rücktritt. In meinem eigenen Eingangskorb. Ungeöffnet.', 'Das Zimmer ist seit April versiegelt. Der Brief ist von heute.', 'Und unterschrieben habe ich ihn auch. Angeblich.'],
     })),
-    { id: 'k2_korb_leer', verb: 'ansehen', on: 'korb', if: 'c_brief', lines: ['Nur noch leere Mappen. Zum ersten Mal seit einunddreißig Jahren.'] },
+    { id: 'k2_korb_leer', verb: 'ansehen', on: 'korb', if: 'c_brief', lines: ['Leer. Zum ersten Mal seit einunddreißig Jahren.'] },
     { id: 'k2_korb_andere', verb: 'ansehen', on: 'korb', lines: ['Ein einzelner Brief. An Bodo Klee, von Bodo Klee. Den macht er besser selbst auf.'] },
     { id: 'k2_korb_fremd', verb: 'nehmen', on: 'korb', if: '!c_brief', lines: ['Nicht mein Name. Bodo soll ihn nehmen.'] },
     { id: 'k2_liste_bodo', verb: 'ansehen', on: 'kaffeeliste', if: { all: [{ is: 'bodo' }, '!c_liste'] }, doc: 'kaffeeliste', effects: [{ set: 'c_liste' }],
@@ -158,17 +158,17 @@ export const chapter2: Content = {
     { id: 'k2_telex_lesen', verb: 'ansehen', on: 'k2-fernschreiben', doc: 'fernschreiben', lines: ['Druck um sechs. Danach ist der Freitag amtlich weg.'] },
     { id: 'k2_paket_zu', verb: 'oeffnen', on: 'paket', if: { is: 'mara' }, lines: ['Nein. Auch nicht im Rathaus. Gerade nicht im Rathaus.'] },
     { id: 'k2_paket_zu2', verb: 'oeffnen', on: 'paket', lines: ['Das Paket öffnet niemand außer dem Empfänger. Mara merkt so etwas. Auch von weitem.'] },
-    { id: 'k2_kartei_bodo', verb: 'ansehen', on: 'kartei', if: { is: 'bodo' }, lines: ['Alle Lieferungen seit 1950, mit Kurbel. Zwischen 40/78 und 42/78 fehlt eine Karte. Das hätte ich gemerkt. Also fehlt sie noch nicht lange.'] },
-    { id: 'k2_kartei', verb: 'ansehen', on: 'kartei', lines: ['Ein Karussell voller Karten. Es hält immer bei 1978 an. Da fehlt eine.'] },
+    { id: 'k2_kartei_bodo', verb: 'ansehen', on: 'kartei', if: { is: 'bodo' }, lines: ['Alle Lieferungen seit 1950. Zwischen 40/78 und 42/78 fehlt eine Karte. Das hätte ich gemerkt. Also fehlt sie noch nicht lange.'] },
+    { id: 'k2_kartei', verb: 'ansehen', on: 'kartei', lines: ['Zwölf Schubladen, tausend Karten. In 1978 klafft eine Lücke. Natürlich.'] },
     { id: 'k2_kartei_auf', verb: 'oeffnen', on: 'kartei', lines: ['40/78: Tauwerk. 42/78: Farbe, rot. Dazwischen ist nur Luft.'] },
-    { id: 'k2_kartei_drehen', verb: 'benutzen', on: 'kartei', lines: ['Es dreht sich mit einem Seufzer. 40/78. 42/78. Dazwischen ist nur Luft.'] },
+    { id: 'k2_turm_an', verb: 'benutzen', on: 'tischturm', lines: ['Klick. Ein winziges Licht dreht eine Runde durch das Zimmer. Bodo sagt nichts. Er lächelt aber.'] },
     ...(['ansehen', 'nehmen', 'oeffnen', 'benutzen'] as const).map((verb): Content['rules'][number] => ({
       id: `k2_rohr_${verb}`, verb, on: 'rohrpost', if: { all: ['D', '!d_kapsel'] }, doc: 'bescheid', effects: [{ set: 'd_kapsel' }],
       lines: [
         ['', 'In der Kapsel stecken ein Bescheid und eine alte Verfügung vom 29. Dezember 1978. Am Rand des Bescheids: vier halbe Siegel.'],
         ['bodo', 'Vier Anlagen. Die andere Hälfte jedes Siegels ist auf dem Papier, das dazugehört.'],
         ['mara', 'Eins liegt in der Kapsel. Die Akte habe ich.'],
-        ['bodo', 'Und ich habe meinen Rücktritt. Auf den Schreibtisch damit, da ist Licht.'],
+        ['bodo', 'Und ich habe meinen Rücktritt. Auf den mittleren Tisch damit, da ist Platz.'],
       ],
     })),
     { id: 'k2_rohr_leer', verb: 'ansehen', on: 'rohrpost', if: 'd_kapsel', lines: ['Leer. Es pfeift noch ein bisschen nach.'] },
@@ -177,8 +177,8 @@ export const chapter2: Content = {
     { id: 'k2_mitte_panel', verb: 'ansehen', on: 'tisch_mitte', if: { all: ['d_kapsel', '!E'] }, panel: 'bescheid' },
     { id: 'k2_mitte_benutzen', verb: 'benutzen', on: 'tisch_mitte', panel: 'bescheid' },
     { id: 'k2_mitte_fertig', verb: 'ansehen', on: 'tisch_mitte', if: 'E', lines: ['Drei ganze Siegel und ein halbes Steuerrad. Der Rest liegt am Kai.'] },
-    { id: 'k2_mitte_bodo', verb: 'ansehen', on: 'tisch_mitte', if: { is: 'bodo' }, lines: ['Einunddreißig Jahre an diesem Tisch. Man hat nicht einmal den Bleistiftbecher gebraucht.'] },
-    { id: 'k2_mitte', verb: 'ansehen', on: 'tisch_mitte', lines: ['Bodos Platz. Sogar der Staub liegt gerade.'] },
+    { id: 'k2_mitte_bodo', verb: 'ansehen', on: 'tisch_mitte', if: { is: 'bodo' }, lines: ['Herr Fokken. Er hat alles ausgebreitet, was er nicht verstand. Der Tisch war immer voll.'] },
+    { id: 'k2_mitte', verb: 'ansehen', on: 'tisch_mitte', lines: ['Umschläge, Stempel, Siegellack. Der Lack ist noch weich. In einem versiegelten Zimmer.'] },
   ],
 
   triggers: [
@@ -229,13 +229,13 @@ export const chapter2: Content = {
 
   hints: [
     { id: 'h_p1', question: 'Wie kommen wir ins Rathaus?', if: '!p_regel', until: 'p_regel', stages: ['Das Portal ist nicht der einzige Schlitz in dieser Wand.', 'Neben dem Portal leuchtet eine Klappe. Dahinter sitzt jemand.', 'Rede mit der Nachtklappe und frag, wie ihr hineinkommt.'] },
-    { id: 'h_p2', question: 'Für wen ist die Sendung?', if: 'p_regel', until: 'P', stages: ['Wer da ist, hat Licht.', 'Am Wegweiser steht, wie Zimmer gezählt werden: erst das Stockwerk, dann das Fenster vom Hafen her. Der Hafen liegt rechts.', 'Rede mit Mara mit der Nachtklappe, wähle „Eine Sendung für …“ und dann Zimmer 22, Zeitstelle.'] },
-    { id: 'h_a1', question: 'Seit wann ist der Empfänger fort?', if: 'P', until: 'A1', stages: ['In der Zeitstelle hat jemand etwas stehen gelassen, das langsam kälter wird.', 'An der Pinnwand hängt Merkblatt 7. Damit lässt sich Tee in Minuten umrechnen.', 'Untersuch mit Mara den Tee. 20 Grad weniger sind 25 Minuten. Stell die Uhr auf 23:55.'] },
+    { id: 'h_p2', question: 'Für wen ist die Sendung?', if: 'p_regel', until: 'P', stages: ['Wer da ist, hat Licht.', 'Am Wegweiser steht, wie Zimmer gezählt werden: erst das Geschoss von unten, dann das Fenster vom Hafen her. Der Hafen liegt rechts.', 'Rede mit Mara mit der Nachtklappe, wähle „Eine Sendung für …“ und dann Zimmer 22, Zeitstelle.'] },
+    { id: 'h_a1', question: 'Seit wann ist der Empfänger fort?', if: 'P', until: 'A1', stages: ['In der Zeitstelle hat jemand etwas stehen gelassen, das langsam kälter wird.', 'Neben dem Schreibtisch hängt Merkblatt 7. Damit lässt sich Tee in Minuten umrechnen.', 'Untersuch mit Mara den Tee. 20 Grad weniger sind 25 Minuten. Stell die Uhr auf 23:55.'] },
     { id: 'h_a2', question: 'Wie geht der Panzerschrank auf?', if: 'A1', until: 'A2', stages: ['Nicht zustellbare Sendungen haben im Rathaus einen festen Platz. Rux kennt ihn.', 'Rux nennt ein Datum, das seit fünfzehn Jahren gilt. Im Terminkalender steht ein Tag, der jedes Jahr wiederkommt.', 'Melde Rux mit Mara, dass der Empfänger fehlt. Stell dann am Panzerschrank 29, 12 und 78 ein.'] },
     { id: 'h_b1', question: 'Wohin gehören die drei Kabel?', if: 'P', until: 'B1', stages: ['An der Telefonzentrale hängt eine Anschlussliste.', 'Die Liste nennt Stellen, der Wegweiser die Zimmer. Im Glaskasten steht, wer getauscht hat.', 'Sieh dir mit Ada die Telefonzentrale an und benutze sie. Fernschreiber in 22, Rohrpost in 12, Paternoster in 31.'] },
     { id: 'h_b2', question: 'Was hat der Fernschreiber gemeldet?', if: 'B1', until: 'B2', stages: ['Die Zeichen sind nicht falsch. Nur die Ebene stimmt nicht.', 'Jede Taste trägt oben ein Zeichen und unten einen Buchstaben. Such das Zeichen, drück die Taste.', 'Benutze mit Ada den Fernschreiber und tippe KREISBLATT.'] },
     { id: 'h_c1', question: 'Wie kommt Bodo in seine Abteilung?', if: 'P', until: 'C1', stages: ['Rux hat für alles einen Zettel. Und im Foyer hängt, wie man ihn benutzt.', 'Hol mit Bodo bei Rux den Laufzettel, lies die Hausordnung und zeichne den Weg am Hausplan ein.', 'Weg am Hausplan: Poststelle, Paternoster, Registratur, Teeküche, Paternoster, Hausverwaltung, Abteilung IV.'] },
-    { id: 'h_c2', question: 'Wer hat für Bodo unterschrieben?', if: 'C1', until: 'C2', stages: ['Der Schlüssel gehört zur versiegelten Tür in der Zeitstelle.', 'In Abteilung IV liegt ein Brief in der Eingangspost. Im Kaffeebuch stehen echte Unterschriften.', 'Sieh mit Bodo Eingangspost und Kaffeebuch an, benutze dann das Kaffeebuch und zeig auf die Stelle hinter dem letzten e.'] },
+    { id: 'h_c2', question: 'Wer hat für Bodo unterschrieben?', if: 'C1', until: 'C2', stages: ['Der Schlüssel gehört zur versiegelten Tür in der Zeitstelle.', 'In Abteilung IV liegt ein Brief im Eingangskorb. An der Wand hängen echte Unterschriften.', 'Sieh mit Bodo Eingangskorb und Kaffeeliste an, benutze dann die Kaffeeliste und zeig auf die Stelle hinter dem letzten e.'] },
     { id: 'h_d', question: 'Was ist da gerade angekommen?', if: 'D', until: 'd_kapsel', stages: ['Der Schlag kam aus einem Zimmer mit Rohren an der Wand.', 'Geh in Abteilung IV.', 'Öffne in Abteilung IV die Rohrpost.'] },
     { id: 'h_e', question: 'Welche Anlage gehört wohin?', if: 'd_kapsel', until: 'E', stages: ['Jedes Siegel ist halb auf dem Bescheid und halb auf einer Anlage.', 'Vergleiche nur die Zeichnungen. Für ein Siegel gibt es keine zweite Hälfte, dort bleibt die Lücke.', 'Schneeflocke: Verfügung von 1978. Kiste: Lieferakte 41/78. Boje: Rücktritt. Steuerrad: Lücke.'] },
   ],

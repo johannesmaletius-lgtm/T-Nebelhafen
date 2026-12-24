@@ -25,12 +25,12 @@ export const dialogues: Dialogue[] = [
       { id: 'kl_klee', text: 'Erkennen Sie mich nicht, Alwin?', prio: 6, if: { is: 'bodo' },
         lines: [['bodo', 'Alwin, ich bin es. Klee.'], ['rux', 'Guten Abend, Herr Klee. Sie sind zurückgetreten.'], ['bodo', 'Davon wüsste ich.'], ['rux', 'Es lag in meinem Fach. Ich fand es auch plötzlich.']] },
       { id: 'kl_morgen', text: 'Morgen fällt aus.', prio: 4,
-        lines: ['Wussten Sie, dass morgen ausfällt?', ['rux', 'Ich habe es aufgehängt. Hier ein Zettel, am Fundbüro ein Zettel. Sie lagen in meinem Fach.'], 'Von wem?', ['rux', 'Aus dem zweiten Stock. Da kommt alles her, was keinen Absender hat.']] },
+        lines: ['Wussten Sie, dass morgen ausfällt?', ['rux', 'Ich habe es aufgehängt. Hier ein Zettel, am Fundbüro ein Zettel. Sie lagen in meinem Fach.'], 'Von wem?', ['rux', 'Von oben. Da kommt alles her, was keinen Absender hat.']] },
     ],
   },
   {
     npc: 'rux',
-    greet: [['rux', 'Bitte die Sohlen abrollen. Ferse zuerst.'], 'Sind wir die Einzigen hier?', ['rux', 'Im dritten Stock tropft ein Hahn. Sonst ja.']],
+    greet: [['rux', 'Bitte die Sohlen abrollen. Ferse zuerst.'], 'Sind wir die Einzigen hier?', ['rux', 'Unter dem Dach tropft ein Hahn. Sonst ja.']],
     again: [['rux', 'Ja? Leise, bitte.']],
     topics: [
       {
@@ -49,7 +49,7 @@ export const dialogues: Dialogue[] = [
       { id: 'rx_datum', text: 'Noch einmal zu dem Datum.', prio: 8, until: 'A2', if: { all: ['a_datum', { is: 'mara' }] },
         lines: [['mara', 'Noch einmal zu dem Datum.'], ['rux', 'Seit fünfzehn Jahren dasselbe. Es schneite. Oben wird jedes Jahr daran gedacht. Bestimmt steht es irgendwo.']] },
       { id: 'rx_zustellen', text: 'Wo finde ich Dr. Quast?', prio: 9, until: 'A1', if: { is: 'mara' },
-        lines: [['mara', 'Wo finde ich Dr. Quast?'], ['rux', 'Zweiter Stock, Zimmer 22. Der Paternoster hält nicht an. Sie müssen es wollen.']] },
+        lines: [['mara', 'Wo finde ich Dr. Quast?'], ['rux', 'Obergeschoss, Zimmer 22. Der Paternoster hält nicht an. Sie müssen es wollen.']] },
       {
         id: 'rx_vier', text: 'Ich möchte in die Abteilung IV.', prio: 10, until: 'c_zettel', if: { is: 'bodo' }, effects: [{ set: 'c_zettel' }, { gain: 'k2-laufzettel', who: 'bodo' }],
         lines: [

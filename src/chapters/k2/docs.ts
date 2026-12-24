@@ -1,7 +1,7 @@
 import type { Doc } from '../../ui/docs';
-import { STOCK, ZIMMER } from './zimmer';
+import { GESCHOSS, STOCK, ZIMMER } from './zimmer';
 
-const zeilen = () => STOCK.map((s) => `<tr><th scope="rowgroup" colspan="2">${s}. Stock</th></tr>` +
+const zeilen = () => STOCK.map((s) => `<tr><th scope="rowgroup" colspan="2">${GESCHOSS[s]}</th></tr>` +
   Object.entries(ZIMMER).filter(([n]) => n[0] === s).map(([n, t]) => `<tr><td>${n}</td><td>${n === '21' ? `<s>${t}</s>` : t}</td></tr>`).join('')).join('');
 
 /** B unsicher, K wechselhaft, Strich nach Laune. Der Punkt ist auf echten Unterschriften immer da. */
@@ -32,7 +32,7 @@ export const docs: Record<string, Doc> = {
   wegweiser: {
     title: 'Wegweiser',
     cls: 'k2-eng',
-    html: () => `<h3>Rathaus Nebelhafen</h3><table>${zeilen()}</table><p class="fein">Erste Ziffer: Stockwerk. Zweite Ziffer: Fenster, gezählt vom Hafen her.</p>`,
+    html: () => `<h3>Rathaus Nebelhafen</h3><table>${zeilen()}</table><p class="fein">Erste Ziffer: Geschoss, von unten gezählt. Zweite Ziffer: Fenster, gezählt vom Hafen her.</p>`,
   },
   glaskasten: {
     title: 'Aushänge',
@@ -109,7 +109,7 @@ export const docs: Record<string, Doc> = {
     html: () => `<p>An mich, im Hause</p><p>Hiermit trete ich als Leiter der Abteilung IV zurück. Wirksam Donnerstag, 11. November 1993, 24:00 Uhr.</p><p>Gründe habe ich keine.</p>${zeichen(FALSCH)}`,
   },
   kaffeeliste: {
-    title: 'Kaffeebuch',
+    title: 'Kaffeeliste',
     cls: 'plan',
     html: () => `<h3>Kaffeekasse 1993, bezahlt</h3><table>${ECHT.map(([m, h]) => `<tr><td>${m}</td><td>${zeichen(h)}</td></tr>`).join('')}</table>`,
   },

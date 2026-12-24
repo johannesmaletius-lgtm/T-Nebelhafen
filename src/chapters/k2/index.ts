@@ -15,5 +15,5 @@ export const chapter: Chapter = {
   docs,
   views,
   voices: { rux: 'klappe' },
-  end: { plate: 'k2-registratur', headline: 'Anlage 4', struck: true, text: 'Die Bestätigung des Schiffs fehlt. Die Fähre liegt noch am Kai.' },
+  end: { plate: 'k2-abteilung4', headline: 'Anlage 4', struck: true, text: 'Die Bestätigung des Schiffs fehlt. Die Fähre liegt noch am Kai.' },
 };

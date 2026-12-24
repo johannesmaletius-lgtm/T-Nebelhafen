@@ -1,5 +1,5 @@
 // Kapitel 2 im Browser: alle Rätsel, beide Modi, zwei Reihenfolgen, Rätsel und Räume in allen Fenstergrößen.
-import { assert, layout, spiele } from './spiel.mjs';
+import { TELEFON, assert, finger, layout, spiele } from './spiel.mjs';
 
 const [PLATZ, FOYER, ZEIT, VIER] = ['k2-rathausplatz', 'k2-foyer', 'k2-zeitstelle', 'k2-abteilung4'];
 const wege = {
@@ -21,7 +21,7 @@ const zahl = async (g, ziel) => {
 };
 const loesung = {
   async empfaenger(g) {
-    await g.falsch(() => g.page.click('[data-wahl="24"]'));
+    await g.falsch(() => g.page.click('[data-wahl="25"]'));
     await g.page.click('[data-wahl="22"]');
   },
   async tee(g) {
@@ -53,7 +53,7 @@ const loesung = {
       if ((await g.page.getAttribute(`[data-kabel="${k}"]`, 'aria-pressed')) !== 'true') await g.page.click(`[data-kabel="${k}"]`);
       await g.page.click(`[data-buchse="${n}"]`);
     };
-    await stecke('rohr', '14');
+    await stecke('rohr', '13');
     if ((await g.state()).mode === 'standard') {
       await stecke('telex', '22');
       await stecke('pater', '31');
@@ -83,13 +83,13 @@ const loesung = {
     await geh('kueche');
     await geh('pater');
     await geh('haus');
-    if (g.foto) await g.shot('raetsel-dienstweg-fast');
+    if (g.foto) await g.shot(`${g.vorn}k2-dienstweg-fast`);
     await geh('vier');
   },
   async unterschrift(g) {
     await g.falsch(() => g.page.click('.k2-lupe [data-stelle="anfang"]'));
     await g.page.hover('.k2-lupe [data-stelle="schluss"]');
-    if (g.foto) await g.shot('raetsel-unterschrift-lupe');
+    if (g.foto) await g.shot(`${g.vorn}k2-lupe`);
     await g.page.click('.k2-lupe [data-stelle="schluss"]');
   },
   async bescheid(g) {
@@ -159,7 +159,7 @@ const E = [
 ];
 async function ende(g) {
   assert((await g.page.textContent('.epilog h1')) === 'Anlage 4', 'Schlussbild fehlt');
-  if (g.foto) await g.shot('k2-schluss');
+  if (g.foto) await g.shot(`${g.vorn}k2-schluss`);
   await g.page.click('[data-start="titel"]');
   assert(await g.page.locator('[data-start="weiter"]').count(), 'Titel bietet kein Weiterspielen an');
 }
@@ -167,13 +167,13 @@ async function ende(g) {
 export const plan = { nr: 2, wege, loesung, optional: [], ende: 'E' };
 
 /** Räume einmal so ansehen, wie sie im Spiel stehen. */
-const foto = (g, name) => async () => (await g.page.waitForTimeout(400), g.shot(name));
+const foto = (g, name) => async () => (await g.page.waitForTimeout(400), g.shot(`${g.vorn}${name}`));
 
 export const szenarien = {
   // Standard, jede Zeile gelesen, Reihenfolge Mara, Ada, Bodo, Türen zu Fuß, Drehknopf gezogen
   async standard(neu) {
     const g = await neu({ width: 1440, height: 900 }, { text: 'klick' });
-    g.foto = true;
+    g.foto = 'laptop-';
     g.how = 'ziehen';
     await g.start('standard');
     await foto(g, 'k2-raum-platz')();
@@ -209,12 +209,36 @@ export const szenarien = {
     await ende(g);
     return 'reduzierte Bewegung';
   },
+  // Telefon hochkant, nur mit dem Finger, jede Zeile getippt, einmal gedreht
+  async handy(neu) {
+    const g = await neu(...TELEFON);
+    const { page } = g;
+    await finger(g);
+    g.foto = 'handy-';
+    await g.start('standard');
+    await foto(g, 'k2-raum-platz')();
+    await spiele(g, P);
+    await g.geh(FOYER);
+    await foto(g, 'k2-raum-foyer')();
+    await spiele(g, A);
+    await foto(g, 'k2-raum-zeitstelle')();
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.waitForTimeout(200);
+    for (const p of await layout(page)) g.problems.push(`Quer: ${p}`);
+    await spiele(g, B);
+    await page.setViewportSize({ width: 390, height: 664 });
+    await spiele(g, C.slice(0, 5));
+    await foto(g, 'k2-raum-vier')();
+    await spiele(g, [...C.slice(5), ...E]);
+    await ende(g);
+    return 'nur Finger, einmal gedreht';
+  },
   // Jeder Raum mit allen Zielen und jede Rätselansicht in jeder Fenstergröße
   fenster: (neu) => fenster(neu, false),
   fenster_gross: (neu) => fenster(neu, true),
 };
 
-const GROESSEN = [[1280, 720], [1440, 900], [1920, 1080], [2560, 1440], [1180, 820], [1024, 768], [820, 1180], [844, 390], [390, 844]];
+const GROESSEN = [[1280, 720], [1440, 900], [1920, 1080], [2560, 1440], [1180, 820], [1024, 768], [820, 1180], [844, 390], [390, 844], [390, 664]];
 async function fenster(neu, gross) {
   const g = await neu({ width: 1280, height: 720 }, { wege: 'schnell' });
   const { page } = g;
