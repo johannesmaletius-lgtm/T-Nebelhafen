@@ -24,9 +24,9 @@ Jede Handlung prüft erst die Bedingungen, ändert dann den Zustand, speichert u
 | `entspannt` | Umgekehrte Reihenfolge, nach jedem Schritt neu geladen |
 | `verschraenkt` | Ketten abwechselnd, reduzierte Bewegung |
 | `bedienung` | Abgebrochene Szenen, Tastatur, Speicherplätze, Moduswechsel, Hinweise, kaputter Spielstand |
-| `fenster` | Neun Fenstergrößen von 390×844 bis 2560×1440, zwei Schriftgrößen |
+| `fenster`, `fenster_gross` | Neun Fenstergrößen von 390×844 bis 2560×1440, normale und große Schrift |
 
-Jeder Lauf schlägt auch bei JavaScript-Fehlern, fehlenden Dateien, fremden Anfragen und abgeschnittenem Sprechtext fehl.
+Einzelne Läufe: `npm run e2e -- standard bedienung`. Jeder Lauf schlägt auch bei JavaScript-Fehlern, fehlenden Dateien, fremden Anfragen und abgeschnittenem Sprechtext fehl.
 
 **Nicht geprüft:** Safari, echtes iPad, Screenreader im Betrieb, Spielzeit und Rätselgefühl mit Menschen, die das Kapitel nicht kennen.
 

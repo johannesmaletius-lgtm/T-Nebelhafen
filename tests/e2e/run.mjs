@@ -377,7 +377,7 @@ const layout = (page) => page.evaluate(() => {
   if (document.documentElement.scrollWidth > W || document.documentElement.scrollHeight > H) out.push('Seite rollt');
   const open = !document.querySelector('.overlay').hidden;
   const root = document.querySelector(open ? '.overlay' : '.hud');
-  const els = [...root.querySelectorAll('button, .fach, h1, h2, input')].filter((e) => e.checkVisibility());
+  const els = [...root.querySelectorAll('button, .fach, h1, h2, input')].filter((e) => e.checkVisibility({ visibilityProperty: true }));
   const rects = els.map((e) => [e, e.getBoundingClientRect()]);
   const name = (e) => (e.getAttribute('aria-label') || e.textContent || e.className).trim().slice(0, 30);
   for (const [e, r] of rects) {
@@ -559,42 +559,48 @@ const SZENARIEN = {
     return 'Tastatur, Abbruch, Speichern';
   },
   // Gängige Fenstergrößen, vom iPad bis zum flachen Telefon
-  async fenster(neu) {
-    const g = await neu({ width: 1280, height: 720 });
-    const { page } = g;
-    const check = async (where, w, h) => {
-      for (const p of await layout(page)) g.problems.push(`${w}×${h} ${where}: ${p}`);
-    };
-    const sizes = [[1280, 720], [1440, 900], [1920, 1080], [2560, 1440], [1180, 820], [1024, 768], [820, 1180], [844, 390], [390, 844]];
-    for (const [w, h] of sizes) {
-      await page.setViewportSize({ width: w, height: h });
-      await check('Titel', w, h);
-    }
-    await g.start('standard');
-    await spiele(g, P);
-    for (const big of [false, true]) {
-      if (big) {
-        await page.setViewportSize({ width: 1280, height: 720 });
-        await page.click('[data-tool="menue"]');
-        await page.click('.wahl button:has-text("Groß")');
-        await page.keyboard.press('Escape');
-      }
-      for (const [w, h] of sizes) {
-        await page.setViewportSize({ width: w, height: h });
-        await page.waitForTimeout(150);
-        await check(big ? 'große Schrift' : 'Szene', w, h);
-        if (!big) await g.shot(`fenster-${w}x${h}`);
-        for (const id of ['fahrplan', 'telefon', 'weg_tor', 'weg_funk']) await g.point(id).catch((e) => g.problems.push(`${w}×${h}: ${e.message}`));
-        for (const t of ['notizbuch', 'wege', 'menue']) {
-          await page.click(`[data-tool="${t}"]`);
-          await check(t, w, h);
-          await page.keyboard.press('Escape');
-        }
-      }
-    }
-    return `${sizes.length} Größen, zwei Schriftgrößen`;
-  },
+  fenster: (neu) => fenster(neu, false),
+  fenster_gross: (neu) => fenster(neu, true),
 };
+async function fenster(neu, big) {
+  const g = await neu({ width: 1280, height: 720 });
+  const { page } = g;
+  const check = async (where, w, h) => {
+    for (const p of await layout(page)) g.problems.push(`${w}×${h} ${where}: ${p}`);
+  };
+  const sizes = [[1280, 720], [1440, 900], [1920, 1080], [2560, 1440], [1180, 820], [1024, 768], [820, 1180], [844, 390], [390, 844]];
+  for (const [w, h] of sizes) {
+    await page.setViewportSize({ width: w, height: h });
+    await check('Titel', w, h);
+  }
+  await g.start('standard');
+  await spiele(g, P);
+  if (big) {
+    await page.click('[data-tool="menue"]');
+    await page.click('.wahl button:has-text("Groß")');
+    await page.keyboard.press('Escape');
+  }
+  for (const [w, h] of sizes) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.waitForTimeout(150);
+    await check(big ? 'große Schrift' : 'Szene', w, h);
+    if (!big) await g.shot(`fenster-${w}x${h}`);
+    for (const id of ['fahrplan', 'telefon', 'weg_tor', 'weg_funk']) await g.point(id).catch((e) => g.problems.push(`${w}×${h}: ${e.message}`));
+    // Im Gespräch bleibt das Bild stehen.
+    const rect = () => page.evaluate(() => JSON.stringify(document.querySelector('.scene').getBoundingClientRect()));
+    const before = await rect();
+    await g.verb('reden', 'bodo');
+    await check('Gespräch', w, h);
+    if ((await rect()) !== before) g.problems.push(`${w}×${h}: Szene springt beim Gespräch`);
+    await page.click('[data-thema="ende"]');
+    for (const t of ['notizbuch', 'wege', 'menue']) {
+      await page.click(`[data-tool="${t}"]`);
+      await check(t, w, h);
+      await page.keyboard.press('Escape');
+    }
+  }
+  return `${sizes.length} Größen${big ? ', große Schrift' : ''}`;
+}
 
 const pick = process.argv.slice(2);
 const browser = await chromium.launch();

@@ -290,7 +290,7 @@ export class App {
   private drawTopics(s: GameState): void {
     const talking = !!this.npc && !this.busy;
     this.topics.hidden = !talking;
-    this.verbs.hidden = this.bag.hidden = talking;
+    this.hud.classList.toggle('spricht', talking);
     if (!talking) return;
     this.topics.replaceChildren(
       ...this.engine.topics(s, this.npc!).map((t) =>
