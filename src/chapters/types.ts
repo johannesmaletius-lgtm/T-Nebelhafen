@@ -11,6 +11,8 @@ export interface Prop {
   /** Unterkante Mitte, normalisiert. */
   at: Point;
   scale?: number;
+  /** Gezeichnet statt gemalt: <key>.svg statt .png. */
+  svg?: boolean;
   if?: (s: GameState) => boolean;
 }
 export interface Sign {
