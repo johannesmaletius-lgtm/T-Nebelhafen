@@ -1,0 +1,210 @@
+import { describe, expect, it } from 'vitest';
+import { content } from '../../src/chapters/k3/content';
+import { ACHSE, KARRE, LAGE, LOESUNG, SUMME, TARIF, TIDE, WORTE, boden, deute, felder, passt, pegel, type Rahmen } from '../../src/chapters/k3/logik';
+import { Engine } from '../../src/core/engine';
+import { parse, serialize } from '../../src/core/save';
+import { CHARS, type Action, type CharId, type GameState, type Mode } from '../../src/core/types';
+import { Player, rng, type Step } from './helpers';
+
+const engine = new Engine(content);
+const neu = (mode: Mode = 'standard') => new Player(mode, undefined, engine);
+const modes: Mode[] = ['standard', 'entspannt'];
+
+const chainA: Step[] = [
+  ['a_frage', (p) => p.go('k3-bruecke').topic('boysen', 'bs_ankunft')],
+  ['a_ordnung', (p) => p.go('k3-anleger').verb('ansehen', 'hafenordnung')],
+  ['a_kalender', (p) => p.as('bodo').go('k3-salon').verb('nehmen', 'staender')],
+  ['a_tide', (p) => p.bring('k3-tidenkalender', 'bodo').as('bodo').go('k3-anleger').panel('dalben')],
+  ['A', (p) => p.as('bodo').go('k3-anleger').panel('ansage')],
+];
+const chainL: Step[] = [
+  ['l_liste', (p) => p.as('mara').go('k3-salon').verb('nehmen', 'liste')],
+  ['l_namen', (p) => p.bring('k3-liste', 'mara').as('mara').go('k3-salon').panel('seekarte')],
+  ['l_tarif', (p) => p.as('mara').go('k3-anleger').verb('ansehen', 'tariftafel')],
+  ['l_kasse', (p) => {
+    p.as('mara').go('k3-salon');
+    if (p.state.mode === 'entspannt') p.verb('ansehen', 'kasse');
+    else p.panel('kasse');
+  }],
+];
+const chainS: Step[] = [
+  ['s_echo', (p) => p.as('ada').go('k3-bruecke').panel('echolot')],
+  ['s_luke', (p) => p.as('ada').go('k3-salon').verb('oeffnen', 'schaltkasten')],
+  ['s_log', (p) => p.as('ada').go('k3-bruecke').verb('ansehen', 'logbuch')],
+  ['S', (p) => p.bring('k3-echostreifen', 'ada').bring('k3-lukenstreifen', 'ada').as('ada').go('k3-bruecke').panel('streifen')],
+];
+const chainZ: Step[] = [
+  ['D', (p) => p.go('k3-bruecke').topic('boysen', 'bs_auf')],
+  ['z_da', (p) => p.go('k3-laderaum')],
+  ['z_kran', (p) => p.go('k3-laderaum').panel('kran')],
+  ['z_block', (p) => p.as('bodo').go('k3-laderaum').panel('block')],
+  ['z_absender', (p) => p.as('mara').go('k3-laderaum').topic('kapitaenin', 'bl_paket')],
+  ['E', (p) => p.as('bodo').go('k3-laderaum').as('mara').go('k3-laderaum').verb('geben', 'bodo', 'paket')],
+];
+function spiel(p: Player, steps: Step[], after?: (p: Player) => void): Player {
+  for (const [flag, step] of steps) {
+    if (p.has(flag)) continue;
+    step(p);
+    if (!p.has(flag)) throw new Error(`Schritt ${flag} ist stecken geblieben`);
+    after?.(p);
+  }
+  return p;
+}
+const finish = (p: Player, order: Step[][] = [chainA, chainL, chainS], after?: (p: Player) => void) => spiel(p, [...order.flat(), ...chainZ], after);
+const orders = [
+  [chainA, chainL, chainS], [chainA, chainS, chainL], [chainL, chainA, chainS],
+  [chainL, chainS, chainA], [chainS, chainA, chainL], [chainS, chainL, chainA],
+];
+
+describe('Kapitel 3: Rätselgraph', () => {
+  it.each(modes)('%s: alle sechs Reihenfolgen führen zum Ende', (mode) => {
+    for (const o of orders) expect(finish(neu(mode), o).last.ended).toBe(true);
+  });
+
+  it.each(modes)('%s: verschränkte Ketten', (mode) => {
+    const mix: Step[] = [];
+    for (let i = 0; i < 5; i++) for (const k of [chainS, chainL, chainA]) if (k[i]) mix.push(k[i]!);
+    expect(finish(neu(mode), [mix]).last.ended).toBe(true);
+  });
+
+  it.each(modes)('%s: Speichern und Laden nach jedem Schritt ändert nichts, und immer liegt ein Hinweis bereit', (mode) => {
+    finish(neu(mode), undefined, (p) => {
+      const back = parse(content, serialize(content, p.state));
+      expect(back).toEqual(p.state);
+      p.state = back!;
+      if (!p.has('E')) expect(engine.openHints(p.state).length).toBeGreaterThan(0);
+    });
+  });
+
+  it('hält die Abhängigkeiten ein', () => {
+    const p = neu();
+    for (const x of content.panels) {
+      if (x.id === 'echolot') continue;
+      for (const who of CHARS) p.as(who).panel(x.id);
+    }
+    expect(Object.keys(p.state.flags)).toEqual([]);
+    p.as('mara').go('k3-salon').verb('benutzen', 'schott');
+    expect(p.state.pos.mara.room).toBe('k3-salon');
+    spiel(p, [...chainA, ...chainL]);
+    expect(engine.topics(p.as('mara').go('k3-bruecke').state, 'boysen').map((t) => t.id)).not.toContain('bs_auf');
+  });
+
+  it('lässt das Paket bis zur Schlussszene bei Mara, und beide Wege enden gleich', () => {
+    const p = neu();
+    for (const an of ['bodo', 'ada']) p.verb('geben', an, 'paket');
+    expect(p.owner('paket')).toBe('mara');
+    spiel(p, [...chainA, ...chainL, ...chainS, ...chainZ.slice(0, -1)]);
+    const s = p.state;
+    const geben = p.as('mara').verb('geben', 'bodo', 'paket').last;
+    p.state = s;
+    const reden = p.as('mara').topic('bodo', 'bo3_uebergabe').last;
+    expect(geben.ended && reden.ended).toBe(true);
+    expect(reden.beats).toEqual(geben.beats);
+    expect(geben.beats.at(-1)!.text).toContain('Fischhalle');
+    expect(p.owner('paket')).toBe('mara');
+  });
+
+  it('verrät nichts, was späteren Kapiteln gehört', () => {
+    const text = JSON.stringify(content);
+    expect(text).not.toMatch(/\bEis\b|Quast|[Rr]osa|Durchschl|Seezeichenlampe|schmilz/);
+  });
+
+  it('antwortet auf jede falsche Eingabe mit einem Denkanstoß', () => {
+    const p = spiel(neu(), chainA.slice(0, 3));
+    p.bring('k3-tidenkalender', 'bodo').as('bodo').go('k3-anleger');
+    p.panel('dalben', { zeit: '1825' });
+    expect(p.last.panel).toBe('dalben');
+    expect(p.last.beats[0]!.text).toContain('losgefahren');
+    p.panel('dalben', { zeit: '0035' });
+    expect(p.last.beats[0]!.text).toContain('Streifen');
+  });
+
+  it('lässt aus jedem Zufallszustand mit Übergaben, Fehlern und Moduswechsel das Ende zu', () => {
+    for (let seed = 1; seed <= 80; seed++) {
+      const r = rng(seed);
+      const pick = <T,>(l: readonly T[]) => l[Math.floor(r() * l.length)]!;
+      const p = neu(pick(modes));
+      let flags = 0;
+      for (let i = 0; i < 250; i++) {
+        p.act(zufall(p.state, pick, r));
+        const owned = CHARS.flatMap((c) => p.state.inv[c]);
+        expect(new Set(owned).size).toBe(owned.length);
+        expect(p.owner('paket')).toBe('mara');
+        const n = Object.keys(p.state.flags).filter((f) => !f.startsWith('~')).length;
+        expect(n).toBeGreaterThanOrEqual(flags);
+        flags = n;
+      }
+      finish(p);
+      expect(p.has('E'), `Seed ${seed}`).toBe(true);
+    }
+  });
+});
+
+function zufall(s: GameState, pick: <T>(l: readonly T[]) => T, r: () => number): Action {
+  const spots = engine.hotspots(s).map((h) => h.id);
+  const inv = s.inv[s.active];
+  const people = engine.company(s);
+  const x = r();
+  if (x < 0.1) return { t: 'switch', who: pick<CharId>(s.unlocked) };
+  if (x < 0.18) return { t: 'travel', to: pick(s.discovered) };
+  if (x < 0.2) return { t: 'mode', mode: pick(modes) };
+  if (x < 0.23) return { t: 'hint', hint: pick(content.hints).id };
+  if (x < 0.38 && people.length && inv.length) return { t: 'verb', verb: 'geben', on: pick(people), item: pick(inv) };
+  if (x < 0.5 && inv.length) return { t: 'verb', verb: pick(['benutzen', 'geben'] as const), on: pick(spots), item: pick(inv) };
+  if (x < 0.65) {
+    const d = pick(content.dialogues);
+    const t = engine.topics(s, d.npc);
+    if (t.length) return { t: 'topic', npc: d.npc, topic: pick(t).id };
+  }
+  if (x < 0.75) {
+    const p = pick(content.panels);
+    return { t: 'panel', panel: p.id, answer: Object.fromEntries(p.fields.map((f) => [f.id, pick(f.options).id])) };
+  }
+  return { t: 'verb', verb: pick(['ansehen', 'nehmen', 'benutzen', 'reden', 'oeffnen'] as const), on: pick(spots) };
+}
+
+describe('Kapitel 3: die Rechnungen hinter den Rätseln', () => {
+  it('Dalben: genau zwei Uhrzeiten passen, nur eine nach der Abfahrt', () => {
+    const gut: number[] = [];
+    for (let m = TIDE.von; m <= TIDE.bis; m += TIDE.schritt) if (Math.abs(pegel(m) - pegel(TIDE.strich)) < 0.02) gut.push(m);
+    expect(gut).toEqual([18 * 60 + 25, 22 * 60 + 35]);
+    expect(gut.filter((m) => m >= 21 * 60 + 5 + 90)).toEqual([TIDE.strich]);
+    // Fünf Minuten daneben sind sichtbar daneben.
+    expect(Math.abs(pegel(TIDE.strich + 5) - pegel(TIDE.strich))).toBeGreaterThan(0.03);
+  });
+
+  it('Ansage: der Satz geht in beiden Modi mit den vorhandenen Tasten', () => {
+    const lang = 'Die Henriette|ist um|zwei|und|zwanzig|Uhr|fünf|und|dreißig|angekommen'.split('|');
+    const kurz = 'Die Henriette|ist um|zweiundzwanzig|Uhr|fünfunddreißig|angekommen'.split('|');
+    expect(lang.every((w) => WORTE.standard.includes(w)) && kurz.every((w) => WORTE.entspannt.includes(w))).toBe(true);
+    expect([deute(lang), deute(kurz)]).toEqual(['richtig', 'richtig']);
+    expect(deute(['Die Henriette', 'ist um', 'null', 'Uhr', 'fünf', 'und', 'dreißig', 'angekommen'])).toBe('null');
+    expect(deute(['Die Henriette', 'ist um', 'zwanzig', 'zwei', 'Uhr', 'angekommen'])).toBe('verdreht');
+    expect(deute(['zwei'])).toBe('halb');
+    const ids = engine.panels.get('ansage')!.fields[0]!.options.map((o) => o.id);
+    for (const w of [lang, ['zwei'], [...lang.slice(0, -1), 'abgesagt']]) expect(ids).toContain(deute(w));
+  });
+
+  it('Kasse: nur 41 × S ergibt die Summe', () => {
+    const treffer = Object.entries(TARIF).flatMap(([t, pf]) => Array.from({ length: 99 }, (_, i) => i + 1).filter((n) => n * pf === SUMME).map((n) => `${n}${t}`));
+    expect(treffer).toEqual(['41S']);
+  });
+
+  it('Streifen: Ruck und Aufschwimmen liegen auf der Zeitleiste', () => {
+    for (const t of [ACHSE.ruck, ACHSE.leichter]) expect((t - ACHSE.von) % 5 === 0 && t < ACHSE.von + 60).toBe(true);
+  });
+
+  it('Kranrahmen: 41 Abdrücke, genau eine Lösung mit fünf Rahmen, übrig bleibt die Karre', () => {
+    expect(boden.size).toBe(41);
+    const found: string[] = [];
+    const alle: Rahmen[] = [];
+    for (let r = 0; r < LAGE.length; r++) for (let c = 0; c < 8; c++) for (const quer of [true, false]) if (passt({ r, c, quer }, [])) alle.push({ r, c, quer });
+    const such = (ab: number, da: Rahmen[]) => {
+      if (da.length === 5) return void found.push([...boden].filter((f) => !da.some((x) => felder(x).includes(f))).join());
+      for (let i = ab; i < alle.length; i++) if (passt(alle[i]!, da)) such(i + 1, [...da, alle[i]!]);
+    };
+    such(0, []);
+    expect(found).toEqual([KARRE]);
+    expect(LOESUNG.every((x, i) => passt(x, LOESUNG.slice(0, i)))).toBe(true);
+  });
+});

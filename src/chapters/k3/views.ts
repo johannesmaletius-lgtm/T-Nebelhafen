@@ -1,0 +1,403 @@
+// Rätselansichten von Kapitel 3. Sie übersetzen Handgriffe in eine Antwort; ob sie stimmt, entscheidet der Kern.
+import { h } from '../../ui/dom';
+import { label, type Builder } from '../../ui/panels';
+import { ACHSE, KARRE, LAGE, LOESUNG, MAXWORTE, SUMME, TARIF, TIDE, VERSATZ, WORTE, boden, deute, felder, mark, passt, pegel, uhr, type Rahmen } from './logik';
+import { liste } from './docs';
+
+const knopf = (t: string, name: string, run: () => void) => h('button', { type: 'button', class: 'rund', 'aria-label': name, onclick: run }, t);
+const haupt = (t: string, run: () => void) => h('button', { type: 'button', class: 'haupt', onclick: run }, t);
+
+// ------------------------------------------------------------------ Dalben: Zeit zurückdrehen, das Schiff schwimmt mit
+const dalben: Builder = (c) => {
+  let min = TIDE.bis;
+  const hub = 92;
+  const y = (m: number) => 226 - pegel(m) * hub;
+  const strich = y(TIDE.strich) - 60;
+  const x = (m: number) => 20 + ((m - TIDE.von) / (TIDE.bis - TIDE.von)) * 560;
+  const kurve = Array.from({ length: 87 }, (_, i) => TIDE.von + i * 5).map((m, i) => `${i ? 'L' : 'M'}${x(m).toFixed(1)} ${(62 - pegel(m) * 42).toFixed(1)}`).join('');
+  const wrap = h('div', { class: 'k3-dalben' });
+  wrap.innerHTML = `<svg class="k3-kai" viewBox="0 0 420 340" role="img" aria-label="Schiff am Dalben. Rote Scheuerleiste und Farbstrich.">
+      <rect width="420" height="340" class="himmel"/>
+      <g class="schiff"><path class="rumpf" d="M196 -240 H420 V60 H214Z"/><path class="leiste" d="M197 -70 H420 V-50 H199Z"/><circle cx="290" cy="-120" r="17" class="licht"/><circle cx="366" cy="-120" r="17" class="licht"/></g>
+      <g class="see"><rect y="0" width="420" height="400" class="wasser"/><path d="M0 3 q26 -9 52 0 t52 0 t52 0 t52 0 t52 0 t52 0 t52 0 t52 0 t52 0"/></g>
+      <rect x="120" y="14" width="62" height="326" class="pfahl"/><path class="maser" d="M136 20V336M152 20V336M168 20V336"/>
+      <rect x="118" y="${strich}" width="66" height="20" class="strich"/><path class="zeiger" d="M96 ${strich + 10} l-16 -9 v18z"/>
+    </svg>
+    <div class="k3-tide"><output class="k3-uhr" aria-live="polite"></output>
+      <svg viewBox="0 0 600 124" aria-hidden="true"><path class="null" d="M20 62H580"/><path class="kurve" d="${kurve}"/><circle r="8" class="punkt"/><g class="skala">${[18, 20, 22, 24].map((s) => `<text x="${x(s * 60)}" y="121">${s} Uhr</text>`).join('')}</g></svg>
+      <div class="k3-regler"></div><p class="klein">Tidenkalender, Donnerstag: Hochwasser 20:30 Uhr.</p></div>`;
+  const schiff = wrap.querySelector('.schiff')!;
+  const see = wrap.querySelector('.see')!;
+  const punkt = wrap.querySelector('.punkt')!;
+  const out = wrap.querySelector('output')!;
+  const range = h('input', { type: 'range', min: TIDE.von, max: TIDE.bis, step: TIDE.schritt, value: min, 'aria-label': 'Uhrzeit' });
+  const set = (m: number) => {
+    min = Math.max(TIDE.von, Math.min(TIDE.bis, m));
+    range.value = String(min);
+    range.setAttribute('aria-valuetext', `${uhr(min)} Uhr`);
+    schiff.setAttribute('transform', `translate(0 ${y(min)})`);
+    see.setAttribute('transform', `translate(0 ${y(min)})`);
+    // Leiste liegt 70 bis 50 über der Wasserlinie.
+    punkt.setAttribute('cx', String(x(min)));
+    punkt.setAttribute('cy', String(62 - pegel(min) * 42));
+    out.textContent = `${uhr(min)} Uhr`;
+  };
+  range.addEventListener('input', () => set(Number(range.value)));
+  const pruefen = () => {
+    const d = pegel(min) - pegel(TIDE.strich);
+    const gleich = Math.abs(d) < 0.02;
+    c.submit({ zeit: min === TIDE.strich ? '2235' : gleich && min < 19 * 60 ? '1825' : min === 24 * 60 + 35 ? '0035' : d > 0 ? 'hoch' : 'tief' });
+  };
+  wrap.querySelector('.k3-regler')!.append(knopf('−', '5 Minuten früher', () => set(min - TIDE.schritt)), range, knopf('+', '5 Minuten später', () => set(min + TIDE.schritt)));
+  wrap.querySelector('.k3-tide')!.append(haupt('Uhrzeit festhalten', pruefen));
+  set(min);
+  return wrap;
+};
+
+// ------------------------------------------------------------------ Ansage: ein Satz aus Tonbandwörtern
+const ansage: Builder = (c) => {
+  const satz: string[] = [];
+  const band = h('ol', { class: 'k3-band', 'aria-live': 'polite', 'aria-label': 'Ansage' });
+  const tasten = h('div', { class: 'k3-tasten' });
+  const weg = h('button', { type: 'button', 'data-weg': '', onclick: () => { satz.pop(); draw(); } }, 'Letztes Wort löschen');
+  const start = haupt('Durchsagen', () => c.submit({ satz: deute(satz) }));
+  const draw = () => {
+    band.replaceChildren(...satz.map((w) => h('li', {}, w)), ...(satz.length < MAXWORTE ? [h('li', { class: 'leer', 'aria-hidden': 'true' })] : []));
+    weg.disabled = start.disabled = !satz.length;
+  };
+  for (const w of WORTE[c.state.mode]) {
+    tasten.append(h('button', { type: 'button', 'data-wort': w, onclick: () => {
+      if (satz.length >= MAXWORTE) return c.say('Das Band ist voll. Selbst Fräulein Tidemann holt irgendwann Luft.');
+      satz.push(w);
+      draw();
+    } }, w));
+  }
+  draw();
+  return h('div', { class: 'k3-ansage' }, band, tasten, h('div', { class: 'reihe' }, start, weg));
+};
+
+// ------------------------------------------------------------------ Seekarte: Platzkarten an Seezeichen stecken
+const ZEICHEN: Record<string, { x: number; y: number; nr: number; bild: string }> = {
+  tonne: { x: 41, y: 25, nr: 3, bild: '<path d="M17 16h26v26H17z" fill="#3f7a52"/><path d="M12 42h36l-5 8H17z" fill="#2c5a3c"/><path d="M12 53q9-5 18 0t18 0" class="welle"/>' },
+  boje: { x: 60, y: 38, nr: 8, bild: '<circle cx="30" cy="31" r="17" fill="#a9382f"/><path d="M30 14V6" stroke="#1b2230" stroke-width="3"/><path d="M12 51q9-5 18 0t18 0" class="welle"/>' },
+  bake: { x: 38, y: 71, nr: 14, bild: '<path d="M30 6L14 53M30 6l16 47M21 33h18M17 45h26M22 20l17 13M38 20L21 33" fill="none" stroke="#5a4028" stroke-width="4"/><path d="M22 6h16v9H22z" fill="#5a4028"/>' },
+  pricke: { x: 78, y: 70, nr: 22, bild: '<path d="M30 54V22" stroke="#5a4028" stroke-width="4"/><path d="M30 34L14 14M30 32L22 6M30 30L32 4M30 31L42 8M30 34L49 18M30 38L11 26M30 38L51 30" stroke="#5a4028" stroke-width="2.5" fill="none"/>' },
+  spiere: { x: 84, y: 24, nr: 29, bild: '<path d="M26 4h8l2 46H24z" fill="#a9382f"/><path d="M12 53q9-5 18 0t18 0" class="welle"/>' },
+  feuer: { x: 59, y: 79, nr: 41, bild: '<path d="M24 24h12l5 30H19z" fill="#ece2cc" stroke="#1b2230" stroke-width="2"/><path d="M23 14h14v10H23z" fill="#d98c2a" stroke="#1b2230" stroke-width="2"/><path d="M18 19H4M42 19h14M20 11L8 3M40 11l12-8" stroke="#d98c2a" stroke-width="3"/>' },
+};
+const seekarte: Builder = (c) => {
+  const steckt: Record<string, string> = {};
+  let hand: string | null = null;
+  let fertig = false;
+  const root = h('div', { class: 'k3-seekarte' });
+  const namen = c.panel.fields[0]!.options;
+  const draw = () => {
+    const fokus = document.activeElement?.getAttribute('data-karte') ?? document.activeElement?.getAttribute('data-zeichen');
+    root.replaceChildren(
+      h('div', { class: `k3-see${fertig ? ' fertig' : ''}` },
+        h('div', { class: 'grund', 'aria-hidden': 'true', html: '<svg viewBox="0 0 800 460" preserveAspectRatio="none"><path d="M0 0H250Q210 80 262 150T190 300Q230 390 120 460H0Z" class="land"/><path d="M300 0Q250 100 320 180T250 330Q290 400 220 460M400 0Q330 120 420 210T340 360Q370 420 330 460" class="tiefe"/><path d="M0 230H800M530 0V460" class="netz"/></svg>' }),
+        ...c.panel.fields.map((f) => {
+          const z = ZEICHEN[f.id]!;
+          const wer = steckt[f.id];
+          return h('button', { type: 'button', class: `zeichen${hand ? ' frei' : ''}`, 'data-zeichen': f.id, style: `left:${z.x}%;top:${z.y}%`, 'aria-label': `${f.label}: ${wer ? label(c.panel, f.id, wer) : 'frei'}`,
+            onclick: () => {
+              if (hand) {
+                for (const k of Object.keys(steckt)) if (steckt[k] === hand) delete steckt[k];
+                steckt[f.id] = hand;
+                hand = null;
+              } else if (wer) {
+                delete steckt[f.id];
+                hand = wer;
+              } else c.say('Wähl zuerst eine Platzkarte.');
+              draw();
+            } },
+            h('span', { html: `<svg viewBox="0 0 60 60" aria-hidden="true">${z.bild}</svg>` }), h('b', {}, wer ? label(c.panel, f.id, wer) : '·'), fertig && h('i', {}, String(z.nr)));
+        })),
+      h('div', { class: 'k3-neben' },
+        h('div', { class: 'k3-karten' }, ...namen.map((o) => h('button', { type: 'button', class: `papier${hand === o.id ? ' gewaehlt' : ''}`, 'data-karte': o.id, 'aria-pressed': String(hand === o.id), disabled: Object.values(steckt).includes(o.id),
+          onclick: () => { hand = hand === o.id ? null : o.id; draw(); } }, o.label))),
+        h('div', { class: 'papier plan k3-auszug', html: liste() }),
+        (() => {
+          const b = haupt('Mit der Liste vergleichen', () => {
+            fertig = c.submit({ ...steckt });
+            if (!fertig) {
+              const ok = c.engine.matches(c.panel.id, steckt);
+              for (const k of Object.keys(steckt)) if (!ok[k]) delete steckt[k];
+            }
+            draw();
+          });
+          b.disabled = Object.keys(steckt).length < 6;
+          return b;
+        })()));
+    if (fokus) root.querySelector<HTMLElement>(`[data-karte="${fokus}"]:not(:disabled), [data-zeichen="${fokus}"]`)?.focus({ preventScroll: true });
+  };
+  draw();
+  return root;
+};
+
+// ------------------------------------------------------------------ Kasse: kurbeln, bis die Summe stimmt
+const kasse: Builder = (c) => {
+  let tarif = 'E';
+  let n = 1;
+  const anzeige = h('output', { class: 'k3-summe', 'aria-live': 'polite' }, '0,00');
+  const zahl = h('output', { class: 'k3-zahl', 'aria-label': 'Anzahl' });
+  const tasten = h('div', { class: 'k3-tarife', role: 'group', 'aria-label': 'Tarif' });
+  const bon = h('ol', { class: 'papier k3-bon' });
+  const draw = () => {
+    zahl.textContent = String(n);
+    for (const b of tasten.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.tarif === tarif));
+  };
+  for (const t of Object.keys(TARIF)) tasten.append(h('button', { type: 'button', 'data-tarif': t, onclick: () => { tarif = t; draw(); } }, t));
+  const zaehle = (d: number) => () => { n = Math.max(1, Math.min(99, n + d)); draw(); };
+  const kurbel = haupt('Kurbeln', () => {
+    const pf = TARIF[tarif]! * n;
+    anzeige.textContent = mark(pf);
+    anzeige.classList.toggle('stimmt', pf === SUMME);
+    bon.prepend(h('li', {}, h('span', {}, `${n} × ${tarif}`), h('span', {}, mark(pf))));
+    while (bon.children.length > 5) bon.lastElementChild!.remove();
+    c.submit({ tarif, anzahl: n === 41 ? '41' : n === 40 ? '40' : 'andere' });
+  });
+  draw();
+  return h('div', { class: 'k3-kasse' },
+    h('div', { class: 'maschine' }, h('div', { class: 'k3-fenster' }, anzeige, h('small', {}, 'DM')), tasten,
+      h('div', { class: 'k3-anzahl' }, knopf('−10', 'Zehn weniger', zaehle(-10)), knopf('−', 'Eine Karte weniger', zaehle(-1)), zahl, knopf('+', 'Eine Karte mehr', zaehle(1)), knopf('+10', 'Zehn mehr', zaehle(10))), kurbel),
+    h('div', { class: 'k3-streifen-neben' },
+      h('div', { class: 'papier k3-beleg' }, h('p', {}, 'Do 11.11.1993'), h('p', { class: 'fleck' }, h('span', { 'aria-label': 'Verwischt' }, '▒▒ × ▒')), h('p', { class: 'gross' }, `Summe ${mark(SUMME)}`), h('p', { class: 'fein' }, 'Kassenstreifen von heute')), bon));
+};
+
+// ------------------------------------------------------------------ Echolot: zwei Regler, ein Bild
+const wuerfel = (i: number) => { const v = Math.sin(i * 127.1) * 43758.5453; return v - Math.floor(v); };
+/** Wassertiefe unter dem Kiel, 0…1: sinkt mit der Tide, steigt dann in fünf Stufen und einer kleinen. */
+const kiel = (t: number) => 0.34 - t * 0.12 + [0.5, 0.57, 0.64, 0.71, 0.78].filter((s) => t > s).length * 0.045 + (t > 0.85 ? 0.012 : 0);
+const echolot: Builder = (c) => {
+  const bereiche = c.panel.fields[0]!.options;
+  let b = c.state.mode === 'entspannt' ? 0 : 3;
+  let v = c.state.mode === 'entspannt' ? 2 : 9;
+  const bild = h('div', { class: 'k3-schirm', role: 'img', 'aria-live': 'polite' });
+  const wert = h('output', { class: 'wert' });
+  const draw = () => {
+    const tiefe = Number(bereiche[b]!.id);
+    const zoom = 5 / tiefe;
+    const px = (t: number) => (0.12 + (1 - kiel(t)) * 0.95) * zoom * 260;
+    const an = (i: number) => v >= 4 || wuerfel(i + 7) < v * 0.17;
+    let d = '';
+    for (let i = 0; i < 160; i++) d += an(i >> 1) ? `${d && an((i - 1) >> 1) ? 'L' : 'M'}${i * 5} ${px(i / 160).toFixed(1)}` : '';
+    const schnee = v > 6 ? Array.from({ length: (v - 6) * 150 }, (_, i) => `M${(wuerfel(i) * 800).toFixed(0)} ${(wuerfel(i + 900) * 260).toFixed(0)}h${3 + (i % 4)}`).join('') : '';
+    const geist = v > 6 ? `<path d="${d}" class="echo geist" transform="translate(0 ${10 + v * 2})"/><path d="${d}" class="echo geist" transform="translate(6 -${v * 2})"/>` : '';
+    bild.innerHTML = `<svg viewBox="0 0 800 260" preserveAspectRatio="none" aria-hidden="true"><path d="M0 65H800M0 130H800M0 195H800" class="gitter"/><path d="${schnee}" class="schnee"/>${geist}<path d="${d}" class="echo" style="stroke-width:${Math.max(2, Math.min(7, v * 0.8))}"/></svg><span class="unten">${tiefe} m</span><span class="oben">0 m</span>`;
+    bild.setAttribute('aria-label', `Echobild bis ${tiefe} Meter: ${v < 4 ? 'Linie reißt ab' : v > 6 ? 'viel Störung' : 'eine klare Linie'}${tiefe > 5 ? ', sehr klein am oberen Rand' : ''}`);
+    wert.textContent = `${tiefe} m`;
+  };
+  const range = h('input', { type: 'range', min: 1, max: 10, step: 1, value: v, 'aria-label': 'Verstärkung' });
+  range.addEventListener('input', () => { v = Number(range.value); draw(); });
+  const dreh = (d: number) => () => { b = Math.max(0, Math.min(3, b + d)); draw(); };
+  draw();
+  return h('div', { class: 'k3-echolot' }, bild,
+    h('div', { class: 'k3-pult' },
+      h('div', { class: 'k3-dreh', 'data-feld': 'bereich' }, h('span', {}, 'Bereich'), knopf('‹', 'Kleinerer Bereich', dreh(-1)), wert, knopf('›', 'Größerer Bereich', dreh(1))),
+      h('label', { class: 'k3-dreh' }, h('span', {}, 'Verstärkung'), range),
+      haupt('Streifen drucken', () => c.submit({ bereich: bereiche[b]!.id, staerke: v < 4 ? 'leise' : v > 6 ? 'laut' : 'klar' }))));
+};
+
+// ------------------------------------------------------------------ Drei Streifen: schieben und ablesen
+const SPUR: Record<string, { name: string; bild: () => string }> = {
+  // x in Schritten zu 5 Minuten, 0 = Ruck
+  maschine: { name: 'Maschine', bild: () => {
+    let d = 'M-400 40';
+    for (let i = -100; i < 0; i++) d += `L${i * 4} ${40 + (i % 2 ? 1 : -1) * (9 + wuerfel(i + 200) * 5)}`;
+    return `${d}${RUCK}L16 40H900`;
+  } },
+  lot: { name: 'Echolot', bild: () => {
+    let d = `M-400 28L0 40${RUCK}L16 41L180 46`;
+    for (let i = 0; i < 5; i++) d += `V${46 - (i + 1) * 6}h20`;
+    return `${d}v-2.5L900 32`;
+  } },
+  luke: { name: 'Lukenmotor', bild: () => `M-400 58H0${RUCK.replaceAll('40', '58')}L16 58H120V22H156V58H372V22H408V58H900` },
+};
+const RUCK = 'L2 40L4 12L7 70L10 18L13 56L16 40';
+const streifen: Builder = (c) => {
+  const lage = { ...VERSATZ[c.state.mode] };
+  let lineal = 1;
+  const S = 60;
+  const ruck = (ACHSE.ruck - ACHSE.von) / 5;
+  const root = h('div', { class: 'k3-schreiber' });
+  const zeit = h('output', { class: 'k3-uhr', 'aria-live': 'polite' });
+  const linie = h('i', { class: 'lineal', 'aria-hidden': 'true' });
+  const achse = h('div', { class: 'achse', 'aria-hidden': 'true', html: `<svg viewBox="0 0 720 26" preserveAspectRatio="none">${Array.from({ length: 13 }, (_, i) => `<path d="M${i * S} ${i % 3 === 1 ? 8 : 17}V26"/>`).join('')}</svg>${[1, 4, 7, 10].map((i) => `<span style="left:${(i / 12) * 100}%">${uhr(ACHSE.von + i * 5)}</span>`).join('')}` });
+  const tisch = h('div', { class: 'tisch' }, achse);
+  const zeilen = Object.entries(SPUR).map(([id, s]) => {
+    const g = h('div', { class: 'spur papier', 'data-spur': id });
+    g.innerHTML = `<svg viewBox="0 0 720 80" preserveAspectRatio="none" aria-hidden="true"><g><path d="${Array.from({ length: 40 }, (_, i) => `M${(i - 14) * S} 0V80`).join('')}" class="raster-k3"/><path d="${s.bild()}" class="spur-${id}"/></g></svg>`;
+    const inner = g.querySelector('g')!;
+    const stand = h('small', { 'aria-live': 'polite' });
+    const show = () => {
+      inner.setAttribute('transform', `translate(${(ruck + lage[id]!) * S} 0)`);
+      stand.textContent = `Ruck bei ${uhr(ACHSE.ruck + lage[id]! * 5)}`;
+    };
+    const schieb = (d: number) => () => { lage[id] = Math.max(-4, Math.min(7, lage[id]! + d)); show(); };
+    let ab: { x: number; v: number } | null = null;
+    g.addEventListener('pointerdown', (e) => { ab = { x: e.clientX, v: lage[id]! }; g.setPointerCapture(e.pointerId); });
+    g.addEventListener('pointermove', (e) => {
+      if (!ab) return;
+      lage[id] = Math.max(-4, Math.min(7, ab.v + Math.round(((e.clientX - ab.x) / g.clientWidth) * 12)));
+      show();
+    });
+    for (const ev of ['pointerup', 'pointercancel']) g.addEventListener(ev, () => { ab = null; });
+    show();
+    return h('div', { class: 'zeile-k3' }, h('div', { class: 'kopf-k3' }, h('b', {}, s.name), stand, knopf('‹', `${s.name} nach links`, schieb(-1)), knopf('›', `${s.name} nach rechts`, schieb(1))), g);
+  });
+  const legen = (d: number) => () => {
+    lineal = Math.max(0, Math.min(12, lineal + d));
+    linie.style.left = `${(lineal / 12) * 100}%`;
+    zeit.textContent = `${uhr(ACHSE.von + lineal * 5)} Uhr`;
+  };
+  legen(0)();
+  tisch.append(...zeilen, h('div', { class: 'fuehrung' }, linie));
+  root.append(tisch, h('div', { class: 'k3-ablesen' }, h('span', {}, 'Lineal'), knopf('‹', 'Lineal früher', legen(-1)), zeit, knopf('›', 'Lineal später', legen(1)),
+    haupt('Ablesen', () => {
+      const v = Object.values(lage);
+      const m = ACHSE.von + lineal * 5;
+      c.submit({ lage: v.every((x) => x === 0) ? 'passt' : v.every((x) => x === v[0]) ? 'gleich' : 'schief', zeit: m === ACHSE.leichter ? '2250' : m === ACHSE.ruck ? '2235' : m < ACHSE.leichter ? 'frueh' : 'spaet' });
+    })));
+  return root;
+};
+
+// ------------------------------------------------------------------ Kranrahmen: 41 Abdrücke in Achtergruppen
+const kran: Builder = (c) => {
+  const da: Rahmen[] = c.state.mode === 'entspannt' ? LOESUNG.slice(0, 2).map((x) => ({ ...x })) : [];
+  let quer = true;
+  let zeigt: string | null = null;
+  const root = h('div', { class: 'k3-kran' });
+  const feld = h('div', { class: 'k3-boden', role: 'group', 'aria-label': 'Laderaumboden, Bug oben' });
+  const zellen = new Map<string, HTMLButtonElement>();
+  const info = h('p', { class: 'klein', 'aria-live': 'polite' });
+  const dreh = h('button', { type: 'button', 'data-dreh': '', onclick: () => { quer = !quer; draw(); } });
+  /** Der Rahmen rutscht so weit zurück, dass er unter dem Zeiger in den Raum passt. */
+  const hier = (id: string): Rahmen => {
+    const [r, s] = id.split(',').map(Number) as [number, number];
+    return { r: Math.min(r, quer ? 4 : 2), c: Math.min(s, quer ? 4 : 6), quer };
+  };
+  const draw = () => {
+    const geist = zeigt && !da.some((x) => felder(x).includes(zeigt!)) ? hier(zeigt) : null;
+    const f = new Set(geist ? felder(geist) : []);
+    const ok = geist ? passt(geist, da) : false;
+    for (const [id, el] of zellen) {
+      const n = da.findIndex((x) => felder(x).includes(id));
+      el.className = `${n >= 0 ? `liegt n${n}` : ''}${f.has(id) ? (ok ? ' geist' : ' nein') : ''}${id === KARRE ? ' karre' : ''}`;
+      el.setAttribute('aria-label', `${'ABCDEFGH'[Number(id[2])]}${Number(id[0]) + 1}: ${n >= 0 ? `Rahmen ${n + 1}, wegnehmen` : id === KARRE ? 'Abdruck mit Karrenspur' : 'Abdruck'}`);
+    }
+    dreh.textContent = quer ? 'Rahmen liegt quer. Drehen' : 'Rahmen steht hoch. Drehen';
+    info.textContent = `${da.length} von 5 Rahmen gelegt, ${41 - da.length * 8} Abdrücke frei.`;
+  };
+  LAGE.forEach((z, r) => [...z].forEach((_, s) => {
+    const id = `${r},${s}`;
+    if (!boden.has(id)) return void feld.append(h('span', { class: 'stuetze' }));
+    const b = h('button', { type: 'button', 'data-feld': id, onclick: () => {
+      const n = da.findIndex((x) => felder(x).includes(id));
+      if (n >= 0) da.splice(n, 1);
+      else {
+        const neu = hier(id);
+        if (da.length >= 5) c.say('Fünf Rahmen liegen schon. Einer müsste erst wieder weg.');
+        else if (!passt(neu, da)) c.say(da.some((x) => felder(x).some((f) => felder(neu).includes(f))) ? 'Da liegt schon ein Rahmen.' : 'So hängt ein Haken in der Luft. Der Rahmen braucht acht Abdrücke.');
+        else {
+          da.push(neu);
+          if (da.length === 5) {
+            draw();
+            c.submit({ muster: 'voll' });
+            return;
+          }
+        }
+      }
+      draw();
+    } });
+    for (const ev of ['pointerenter', 'focus']) b.addEventListener(ev, () => { zeigt = id; draw(); });
+    for (const ev of ['pointerleave', 'blur']) b.addEventListener(ev, () => { zeigt = null; draw(); });
+    zellen.set(id, b);
+    feld.append(b);
+  }));
+  feld.addEventListener('contextmenu', (e) => { e.preventDefault(); quer = !quer; draw(); });
+  root.addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'd') { quer = !quer; draw(); } });
+  draw();
+  root.append(feld, h('div', { class: 'k3-kran-neben' }, h('span', { class: 'k3-rahmen', 'aria-hidden': 'true', html: '<svg viewBox="0 0 130 70"><path d="M6 6H124V64H6Z M6 35H124 M45 6V64 M84 6V64"/><g>' + [6, 45, 84, 124].flatMap((x) => [6, 64].map((y) => `<circle cx="${x}" cy="${y}" r="5"/>`)).join('') + '</g></svg>' }),
+    dreh, info, h('p', { class: 'klein' }, 'Klick auf einen Abdruck setzt dort die linke obere Ecke. Klick auf einen Rahmen nimmt ihn weg.')));
+  return root;
+};
+
+// ------------------------------------------------------------------ Schreibblock: mit dem Bleistift schraffieren
+const block: Builder = (c) => {
+  const canvas = h('canvas', { width: 640, height: 420, 'aria-hidden': 'true' });
+  const g = canvas.getContext('2d')!;
+  const zeilen = c.panel.fields[0]!.options;
+  const treffer = zeilen.map(() => new Set<number>());
+  const N = 16;
+  const reihen = zeilen.map((o, i) => h('button', { type: 'button', 'data-zeile': o.id, 'aria-label': `Zeile ${i + 1}: noch leer, schraffieren`, onclick: (e: MouseEvent) => {
+    // Tastatur: ganze Zeile auf einmal.
+    if (e.detail === 0 && !lesbar(i)) return ganz(i);
+    if (zog) return;
+    if (!lesbar(i)) return c.say('Hier ist etwas. Noch ein paar Striche.');
+    if (!zeilen.every((_, k) => lesbar(k))) return c.say('Erst alles sichtbar machen, dann urteilen.');
+    c.submit({ zeile: o.id });
+  } }, h('span', {}, o.label)));
+  const lesbar = (i: number) => treffer[i]!.size >= N * 0.6;
+  const wrap = h('div', { class: 'papier k3-blatt' }, canvas, h('p', { class: 'kopf' }, 'Lagerschein'), ...reihen);
+  const zeigen = (i: number) => {
+    if (!lesbar(i) || reihen[i]!.classList.contains('lesbar')) return;
+    reihen[i]!.classList.add('lesbar');
+    reihen[i]!.setAttribute('aria-label', zeilen[i]!.label);
+    if (zeilen.every((_, k) => lesbar(k))) c.say('Jetzt steht alles da. Welche Zeile sagt, wo die Kisten sind?');
+  };
+  let zog = false;
+  let alt: [number, number] | null = null;
+  const strich = (x: number, y: number) => {
+    const [ax, ay] = alt ?? [x, y];
+    const n = Math.max(1, Math.ceil(Math.hypot(x - ax, y - ay) / 5));
+    for (let k = 0; k <= n; k++) {
+      const px = ax + ((x - ax) * k) / n;
+      const py = ay + ((y - ay) * k) / n;
+      for (let i = 0; i < 16; i++) {
+        const w = wuerfel(px * 3.1 + py * 7.7 + i);
+        g.fillStyle = `rgba(40,44,54,${0.12 + w * 0.2})`;
+        g.fillRect(px - 26 + wuerfel(px + i * 5.3) * 52, py - 24 + i * 3, 12 + w * 10, 2);
+      }
+      const r = canvas.getBoundingClientRect();
+      reihen.forEach((el, i) => {
+        const b = el.getBoundingClientRect();
+        const cy = r.top + (py / canvas.height) * r.height;
+        if (cy > b.top - 6 && cy < b.bottom + 6) {
+          const m = Math.floor((px / canvas.width) * N);
+          for (const q of [m - 1, m, m + 1]) if (q >= 0 && q < N) treffer[i]!.add(q);
+          zeigen(i);
+        }
+      });
+    }
+    alt = [x, y];
+  };
+  const ort = (e: PointerEvent): [number, number] => {
+    const r = canvas.getBoundingClientRect();
+    return [((e.clientX - r.left) / r.width) * canvas.width, ((e.clientY - r.top) / r.height) * canvas.height];
+  };
+  const ganz = (i: number) => {
+    const r = canvas.getBoundingClientRect();
+    const b = reihen[i]!.getBoundingClientRect();
+    alt = null;
+    const y = ((b.top + b.height / 2 - r.top) / r.height) * canvas.height;
+    for (let x = 0; x <= canvas.width; x += 20) strich(x, y);
+    alt = null;
+  };
+  let unten = false;
+  let start: [number, number] = [0, 0];
+  wrap.addEventListener('pointerdown', (e) => { unten = true; zog = false; start = [e.clientX, e.clientY]; alt = null; if (e.pointerType !== 'mouse') e.preventDefault(); });
+  wrap.addEventListener('pointermove', (e) => {
+    if (!unten) return;
+    if (Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 6) zog = true;
+    if (zog) strich(...ort(e));
+  });
+  const los = () => { unten = false; alt = null; };
+  wrap.addEventListener('pointerup', los);
+  wrap.addEventListener('pointerleave', los);
+  wrap.addEventListener('pointercancel', los);
+  return h('div', { class: 'k3-block' }, wrap,
+    h('button', { type: 'button', 'data-schraffur': '', onclick: () => { const i = zeilen.findIndex((_, k) => !lesbar(k)); if (i >= 0) ganz(i); } }, 'Nächste Zeile schraffieren'));
+};
+
+export const views: Record<string, Builder> = { dalben, ansage, seekarte, kasse, echolot, streifen, kran, block };
