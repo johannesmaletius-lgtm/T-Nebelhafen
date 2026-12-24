@@ -2,18 +2,18 @@ import type { Stage } from '../types';
 
 export const stage: Stage = {
   props: [
-    { key: 'k4-matthes', room: 'k4-fischhalle', at: [0.782, 0.592] },
+    { key: 'k4-matthes', room: 'k4-fischhalle', at: [0.799, 0.566] },
     { key: 'k4-kiste17', room: 'k4-fischhalle', at: [0.467, 0.885], if: (s) => !!s.flags.d_kran && !s.flags.EIS },
     { key: 'k4-kiste17-offen', room: 'k4-fischhalle', at: [0.467, 0.885], if: (s) => !!s.flags.EIS },
-    { key: 'k4-haken', room: 'k4-kranhaus', at: [0.595, 0.43], if: (s) => !s.flags.d_kran },
-    { key: 'k4-quast', room: 'k4-kontor', at: [0.572, 0.58] },
-    { key: 'k4-vermerk', room: 'k4-kontor', at: [0.667, 0.5], if: (s) => !!s.flags.Q },
+    { key: 'k4-haken', room: 'k4-kranhaus', at: [0.538, 0.43], if: (s) => !s.flags.d_kran },
+    { key: 'k4-quast', room: 'k4-kontor', at: [0.582, 0.789] },
+    { key: 'k4-vermerk', room: 'k4-kontor', at: [0.67, 0.54], if: (s) => !!s.flags.Q },
   ],
   lights: {
-    'k4-fischhalle': [[453, 395, 190], [1235, 180, 200], [790, 170, 130], [90, 330, 90]],
+    'k4-fischhalle': [[458, 345, 190], [1235, 170, 200], [992, 150, 170], [90, 330, 90]],
     'k4-kuehlraum': [[230, 160, 120], [1140, 420, 90]],
-    'k4-kranhaus': [[1375, 200, 150], [820, 480, 110]],
-    'k4-kontor': [[925, 190, 210], [1330, 300, 110], [785, 480, 90]],
+    'k4-kranhaus': [[1375, 200, 150], [784, 190, 90]],
+    'k4-kontor': [[925, 190, 210], [1330, 300, 110], [955, 470, 120]],
   },
   /** Tropfen, offene Luke, Dampf über dem Tee. */
   signals({ g, room, state: s, time, calm }) {
@@ -40,7 +40,7 @@ export const stage: Stage = {
     if (room === 'k4-kontor' && !calm) {
       for (let i = 0; i < 4; i++) {
         const t = (time / 2600 + i / 4) % 1;
-        g.fillStyle(0xe8e2d2, 0.34 * (1 - t)).fillRect(808 + Math.sin(t * 6 + i) * 6, 474 - t * 52, 6, 6);
+        g.fillStyle(0xe8e2d2, 0.34 * (1 - t)).fillRect(804 + Math.sin(t * 6 + i) * 6, 534 - t * 52, 6, 6);
       }
     }
   },

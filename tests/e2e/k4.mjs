@@ -1,0 +1,333 @@
+// Kapitel 4 im Browser: alle Rätsel, beide Modi, Bedienung, Fenstergrößen.
+import { assert, layout, spiele } from './spiel.mjs';
+
+const wege = {
+  'k4-fischhalle': { 'k4-kontor': 'zum_kontor', 'k4-kranhaus': 'zum_kran', 'k4-kuehlraum': 'zum_kuehlraum' },
+  'k4-kontor': { '*': 'aus_kontor' },
+  'k4-kranhaus': { '*': 'aus_kranhaus' },
+  'k4-kuehlraum': { '*': 'aus_kuehlraum' },
+};
+const RICHTIG = ['z79', 'z81', 'z83', 'z85', 'z87', 'z89', 'z91'];
+const mal = async (g, sel, n) => {
+  for (let i = 0; i < n; i++) await g.page.click(sel);
+};
+/** Zustand im Rätsel festhalten: Ansichten nach der ersten Handlung sagen mehr als leere. */
+const bild = (g, name) => g.foto && g.shot(name);
+
+const loesung = {
+  async 'k4-waage'(g) {
+    const { page } = g;
+    const standard = (await g.state()).mode === 'standard';
+    if (standard) {
+      await page.click('[data-stein="20"]');
+      await g.falsch(() => page.click('.k4-waage .haupt'));
+      await page.click('[data-stein="10"]');
+      await page.click('[data-stein="5"]');
+      await bild(g, 'k4-waage-kippt');
+      await page.click('[data-stein="5"]');
+    }
+    await page.click('[data-stein="2"]');
+    await page.click('[data-stein="1"]');
+    await mal(g, '.k4-waage .haupt', 2);
+    await bild(g, 'k4-waage-steht');
+    await page.click('.k4-waage .haupt');
+  },
+  async 'k4-scheibe'(g) {
+    const { page } = g;
+    const auf = async (ziel) => {
+      for (let i = 0; i < 40; i++) {
+        const [a, b] = [(await page.textContent('.k4-zeit')).trim(), ziel].map((t) => Number(t.split(':')[0]) * 60 + parseInt(t.split(':')[1], 10));
+        if (a === b) return;
+        const d = b - a;
+        await page.click(`[data-dreh="${Math.sign(d) * (Math.abs(d) >= 60 ? 60 : 10)}"]`);
+      }
+      throw new Error(`Scheibe steht nicht auf ${ziel}`);
+    };
+    // Ziehen dreht die Scheibe, Pfeiltasten auch.
+    const r = await page.locator('.k4-rund svg').boundingBox();
+    const vorher = await page.textContent('.k4-zeit');
+    await page.mouse.move(r.x + r.width * 0.5, r.y + r.height * 0.2);
+    await page.mouse.down();
+    await page.mouse.move(r.x + r.width * 0.3, r.y + r.height * 0.28, { steps: 6 });
+    await page.mouse.up();
+    assert((await page.textContent('.k4-zeit')) !== vorher, 'Scheibe lässt sich nicht ziehen');
+    await auf('19:30');
+    await page.click('[data-marke="tuer"]');
+    await auf('26:00');
+    await page.click('[data-marke="warm"]');
+    await g.falsch(() => page.click('.k4-scheibe .haupt'));
+    await auf('24:50');
+    await page.focus('.k4-rund svg');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowLeft');
+    await page.click('[data-marke="tuer"]');
+    await bild(g, 'k4-scheibe-markiert');
+    await page.click('.k4-scheibe .haupt');
+  },
+  async 'k4-zettel'(g) {
+    const { page } = g;
+    const standard = (await g.state()).mode === 'standard';
+    await page.click('[data-zettel="z79"]');
+    await g.falsch(() => page.click('[data-nummer="17"]'));
+    if (standard) await page.click('[data-zettel="z83f"]');
+    for (const z of RICHTIG.slice(1)) await page.click(`[data-zettel="${z}"]`);
+    if (standard) {
+      await g.falsch(() => page.click('[data-nummer="17"]'));
+      await page.click('[data-zettel="z83f"]');
+    } else assert((await page.locator('[data-zettel]').count()) === 7, 'Entspannt zeigt fremde Zettel');
+    assert((await page.locator('.k4-licht .hell').count()) === 1, 'Es bleibt nicht genau eine Nummer hell');
+    await bild(g, 'k4-zettel-licht');
+    await page.click('[data-nummer="17"]');
+  },
+  async 'k4-kran'(g) {
+    const { page } = g;
+    const hebel = (id, n, t = 1) => mal(g, `[data-hebel="${id}"] button:nth-of-type(${n})`, t);
+    if ((await g.state()).mode === 'standard') {
+      await g.falsch(() => hebel('seil', 2, 2)); // ins Wasser
+      await hebel('seil', 1, 2);
+      await g.falsch(() => hebel('drehen', 1)); // gegen den Lichtmast
+      await bild(g, 'k4-kran-mast');
+      await hebel('ausleger', 1, 2);
+      await hebel('drehen', 1, 3);
+      await bild(g, 'k4-kran-luke');
+      await hebel('seil', 2, 5);
+    } else {
+      await hebel('drehen', 1, 3);
+      await hebel('seil', 2, 5);
+    }
+  },
+  async 'k4-kiste'(g) {
+    const { page } = g;
+    const teil = async (id) => {
+      const [x, y] = { plombe: [182, 292], strick: [204, 80], quer: [130, 127], latte: [364, 60], laengs: [470, 211], deckel: [470, 280] }[id];
+      const r = await page.locator('.k4-kiste svg').boundingBox();
+      const k = Math.min(r.width / 600, r.height / 360);
+      await page.mouse.click(r.x + r.width / 2 + (x - 300) * k, r.y + r.height / 2 + (y - 180) * k);
+    };
+    await g.falsch(() => teil('latte'));
+    await g.falsch(() => teil('deckel'));
+    for (const id of ['plombe', 'strick']) await teil(id);
+    await page.focus('[data-teil="quer"]');
+    await page.keyboard.press('Enter');
+    for (const id of ['latte', 'laengs', 'deckel']) await teil(id);
+    await page.waitForTimeout(600);
+    await bild(g, 'k4-kiste-eis');
+    await page.click('.k4-kiste .haupt');
+  },
+  async 'k4-vermerk'(g) {
+    const { page } = g;
+    const set = async (st, satz) => {
+      if ((await page.getAttribute(`[data-stempel="${st}"]`, 'aria-pressed')) !== 'true') await page.click(`[data-stempel="${st}"]`);
+      await page.click(`[data-satz="${satz}"]`);
+    };
+    await set('quast', 'eis78');
+    await set('matthes', 'bestellt');
+    await set('kranfuehrer', 'kran');
+    await g.falsch(() => page.click('.k4-vermerk > .haupt'));
+    await bild(g, 'k4-vermerk-falsch');
+    await set('quast', 'bestellt');
+    await set('quast', 'kran');
+    await page.click('.k4-vermerk > .haupt');
+  },
+};
+
+// ---------------------------------------------------------------- Wege durch das Kapitel
+const in_ = async (g, wer, raum) => (await g.als(wer)).geh(raum);
+const std = async (g) => (await g.state()).mode === 'standard';
+const A = [
+  ['a_band', async (g) => (await in_(g, 'bodo', 'k4-fischhalle')).spot('band')],
+  ['a_waage', async (g) => {
+    if (await std(g)) await (await in_(await g.bring('nachweis', 'bodo'), 'bodo', 'k4-fischhalle')).verb('geben', 'matthes', 'nachweis');
+    else await (await in_(g, 'bodo', 'k4-fischhalle')).rede('matthes', 'mt_waage_kurz');
+  }],
+  ['a_liste', async (g) => (await in_(g, 'bodo', 'k4-kontor')).rede('quast', 'qu_liste')],
+  ['A', async (g) => {
+    await (await in_(g, 'bodo', 'k4-fischhalle')).verb('benutzen', 'waage');
+    await g.raetsel('k4-waage');
+  }],
+];
+const B = [
+  ['b_takt', async (g) => (await in_(g, 'ada', 'k4-kuehlraum')).spot('aggregat')],
+  ['b_zettel', async (g) => (await in_(g, 'ada', 'k4-kuehlraum')).spot('entnahme')],
+  ['b_scheibe', async (g) => {
+    await (await in_(g, 'ada', 'k4-kuehlraum')).spot('schreiber_temp');
+    await g.raetsel('k4-scheibe');
+  }],
+  ['b_karte', async (g) => {
+    if (await std(g)) await (await in_(g, 'ada', 'k4-kontor')).verb('nehmen', 'kartenkasten');
+  }],
+  ['b_streifen', async (g) => {
+    if (await std(g)) await (await in_(await g.bring('k4-karte', 'ada'), 'ada', 'k4-kranhaus')).verb('benutzen', 'kranschreiber', 'k4-karte');
+    else await (await in_(g, 'ada', 'k4-kranhaus')).verb('oeffnen', 'kranschreiber');
+  }],
+];
+const C = [
+  ['c_auftrag', async (g) => {
+    if (await std(g)) await (await in_(g, 'mara', 'k4-fischhalle')).rede('matthes', 'mt_mappe');
+  }],
+  ['c_brot', async (g) => {
+    if (await std(g)) await (await in_(await g.bring('k4-brot', 'mara'), 'mara', 'k4-kontor')).verb('geben', 'quast', 'k4-brot');
+  }],
+  ['c_mappe', async (g) => {
+    if (await std(g)) await (await in_(await g.bring('k4-quittung', 'mara'), 'mara', 'k4-fischhalle')).verb('geben', 'matthes', 'k4-quittung');
+    else await (await in_(g, 'mara', 'k4-fischhalle')).rede('matthes', 'mt_mappe_kurz');
+  }],
+  ['c_zettel', async (g) => {
+    await (await in_(await g.bring('k4-mappe', 'mara'), 'mara', 'k4-fischhalle')).verb('benutzen', 'packtisch', 'k4-mappe');
+    await g.raetsel('k4-zettel');
+  }],
+  ['c_platz', async (g) => (await in_(g, 'mara', 'k4-kuehlraum')).spot('regal')],
+];
+const D = [
+  ['d_luke', async (g) => (await in_(await g.bring('k4-protokoll', 'bodo'), 'bodo', 'k4-fischhalle')).verb('geben', 'matthes', 'k4-protokoll')],
+  ['d_kran', async (g) => {
+    await (await in_(g, 'ada', 'k4-kranhaus')).verb('benutzen', 'hebel');
+    await g.raetsel('k4-kran');
+  }],
+  ['EIS', async (g) => {
+    await (await in_(g, 'bodo', 'k4-fischhalle')).verb('oeffnen', 'kiste17');
+    await g.raetsel('k4-kiste');
+  }],
+];
+const beleg = (flag, wer, item, thema) => [flag, async (g) => {
+  await in_(g, wer, 'k4-kontor');
+  if (g.reden) await g.rede('quast', thema);
+  else await (await g.bring(item, wer)).verb('geben', 'quast', item);
+}];
+const Q = [beleg('q_gewicht', 'bodo', 'k4-protokoll', 'qu_gewicht'), beleg('q_kran', 'ada', 'k4-kranstreifen', 'qu_kran'), beleg('q_eis', 'mara', 'k4-eisblock', 'qu_eis')];
+const E = [['E', async (g) => {
+  await g.geh('k4-kontor');
+  if (g.reden) await g.rede('quast', 'qu_vermerk').catch((e) => { throw e; });
+  else await g.spot('schreibmaschine');
+  await g.raetsel('k4-vermerk');
+}]];
+async function ende(g) {
+  assert((await g.page.textContent('.epilog h1')) === 'Eis', 'Schlussbild fehlt');
+  await bild(g, 'k4-schluss');
+  assert((await g.state()).inv.bodo.includes('k4-stempel'), 'Bodo hat den Stempel nicht');
+  assert((await g.state()).inv.mara.includes('paket'), 'Mara hat das Paket nicht mehr');
+  await g.page.click('[data-start="titel"]');
+  assert(await g.page.locator('[data-start="weiter"]').count(), 'Titel bietet kein Weiterspielen an');
+}
+const raeume = async (g) => {
+  if (!g.foto) return;
+  for (const r of ['k4-kontor', 'k4-kuehlraum', 'k4-kranhaus', 'k4-fischhalle']) {
+    await g.geh(r);
+    await g.page.waitForTimeout(400);
+    await g.shot(`raum-${r}`);
+  }
+};
+
+export const plan = { nr: 4, wege, loesung, optional: ['b_takt', 'b_zettel', 'b_karte', 'c_auftrag', 'c_brot'], ende: 'E' };
+
+export const szenarien = {
+  // Standard, jede Zeile weitergeklickt, Türen zu Fuß, Reihenfolge Bodo, Ada, Mara
+  async standard(neu) {
+    const g = await neu({ width: 1440, height: 900 }, { text: 'klick' });
+    g.foto = true;
+    await g.start('standard');
+    await raeume(g);
+    await spiele(g, [...A, ...B, ...C]);
+    await g.shot('k4-alle-ketten');
+    await spiele(g, D);
+    await g.shot('k4-kiste-offen');
+    await spiele(g, [...Q, ...E]);
+    await ende(g);
+    assert(g.lines > 110, `nur ${g.lines} Zeilen gesehen`);
+    return `${g.lines} Zeilen`;
+  },
+  // Entspannt, umgekehrte Reihenfolge, nach jedem Schritt neu geladen
+  async entspannt(neu) {
+    const g = await neu({ width: 1280, height: 720 }, { neuLaden: true, wege: 'karte' });
+    await g.start('entspannt');
+    await spiele(g, [...C, ...B, ...A, ...D, ...[...Q].reverse(), ...E]);
+    await ende(g);
+    return `${g.lines} Texte übersprungen`;
+  },
+  // Standard, verschränkt, Wechsel nach jedem Schritt, Belege im Gespräch, reduzierte Bewegung
+  async verschraenkt(neu) {
+    const g = await neu({ width: 1024, height: 768 }, { wege: 'schnell' }, { reducedMotion: 'reduce' });
+    await g.start('standard');
+    const mix = [];
+    for (let i = 0; i < 6; i++) for (const k of [C, A, B]) if (k[i]) mix.push(k[i]);
+    g.reden = true;
+    await spiele(g, [...mix, ...D, Q[1], Q[2], Q[0], ...E]);
+    await ende(g);
+    return 'reduzierte Bewegung';
+  },
+  // Entspannt am Telefon hochkant: jede Rätselansicht passt und lässt sich bedienen
+  async telefon(neu) {
+    const g = await neu({ width: 390, height: 844 }, { wege: 'karte' });
+    const alt = g.raetsel.bind(g);
+    g.raetsel = async (id, how) => {
+      await g.page.waitForSelector(`.raetsel[data-panel="${id}"]`);
+      for (const [w, h] of [[844, 390], [1024, 768], [390, 844]]) {
+        await g.page.setViewportSize({ width: w, height: h });
+        await g.page.waitForTimeout(120);
+        for (const p of await layout(g.page)) g.problems.push(`${w}×${h} ${id}: ${p}`);
+        await g.shot(`${id}-${w}`);
+      }
+      await alt(id, how);
+    };
+    await g.start('standard');
+    for (const r of ['k4-kontor', 'k4-kuehlraum', 'k4-kranhaus', 'k4-fischhalle']) {
+      await g.geh(r);
+      for (const p of await layout(g.page)) g.problems.push(`${r}: ${p}`);
+      await g.shot(`telefon-${r}`);
+    }
+    await spiele(g, [...B, ...C, ...A, ...D, ...Q, ...E]);
+    await ende(g);
+    return '390×844';
+  },
+  fenster: (neu) => fenster(neu, false),
+  fenster_gross: (neu) => fenster(neu, true),
+};
+
+async function fenster(neu, big) {
+  const g = await neu({ width: 1280, height: 720 });
+  const { page } = g;
+  const check = async (where, w, h) => {
+    for (const p of await layout(page)) g.problems.push(`${w}×${h} ${where}: ${p}`);
+  };
+  const sizes = [[1280, 720], [1440, 900], [1920, 1080], [2560, 1440], [1180, 820], [1024, 768], [820, 1180], [844, 390], [390, 844]];
+  await g.start('standard');
+  if (big) {
+    await page.click('[data-tool="menue"]');
+    await page.click('.wahl button:has-text("Groß")');
+    await page.keyboard.press('Escape');
+  }
+  const ziele = Object.entries({
+    'k4-fischhalle': ['zum_kontor', 'zum_kran', 'packtisch', 'lampe', 'band', 'luke', 'waage', 'matthes', 'theke', 'fische', 'zum_kuehlraum', 'pfuetze'],
+    'k4-kuehlraum': ['aus_kuehlraum', 'entnahme', 'regal', 'schreiber_temp', 'thermometer', 'aggregat', 'fischkisten', 'eiszapfen', 'abfluss'],
+    'k4-kranhaus': ['aus_kranhaus', 'anweisung', 'hafenblick', 'haken', 'hebel', 'sitz', 'kranschreiber', 'urlaub'],
+    'k4-kontor': ['aus_kontor', 'fenster_kontor', 'akten', 'foto', 'quast', 'tee_quast', 'schreibmaschine', 'schreibtisch', 'kartenkasten', 'mantel_quast'],
+  });
+  for (const [raum, ids] of ziele) {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await g.geh(raum);
+    for (const [w, h] of sizes) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.waitForTimeout(150);
+      await check(raum, w, h);
+      // Oben und unten wird bei flachen Fenstern über die Kamera gekürzt; klickbar muss trotzdem alles sein.
+      for (const id of ids) await g.point(id).catch((e) => g.problems.push(`${w}×${h} ${raum}: ${e.message}`));
+    }
+  }
+  await page.setViewportSize({ width: 1280, height: 720 });
+  for (const [w, h] of sizes) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.waitForTimeout(150);
+    const rect = () => page.evaluate(() => JSON.stringify(document.querySelector('.scene').getBoundingClientRect()));
+    const before = await rect();
+    await g.verb('reden', 'quast');
+    await check('Gespräch', w, h);
+    if ((await rect()) !== before) g.problems.push(`${w}×${h}: Szene springt beim Gespräch`);
+    await page.click('[data-thema="ende"]');
+    for (const t of ['notizbuch', 'wege', 'menue']) {
+      await page.click(`[data-tool="${t}"]`);
+      await check(t, w, h);
+      await page.keyboard.press('Escape');
+    }
+  }
+  return `${sizes.length} Größen, vier Räume${big ? ', große Schrift' : ''}`;
+}
