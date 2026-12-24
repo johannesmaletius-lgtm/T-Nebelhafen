@@ -41,6 +41,36 @@
       "width": 1672,
       "height": 941,
       "role": "unoccupied room plate"
+    },
+    {
+      "path": "design/p2-props/juergens.png",
+      "bytes": 50614,
+      "sha256": "a3c4dcb087b4b0f448cd502005a68febb4ce0b54a5c9f5d50ab5d236e9aacad5",
+      "gitBlob": "03aaacf593f308f2b0e5def18c4a6c20b9f6a97b",
+      "width": 177,
+      "height": 170,
+      "alphaZero": 9857,
+      "role": "original transparent stationary NPC bust"
+    },
+    {
+      "path": "design/p2-props/pahl.png",
+      "bytes": 29224,
+      "sha256": "4fd8549b2a42e2007817ff4bba07eb600a793df48147ce6c7e2a645ff4c653e3",
+      "gitBlob": "ab5f4c723c28948d844d583695738eb5bc87fb6f",
+      "width": 130,
+      "height": 126,
+      "alphaZero": 5420,
+      "role": "original transparent stationary NPC bust"
+    },
+    {
+      "path": "design/p2-props/rathaus-npcs.webp",
+      "bytes": 925760,
+      "sha256": "0bbe6b8b7aae7b98d066818682428e4faae4919d5a8e4155462b4661874722c6",
+      "gitBlob": "0b054037b7307c178aef92e9b787d20787714baa",
+      "width": 2172,
+      "height": 724,
+      "alphaZero": 930105,
+      "role": "original transparent NPC atlas"
     }
   ],
   "geometry": "provisional, see P2-J-ART.md"

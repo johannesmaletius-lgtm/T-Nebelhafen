@@ -40,3 +40,8 @@ Die folgenden Koordinaten sind visuell anhand der tatsächlichen Platten bestimm
 
 **Vorschlag Walkflächen:** Foyer [[.01,.84],[.23,.81],[.42,.77],[.63,.786],[.85,.78],[.99,.84],[.99,.975],[.01,.975]]; Personalamt [[.01,.892],[.18,.79],[.35,.78],[.74,.83],[.88,.8],[.99,.86],[.99,.98],[.01,.98]]; Registratur [[.01,.885],[.13,.825],[.43,.822],[.53,.85],[.85,.85],[.96,.81],[.99,.88],[.99,.98],[.01,.98]]; Innenhof [[.01,.86],[.18,.80],[.31,.72],[.48,.70],[.64,.72],[.83,.75],[.99,.8],[.99,.98],[.01,.98]]. Feinschnitt wie bei P1. Die Protagonisten sollen vor den Möbeln stehen; Fußpunkt niemals in Schreibtisch, Regenwasserfass oder Treppe.
 **Motion:** Foyer/Personalamt/Registratur wie P1 ruhige Lampen; Innenhof Regen/Wasserreflexe. Keine neue Musik/Töne. NPCs und Detailpanel folgen im nächsten kleinen Assetpaket.
+
+## NPC Paket (fertig)
+- `design/p2-props/pahl.png` (130×126, transparent): Original-Bust, Nachtportier im Foyer; Bildunterkante am Fenster (ca. x=210,y=455, Plattenpixel), nicht unten auf dem Boden. Klickfläche zunächst [.08,.32,.09,.18] und Fußziel [.24,.85]. Die Schalterglocke/der Aushang bleiben unabhängig erreichbar. Falls Fenster in der Engine leicht abweicht, Maßstab am echten Screen korrigieren.
+- `design/p2-props/juergens.png` (177×170, transparent): Original-Bust, Personalamt am Stuhl hinter dem Schreibtisch; Bildunterkante x=945,y=535, Klickfläche [.51,.38,.115,.19] und [.59,.84] Fußziel. Schreibtisch-Akten davor getrennt anklickbar.
+- Verlustlose transparente Quelle `rathaus-npcs.webp`, `export-npcs.py` reproduziert exakt die Runtime-PNGs. Props nach `public/art/props` kopieren. NPC-Sprechporträts können aus demselben Bust per CSS-Sprite-Crop gezeigt werden. Keine Bewegung implementiert, beide still.
