@@ -1,0 +1,370 @@
+{
+  "version": 1,
+  "source": "original AI-generated visual source assets; no third-party art imported",
+  "status": "P1-J alpha plates, not final runtime sprites or measured collision",
+  "coordinateSpace": "normalized source-image x/y; verify crop/fit and click target in actual renderer; preserve aspect ratio",
+  "assets": [
+    {
+      "path": "design/rooms/hafenplatz.webp",
+      "gitBlob": "ef787e9a23d654dbb0cc7e09946e8226c23c084f",
+      "bytes": 580220,
+      "width": 1672,
+      "height": 941,
+      "role": "room plate: no actors, HUD or captions"
+    },
+    {
+      "path": "design/rooms/fundbuero.webp",
+      "gitBlob": "339787f3f5487cf50a60c64cef5e6dee890a88a3",
+      "bytes": 595784,
+      "width": 1672,
+      "height": 941,
+      "role": "room plate: no actors, HUD or captions"
+    },
+    {
+      "path": "design/rooms/funkwerkstatt.webp",
+      "gitBlob": "fdff3ca6de86a96b72d5e618878a848ddf676009",
+      "bytes": 476552,
+      "width": 1672,
+      "height": 941,
+      "role": "room plate: no actors, HUD or captions"
+    },
+    {
+      "path": "design/characters/cast-konzept.webp",
+      "gitBlob": "40f35c3f425eff13012b2d3404fe1d0465404b4d",
+      "bytes": 313226,
+      "width": 1536,
+      "height": 1024,
+      "role": "character reference only; partial alpha/haze, no sprite frames"
+    }
+  ],
+  "rooms": {
+    "hafenplatz": {
+      "walkPolygon": [
+        [
+          0.01,
+          0.79
+        ],
+        [
+          0.23,
+          0.68
+        ],
+        [
+          0.34,
+          0.69
+        ],
+        [
+          0.47,
+          0.65
+        ],
+        [
+          0.74,
+          0.65
+        ],
+        [
+          0.79,
+          0.72
+        ],
+        [
+          0.98,
+          0.75
+        ],
+        [
+          0.98,
+          0.98
+        ],
+        [
+          0.02,
+          0.98
+        ]
+      ],
+      "anchors": {
+        "fundbueroDoor": [
+          0.35,
+          0.67
+        ],
+        "bench": [
+          0.12,
+          0.76
+        ],
+        "parcel": [
+          0.105,
+          0.65
+        ],
+        "schedule": [
+          0.45,
+          0.64
+        ],
+        "phone": [
+          0.91,
+          0.73
+        ],
+        "eastExit": [
+          0.98,
+          0.81
+        ]
+      },
+      "hotspots": {
+        "officeDoor": [
+          0.316,
+          0.337,
+          0.064,
+          0.322
+        ],
+        "bench": [
+          0.03,
+          0.55,
+          0.24,
+          0.21
+        ],
+        "parcelOverlay": [
+          0.09,
+          0.61,
+          0.09,
+          0.07
+        ],
+        "schedule": [
+          0.393,
+          0.34,
+          0.1,
+          0.2
+        ],
+        "clock": [
+          0.36,
+          0.018,
+          0.07,
+          0.16
+        ],
+        "phone": [
+          0.902,
+          0.29,
+          0.098,
+          0.43
+        ],
+        "ferry": [
+          0.55,
+          0.37,
+          0.22,
+          0.13
+        ],
+        "hatch": [
+          0.17,
+          0.33,
+          0.15,
+          0.19
+        ]
+      }
+    },
+    "fundbuero": {
+      "walkPolygon": [
+        [
+          0.005,
+          0.83
+        ],
+        [
+          0.13,
+          0.77
+        ],
+        [
+          0.35,
+          0.77
+        ],
+        [
+          0.75,
+          0.78
+        ],
+        [
+          0.95,
+          0.79
+        ],
+        [
+          0.995,
+          0.84
+        ],
+        [
+          0.995,
+          0.98
+        ],
+        [
+          0.005,
+          0.98
+        ]
+      ],
+      "anchors": {
+        "exit": [
+          0.055,
+          0.83
+        ],
+        "counter": [
+          0.53,
+          0.81
+        ],
+        "map": [
+          0.81,
+          0.8
+        ],
+        "register": [
+          0.42,
+          0.81
+        ],
+        "bell": [
+          0.54,
+          0.81
+        ],
+        "clerk": [
+          0.58,
+          0.78
+        ]
+      },
+      "hotspots": {
+        "exit": [
+          0,
+          0.193,
+          0.083,
+          0.63
+        ],
+        "map": [
+          0.726,
+          0.128,
+          0.225,
+          0.32
+        ],
+        "register": [
+          0.388,
+          0.482,
+          0.123,
+          0.114
+        ],
+        "bell": [
+          0.526,
+          0.547,
+          0.031,
+          0.048
+        ],
+        "stamps": [
+          0.623,
+          0.516,
+          0.064,
+          0.097
+        ],
+        "counter": [
+          0.365,
+          0.574,
+          0.397,
+          0.213
+        ],
+        "seat": [
+          0.155,
+          0.55,
+          0.205,
+          0.23
+        ]
+      }
+    },
+    "funkwerkstatt": {
+      "walkPolygon": [
+        [
+          0.008,
+          0.86
+        ],
+        [
+          0.23,
+          0.76
+        ],
+        [
+          0.58,
+          0.76
+        ],
+        [
+          0.83,
+          0.77
+        ],
+        [
+          0.93,
+          0.89
+        ],
+        [
+          0.97,
+          0.97
+        ],
+        [
+          0.005,
+          0.98
+        ]
+      ],
+      "anchors": {
+        "exit": [
+          0.05,
+          0.86
+        ],
+        "radio": [
+          0.48,
+          0.78
+        ],
+        "testModule": [
+          0.61,
+          0.78
+        ],
+        "cassette": [
+          0.68,
+          0.78
+        ],
+        "calendar": [
+          0.58,
+          0.78
+        ],
+        "materialDrawer": [
+          0.8,
+          0.78
+        ],
+        "ada": [
+          0.37,
+          0.81
+        ]
+      },
+      "hotspots": {
+        "exit": [
+          0,
+          0.183,
+          0.092,
+          0.64
+        ],
+        "radio": [
+          0.445,
+          0.399,
+          0.12,
+          0.126
+        ],
+        "testModule": [
+          0.57,
+          0.428,
+          0.071,
+          0.089
+        ],
+        "cassetteRecorder": [
+          0.645,
+          0.441,
+          0.047,
+          0.09
+        ],
+        "schema": [
+          0.525,
+          0.251,
+          0.129,
+          0.15
+        ],
+        "drawers": [
+          0.756,
+          0.497,
+          0.07,
+          0.243
+        ],
+        "window": [
+          0.193,
+          0.04,
+          0.206,
+          0.49
+        ]
+      }
+    }
+  }
+}
