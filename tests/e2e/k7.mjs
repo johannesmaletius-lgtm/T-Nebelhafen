@@ -1,0 +1,224 @@
+// Chapter 7 in the browser: every puzzle view with a wrong answer, three chain orders, both modes, phone.
+import { TELEFON, assert, finger, layout, spiele, until } from './spiel.mjs';
+
+const FISH = 'k4-fischhalle', OFFICE = 'k7-dispatch', LOST = 'k5-fundbuero', PIER = 'k3-anleger';
+const wege = {
+  [FISH]: { '*': 'fh_gate' },
+  [OFFICE]: { '*': 'do_exit' },
+  [LOST]: { '*': 'lp_exit' },
+  [PIER]: { [FISH]: 'p_fish', [OFFICE]: 'p_office', [LOST]: 'p_lost' },
+};
+
+const senden = (g) => g.page.click('.raetsel [data-senden]');
+const stempel = async (g, answers) => { for (const [k, v] of Object.entries(answers)) await g.page.click(`[data-satz="${k}"] [data-stempel="${v}"]`); };
+/** Clicks a button until the marked element carries the wanted value. */
+const bis = async (g, button, read, want) => {
+  for (let i = 0; i < 6; i++) {
+    if ((await read()) === want) return;
+    await g.page.click(button);
+  }
+  throw new Error(`${button} never reaches ${want}`);
+};
+const bild = (g, name) => g.foto && g.shot(`${g.vorn}${name}`);
+
+const loesung = {
+  async crates(g) {
+    await g.falsch(() => senden(g));
+    const wert = (f) => () => g.page.getAttribute(`[data-streifen="${f}"]`, 'data-wert');
+    if ((await g.state()).mode === 'standard') {
+      // A crate that lasted for two lists gets its own answer.
+      await bis(g, '[data-zug="y1979+"]', wert('y1979'), 'c9');
+      await bis(g, '[data-zug="y1987-"]', wert('y1987'), 'c9');
+      await g.falsch(() => senden(g));
+      assert((await g.page.textContent('.antwort')).includes('Crate 9'), 'crate 9 has no answer of its own');
+      await bild(g, 'raetsel-crates-falsch');
+    }
+    for (const f of ['y1979', 'y1987', 'y1993']) await bis(g, `[data-zug="${f}+"]`, wert(f), 'c17');
+    await senden(g);
+  },
+  async invoice(g) {
+    await stempel(g, { sold: 'yes', paid: 'yes', same: 'yes', knew: 'yes', lamps: 'no' });
+    await g.falsch(() => senden(g));
+    await bild(g, 'raetsel-invoice-falsch');
+    await stempel(g, { knew: 'no' });
+    await senden(g);
+  },
+  async memory(g) {
+    await stempel(g, { ice: 'saw', booked: 'saw', empty: 'saw', others: 'unknown', found: 'unknown' });
+    await g.falsch(() => senden(g));
+    await stempel(g, { booked: 'read' });
+    await senden(g);
+  },
+  async archive(g) {
+    const { page } = g;
+    const set = async (id, i) => { await page.click(`[data-card="${id}"]`); await page.click(`[data-slot="${i}"]`); };
+    const status = () => page.textContent('.agency-status');
+    const before = JSON.stringify((await g.state()).flags);
+    for (const [i, id] of ['receipt', 'incident', 'rumour', 'recovery', 'repeat'].entries()) await set(id, i);
+    await page.click('[data-relation="recovery"]');
+    await page.click('[data-agency-check]');
+    assert(/unverified/.test(await status()), 'the rumour was accepted');
+    await page.click('[data-agency-reset]');
+    assert((await page.locator('.archive-slot.filled').count()) === 0, 'reset leaves cards on the board');
+    // Both historical orders are valid: the relaxed run uses the other one.
+    const order = (await g.state()).mode === 'standard' ? ['receipt', 'incident', 'recovery', 'notice', 'repeat'] : ['receipt', 'incident', 'notice', 'recovery', 'repeat'];
+    for (const [i, id] of order.entries()) await set(id, i);
+    await page.click('[data-relation="notice"]');
+    await page.click('[data-agency-check]');
+    assert(/exact issue time/.test(await status()), 'an invented order was accepted');
+    assert(JSON.stringify((await g.state()).flags) === before, 'a wrong board made progress');
+    for (const p of await layout(page)) g.problems.push(`filled board: ${p}`);
+    await bild(g, 'raetsel-archive-falsch');
+    await page.click('[data-relation="unknown"]');
+    await page.click('[data-agency-check]');
+  },
+  async years(g) {
+    await g.falsch(() => senden(g));
+    const wert = (f) => async () => (await g.page.textContent(`[data-anzeige="${f}"]`)).trim();
+    await bis(g, '[data-dreh="lost-"]', wert('lost'), '1978');
+    await bis(g, '[data-dreh="first+"]', wert('first'), '1979');
+    await bis(g, '[data-dreh="open+"]', wert('open'), '14');
+    await g.falsch(() => senden(g));
+    await bis(g, '[data-dreh="open+"]', wert('open'), '15');
+    await bild(g, 'raetsel-years-fertig');
+    await senden(g);
+  },
+  async copies(g) {
+    const { page } = g;
+    const set = async (card, place) => { await page.click(`[data-karte="${card}"]`); await page.click(`[data-platz="${place}"]`); };
+    await set('white', 'authority');
+    await set('blue', 'store');
+    await set('yellow', 'ship');
+    await g.falsch(() => senden(g));
+    await bild(g, 'raetsel-copies-falsch');
+    await set('yellow', 'store');
+    await set('pink', 'ship');
+    await senden(g);
+  },
+  async mark(g, how) {
+    const { page } = g;
+    const offen = () => page.locator('.kit-ask:not([hidden])').count();
+    if (how === 'tasten') await page.focus('.kit-light svg');
+    for (let i = 0; i < 30 && !(await offen()); i++) {
+      const [x, y] = (await page.getAttribute('.kit-light .folie', 'transform')).match(/-?\d+/g).map(Number);
+      const [taste, schub] = Math.abs(x) > 8 ? (x < 0 ? ['ArrowRight', 'rechts'] : ['ArrowLeft', 'links']) : (y > 0 ? ['ArrowUp', 'hoch'] : ['ArrowDown', 'tief']);
+      await (how === 'tasten' ? page.keyboard.press(taste) : page.click(`[data-schub="${schub}"]`));
+    }
+    assert(await offen(), 'the copies never meet');
+    for (const p of await layout(page)) g.problems.push(`copies aligned: ${p}`);
+    await bild(g, 'raetsel-mark-deckung');
+    await g.falsch(() => page.click('[data-antwort="store"]'));
+    await page.click('[data-antwort="ship"]');
+  },
+  async finding(g) {
+    await g.falsch(() => senden(g));
+    await bild(g, 'raetsel-finding-falsch');
+    const want = { day: 'received', crate: 'empty', notice: 'after', forms: 'repeat', open: 'honest' };
+    for (const [f, v] of Object.entries(want)) await bis(g, `[data-zeile="${f}"]`, () => g.page.getAttribute(`[data-zeile="${f}"]`, 'data-wert'), v);
+    await senden(g);
+  },
+};
+
+// ---------------------------------------------------------------- the way through the chapter
+const hin = async (g, who, room) => (await g.als(who)).geh(room);
+const A = [
+  ['a_dockets', async (g) => (await hin(g, 'mara', FISH)).rede('matthes', 'mt_dockets')],
+  ['a_crate', async (g) => { await (await hin(g, 'mara', FISH)).spot('dockets'); await g.raetsel('crates'); }],
+  ['a_ice', async (g) => (await hin(g, 'ada', FISH)).spot('tub')],
+  ['a_invoice', async (g) => (await hin(g, 'mara', FISH)).rede('matthes', 'mt_ice')],
+  ['A', async (g) => { await (await hin(g, 'mara', FISH)).spot('dockets'); await g.raetsel('invoice'); }],
+];
+const B = [
+  ['b_letter', async (g) => (await g.als('bodo')).verb('ansehen', 'nachweis')],
+  ['b_open', async (g) => (await hin(g, 'bodo', PIER)).spot('p_office')],
+  ['b_told', async (g) => (await hin(g, 'bodo', OFFICE)).rede('nissen', 'ns_winter')],
+  ['b_log', async (g) => (await hin(g, 'bodo', OFFICE)).spot('log78')],
+  ['b_memos', async (g) => (await hin(g, 'bodo', OFFICE)).spot('memos')],
+  ['b_memory', async (g) => {
+    await (await hin(g, 'bodo', OFFICE)).verb('reden', 'nissen');
+    await g.act(() => g.page.click('[data-thema="ns_statement"]'));
+    await g.raetsel('memory');
+  }],
+  ['b_board', async (g) => { await (await hin(g, 'bodo', OFFICE)).spot('do_desk'); await g.raetsel('archive'); }],
+  ['B', async (g) => { await (await hin(g, 'bodo', OFFICE)).spot('do_wheel'); await g.raetsel('years'); }],
+];
+const C = [
+  ['c_rule', async (g) => (await hin(g, 'mara', LOST)).rede('tidemann', 'tm_rule')],
+  ['c_match', async (g) => { await (await hin(g, 'mara', LOST)).spot('rulebook'); await g.spot('forms'); await g.raetsel('copies'); }],
+  ['c_yellow', async (g) => (await hin(g, 'mara', FISH)).rede('matthes', 'mt_yellow')],
+  ['c_mark', async (g) => { await (await hin(g, 'mara', LOST)).verb('benutzen', 'forms', 'k7-yellow'); await g.raetsel('mark', g.how); }],
+  ['C', async (g) => (await hin(g, 'bodo', PIER)).rede('boysen', 'by_copies')],
+];
+const Z = [
+  ['s_da', async (g) => g.geh(LOST)],
+  ['d_finding', async (g) => { await (await hin(g, 'bodo', LOST)).spot('forms'); await g.raetsel('finding'); }],
+  ['E', async (g) => (await hin(g, 'bodo', LOST)).rede('tidemann', 'tm_gazette')],
+];
+async function ende(g) {
+  assert((await g.page.textContent('.epilog h1')).trim() === 'Delivery: Tomorrow', 'end screen is missing');
+  if (g.foto) await g.shot(`${g.vorn}schluss`);
+}
+/** One picture of every room, and every object must be reachable by pointer. */
+async function raeume(g) {
+  for (const room of [FISH, PIER, LOST]) {
+    await g.geh(room);
+    if (g.foto) await g.shot(`${g.vorn}${room}`);
+    const ids = await g.page.$$eval('.spot:not(.figur)', (l) => l.map((e) => e.dataset.ziel));
+    for (const id of ids) await g.point(id).catch((e) => g.problems.push(`${room}: ${e.message}`));
+  }
+  await g.geh(FISH);
+}
+
+export const plan = { nr: 7, wege, loesung, optional: [], ende: 'E' };
+
+export const szenarien = {
+  // Standard, every line clicked through, doors on foot: Matthes, Nissen, Tidemann
+  async standard(neu) {
+    const g = await neu({ width: 1440, height: 900 }, { text: 'klick' });
+    g.foto = 'k7-laptop-';
+    await g.start('standard');
+    await raeume(g);
+    await spiele(g, [...A, ...B]);
+    await g.geh(OFFICE);
+    await g.shot('k7-laptop-k7-dispatch');
+    const ids = await g.page.$$eval('.spot:not(.figur)', (l) => l.map((e) => e.dataset.ziel));
+    for (const id of ids) await g.point(id).catch((e) => g.problems.push(`${OFFICE}: ${e.message}`));
+    await spiele(g, [...C, ...Z]);
+    await ende(g);
+    assert(g.lines > 120, `only ${g.lines} lines seen`);
+    return `${g.lines} lines`;
+  },
+  // Relaxed, reload after every step, map travel: Tidemann, Nissen, Matthes
+  async entspannt(neu) {
+    const g = await neu({ width: 1280, height: 720 }, { neuLaden: true, wege: 'karte' });
+    g.how = 'tasten';
+    g.foto = 'k7-1280-';
+    await g.start('entspannt');
+    await spiele(g, [...C, ...B, ...A, ...Z]);
+    await ende(g);
+    return `${g.lines} lines skipped`;
+  },
+  // Phone, finger only, whole chapter: Nissen, Tidemann, Matthes
+  async handy(neu) {
+    const g = await neu(...TELEFON);
+    await finger(g);
+    g.foto = 'k7-handy-';
+    await g.start('standard');
+    for (const p of await layout(g.page)) g.problems.push(`phone: ${p}`);
+    // Holding the finger looks at Matthes instead of talking to her.
+    const [x, y] = await g.point('matthes');
+    await g.act(() => g.halten(x, y));
+    assert((await g.page.locator('.themen:not([hidden])').count()) === 0, 'holding started a conversation');
+    await spiele(g, [...B, ...C]);
+    await g.page.setViewportSize({ width: 844, height: 390 });
+    await g.page.waitForTimeout(200);
+    await g.shot('k7-handy-quer');
+    for (const p of await layout(g.page)) g.problems.push(`landscape: ${p}`);
+    await spiele(g, A);
+    await g.page.setViewportSize({ width: 390, height: 664 });
+    await until('portrait again', () => g.page.evaluate(() => innerWidth === 390));
+    await spiele(g, Z);
+    await ende(g);
+    return 'finger only, turned once';
+  },
+};
