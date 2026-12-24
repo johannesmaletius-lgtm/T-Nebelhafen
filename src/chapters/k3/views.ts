@@ -18,13 +18,13 @@ const dalben: Builder = (c) => {
   const wrap = h('div', { class: 'k3-dalben' });
   wrap.innerHTML = `<svg class="k3-kai" viewBox="0 0 420 340" role="img" aria-label="Schiff am Dalben. Rote Scheuerleiste und Farbstrich.">
       <rect width="420" height="340" class="himmel"/>
-      <g class="schiff"><path class="rumpf" d="M196 -240 H420 V60 H214Z"/><path class="leiste" d="M197 -70 H420 V-50 H199Z"/><circle cx="290" cy="-120" r="17" class="licht"/><circle cx="366" cy="-120" r="17" class="licht"/></g>
+      <g class="schiff"><path class="rumpf" d="M190 -460 H420 V60 H214Z"/><path class="leiste" d="M197 -70 H420 V-50 H199Z"/><circle cx="290" cy="-120" r="17" class="licht"/><circle cx="366" cy="-120" r="17" class="licht"/></g>
       <g class="see"><rect y="0" width="420" height="400" class="wasser"/><path d="M0 3 q26 -9 52 0 t52 0 t52 0 t52 0 t52 0 t52 0 t52 0 t52 0 t52 0"/></g>
       <rect x="120" y="14" width="62" height="326" class="pfahl"/><path class="maser" d="M136 20V336M152 20V336M168 20V336"/>
       <rect x="118" y="${strich}" width="66" height="20" class="strich"/><path class="zeiger" d="M96 ${strich + 10} l-16 -9 v18z"/>
     </svg>
     <div class="k3-tide"><output class="k3-uhr" aria-live="polite"></output>
-      <svg viewBox="0 0 600 124" aria-hidden="true"><path class="null" d="M20 62H580"/><path class="kurve" d="${kurve}"/><circle r="8" class="punkt"/><g class="skala">${[18, 20, 22, 24].map((s) => `<text x="${x(s * 60)}" y="121">${s} Uhr</text>`).join('')}</g></svg>
+      <svg viewBox="0 0 600 124" aria-hidden="true"><path class="null" d="M20 62H580"/><path class="kurve" d="${kurve}"/><circle r="8" class="punkt"/><g class="skala">${[19, 21, 23].map((s) => `<text x="${x(s * 60)}" y="121">${s} Uhr</text>`).join('')}</g></svg>
       <div class="k3-regler"></div><p class="klein">Tidenkalender, Donnerstag: Hochwasser 20:30 Uhr.</p></div>`;
   const schiff = wrap.querySelector('.schiff')!;
   const see = wrap.querySelector('.see')!;
@@ -203,16 +203,16 @@ const echolot: Builder = (c) => {
 const SPUR: Record<string, { name: string; bild: () => string }> = {
   // x in Schritten zu 5 Minuten, 0 = Ruck
   maschine: { name: 'Maschine', bild: () => {
-    let d = 'M-400 40';
-    for (let i = -100; i < 0; i++) d += `L${i * 4} ${40 + (i % 2 ? 1 : -1) * (9 + wuerfel(i + 200) * 5)}`;
+    let d = 'M-720 40';
+    for (let i = -180; i < 0; i++) d += `L${i * 4} ${40 + (i % 2 ? 1 : -1) * (9 + wuerfel(i + 200) * 5)}`;
     return `${d}${RUCK}L16 40H900`;
   } },
   lot: { name: 'Echolot', bild: () => {
-    let d = `M-400 28L0 40${RUCK}L16 41L180 46`;
+    let d = `M-900 13L0 40${RUCK}L16 41L180 46`;
     for (let i = 0; i < 5; i++) d += `V${46 - (i + 1) * 6}h20`;
     return `${d}v-2.5L900 32`;
   } },
-  luke: { name: 'Lukenmotor', bild: () => `M-400 58H0${RUCK.replaceAll('40', '58')}L16 58H120V22H156V58H372V22H408V58H900` },
+  luke: { name: 'Lukenmotor', bild: () => `M-900 58H0${RUCK.replaceAll('40', '58')}L16 58H120V22H156V58H372V22H408V58H900` },
 };
 const RUCK = 'L2 40L4 12L7 70L10 18L13 56L16 40';
 const streifen: Builder = (c) => {

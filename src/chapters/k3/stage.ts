@@ -5,8 +5,8 @@ const ZIFFER: Record<string, string> = { '2': '111001111100111', '5': '111100111
 export const stage: Stage = {
   props: [
     { key: 'k3-moewe', room: 'k3-anleger', at: [0.909, 0.692] },
-    { key: 'k3-boysen', room: 'k3-bruecke', at: [0.547, 0.722], if: (s) => !s.flags.z_da },
-    { key: 'k3-boysen-gruss', room: 'k3-laderaum', at: [0.693, 0.7] },
+    { key: 'k3-boysen', room: 'k3-bruecke', at: [0.547, 0.722], scale: 1.5, if: (s) => !s.flags.z_da },
+    { key: 'k3-boysen-gruss', room: 'k3-laderaum', at: [0.693, 0.7], scale: 1.5 },
   ],
   lights: {
     'k3-anleger': [[352, 384, 110], [642, 408, 80], [1002, 440, 190], [1380, 150, 190], [1500, 268, 170]],

@@ -700,87 +700,127 @@ def laderaum():
 
 
 # ---------------------------------------------------------------- Boysen und Requisiten
+class Teile:
+    """Zeichnet Körperteile vierfach groß, jedes mit Schatten rechts und eigener Außenlinie."""
+
+    def __init__(self, w, h, k=4):
+        self.k, self.im = k, Image.new("RGBA", (w * k, h * k), CLEAR)
+
+    def teil(self, c, malen, details=None, schatten=0.34, linie=True):
+        k = self.k
+        m = Image.new("L", self.im.size, 0)
+        malen(Stift(ImageDraw.Draw(m), k), 255)
+        a = np.asarray(m) > 0
+        if not a.any():
+            return
+        xs = np.where(a.any(0))[0]
+        yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]
+        t = np.clip((xx - xs[0]) / max(1, xs[-1] - xs[0]), 0, 1)
+        stufe = np.where(t > 0.8, schatten, np.where(t > 0.62, schatten * 0.5, np.where(t < 0.13, -0.16, 0)))[..., None]
+        base = np.array(c, float) * (1 - np.clip(stufe, 0, 1)) + np.array((14, 10, 30)) * np.clip(stufe, 0, 1) + (255 - np.array(c, float)) * np.clip(-stufe, 0, 1)
+        lay = np.dstack([base, a * 255]).clip(0, 255).astype(np.uint8)
+        part = Image.fromarray(lay)
+        if details:
+            top = Image.new("RGBA", self.im.size, CLEAR)
+            details(Stift(ImageDraw.Draw(top), k))
+            top.putalpha(Image.fromarray(np.minimum(np.asarray(top.getchannel("A")), a * 255).astype(np.uint8)))
+            part.alpha_composite(top)
+        if linie:
+            rand = np.asarray(m.filter(ImageFilter.MaxFilter(2 * (k // 2) + 3))) > 0
+            out = np.zeros((*a.shape, 4), np.uint8)
+            out[rand & ~a] = (26, 16, 20, 255)
+            self.im.alpha_composite(Image.fromarray(out))
+        self.im.alpha_composite(part)
+
+    def fertig(self):
+        im = self.im.resize((self.im.width // self.k, self.im.height // self.k), Image.BOX)
+        im.putalpha(im.getchannel("A").point(lambda v: 255 if v > 120 else 0))
+        return im
+
+
+class Stift:
+    def __init__(self, d, k):
+        self.d, self.k = d, k
+
+    def __getattr__(self, name):
+        def f(p, *a, **kw):
+            if "width" in kw:
+                kw["width"] = round(kw["width"] * self.k)
+            flat = [tuple(v * self.k for v in q) for q in p] if isinstance(p[0], (tuple, list)) else [v * self.k for v in p]
+            if name in ("arc", "chord"):
+                return getattr(self.d, name)(flat, *a, **kw)
+            if name == "rounded_rectangle":
+                a = (a[0] * self.k,)
+            return getattr(self.d, name)(flat, *a, **kw)
+        return f
+
+
 def boysen(greets: bool) -> Image.Image:
     """Swantje Boysen: groß, breit, weiße Mütze, graublonder Zopf, Cremepullover, ziegelrote Ölhose."""
-    w, h = 78, 122
-    im = Image.new("RGBA", (w, h), CLEAR)
-    d = ImageDraw.Draw(im)
-    skin, skin2, skin3 = (214, 150, 118), (186, 118, 92), (232, 176, 142)
-    wool, wool2, wool3 = (226, 214, 186), (190, 174, 144), (244, 236, 214)
-    red, red2, red3 = (176, 70, 46), (134, 48, 36), (206, 98, 64)
-    hair, hair2 = (196, 176, 132), (150, 130, 96)
-    boot, boot2 = (40, 52, 60), (66, 82, 90)
-    # Stiefel, Ölhose
-    for x in (22, 42):
-        d.rounded_rectangle((x - 3, 104, x + 15, 120), 3, fill=boot)
-        d.rectangle((x, 98, x + 13, 110), fill=boot)
-        d.line((x + 1, 100, x + 1, 112), fill=boot2)
-        d.line((x - 1, 119, x + 14, 119), fill=(20, 26, 32))
-    d.polygon([(19, 58), (58, 58), (59, 82), (57, 103), (41, 103), (39, 80), (37, 103), (20, 103), (18, 80)], fill=red)
-    d.polygon([(48, 60), (58, 60), (59, 82), (57, 103), (50, 103)], fill=red2)
-    d.line((39, 74, 39, 100), fill=red2, width=2)
-    d.line((22, 64, 22, 100), fill=red3)
-    d.line((20, 97, 37, 97), fill=red2)
-    d.line((41, 97, 57, 97), fill=red2)
-    # Pullover
-    d.polygon([(18, 34), (28, 29), (50, 29), (60, 34), (61, 62), (17, 62)], fill=wool)
-    d.polygon([(52, 31), (60, 34), (61, 62), (51, 62)], fill=wool2)
-    for x in range(21, 60, 4):
-        d.line((x, 36, x, 60), fill=wool2 if x % 8 else wool3)
-    # Latz und Träger
-    d.polygon([(26, 46), (52, 46), (55, 62), (23, 62)], fill=red)
-    d.line((27, 47, 51, 47), fill=red3)
-    d.rectangle((33, 51, 45, 58), outline=red2)
-    for a, b in (((28, 46), (30, 31)), ((50, 46), (47, 31))):
-        d.line((*a, *b), fill=red, width=3)
-    for x in (27, 48):
-        d.rectangle((x, 46, x + 3, 49), fill=(214, 180, 96))
-    # Arm links in die Hüfte, rechts Becher oder Gruß
-    d.polygon([(18, 35), (24, 37), (15, 53), (24, 62), (20, 67), (7, 54)], fill=wool)
-    d.line((8, 54, 20, 66), fill=wool2, width=2)
-    d.ellipse((19, 60, 27, 68), fill=skin, outline=skin2)
+    t = Teile(156, 246)
+    skin, wool, red, hair, boot = (216, 150, 116), (226, 214, 186), (180, 72, 48), (200, 180, 134), (46, 60, 70)
+    dk, ink = (134, 46, 36), (26, 16, 20)
+    poly = lambda pts: (lambda d, f: d.polygon(pts, fill=f))
+    # Zopf hinten und Stiefel
+    for x in (42, 82):
+        t.teil(boot, lambda d, f, x=x: (d.rounded_rectangle((x, 196, x + 27, 232), 5, fill=f), d.rounded_rectangle((x - 3, 222, x + 33, 243), 8, fill=f)),
+               lambda d, x=x: (d.line((x - 4, 239, x + 34, 239), fill=(20, 26, 32), width=4), d.line((x + 6, 202, x + 6, 220), fill=(92, 112, 122), width=2)))
+    # Ölhose
+    t.teil(red, poly([(40, 122), (113, 122), (117, 160), (112, 206), (81, 206), (77, 160), (72, 206), (38, 206), (34, 160)]),
+           lambda d: (d.line((77, 146, 77, 206), fill=dk, width=2), d.line((38, 198, 72, 198), fill=dk, width=1.5), d.line((81, 198, 113, 198), fill=dk, width=1.5),
+                      d.line((48, 150, 54, 190), fill=dk, width=1), d.line((96, 144, 92, 176), fill=dk, width=1), d.line((44, 132, 44, 192), fill=(212, 104, 70), width=1.5)))
+    # Hinterer Arm
     if greets:
-        d.polygon([(55, 34), (61, 36), (73, 22), (68, 17), (57, 28)], fill=wool2)
-        d.rectangle((67, 14, 73, 20), fill=wool)
-        d.ellipse((67, 4, 76, 15), fill=skin, outline=skin2)
-        for x in (69, 72, 75):
-            d.line((x, 2, x, 7), fill=skin)
-    else:
-        d.polygon([(55, 35), (61, 36), (67, 52), (56, 60), (52, 55), (59, 50)], fill=wool2)
-        d.ellipse((49, 51, 57, 60), fill=skin, outline=skin2)
-        d.rectangle((43, 46, 52, 57), fill=(58, 96, 104))
-        d.rectangle((43, 46, 45, 57), fill=(92, 134, 138))
-        d.line((43, 46, 52, 46), fill=(60, 34, 22))
-    # Rollkragen, Kopf
-    d.rounded_rectangle((29, 25, 49, 33), 3, fill=wool3, outline=wool2)
-    d.rounded_rectangle((28, 8, 50, 29), 7, fill=skin)
-    d.polygon([(44, 10), (50, 14), (50, 24), (44, 29)], fill=skin2)
-    d.ellipse((25, 15, 30, 22), fill=skin2)
-    d.ellipse((36, 18, 42, 24), fill=(222, 128, 104))
-    d.ellipse((37, 18, 40, 21), fill=skin3)
-    d.ellipse((30, 21, 34, 24), fill=(222, 132, 108))
-    d.ellipse((45, 21, 49, 24), fill=(204, 112, 92))
-    for x in (33, 43):
-        d.rectangle((x, 16, x + 2, 18), fill=(246, 242, 232))
-        d.point((x + 1, 17), fill=(30, 60, 72))
-        d.point((x + 2, 17), fill=(30, 60, 72))
-        d.line((x - 1, 14, x + 3, 14), fill=hair2)
-    d.chord((33, 21, 46, 28), 10, 170, fill=(110, 36, 36))
-    d.line((35, 25, 44, 25), fill=(246, 240, 226))
-    # Haar und Zopf über der linken Schulter
-    d.polygon([(27, 10), (30, 10), (29, 20), (26, 24), (24, 16)], fill=hair)
-    for i in range(7):
-        y = 23 + i * 6
-        d.ellipse((20 + i % 2, y, 28 + i % 2, y + 7), fill=hair if i % 2 else hair2, outline=hair2)
-    d.rectangle((22, 64, 27, 66), fill=(150, 46, 42))
-    d.polygon([(22, 67), (27, 67), (26, 72), (23, 72)], fill=hair)
-    # Mütze
-    d.ellipse((24, 0, 54, 11), fill=(236, 232, 220))
-    d.ellipse((40, 1, 54, 10), fill=(198, 194, 184))
-    d.rectangle((27, 7, 51, 11), fill=(30, 40, 58))
-    d.rectangle((37, 6, 41, 10), fill=(214, 180, 96))
-    d.polygon([(28, 11), (52, 11), (54, 14), (30, 13)], fill=(18, 22, 30))
-    return rim(im)
+        t.teil(wool, poly([(104, 74), (116, 82), (142, 50), (132, 40), (108, 60)]), lambda d: [d.line((112 + i * 5, 74 - i * 6, 118 + i * 5, 80 - i * 6), fill=(188, 172, 142), width=1) for i in range(5)])
+        t.teil(wool, poly([(130, 42), (142, 52), (146, 46), (134, 36)]))
+        t.teil(skin, lambda d, f: (d.ellipse((130, 16, 150, 42), fill=f), [d.line((x, y, x + dx, 26), fill=f, width=4.4) for x, y, dx in ((133, 8, 2), (139, 5, 1), (145, 7, -1), (150, 13, -4))], d.line((126, 26, 134, 34), fill=f, width=5)),
+               lambda d: (d.line((136, 32, 144, 30), fill=(176, 108, 84), width=1), d.line((136, 12, 137, 20), fill=(176, 108, 84), width=0.8), d.line((142, 10, 142, 20), fill=(176, 108, 84), width=0.8)))
+    # Pullover mit Zopfmuster
+    t.teil(wool, poly([(38, 72), (56, 60), (100, 60), (114, 72), (118, 100), (115, 128), (38, 128), (34, 100)]),
+           lambda d: ([d.line((x, 66, x - 1, 128), fill=(196, 180, 150), width=1.2) for x in range(44, 116, 8)], [d.line((x, y, x + 3, y + 3), fill=(244, 236, 214), width=1) for x in range(47, 114, 8) for y in range(70, 126, 7)]))
+    # Latz, Träger, Messingschnallen
+    t.teil(red, poly([(54, 90), (100, 90), (108, 130), (46, 130)]), lambda d: (d.rounded_rectangle((65, 100, 89, 117), 2, outline=dk, width=1.5), d.line((65, 105, 89, 105), fill=dk, width=1), d.line((55, 92, 100, 92), fill=(212, 104, 70), width=1.5)))
+    t.teil(red, poly([(53, 92), (60, 92), (64, 62), (58, 62)]))
+    t.teil(red, poly([(94, 92), (101, 92), (97, 62), (91, 62)]))
+    for x in (53, 94):
+        t.teil((214, 180, 96), lambda d, f, x=x: d.rounded_rectangle((x, 90, x + 8, 97), 2, fill=f), schatten=0.2)
+    # Vorderer Arm in die Hüfte
+    t.teil(skin, lambda d, f: d.ellipse((38, 124, 56, 140), fill=f), lambda d: [d.line((44 + i * 4, 130, 46 + i * 4, 139), fill=(176, 108, 84), width=1) for i in range(3)])
+    t.teil(wool, poly([(38, 71), (50, 74), (32, 106), (47, 122), (39, 135), (13, 110), (15, 102)]), lambda d: ([d.line((19 + i * 5, 98 - i * 7, 30 + i * 5, 103 - i * 7), fill=(196, 180, 150), width=1.2) for i in range(4)], d.line((40, 121, 46, 126), fill=(190, 172, 142), width=2.5)))
+    if not greets:
+        t.teil((58, 102, 112), lambda d, f: d.rounded_rectangle((82, 92, 101, 114), 2, fill=f), lambda d: d.line((82, 94, 101, 94), fill=(70, 38, 24), width=3))
+        t.teil(wool, poly([(106, 70), (116, 76), (134, 106), (112, 122), (102, 112), (116, 102), (104, 88)]), lambda d: [d.line((110 + i * 5, 84 + i * 7, 120 + i * 4, 80 + i * 7), fill=(190, 172, 142), width=1.2) for i in range(4)])
+        t.teil(skin, lambda d, f: d.ellipse((96, 99, 113, 116), fill=f), lambda d: [d.line((97, 103 + i * 4, 104, 104 + i * 4), fill=(176, 108, 84), width=1) for i in range(3)])
+        for x, y in ((88, 84), (93, 80), (90, 75)):
+            t.teil((206, 214, 216), lambda d, f, x=x, y=y: d.ellipse((x, y, x + 4, y + 4), fill=f), linie=False)
+    # Kopf: Dreiviertelansicht nach rechts, wie bei den drei anderen
+    t.teil(hair, poly([(54, 16), (66, 14), (66, 48), (58, 54), (52, 40)]))
+    t.teil(skin, lambda d, f: (d.rounded_rectangle((68, 44, 90, 66), 3, fill=f)))
+    t.teil(skin, poly([(60, 18), (99, 18), (101, 30), (104, 37), (101, 40), (100, 50), (92, 58), (78, 59), (66, 53), (60, 42)]),
+           lambda d: (d.ellipse((69, 38, 81, 47), fill=(222, 128, 102)), d.ellipse((93, 38, 101, 46), fill=(206, 112, 90)),
+                      d.chord((78, 40, 98, 54), 8, 172, fill=(112, 34, 38)), d.line((81, 47.5, 95, 47.5), fill=(250, 244, 230), width=2),
+                      d.line((74, 26, 84, 25), fill=(150, 128, 92), width=2.4), d.line((91, 25, 99, 26), fill=(150, 128, 92), width=2.4),
+                      d.ellipse((76, 29, 84, 35), fill=(250, 246, 236)), d.ellipse((91, 29, 98, 35), fill=(250, 246, 236)),
+                      d.ellipse((79.5, 29.5, 83.5, 34.5), fill=(38, 74, 92)), d.ellipse((93.5, 29.5, 97.5, 34.5), fill=(38, 74, 92)),
+                      d.line((75, 29, 84, 28.5), fill=ink, width=1.4), d.line((91, 28.5, 99, 29), fill=ink, width=1.4),
+                      d.line((72, 36, 75, 38), fill=(176, 108, 84), width=1), d.arc((84, 30, 95, 42), 20, 150, fill=(170, 98, 78), width=1.8), d.line((78, 56, 90, 56), fill=(176, 108, 84), width=1)))
+    t.teil(skin, lambda d, f: d.ellipse((57, 29, 67, 43), fill=f), lambda d: d.arc((59, 32, 66, 41), 60, 280, fill=(170, 98, 78), width=1.4))
+    t.teil((214, 180, 96), lambda d, f: d.ellipse((60, 42, 64, 46), fill=f), schatten=0.1)
+    # Rollkragen
+    t.teil((238, 228, 204), lambda d, f: d.rounded_rectangle((60, 55, 96, 69), 5, fill=f), lambda d: [d.line((x, 56, x, 69), fill=(196, 180, 150), width=1) for x in range(64, 96, 5)])
+    # Zopf über der linken Schulter
+    for i in range(6):
+        y = 50 + i * 11
+        t.teil(hair, lambda d, f, i=i, y=y: d.polygon([(46 + i % 2 * 2, y), (56 + i % 2 * 2, y - 2), (59 + i % 2, y + 9), (52, y + 14), (45 + i % 2, y + 8)], fill=f), lambda d, i=i, y=y: (d.line((49, y + 1, 53, y + 12), fill=(160, 138, 98), width=1.3), d.line((54, y, 55, y + 10), fill=(228, 210, 166), width=1.2)))
+    t.teil((160, 50, 44), lambda d, f: d.rounded_rectangle((47, 116, 58, 121), 1, fill=f))
+    t.teil(hair, poly([(48, 121), (57, 121), (56, 131), (52, 136), (49, 130)]), lambda d: d.line((52, 122, 52, 134), fill=(160, 138, 98), width=1))
+    # Mütze, leicht schief
+    t.teil((238, 234, 222), poly([(52, 12), (56, 4), (72, 0), (94, 1), (107, 7), (106, 15), (56, 17)]), lambda d: (d.line((60, 12, 74, 6), fill=(206, 202, 192), width=1.2), d.line((86, 4, 100, 9), fill=(206, 202, 192), width=1.2)))
+    t.teil((32, 44, 64), poly([(55, 13), (105, 13), (104, 21), (57, 22)]), lambda d: d.line((57, 20, 104, 19.5), fill=(214, 180, 96), width=1.4))
+    t.teil((214, 180, 96), lambda d, f: d.ellipse((80, 8, 90, 18), fill=f), lambda d: d.line((85, 10, 85, 16), fill=(130, 96, 40), width=1.4), schatten=0.3)
+    t.teil((22, 26, 34), poly([(66, 21), (103, 20), (112, 25), (107, 27), (70, 25)]), lambda d: d.line((74, 22, 104, 22), fill=(90, 100, 116), width=1.2))
+    im = t.fertig()
+    return im
 
 
 def rim(im: Image.Image, line=(18, 14, 18, 255)) -> Image.Image:
@@ -798,8 +838,8 @@ def save(im, sub, name, k=3):
 
 
 def props():
-    save(boysen(False), "props", "k3-boysen")
-    save(boysen(True), "props", "k3-boysen-gruss")
+    save(boysen(False), "props", "k3-boysen", 1)
+    save(boysen(True), "props", "k3-boysen-gruss", 1)
     # Klemmbrett auf dem Pult: verschwindet, wenn Mara es nimmt, deshalb eigene Ebene nicht nötig.
     m = Image.new("RGBA", (22, 20), CLEAR)
     d = ImageDraw.Draw(m)
