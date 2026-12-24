@@ -94,9 +94,9 @@ export const content: Content = {
     { id: 'liste_waage', verb: 'benutzen', on: 'waage', item: 'k4-frachtliste', if: '!A', panel: 'k4-waage' },
     { id: 'waage_ansehen', verb: 'ansehen', on: 'waage', if: { all: [{ is: 'bodo' }, '!A', 'a_waage', 'a_band', { has: 'k4-frachtliste' }] }, panel: 'k4-waage' },
     { id: 'waage_fertig', verb: 'benutzen', on: 'waage', lines: ['Der Balken steht noch immer waagerecht. Er hat sich daran gewöhnt.'] },
-    { id: 'waage_look_bodo', verb: 'ansehen', on: 'waage', if: { is: 'bodo' }, lines: ['Eine Balkenwaage mit Steinen. Kein Strom, keine Meinung.'] },
-    { id: 'waage_look_mara', verb: 'ansehen', on: 'waage', if: { is: 'mara' }, lines: ['Am Haken hängt ein Schild: Anfassen kostet. Das Kleingedruckte ist Fisch.'] },
-    { id: 'waage_look', verb: 'ansehen', on: 'waage', lines: ['Zwei Schalen, ein Balken. Das ehrlichste Gerät der Halle.'] },
+    { id: 'waage_look_bodo', verb: 'ansehen', on: 'waage', if: { is: 'bodo' }, lines: ['Der Zeiger klemmt seit Jahren. Gewogen wird mit den Messingsteinen, darunter ist ein Balken. Kein Strom, keine Meinung.'] },
+    { id: 'waage_look_mara', verb: 'ansehen', on: 'waage', if: { is: 'mara' }, lines: ['Auf dem Zifferblatt steht null. Seit Jahren. Daneben eine Reihe Messingsteine.'] },
+    { id: 'waage_look', verb: 'ansehen', on: 'waage', lines: ['Zeiger kaputt, Balken heil. Mit den Steinen ist sie das ehrlichste Gerät der Halle.'] },
 
     // ---------------------------------------------------------------- B: Kälte und Kran
     {
@@ -108,7 +108,7 @@ export const content: Content = {
       ],
     },
     { id: 'aggregat_bodo', verb: 'ansehen', on: 'aggregat', if: { is: 'bodo' }, lines: ['Ein Schalter ohne Schlüssel. Jemand möchte nicht, dass es wieder kalt wird.'] },
-    { id: 'aggregat_mara', verb: 'ansehen', on: 'aggregat', lines: ['Der Lüfter dreht sich, aber er meint es nicht so.'] },
+    { id: 'aggregat_mara', verb: 'ansehen', on: 'aggregat', lines: ['Der Motor brummt, aber er meint es nicht so.'] },
     { id: 'aggregat_benutzen', verb: 'benutzen', on: 'aggregat', if: { is: 'ada' }, lines: ['Ohne Schlüssel lässt es sich nicht zurückstellen. Es taut ab bis 30 Uhr. Dann ist hier alles leer, was nicht Fisch ist.'] },
     {
       id: 'entnahme_lesen', verb: 'ansehen', on: 'entnahme', doc: 'entnahme', effects: [{ set: 'b_zettel' }],
@@ -151,7 +151,7 @@ export const content: Content = {
     { id: 'schreiber_offen', verb: 'ansehen', on: 'kranschreiber', if: 'b_streifen', lines: ['Klappe offen, Streifen raus. Karte 1 steckt noch. Damit fährt der Kran.'] },
     { id: 'schreiber_kurz_look', verb: 'ansehen', on: 'kranschreiber', if: { all: [{ is: 'ada' }, { mode: 'entspannt' }] }, lines: ['Schreibt jede Fahrt mit. Die Klappe ist nicht richtig zu. Die kann ich öffnen.'] },
     { id: 'schreiber_look', verb: 'ansehen', on: 'kranschreiber', if: { is: 'ada' }, lines: ['Schreibt jede Fahrt mit. Die Klappe geht nur mit einer Fahrerkarte auf. Die hängen dort, wo jemand den Kran verwaltet.'] },
-    { id: 'schreiber_look2', verb: 'ansehen', on: 'kranschreiber', lines: ['Ein grauer Kasten, der alles aufschreibt. Bodo würde ihn mögen, Ada kann ihn lesen.'] },
+    { id: 'schreiber_look2', verb: 'ansehen', on: 'kranschreiber', lines: ['Eine Papierwalze hinter Glas, die alles aufschreibt. Bodo würde ihn mögen, Ada kann ihn lesen.'] },
     { id: 'schreiber_zu', verb: 'oeffnen', on: 'kranschreiber', if: '!b_streifen', lines: ['Zu. Im Deckel ist ein Schlitz für eine Fahrerkarte.'] },
     { id: 'streifen_lesen', verb: 'ansehen', on: 'k4-kranstreifen', doc: 'kranstreifen', lines: ['Letzte Fahrt 24:50 Uhr: Seil 5 auf, 3 nach rechts, Ausleger 2 aus, Seil 1 ab. Dann nichts mehr.'] },
     { id: 'anweisung_lesen', verb: 'ansehen', on: 'anweisung', doc: 'anweisung', lines: ['Die Beschriftung der Hebel ist „bei Gelegenheit zu erneuern“. Stand 1966.'] },
@@ -229,7 +229,7 @@ export const content: Content = {
     },
     { id: 'foto_ada', verb: 'ansehen', on: 'foto', if: { is: 'ada' }, doc: 'foto', lines: ['Komischer Platz. Da gucken Poller aus dem Schnee, aber nur auf einer Seite.'] },
     { id: 'foto_bodo', verb: 'ansehen', on: 'foto', if: { is: 'bodo' }, doc: 'foto', lines: ['Der Winter 1978. Die Kisten habe ich noch selbst verplombt. Der junge Mann sieht stolz aus.'] },
-    { id: 'foto_mara', verb: 'ansehen', on: 'foto', doc: 'foto', lines: ['Schnee, Kisten, ein junger Mann mit zu großer Mütze. Das einzige Bild im Raum. Es hängt so, dass er es vom Stuhl aus sieht.'] },
+    { id: 'foto_mara', verb: 'ansehen', on: 'foto', doc: 'foto', lines: ['Schnee, Kisten, ein junger Mann mit zu großer Mütze. Das einzige Bild im Raum. Es hängt genau hinter ihm. Er dreht sich nie um.'] },
     { id: 'foto_nehmen', verb: 'nehmen', on: 'foto', lines: [['quast', 'Es wird gebeten, das hängen zu lassen.']] },
     {
       id: 'gib_gewicht', verb: 'geben', on: 'quast', item: 'k4-protokoll', if: { all: ['EIS', '!q_gewicht'] }, effects: [{ set: 'q_gewicht' }],
@@ -354,7 +354,7 @@ export const content: Content = {
     { id: 'h_a1', question: 'Sind das wirklich Lampen?', if: '!a_liste', until: 'a_liste', stages: ['Aufmachen darf man die Kisten nicht. Vergleichen schon.', 'Auf den Kisten steht, wo ihr Gewicht vermerkt ist. Bodo weiß, wie man so etwas einsieht.', 'Sieh dir mit Bodo die Kisten auf dem Band an. Bitte dann Dr. Quast im Kontor um Akteneinsicht.'] },
     { id: 'h_a2', question: 'Wie kommen wir an die Waage?', if: 'a_liste', until: 'A', stages: ['Frau Matthes lässt nur Leute an die Waage, die dafür ein Papier haben.', 'Bodo trägt seit dem Fundbüro eins mit sich herum. Und auf der Waage gilt: Erst wenn der Balken steht, stimmt es.', 'Gib Frau Matthes den Wartungsnachweis. Leg die Steine 20, 10, 2 und 1 auf und notiere alle drei Kisten.'] },
     { id: 'h_b1', question: 'Wann war jemand im Kühlraum?', if: '!b_scheibe', until: 'b_scheibe', stages: ['Die Nadel hat alles aufgeschrieben. Auch das, was niemand eingetragen hat.', 'Streich die Zacken, die die Anlage selbst macht, und die Besuche vom Entnahmezettel. Einer bleibt übrig.', 'Sieh mit Ada Kühlaggregat und Entnahmezettel an. Markiere am Temperaturschreiber 24:50 Uhr für die Tür und 26:00 Uhr für den Anstieg.'] },
-    { id: 'h_b2', question: 'Was hat der Kran gemacht?', if: '!b_streifen', until: 'b_streifen', stages: ['Im Kranhaus schreibt ein Kasten jede Fahrt mit.', 'Seine Klappe öffnet eine Fahrerkarte. Verwaltet werden die Karten im Kontor.', 'Nimm mit Ada die Fahrerkarte 2 aus dem Kartenkasten im Kontor und benutze sie mit dem Kranschreiber. Steht die Klappe schon einen Spalt offen, reicht „Öffnen“.'] },
+    { id: 'h_b2', question: 'Was hat der Kran gemacht?', if: '!b_streifen', until: 'b_streifen', stages: ['Im Kranhaus schreibt eine Papierwalze jede Fahrt mit.', 'Seine Klappe öffnet eine Fahrerkarte. Verwaltet werden die Karten im Kontor.', 'Nimm mit Ada die Fahrerkarte 2 aus dem Kartenkasten im Kontor und benutze sie mit dem Kranschreiber. Steht die Klappe schon einen Spalt offen, reicht „Öffnen“.'] },
     { id: 'h_c1', question: 'Wie bekommen wir die alten Frachtzettel?', if: '!c_mappe', until: 'c_mappe', stages: ['Frau Matthes hebt alles auf und verschenkt nichts.', 'Sie braucht um diese Zeit jemanden, der ausliefert. Mara liefert aus.', 'Frag mit Mara Frau Matthes nach den Frachtzetteln. Bekommst du ein Brötchen, gib es Dr. Quast und bring ihr die Quittung.'] },
     { id: 'h_c2', question: 'Welche Kiste ist die älteste?', if: 'c_mappe', until: 'C', stages: ['Das Papier ist so dünn, dass man durchsehen kann.', 'Leg nur Zettel der Lieferung 41/78 übereinander. Welche Nummer wurde nie ersetzt? Sieh dann nach, wo sie steht.', 'Benutze die Mappe am Packtisch, leg alle sieben Zettel mit 41/78 auf und wähle die 17. Sieh dir danach das Kistenregal im Kühlraum an.'] },
     { id: 'h_d1', question: 'Wie kommt Kiste 17 herein?', if: 'D', until: 'd_luke', stages: ['Der Kran kommt nur durch das Dach in die Halle.', 'Frau Matthes will einen Grund. Bei Geld und Gewicht versteht sie keinen Spaß.', 'Gib Frau Matthes das Wiegeprotokoll.'] },

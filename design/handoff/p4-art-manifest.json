@@ -1,0 +1,96 @@
+{
+  "assets": [
+    {
+      "path": "design/p4-props/crate-states.webp",
+      "bytes": 1265880,
+      "sha256": "20d24a7faaf4c54c31d7f9e8998706491e48e0499294f8a9042fc8cd245ab417",
+      "gitBlob": "3105121d39a286a18d01cfab15f4091f7aedf5e7",
+      "width": 2172,
+      "height": 724,
+      "alpha": true
+    },
+    {
+      "path": "design/p4-props/crate17-closed.png",
+      "bytes": 66018,
+      "sha256": "cdc1da09c63183212f0682ead73622ccfbe0ca67a43b0385e6bfd71356409456",
+      "gitBlob": "3536ba76f24aa27d2cbc86ab363832b35b9984e4",
+      "width": 180,
+      "height": 179,
+      "alpha": true
+    },
+    {
+      "path": "design/p4-props/crate17-open.png",
+      "bytes": 75925,
+      "sha256": "9e1523df76ba9da965e640966ed3e5aa4eedc83b52a12d52945b3446206a561c",
+      "gitBlob": "c6a29c43b5cf5cf256ddfabd5841cd839cff187f",
+      "width": 180,
+      "height": 211,
+      "alpha": true
+    },
+    {
+      "path": "design/p4-props/matthes.png",
+      "bytes": 43854,
+      "sha256": "f001499f7fe2726564d3e90edf4ffed98167644bf05d70c4514552cf2c35d6fe",
+      "gitBlob": "a06f215c37a35bd03e2090b631cfd18617a94bfd",
+      "width": 185,
+      "height": 144,
+      "alpha": true
+    },
+    {
+      "path": "design/p4-props/quast.png",
+      "bytes": 43345,
+      "sha256": "005fc820e43644fbb0b33b8282e7a869c0b26248417db31419fd5c4c19b444d8",
+      "gitBlob": "b3dca05da32864e3aae58a0889df45dfc4b9d981",
+      "width": 175,
+      "height": 175,
+      "alpha": true
+    },
+    {
+      "path": "design/p4-props/warehouse-npcs.webp",
+      "bytes": 1037904,
+      "sha256": "c64bf76ffc68eb6cd879b9bc4fe6f85d6900b04e3b0c68b9cdab887eb16c288d",
+      "gitBlob": "beb02c53c57fbd75426da021b90f7e6d7bd167ea",
+      "width": 2172,
+      "height": 724,
+      "alpha": true
+    },
+    {
+      "path": "design/rooms/k4-fischhalle.webp",
+      "bytes": 672494,
+      "sha256": "e0d5350b1e1f838ab8fa8edf3d179182e03b064d3be23c66538160ef19c25658",
+      "gitBlob": "025fb269c2e1b1b72ccfc175018f3906cf0e12c3",
+      "width": 1672,
+      "height": 941,
+      "alpha": false
+    },
+    {
+      "path": "design/rooms/k4-kontor.webp",
+      "bytes": 532614,
+      "sha256": "074a3c9e031ba65ebcd6066e4301bbae34dc37a82c4e9a694512e62985d2c6b1",
+      "gitBlob": "336512a0b889a4eb16bbf10a494d3e47ebde059c",
+      "width": 1672,
+      "height": 941,
+      "alpha": false
+    },
+    {
+      "path": "design/rooms/k4-kranhaus.webp",
+      "bytes": 581450,
+      "sha256": "01cb137a01ffa45ec6603cf4fb83dbddf7a402c86c22b35c6a555567974d249a",
+      "gitBlob": "e9fa2766b072d72ae22a53a6d02a509355edc1b2",
+      "width": 1672,
+      "height": 941,
+      "alpha": false
+    },
+    {
+      "path": "design/rooms/k4-kuehlraum.webp",
+      "bytes": 560350,
+      "sha256": "6774f8db5ddc5dc749aa667cab9617ceaca3c0da325998644a27c028f4c1f132",
+      "gitBlob": "a120d792e031a561a4cd033a29fe59d090b578af",
+      "width": 1672,
+      "height": 941,
+      "alpha": false
+    }
+  ],
+  "base": "c3c5656345f5ce29957e518358b7be97abcb6164",
+  "geometry": "provisional, see P4-J-ART.md"
+}

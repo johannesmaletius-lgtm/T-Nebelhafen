@@ -1,5 +1,5 @@
 // Kapitel 4 im Browser: alle Rätsel, beide Modi, Bedienung, Fenstergrößen.
-import { assert, layout, spiele } from './spiel.mjs';
+import { TELEFON, assert, finger, layout, spiele, until } from './spiel.mjs';
 
 const wege = {
   'k4-fischhalle': { 'k4-kontor': 'zum_kontor', 'k4-kranhaus': 'zum_kran', 'k4-kuehlraum': 'zum_kuehlraum' },
@@ -12,7 +12,7 @@ const mal = async (g, sel, n) => {
   for (let i = 0; i < n; i++) await g.page.click(sel);
 };
 /** Zustand im Rätsel festhalten: Ansichten nach der ersten Handlung sagen mehr als leere. */
-const bild = (g, name) => g.foto && g.shot(name);
+const bild = (g, name) => g.foto && g.shot(g.vorn + name);
 
 const loesung = {
   async 'k4-waage'(g) {
@@ -214,7 +214,7 @@ const raeume = async (g) => {
   for (const r of ['k4-kontor', 'k4-kuehlraum', 'k4-kranhaus', 'k4-fischhalle']) {
     await g.geh(r);
     await g.page.waitForTimeout(400);
-    await g.shot(`raum-${r}`);
+    await g.shot(`${g.vorn}raum-${r}`);
   }
 };
 
@@ -255,7 +255,7 @@ export const szenarien = {
     await ende(g);
     return 'reduzierte Bewegung';
   },
-  // Entspannt am Telefon hochkant: jede Rätselansicht passt und lässt sich bedienen
+  // Jede Rätselansicht in drei Telefon- und Tabletgrößen
   async telefon(neu) {
     const g = await neu({ width: 390, height: 844 }, { wege: 'karte' });
     const alt = g.raetsel.bind(g);
@@ -279,6 +279,39 @@ export const szenarien = {
     await ende(g);
     return '390×844';
   },
+  // Nur mit dem Finger, einmal gedreht
+  async handy(neu) {
+    const g = await neu(...TELEFON);
+    const { page } = g;
+    await finger(g);
+    g.foto = 'handy-';
+    await g.start('standard');
+    for (const p of await layout(page)) g.problems.push(`Handy: ${p}`);
+    const small = await page.evaluate(() => [...document.querySelectorAll('.hud button')].filter((b) => b.checkVisibility({ visibilityProperty: true }) && b.getBoundingClientRect().height < 40).map((b) => b.textContent));
+    assert(!small.length, `Zu flach für den Finger: ${small.join(', ')}`);
+
+    // Wischen zeigt den Rest der Halle, ohne etwas auszulösen. Halten sieht an, statt zu reden.
+    const look = () => page.evaluate(() => document.querySelector('.layer').style.transform);
+    const before = [await look(), JSON.stringify(await g.state())];
+    await g.wisch(-160);
+    await until('Wischen bewegt das Bild', async () => (await look()) !== before[0]);
+    assert(JSON.stringify(await g.state()) === before[1], 'Wischen hat etwas ausgelöst');
+    const [mx, my] = await g.point('matthes');
+    await g.act(() => g.halten(mx, my));
+    assert((await page.locator('.themen:not([hidden])').count()) === 0, 'Halten hat ein Gespräch begonnen');
+
+    await raeume(g);
+    await spiele(g, [...A, ...B]);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.waitForTimeout(200);
+    await g.shot('handy-k4-quer');
+    for (const p of await layout(page)) g.problems.push(`Quer: ${p}`);
+    await spiele(g, C);
+    await page.setViewportSize({ width: 390, height: 664 });
+    await spiele(g, [...D, ...Q, ...E]);
+    await ende(g);
+    return 'nur Finger, einmal gedreht';
+  },
   fenster: (neu) => fenster(neu, false),
   fenster_gross: (neu) => fenster(neu, true),
 };
@@ -298,9 +331,9 @@ async function fenster(neu, big) {
   }
   const ziele = Object.entries({
     'k4-fischhalle': ['zum_kontor', 'zum_kran', 'packtisch', 'lampe', 'band', 'luke', 'waage', 'matthes', 'theke', 'fische', 'zum_kuehlraum', 'pfuetze'],
-    'k4-kuehlraum': ['aus_kuehlraum', 'entnahme', 'regal', 'schreiber_temp', 'thermometer', 'aggregat', 'fischkisten', 'eiszapfen', 'abfluss'],
+    'k4-kuehlraum': ['aus_kuehlraum', 'entnahme', 'regal', 'schreiber_temp', 'thermometer', 'aggregat', 'fischkisten', 'eiszapfen', 'abfluss', 'tischkiste'],
     'k4-kranhaus': ['aus_kranhaus', 'anweisung', 'hafenblick', 'haken', 'hebel', 'sitz', 'kranschreiber', 'urlaub'],
-    'k4-kontor': ['aus_kontor', 'fenster_kontor', 'akten', 'foto', 'quast', 'tee_quast', 'schreibmaschine', 'schreibtisch', 'kartenkasten', 'mantel_quast'],
+    'k4-kontor': ['aus_kontor', 'fenster_kontor', 'akten', 'foto', 'quast', 'tee_quast', 'schreibmaschine', 'schreibtisch', 'kartenkasten', 'mantel_quast', 'uhr_kontor'],
   });
   for (const [raum, ids] of ziele) {
     await page.setViewportSize({ width: 1280, height: 720 });

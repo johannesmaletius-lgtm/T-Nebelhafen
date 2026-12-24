@@ -60,7 +60,7 @@ export const reactions: Content['reactions'] = [
   { item: 'k4-brot', on: 'theke', line: 'Zurück zu den Verwandten? Nein. Lieferung ist Lieferung.' },
   { item: 'k4-brot', on: 'waage', line: 'Zweihundertzehn Gramm. Der Balken hat kurz gelächelt.' },
   { item: 'k4-quittung', on: 'quast', line: '„Die ist für Ihre Unterlagen“, sagt Quast. „Es werden immer zu wenige aufgehoben.“' },
-  { item: 'k4-karte', on: 'hebel', line: 'In den Hebeln ist kein Schlitz. Im Kasten daneben schon.' },
+  { item: 'k4-karte', on: 'hebel', line: 'In den Hebeln ist kein Schlitz. Am Kranschreiber darüber schon.' },
   { item: 'k4-karte', on: 'schreiber_temp', line: 'Das ist der Schreiber für die Kälte. Die Karte gehört zum Kran.' },
   { item: 'k4-karte', on: 'kartenkasten', line: 'Gleich. Erst will ich wissen, was sie öffnet.' },
   { item: 'k4-mappe', on: 'theke', line: 'Papier um den Fisch. So enden hier sonst die Akten.' },

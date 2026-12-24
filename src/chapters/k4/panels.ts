@@ -7,8 +7,8 @@ const NAMEN = [{ id: 'schnee', label: 'Schnee' }, { id: 'abt4', label: 'Abt. IV'
 export const panels: Panel[] = [
   {
     id: 'k4-waage',
-    title: 'Balkenwaage',
-    intro: 'Leg Steine auf, bis der Balken gerade steht. Dann notieren und die nächste Kiste auflegen.',
+    title: 'Waage',
+    intro: 'Der Zeiger klemmt, der Balken nicht. Leg Steine auf, bis der Balken gerade steht. Dann notieren und die nächste Kiste auflegen.',
     room: 'k4-fischhalle',
     if: { all: ['a_band', 'a_waage', { is: 'bodo' }, { has: 'k4-frachtliste' }] },
     denied: [
@@ -40,7 +40,7 @@ export const panels: Panel[] = [
     denied: [
       { if: others('mara', 'bodo'), lines: ['Eine Scheibe voller Zacken. Ada kann das lesen, ich könnte es höchstens einrahmen.'] },
       { if: { all: ['!b_takt', { mode: 'standard' }] }, lines: ['Zacken sehe ich genug. Erst will ich wissen, welche davon das Kühlaggregat selbst macht.'] },
-      { if: { all: ['!b_zettel', { mode: 'standard' }] }, lines: ['Einen Teil der Zacken macht die Anlage selbst. Und wer war angemeldet hier drin? An der Tür hängt ein Zettel.'] },
+      { if: { all: ['!b_zettel', { mode: 'standard' }] }, lines: ['Einen Teil der Zacken macht die Anlage selbst. Und wer war angemeldet hier drin? Auf dem Tisch liegt ein Klemmbrett.'] },
     ],
     fields: [
       { id: 'tuer', label: 'Tür offen, nicht eingetragen', options: [{ id: 't2450', label: '24:50' }, { id: 't1930', label: '19:30' }, { id: 't2255', label: '22:55' }, { id: 'takt', label: 'Abtautakt' }, { id: 't2600', label: '26:00' }, { id: 'nichts', label: 'glatte Linie' }] },
