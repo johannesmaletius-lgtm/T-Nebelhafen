@@ -142,7 +142,11 @@ export class Spiel {
     for (let i = 0; i < 8; i++) {
       let last = '';
       await until('Kamera steht', async () => {
-        const now = await this.page.evaluate(() => document.querySelector('.layer').style.transform);
+        // Erst drei Bilder abwarten: Unter Last fährt die Kamera sonst erst nach der Messung los.
+        const now = await this.page.evaluate(async () => {
+          for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+          return document.querySelector('.layer').style.transform;
+        });
         const same = now === last;
         last = now;
         return same;
@@ -308,6 +312,11 @@ export const layout = (page) => page.evaluate(() => {
     const [b, y] = rects[k];
     if (a.contains(b) || b.contains(a)) continue;
     if (Math.min(x.right, y.right) - Math.max(x.left, y.left) > 2 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 2) out.push(`${name(a)} überdeckt ${name(b)}`);
+  }
+  if (open) {
+    // Was oben aus dem Fenster ragt, lässt sich nicht heranrollen.
+    const weg = Math.round(root.getBoundingClientRect().top - root.scrollTop - root.firstElementChild.getBoundingClientRect().top);
+    if (weg > 1) out.push(`${weg} px sind oben abgeschnitten`);
   }
   if (!open) {
     const s = document.querySelector('.scene').getBoundingClientRect();
