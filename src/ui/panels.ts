@@ -1,4 +1,4 @@
-// Die acht Rätselansichten. Sie sammeln nur eine Antwort; ob sie stimmt, entscheidet der Kern.
+// Die Rätselansichten von Kapitel 1. Sie sammeln nur eine Antwort; ob sie stimmt, entscheidet der Kern.
 import type { Engine } from '../core/engine';
 import type { GameState, Panel } from '../core/types';
 import { h } from './dom';
@@ -13,9 +13,9 @@ export interface PanelCtx {
   submit(a: Answer): boolean;
   say(text: string): void;
 }
-type Builder = (c: PanelCtx) => HTMLElement;
+export type Builder = (c: PanelCtx) => HTMLElement;
 
-const label = (p: Panel, field: string, id: string) => p.fields.find((f) => f.id === field)?.options.find((o) => o.id === id)?.label ?? id;
+export const label = (p: Panel, field: string, id: string) => p.fields.find((f) => f.id === field)?.options.find((o) => o.id === id)?.label ?? id;
 
 // ------------------------------------------------------------------ A1: Pauspapier über den Hafenplan
 const COAST = `<path class="wasser" d="M0 300 C90 280 120 230 190 236 L250 236 L250 180 L268 180 L268 236 L330 240 L330 150 L352 150 L352 246 L404 250 L470 168 L536 258 L600 262 C660 250 700 210 800 214 L800 460 L0 460Z"/>`;

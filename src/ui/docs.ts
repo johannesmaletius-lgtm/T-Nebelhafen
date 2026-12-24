@@ -31,7 +31,12 @@ const table = (caption: string, codes: Record<string, string>, names: Record<str
 export const calendar = () =>
   `<h3>Senderkalender 1993</h3>${table('Sender', CODES.sender, { wetter: 'Wetterdienst', feuer: 'Leuchtfeuer', hafen: 'Hafenamt' })}${table('Tag', CODES.tag, { mi: 'Mittwoch', do: 'Donnerstag', fr: 'Freitag', sa: 'Samstag' })}${table('Meldung', CODES.meldung, { sturm: 'Sturmwarnung', ruhe: 'Nachtruhe', uebernahme: 'Übernahme' })}`;
 
-export const docs: Record<string, { title: string; cls: string; html: () => string }> = {
+export interface Doc {
+  title: string;
+  cls: string;
+  html: () => string;
+}
+export const docs: Record<string, Doc> = {
   zettel: {
     title: 'Zettel an der Tür',
     cls: 'zettel',

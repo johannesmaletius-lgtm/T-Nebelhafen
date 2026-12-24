@@ -2,18 +2,19 @@ import { chapter1 } from '../../src/content/chapter1';
 import { Engine } from '../../src/core/engine';
 import { CHARS, type Action, type CharId, type GameState, type Mode, type Outcome } from '../../src/core/types';
 
-export const engine = new Engine(chapter1);
+const kapitel1 = new Engine(chapter1);
+export { kapitel1 as engine };
 
 /** Spielt über echte Aktionen. Kein direkter Eingriff in den Zustand. */
 export class Player {
   state: GameState;
   last: Outcome;
-  constructor(mode: Mode = 'standard', state?: GameState) {
+  constructor(mode: Mode = 'standard', state?: GameState, readonly engine: Engine = kapitel1) {
     this.last = engine.newGame(mode);
     this.state = state ?? this.last.state;
   }
   act(a: Action): Outcome {
-    this.last = engine.dispatch(this.state, a);
+    this.last = this.engine.dispatch(this.state, a);
     this.state = this.last.state;
     return this.last;
   }
@@ -29,10 +30,10 @@ export class Player {
     const step = (at: GameState): Action[] | null => {
       const from = at.pos[at.active].room;
       if (from === room) return [];
-      for (const h of engine.hotspots(at)) {
+      for (const h of this.engine.hotspots(at)) {
         if (!h.exit || seen.has(h.exit.to)) continue;
         const a: Action = { t: 'verb', verb: 'benutzen', on: h.id };
-        const next = engine.dispatch(at, a).state;
+        const next = this.engine.dispatch(at, a).state;
         if (next.pos[next.active].room === from) continue;
         seen.add(h.exit.to);
         const rest = step(next);
@@ -54,7 +55,7 @@ export class Player {
     return this;
   }
   panel(panel: string, answer?: Record<string, string>) {
-    this.act({ t: 'panel', panel, answer: answer ?? engine.panels.get(panel)!.solution });
+    this.act({ t: 'panel', panel, answer: answer ?? this.engine.panels.get(panel)!.solution });
     return this;
   }
   has(flag: string) {
@@ -75,7 +76,7 @@ export class Player {
   }
 }
 
-type Step = [flag: string, run: (p: Player) => void];
+export type Step = [flag: string, run: (p: Player) => void];
 const chainP: Step[] = [
   ['p_paket', (p) => p.as('mara').go('hafenplatz').verb('nehmen', 'paket_bank')],
   ['p_fahrplan', (p) => p.as('mara').go('hafenplatz').verb('ansehen', 'fahrplan')],

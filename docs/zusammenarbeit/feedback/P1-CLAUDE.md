@@ -14,7 +14,7 @@ Von „Neues Spiel“ bis zum Schlussbild, in Standard und Entspannt. Start: sie
 Jede Handlung prüft erst die Bedingungen, ändert dann den Zustand, speichert und spielt zuletzt den Text ab. Ein Abbruch mitten im Text kostet deshalb keinen Fortschritt.
 
 ## Geprüft
-**`npm test`**: 46 Tests. Alle Reihenfolgen der drei Ketten, Übergaben, falsche Antworten, Hinweise, kaputte und alte Spielstände. Eine vollständige Suche (474 Zustände in Standard, 500 in Entspannt) findet von jedem Zustand aus das Ende. Gegenprobe: Eine absichtlich eingebaute Sackgasse ließ den Test fehlschlagen.
+**`npm test`**: 48 Tests. Alle Reihenfolgen der drei Ketten, Übergaben, falsche Antworten, Hinweise, kaputte und alte Spielstände. Eine vollständige Suche (474 Zustände in Standard, 500 in Entspannt) findet von jedem Zustand aus das Ende. Gegenprobe: Eine absichtlich eingebaute Sackgasse ließ den Test fehlschlagen.
 
 **`npm run e2e`**: Chromium mit echten Klicks am fertigen Build unter `/T-Nebelhafen/`.
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rooms } from '../../src/content/rooms';
+import { CHAPTERS } from '../../src/chapters';
 import { clamp, findPath, inside } from '../../src/core/nav';
 import type { Point } from '../../src/core/types';
 import { rng } from './helpers';
@@ -17,7 +17,7 @@ describe('Wegfindung', () => {
   });
   it('bleibt in jedem Raum auf dem Boden', () => {
     const r = rng(7);
-    for (const room of rooms) {
+    for (const room of CHAPTERS.flatMap((c) => c.content.rooms)) {
       for (let i = 0; i < 150; i++) {
         const path = findPath(room.walk, [r(), r()], [r(), r()]);
         for (let k = 1; k < path.length; k++) {

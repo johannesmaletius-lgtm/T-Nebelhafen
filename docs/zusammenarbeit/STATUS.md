@@ -8,6 +8,9 @@
 | P1-C: Erstes spielbares Kapitel | Claude | Spielbar in beiden Modi, Tests grün, siehe [P1-CLAUDE](feedback/P1-CLAUDE.md). Wartet auf Review. |
 | P1-M: Kapitel 1 auf dem Telefon | Claude | Fertig: große Szene hochkant, Wischen, Halten, Fingerlauf durch das ganze Kapitel. Echtes iPhone offen, siehe [P1-CLAUDE](feedback/P1-CLAUDE.md). |
 | P1-Q: Blindtest, Rätselgraph, Browser-Review | Beide | Kann beginnen. |
+| P2-C bis P5-C: Kapitel 2 bis 5 | Claude, je ein Chat | In Arbeit auf `claude/nebelhafen-k2` bis `-k5`. Rahmen: [Geschichte](../geschichte.md), Regeln: [KAPITEL](KAPITEL.md). |
 | Release | Beide | Privat, keine öffentliche Auslieferung. |
 
-Nächster Schritt: James prüft das Kapitel anhand der offenen Punkte in [P1-CLAUDE](feedback/P1-CLAUDE.md). Danach ein Blindtest mit jemandem, der die Lösung nicht kennt.
+Auf Wunsch von Jo starten Kapitel 2 bis 5 jetzt parallel, vor dem Blindtest von Kapitel 1.
+
+Nächster Schritt: James prüft Kapitel 1 anhand der offenen Punkte in [P1-CLAUDE](feedback/P1-CLAUDE.md) und liest die [Geschichte](../geschichte.md) gegen. Danach ein Blindtest mit jemandem, der die Lösung nicht kennt.
