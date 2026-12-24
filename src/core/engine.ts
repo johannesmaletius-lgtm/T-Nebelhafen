@@ -145,13 +145,13 @@ export class Engine {
   private verb(state: GameState, verb: VerbId, on: string, item?: string): Outcome {
     const me = state.active;
     if (item !== undefined && !state.inv[me].includes(item)) {
-      return this.say(state, `Das habe ich gerade nicht bei mir.`);
+      return this.say(state, "I haven't got that on me.");
     }
     const isItem = this.items.has(on);
     const person = this.company(state).includes(on as CharId);
     const spot = this.hotspots(state).find((h) => h.id === on);
     if (isItem ? !state.inv[me].includes(on) : !person && !spot) {
-      return this.say(state, isItem ? 'Das habe ich gerade nicht bei mir.' : 'Dafür müsste ich näher dran sein.');
+      return this.say(state, isItem ? "I haven't got that on me." : "I'd have to be closer for that.");
     }
 
     const rule = this.content.rules.find(
@@ -235,11 +235,11 @@ export class Engine {
   }
 
   private deny(state: GameState, p: Panel): Beat[] | undefined {
-    if (state.flags[p.done]) return [{ who: state.active, text: 'Das ist erledigt. Zweimal erledigt wäre schon wieder ein Vorgang.' }];
+    if (state.flags[p.done]) return [{ who: state.active, text: "That's done. Doing it twice would open a new case." }];
     // Allein `if` entscheidet. `denied` erklärt nur, was fehlt, und sperrt nichts, was `if` in Entspannt erlässt.
     if (state.pos[state.active].room === p.room && this.holds(state, p.if)) return undefined;
     const d = p.denied?.find((x) => this.holds(state, x.if));
-    return d ? this.lines(state, d.lines) : [{ who: state.active, text: 'Dafür fehlt mir noch etwas.' }];
+    return d ? this.lines(state, d.lines) : [{ who: state.active, text: "I'm still missing something for that." }];
   }
 
   private solve(state: GameState, id: string, answer: Record<string, string>): Outcome {
@@ -324,7 +324,7 @@ export class Engine {
   }
 
   private look(state: GameState, id: string, look: Look): string {
-    const own = typeof look === 'string' || Array.isArray(look) ? look : (look[state.active] ?? look.alle ?? 'Nichts, was heute noch wichtig wäre.');
+    const own = typeof look === 'string' || Array.isArray(look) ? look : (look[state.active] ?? look.alle ?? 'Nothing that matters tonight.');
     return typeof own === 'string' ? own : this.rotate(state, `l:${id}:${state.active}`, own);
   }
 

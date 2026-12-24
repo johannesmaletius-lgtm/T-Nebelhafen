@@ -1,7 +1,7 @@
-Nebelhafen – Bausteine Dritter
-==============================
+Nebelhafen: third-party components
+==================================
 
-Diese Liste betrifft nur die unten genannten fremden Bausteine. Für das Spiel selbst (Code, Texte, Bilder) ist damit keine Lizenz erteilt.
+This list covers only the third-party components named below. It grants no licence for the game itself (code, text, pictures).
 
 ------------------------------------------------------------------------
 phaser 4.3.0 (MIT)
