@@ -2,6 +2,7 @@
 import type { Engine } from '../core/engine';
 import type { GameState, Panel } from '../core/types';
 import { h } from './dom';
+import { MoveHistory } from '../core/move-history';
 import { CODES, STAMPS, calendar, pulses, stamp } from './docs';
 
 type Answer = Record<string, string>;
@@ -12,8 +13,22 @@ export interface PanelCtx {
   /** true = gelöst */
   submit(a: Answer): boolean;
   say(text: string): void;
+  /** Optional last-move undo, scoped to this unfinished panel. */
+  registerUndo?(fn: () => boolean): void;
 }
 export type Builder = (c: PanelCtx) => HTMLElement;
+/** Take a snapshot before a meaningful draft move. */
+export function reversible<T>(c: PanelCtx, snapshot: () => T, restore: (state: T) => void, ready: () => boolean = () => true, limit = 100): () => void {
+  const history = new MoveHistory<T>(limit);
+  c.registerUndo?.(() => {
+    if (!ready()) return false;
+    const value = history.pop();
+    if (value === undefined) return false;
+    restore(value);
+    return true;
+  });
+  return () => history.push(snapshot());
+}
 
 export const label = (p: Panel, field: string, id: string) => p.fields.find((f) => f.id === field)?.options.find((o) => o.id === id)?.label ?? id;
 
@@ -56,9 +71,11 @@ const karte: Builder = (c) => {
     const r = svg.getBoundingClientRect();
     return { x: ((e.clientX - r.left) / r.width) * 800, y: ((e.clientY - r.top) / r.height) * 460 };
   };
+  const remember = reversible(c, () => ({ ...pos }), (old) => { Object.assign(pos, old); draw(); });
   let grab: { dx: number; dy: number } | null = null;
   svg.addEventListener('pointerdown', (e) => {
     if (solved) return;
+    remember();
     const p = at(e);
     const on = (e.target as Element).closest('.pause');
     // Klick neben das Papier legt die Mitte dorthin. So geht es auch ohne Ziehen.
@@ -75,8 +92,10 @@ const karte: Builder = (c) => {
     if (grab) check();
     grab = null;
   });
+  svg.addEventListener('pointercancel', () => { grab = null; });
   const nudge = (dx: number, dy: number) => {
     if (solved) return;
+    remember();
     move(pos.x + dx, pos.y + dy);
     if (Math.hypot(pos.x, pos.y) < 20) check();
   };
@@ -123,6 +142,7 @@ const stecker: Builder = (c) => {
 const signal: Builder = (c) => {
   const easy = c.panel.presetIn === c.state.mode;
   const pick: Answer = Object.fromEntries(c.panel.fields.map((f) => [f.id, easy ? c.panel.solution[f.id]! : f.options[0]!.id]));
+  const remember = reversible(c, () => ({ ...pick }), (old) => { Object.assign(pick, old); rows.forEach((r) => r.show()); });
   const rows = c.panel.fields.map((f) => {
     const value = h('output', { class: 'wert', 'aria-live': 'polite' });
     const mark = h('span', { class: 'marke' });
@@ -133,6 +153,7 @@ const signal: Builder = (c) => {
       row.classList.remove('gut', 'falsch');
     };
     const turn = (d: number) => {
+      remember();
       const i = f.options.findIndex((o) => o.id === pick[f.id]);
       pick[f.id] = f.options[(i + d + f.options.length) % f.options.length]!.id;
       show();
@@ -142,7 +163,7 @@ const signal: Builder = (c) => {
       h('button', { type: 'button', class: 'rund', 'aria-label': `${f.label}: zurück`, onclick: () => turn(-1) }, '‹'), value,
       h('button', { type: 'button', class: 'rund', 'aria-label': `${f.label}: weiter`, onclick: () => turn(1) }, '›'), mark);
     show();
-    return { id: f.id, row, mark };
+    return { id: f.id, row, mark, show };
   });
   const test = () => {
     if (c.submit({ ...pick })) return;
@@ -165,6 +186,17 @@ const formular: Builder = (c) => {
     ...c.panel.fields.map((f) => h('fieldset', {}, h('legend', {}, f.label),
       ...f.options.map((o) => h('label', {}, h('input', { type: 'radio', name: f.id, value: o.id }), h('span', {}, o.label))))),
     h('button', { type: 'submit', class: 'haupt' }, 'Einreichen'));
+  const current = () => Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, String(v)]));
+  let previous: Answer = {};
+  const history = new MoveHistory<Answer>();
+  form.addEventListener('change', () => { history.push(previous); previous = current(); });
+  c.registerUndo?.(() => {
+    const old = history.pop();
+    if (!old) return false;
+    for (const input of form.querySelectorAll<HTMLInputElement>('input[type=radio]')) input.checked = old[input.name] === input.value;
+    previous = current();
+    return true;
+  });
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     c.submit(Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, String(v)])));
@@ -189,6 +221,7 @@ const uhren: Builder = (c) => {
   let hand: string | null = null;
   let running = false;
   const root = h('div', { class: 'p-uhren' });
+  const remember = reversible(c, () => ({ on: { ...on }, hand }), (old) => { for (const k of Object.keys(on)) delete on[k]; Object.assign(on, old.on); hand = old.hand; draw(); });
   const draw = () => {
     const placed = new Set(Object.values(on));
     root.replaceChildren(
@@ -197,10 +230,12 @@ const uhren: Builder = (c) => {
         return h('button', { type: 'button', class: `uhr${hand ? ' frei' : ''}`, 'data-uhr': f.id, 'aria-label': `${f.label}: ${card ? PROOFS[card]!.name : 'leer'}`,
           onclick: () => {
             if (hand) {
+              remember();
               for (const k of Object.keys(on)) if (on[k] === hand) delete on[k];
               on[f.id] = hand;
               hand = null;
             } else if (card) {
+              remember();
               delete on[f.id];
               hand = card;
             } else c.say('Wähl zuerst unten einen Beleg.');
@@ -218,10 +253,14 @@ const uhren: Builder = (c) => {
 
 const rolle: Builder = (c) => {
   const pick: Answer = { wochentag: 'fr', tag: '12' };
+  const redraw: (() => void)[] = [];
+  const remember = reversible(c, () => ({ ...pick }), (old) => { Object.assign(pick, old); redraw.forEach((f) => f()); });
   const wheel = (id: string) => {
     const f = c.panel.fields.find((x) => x.id === id)!;
     const out = h('output', { 'aria-live': 'polite' }, label(c.panel, id, pick[id]!));
+    redraw.push(() => { out.textContent = label(c.panel, id, pick[id]!); });
     const turn = (d: number) => {
+      remember();
       const i = f.options.findIndex((o) => o.id === pick[id]);
       pick[id] = f.options[(i + d + f.options.length) % f.options.length]!.id;
       out.textContent = label(c.panel, id, pick[id]!);

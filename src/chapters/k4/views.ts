@@ -1,6 +1,6 @@
 // Rätselansichten von Kapitel 4. Sie sammeln nur eine Antwort; ob sie stimmt, entscheidet der Kern.
 import { h } from '../../ui/dom';
-import { label, type Builder } from '../../ui/panels';
+import { label, reversible, type Builder } from '../../ui/panels';
 import { LISTE, ZETTEL } from './docs';
 
 const easy = (c: Parameters<Builder>[0]) => c.panel.presetIn === c.state.mode;
@@ -23,6 +23,7 @@ const waage: Builder = (c) => {
   const notiert: Record<string, string> = {};
   let jetzt = kisten[0]!;
   const root = h('div', { class: 'k4-waage' });
+  const remember = reversible(c, () => ({ stones: [...on], noted: { ...notiert }, current: jetzt }), (old) => { on.clear(); old.stones.forEach((v) => on.add(v)); for (const k of Object.keys(notiert)) delete notiert[k]; Object.assign(notiert, old.noted); jetzt = old.current; draw(); });
   const sum = () => [...on].reduce((a, b) => a + b, 0);
   const svg = () => {
     const d = sum() - real(jetzt);
@@ -50,7 +51,7 @@ const waage: Builder = (c) => {
     root.replaceChildren(
       h('div', { class: 'k4-bild', html: svg() }),
       h('div', { class: 'k4-steine', role: 'group', 'aria-label': 'Gewichtssteine' }, ...steine.map((k) =>
-        h('button', { type: 'button', 'data-knopf': `s${k}`, 'data-stein': k, 'aria-pressed': String(on.has(k)), onclick: () => { on.has(k) ? on.delete(k) : on.add(k); draw(); } }, `${k} kg`))),
+        h('button', { type: 'button', 'data-knopf': `s${k}`, 'data-stein': k, 'aria-pressed': String(on.has(k)), onclick: () => { remember(); on.has(k) ? on.delete(k) : on.add(k); draw(); } }, `${k} kg`))),
       h('div', { class: 'papier k4-protokoll' }, h('table', {},
         h('tr', {}, h('th', { scope: 'col' }, 'Kiste'), h('th', { scope: 'col' }, 'laut Papier'), h('th', { scope: 'col' }, 'gewogen')),
         ...kisten.map((k) => h('tr', { class: k === jetzt ? 'jetzt' : '' }, h('td', {}, c.panel.fields.find((f) => f.id === k)!.label), h('td', {}, `${LISTE[k]} kg`), h('td', {}, notiert[k] ? `${notiert[k]} kg` : '…'))))),
@@ -61,6 +62,7 @@ const waage: Builder = (c) => {
     if (notiert[jetzt] && kisten.every((k) => notiert[k])) return;
     const d = sum() - real(jetzt);
     if (d) return c.say(d < 0 ? 'Die Kiste zieht noch nach unten. Es fehlen Steine.' : 'Zu viele Steine. Der Balken kippt zur anderen Seite.');
+    remember();
     notiert[jetzt] = String(sum());
     const next = kisten.find((k) => !notiert[k]);
     if (!next) {
@@ -127,10 +129,11 @@ const scheibe: Builder = (c) => {
     svg.setAttribute('aria-valuetext', `${uhr(min)} Uhr`);
     zeit.textContent = `${uhr(min)} Uhr`;
     fahnen.innerHTML = Object.values(set).map((m) => `<path d="M${pt(m, 70)}L${pt(m, 146)}" class="fahne"/>`).join('');
-    marken.replaceChildren(...c.panel.fields.map((f) => h('button', { type: 'button', 'data-marke': f.id, 'aria-pressed': String(f.id in set), onclick: () => { set[f.id] = min; draw(); marken.querySelector<HTMLElement>(`[data-marke="${f.id}"]`)?.focus({ preventScroll: true }); } },
+    marken.replaceChildren(...c.panel.fields.map((f) => h('button', { type: 'button', 'data-marke': f.id, 'aria-pressed': String(f.id in set), onclick: () => { remember(); set[f.id] = min; draw(); marken.querySelector<HTMLElement>(`[data-marke="${f.id}"]`)?.focus({ preventScroll: true }); } },
       f.label, h('small', {}, f.id in set ? `${uhr(set[f.id]!)} Uhr` : 'Nadel hier setzen'))));
   };
-  const move = (d: number) => { min = Math.max(START, Math.min(JETZT, min + d)); draw(); };
+  const remember = reversible(c, () => ({ min, set: { ...set } }), (old) => { min = old.min; for (const k of Object.keys(set)) delete set[k]; Object.assign(set, old.set); draw(); });
+  const move = (d: number) => { remember(); min = Math.max(START, Math.min(JETZT, min + d)); draw(); };
   svg.addEventListener('keydown', (e) => {
     const d = { ArrowLeft: -10, ArrowRight: 10, ArrowUp: 60, ArrowDown: -60 }[e.key];
     if (!d) return;
@@ -142,7 +145,7 @@ const scheibe: Builder = (c) => {
     const r = svg.getBoundingClientRect();
     return (Math.atan2(e.clientX - r.left - r.width / 2, -(e.clientY - r.top - r.height * (196 / 380))) * 180) / Math.PI;
   };
-  svg.addEventListener('pointerdown', (e) => { grab = { a: angle(e), min }; svg.setPointerCapture(e.pointerId); });
+  svg.addEventListener('pointerdown', (e) => { remember(); grab = { a: angle(e), min }; svg.setPointerCapture(e.pointerId); });
   svg.addEventListener('pointermove', (e) => {
     if (!grab) return;
     const d = ((angle(e) - grab.a + 540) % 360) - 180;
@@ -173,6 +176,7 @@ const zettel: Builder = (c) => {
   const auf = new Set<string>();
   const felder = Array.from({ length: 41 }, (_, i) => i + 1);
   const root = h('div', { class: 'k4-zettel' });
+  const remember = reversible(c, () => [...auf], (old) => { auf.clear(); old.forEach((v) => auf.add(v)); draw(); });
   const draw = () => {
     const fokus = root.contains(document.activeElement) ? document.activeElement?.getAttribute('data-knopf') : null;
     const dicht = new Map<number, number>();
@@ -181,7 +185,7 @@ const zettel: Builder = (c) => {
     const fehlt = blaetter.some((z) => !auf.has(z.id) && z.lieferung === '41/78');
     root.replaceChildren(
       h('div', { class: 'k4-stapel', role: 'group', 'aria-label': 'Zettel aus der Mappe' }, ...blaetter.map((z) =>
-        h('button', { type: 'button', class: 'papier', 'data-knopf': z.id, 'data-zettel': z.id, 'aria-pressed': String(auf.has(z.id)), 'aria-label': `Frachtzettel ${z.jahre}, Lieferung ${z.lieferung}, ersetzt ${z.ersetzt.join(', ')}`, onclick: () => { auf.has(z.id) ? auf.delete(z.id) : auf.add(z.id); draw(); } },
+        h('button', { type: 'button', class: 'papier', 'data-knopf': z.id, 'data-zettel': z.id, 'aria-pressed': String(auf.has(z.id)), 'aria-label': `Frachtzettel ${z.jahre}, Lieferung ${z.lieferung}, ersetzt ${z.ersetzt.join(', ')}`, onclick: () => { remember(); auf.has(z.id) ? auf.delete(z.id) : auf.add(z.id); draw(); } },
           h('b', {}, z.jahre), h('span', {}, z.lieferung), h('i', { 'aria-hidden': 'true' }, `${z.ersetzt.length} ersetzt`)))),
       h('div', { class: 'k4-licht', style: `--blatt:${auf.size}` }, ...felder.map((n) => {
         const d = dicht.get(n) ?? 0;
@@ -236,6 +240,7 @@ const kran: Builder = (c) => {
       <path d="M160 214 L${kx} ${ky}" class="arm"/><circle cx="160" cy="214" r="14" class="turm"/><rect x="${kx - 9}" y="${ky - 9}" width="18" height="18" class="holz"/></svg>`;
     stand.textContent = `Unter der Kiste: ${NAMEN[u]}. Höhe ${hoch()}.`;
   };
+  const remember = reversible(c, () => ({ ...s }), (old) => { Object.assign(s, old); draw(); });
   const versuch = (n: { dreh?: number; weit?: number; seil?: number }) => {
     if (fertig) return;
     const t = { ...s, ...n };
@@ -246,11 +251,13 @@ const kran: Builder = (c) => {
     if (hh === 0) {
       const platz = unter(t.dreh, t.weit);
       if (platz !== 'luke') return void c.submit({ platz });
+      remember();
       Object.assign(s, t);
       draw();
       fertig = c.submit({ platz });
       return;
     }
+    remember();
     Object.assign(s, t);
     draw();
     if (unter() === 'luke' && n.seil === undefined) c.say('Genau über der Luke. Jetzt nur noch hinunter.');
@@ -287,9 +294,23 @@ const kiste: Builder = (c) => {
     ${[...LAGEN].reverse().map((id) => `<g data-teil="${id}" class="lage" role="button" tabindex="0" aria-label="${LAGE[id]!.name}">${LAGE[id]!.svg}</g>`).join('')}</svg>`;
   const teil = (id: string) => root.querySelector<SVGGElement>(`[data-teil="${id}"]`)!;
   const schau = h('button', { type: 'button', class: 'haupt', hidden: true, onclick: () => c.submit({ deckel: offen ? 'offen' : 'zu' }) }, 'Näher heran');
+  const showLayers = () => {
+    for (const id of LAGEN) {
+      const shown = da.has(id);
+      teil(id).classList.toggle('weg', !shown);
+      teil(id).setAttribute('tabindex', shown ? '0' : '-1');
+      teil(id).setAttribute('aria-hidden', String(!shown));
+    }
+    teil('deckel').classList.toggle('weg', offen);
+    teil('deckel').setAttribute('tabindex', offen ? '-1' : '0');
+    root.classList.toggle('offen', offen);
+    schau.hidden = !offen;
+  };
+  const remember = reversible(c, () => ({ da: [...da], offen }), (old) => { da.clear(); old.da.forEach((v) => da.add(v)); offen = old.offen; showLayers(); });
   for (const id of LAGEN) click(teil(id), () => {
     if (!da.has(id)) return;
     if (LAGEN.find((x) => da.has(x)) !== id) return c.say(LAGE[id]!.drueber);
+    remember();
     da.delete(id);
     teil(id).classList.add('weg');
     teil(id).setAttribute('tabindex', '-1');
@@ -299,6 +320,7 @@ const kiste: Builder = (c) => {
   click(teil('deckel'), () => {
     if (offen) return;
     if (da.size) return void c.submit({ deckel: 'zu' });
+    remember();
     offen = true;
     teil('deckel').classList.add('weg');
     teil('deckel').setAttribute('tabindex', '-1');
@@ -321,6 +343,7 @@ const vermerk: Builder = (c) => {
   const set: Record<string, string> = {};
   let hand: string | null = null;
   const root = h('div', { class: 'k4-vermerk' });
+  const remember = reversible(c, () => ({ set: { ...set }, hand }), (old) => { for (const k of Object.keys(set)) delete set[k]; Object.assign(set, old.set); hand = old.hand; draw(); });
   const draw = () => {
     const fokus = root.contains(document.activeElement) ? document.activeElement?.getAttribute('data-knopf') : null;
     root.replaceChildren(
@@ -330,6 +353,7 @@ const vermerk: Builder = (c) => {
           const n = set[f.id];
           return h('button', { type: 'button', class: `satz4${n ? ' voll' : ''}`, 'data-knopf': f.id, 'data-satz': f.id, onclick: () => {
             if (!hand) return c.say('Wähl zuerst unten einen Namensstempel.');
+            remember();
             set[f.id] = hand;
             draw();
           } }, h('span', {}, `${s.vor} `, n ? h('b', { class: 'rot' }, label(c.panel, f.id, n)) : h('i', {}, 'niemandem'), s.nach), h('small', {}, easy(c) ? `${s.beleg}, ${s.genau}` : s.beleg));

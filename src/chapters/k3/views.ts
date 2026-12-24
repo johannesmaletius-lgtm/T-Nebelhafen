@@ -1,6 +1,6 @@
 // Rätselansichten von Kapitel 3. Sie übersetzen Handgriffe in eine Antwort; ob sie stimmt, entscheidet der Kern.
 import { h } from '../../ui/dom';
-import { label, type Builder } from '../../ui/panels';
+import { label, reversible, type Builder } from '../../ui/panels';
 import { ACHSE, KARRE, LAGE, LOESUNG, MAXWORTE, SUMME, TARIF, TIDE, VERSATZ, WORTE, boden, deute, felder, mark, passt, pegel, uhr, type Rahmen } from './logik';
 import { liste } from './docs';
 
@@ -42,13 +42,15 @@ const dalben: Builder = (c) => {
     punkt.setAttribute('cy', String(62 - pegel(min) * 42));
     out.textContent = `${uhr(min)} Uhr`;
   };
-  range.addEventListener('input', () => set(Number(range.value)));
+  const remember = reversible(c, () => min, (old) => set(old));
+  const change = (m: number) => { remember(); set(m); };
+  range.addEventListener('input', () => change(Number(range.value)));
   const pruefen = () => {
     const d = pegel(min) - pegel(TIDE.strich);
     const gleich = Math.abs(d) < 0.02;
     c.submit({ zeit: min === TIDE.strich ? '2235' : gleich && min < 19 * 60 ? '1825' : min === 24 * 60 + 35 ? '0035' : d > 0 ? 'hoch' : 'tief' });
   };
-  wrap.querySelector('.k3-regler')!.append(knopf('−', '5 Minuten früher', () => set(min - TIDE.schritt)), range, knopf('+', '5 Minuten später', () => set(min + TIDE.schritt)));
+  wrap.querySelector('.k3-regler')!.append(knopf('−', '5 Minuten früher', () => change(min - TIDE.schritt)), range, knopf('+', '5 Minuten später', () => change(min + TIDE.schritt)));
   wrap.querySelector('.k3-tide')!.append(haupt('Uhrzeit festhalten', pruefen));
   set(min);
   return wrap;
@@ -59,7 +61,8 @@ const ansage: Builder = (c) => {
   const satz: string[] = [];
   const band = h('ol', { class: 'k3-band', 'aria-live': 'polite', 'aria-label': 'Ansage' });
   const tasten = h('div', { class: 'k3-tasten' });
-  const weg = h('button', { type: 'button', 'data-weg': '', onclick: () => { satz.pop(); draw(); } }, 'Letztes Wort löschen');
+  const remember = reversible(c, () => [...satz], (old) => { satz.splice(0,satz.length,...old); draw(); });
+  const weg = h('button', { type: 'button', 'data-weg': '', onclick: () => { remember(); satz.pop(); draw(); } }, 'Letztes Wort löschen');
   const start = haupt('Durchsagen', () => c.submit({ satz: deute(satz) }));
   const draw = () => {
     band.replaceChildren(...satz.map((w) => h('li', {}, w)), ...(satz.length < MAXWORTE ? [h('li', { class: 'leer', 'aria-hidden': 'true' })] : []));
@@ -68,6 +71,7 @@ const ansage: Builder = (c) => {
   for (const w of WORTE[c.state.mode]) {
     tasten.append(h('button', { type: 'button', 'data-wort': w, onclick: () => {
       if (satz.length >= MAXWORTE) return c.say('Das Band ist voll. Selbst Fräulein Tidemann holt irgendwann Luft.');
+      remember();
       satz.push(w);
       draw();
     } }, w));
@@ -90,6 +94,7 @@ const seekarte: Builder = (c) => {
   let hand: string | null = null;
   let fertig = false;
   const root = h('div', { class: 'k3-seekarte' });
+  const remember = reversible(c, () => ({ steckt: { ...steckt }, hand }), (old) => { for (const k of Object.keys(steckt)) delete steckt[k]; Object.assign(steckt, old.steckt); hand = old.hand; draw(); });
   const namen = c.panel.fields[0]!.options;
   const draw = () => {
     const fokus = document.activeElement?.getAttribute('data-karte') ?? document.activeElement?.getAttribute('data-zeichen');
@@ -102,10 +107,12 @@ const seekarte: Builder = (c) => {
           return h('button', { type: 'button', class: `zeichen${hand ? ' frei' : ''}`, 'data-zeichen': f.id, style: `left:${z.x}%;top:${z.y}%`, 'aria-label': `${f.label}: ${wer ? label(c.panel, f.id, wer) : 'frei'}`,
             onclick: () => {
               if (hand) {
+                remember();
                 for (const k of Object.keys(steckt)) if (steckt[k] === hand) delete steckt[k];
                 steckt[f.id] = hand;
                 hand = null;
               } else if (wer) {
+                remember();
                 delete steckt[f.id];
                 hand = wer;
               } else c.say('Wähl zuerst eine Platzkarte.');
@@ -117,6 +124,7 @@ const seekarte: Builder = (c) => {
           const b = haupt('Mit der Liste vergleichen', () => {
             fertig = c.submit({ ...steckt });
             if (!fertig) {
+              remember();
               const ok = c.engine.matches(c.panel.id, steckt);
               for (const k of Object.keys(steckt)) if (!ok[k]) delete steckt[k];
             }
@@ -147,8 +155,9 @@ const kasse: Builder = (c) => {
     zahl.textContent = String(n);
     for (const b of tasten.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.tarif === tarif));
   };
-  for (const t of Object.keys(TARIF)) tasten.append(h('button', { type: 'button', 'data-tarif': t, onclick: () => { tarif = t; draw(); } }, t));
-  const zaehle = (d: number) => () => { n = Math.max(1, Math.min(99, n + d)); draw(); };
+  const remember = reversible(c, () => ({ tarif, n }), (old) => { tarif = old.tarif; n = old.n; draw(); });
+  for (const t of Object.keys(TARIF)) tasten.append(h('button', { type: 'button', 'data-tarif': t, onclick: () => { remember(); tarif = t; draw(); } }, t));
+  const zaehle = (d: number) => () => { remember(); n = Math.max(1, Math.min(99, n + d)); draw(); };
   const kurbel = haupt('Kurbeln', () => {
     const pf = TARIF[tarif]! * n;
     anzeige.textContent = mark(pf);
@@ -189,8 +198,9 @@ const echolot: Builder = (c) => {
     wert.textContent = `${tiefe} m`;
   };
   const range = h('input', { type: 'range', min: 1, max: 10, step: 1, value: v, 'aria-label': 'Verstärkung' });
-  range.addEventListener('input', () => { v = Number(range.value); draw(); });
-  const dreh = (d: number) => () => { b = Math.max(0, Math.min(3, b + d)); draw(); };
+  const remember = reversible(c, () => ({ b, v }), (old) => { b = old.b; v = old.v; range.value = String(v); draw(); });
+  range.addEventListener('input', () => { remember(); v = Number(range.value); draw(); });
+  const dreh = (d: number) => () => { remember(); b = Math.max(0, Math.min(3, b + d)); draw(); };
   draw();
   return h('div', { class: 'k3-echolot' }, bild,
     h('div', { class: 'k3-pult' },
@@ -225,6 +235,8 @@ const streifen: Builder = (c) => {
   const linie = h('i', { class: 'lineal', 'aria-hidden': 'true' });
   const achse = h('div', { class: 'achse', 'aria-hidden': 'true', html: `<svg viewBox="0 0 720 26" preserveAspectRatio="none">${Array.from({ length: 13 }, (_, i) => `<path d="M${i * S} ${i % 3 === 1 ? 8 : 17}V26"/>`).join('')}</svg>${[1, 4, 7, 10].map((i) => `<span style="left:${(i / 12) * 100}%">${uhr(ACHSE.von + i * 5)}</span>`).join('')}` });
   const tisch = h('div', { class: 'tisch' }, achse);
+  const redraw: (() => void)[] = [];
+  const remember = reversible(c, () => ({ lage: { ...lage }, lineal }), (old) => { Object.assign(lage, old.lage); lineal = old.lineal; redraw.forEach((f) => f()); legen(0)(); });
   const zeilen = Object.entries(SPUR).map(([id, s]) => {
     const g = h('div', { class: 'spur papier', 'data-spur': id });
     g.innerHTML = `<svg viewBox="0 0 720 80" preserveAspectRatio="none" aria-hidden="true"><g><path d="${Array.from({ length: 40 }, (_, i) => `M${(i - 14) * S} 0V80`).join('')}" class="raster-k3"/><path d="${s.bild()}" class="spur-${id}"/></g></svg>`;
@@ -234,9 +246,10 @@ const streifen: Builder = (c) => {
       inner.setAttribute('transform', `translate(${(ruck + lage[id]!) * S} 0)`);
       stand.textContent = `Ruck bei ${uhr(ACHSE.ruck + lage[id]! * 5)}`;
     };
-    const schieb = (d: number) => () => { lage[id] = Math.max(-4, Math.min(7, lage[id]! + d)); show(); };
+    redraw.push(show);
+    const schieb = (d: number) => () => { remember(); lage[id] = Math.max(-4, Math.min(7, lage[id]! + d)); show(); };
     let ab: { x: number; v: number } | null = null;
-    g.addEventListener('pointerdown', (e) => { ab = { x: e.clientX, v: lage[id]! }; g.setPointerCapture(e.pointerId); });
+    g.addEventListener('pointerdown', (e) => { remember(); ab = { x: e.clientX, v: lage[id]! }; g.setPointerCapture(e.pointerId); });
     g.addEventListener('pointermove', (e) => {
       if (!ab) return;
       lage[id] = Math.max(-4, Math.min(7, ab.v + Math.round(((e.clientX - ab.x) / g.clientWidth) * 12)));
@@ -247,6 +260,7 @@ const streifen: Builder = (c) => {
     return h('div', { class: 'zeile-k3' }, h('div', { class: 'kopf-k3' }, h('b', {}, s.name), stand, knopf('‹', `${s.name} nach links`, schieb(-1)), knopf('›', `${s.name} nach rechts`, schieb(1))), g);
   });
   const legen = (d: number) => () => {
+    if (d) remember();
     lineal = Math.max(0, Math.min(12, lineal + d));
     linie.style.left = `${(lineal / 12) * 100}%`;
     zeit.textContent = `${uhr(ACHSE.von + lineal * 5)} Uhr`;
@@ -271,7 +285,9 @@ const kran: Builder = (c) => {
   const feld = h('div', { class: 'k3-boden', role: 'group', 'aria-label': 'Laderaumboden, Bug oben' });
   const zellen = new Map<string, HTMLButtonElement>();
   const info = h('p', { class: 'klein', 'aria-live': 'polite' });
-  const dreh = h('button', { type: 'button', 'data-dreh': '', onclick: () => { quer = !quer; draw(); } });
+  const remember = reversible(c, () => ({ da: da.map((v) => ({ ...v })), quer }), (old) => { da.splice(0, da.length, ...old.da); quer = old.quer; draw(); });
+  const rotate = () => { remember(); quer = !quer; draw(); };
+  const dreh = h('button', { type: 'button', 'data-dreh': '', onclick: rotate });
   /** Der Rahmen rutscht so weit zurück, dass er unter dem Zeiger in den Raum passt. */
   const hier = (id: string): Rahmen => {
     const [r, s] = id.split(',').map(Number) as [number, number];
@@ -294,12 +310,13 @@ const kran: Builder = (c) => {
     if (!boden.has(id)) return void feld.append(h('span', { class: 'stuetze' }));
     const b = h('button', { type: 'button', 'data-feld': id, onclick: () => {
       const n = da.findIndex((x) => felder(x).includes(id));
-      if (n >= 0) da.splice(n, 1);
+      if (n >= 0) { remember(); da.splice(n, 1); }
       else {
         const neu = hier(id);
         if (da.length >= 5) c.say('Fünf Rahmen liegen schon. Einer müsste erst wieder weg.');
         else if (!passt(neu, da)) c.say(da.some((x) => felder(x).some((f) => felder(neu).includes(f))) ? 'Da liegt schon ein Rahmen.' : 'So bleibt ein Fach leer. Der Rahmen braucht acht Abdrücke.');
         else {
+          remember();
           da.push(neu);
           if (da.length === 5) {
             draw();
@@ -315,8 +332,8 @@ const kran: Builder = (c) => {
     zellen.set(id, b);
     feld.append(b);
   }));
-  feld.addEventListener('contextmenu', (e) => { e.preventDefault(); quer = !quer; draw(); });
-  root.addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'd') { quer = !quer; draw(); } });
+  feld.addEventListener('contextmenu', (e) => { e.preventDefault(); rotate(); });
+  root.addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'd') rotate(); });
   draw();
   root.append(feld, h('div', { class: 'k3-kran-neben' }, h('span', { class: 'k3-rahmen', 'aria-hidden': 'true', html: '<svg viewBox="0 0 130 70"><path d="M5 6H125V64H5Z M5 35H125 M35 6V64 M65 6V64 M95 6V64"/></svg>' }),
     dreh, info, h('p', { class: 'klein' }, 'Klick auf einen Abdruck setzt dort die linke obere Ecke. Klick auf einen Rahmen nimmt ihn weg.')));
@@ -346,6 +363,11 @@ const block: Builder = (c) => {
     reihen[i]!.setAttribute('aria-label', zeilen[i]!.label);
     if (zeilen.every((_, k) => lesbar(k))) c.say('Jetzt steht alles da. Welche Zeile sagt, wo die Kisten sind?');
   };
+  const remember = reversible(c, () => ({ image: g.getImageData(0,0,canvas.width,canvas.height), hits: treffer.map(set => [...set]) }), (old) => {
+    g.putImageData(old.image,0,0);
+    treffer.forEach((set,i) => { set.clear(); old.hits[i]!.forEach(v=>set.add(v)); reihen[i]!.classList.toggle('lesbar',lesbar(i));
+      reihen[i]!.setAttribute('aria-label',lesbar(i)?zeilen[i]!.label:'Zeile '+(i+1)+': noch leer, schraffieren'); });
+  }, () => !unten, 8);
   let zog = false;
   let alt: [number, number] | null = null;
   const strich = (x: number, y: number) => {
@@ -377,6 +399,7 @@ const block: Builder = (c) => {
     return [((e.clientX - r.left) / r.width) * canvas.width, ((e.clientY - r.top) / r.height) * canvas.height];
   };
   const ganz = (i: number) => {
+    remember();
     const r = canvas.getBoundingClientRect();
     const b = reihen[i]!.getBoundingClientRect();
     alt = null;
@@ -389,7 +412,7 @@ const block: Builder = (c) => {
   wrap.addEventListener('pointerdown', (e) => { unten = true; zog = false; start = [e.clientX, e.clientY]; alt = null; if (e.pointerType !== 'mouse') e.preventDefault(); });
   wrap.addEventListener('pointermove', (e) => {
     if (!unten) return;
-    if (Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 6) zog = true;
+    if (!zog && Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 6) { remember(); zog = true; }
     if (zog) strich(...ort(e));
   });
   const los = () => { unten = false; alt = null; };
