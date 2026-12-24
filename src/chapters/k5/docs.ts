@@ -3,21 +3,21 @@ import type { Doc } from '../../ui/docs';
 /** Fünfzehn Jahre rosa Durchschläge. Nur „morgen“ bleibt stehen, obwohl es nie kommt. */
 export interface Blatt { jahr: number; datum: string; laden: number; loeschen: number; grad: string; vermerk: string }
 export const BLAETTER: Blatt[] = ([
-  ['14.11.', 1642, 1604, 'Inspektor', 'Ladung tropft.'],
-  ['12.11.', 1640, 1597, 'Inspektor', 'Ladung tropft wieder.'],
-  ['10.11.', 1645, 1610, 'Inspektor', 'Deck sauber. Von selbst.'],
-  ['16.11.', 1639, 1588, 'Oberinspektor', 'Gefragt, was drin ist.'],
-  ['15.11.', 1641, 1599, 'Oberinspektor', 'Nochmal gefragt.'],
-  ['13.11.', 1644, 1601, 'Oberinspektor', 'Schriftlich gefragt.'],
-  ['12.11.', 1640, 1592, 'Amtmann', 'Antwort: Wird geprüft.'],
-  ['11.11.', 1643, 1606, 'Amtmann', 'Wird noch geprüft.'],
-  ['17.11.', 1638, 1590, 'Amtsrat', 'Möwe auf Kiste. Zufrieden.'],
-  ['15.11.', 1642, 1595, 'Amtsrat', 'Milder Herbst. Tropft früher.'],
-  ['14.11.', 1640, 1603, 'Oberamtsrat', 'Neue Kisten, altes Wasser.'],
-  ['13.11.', 1646, 1609, 'Amtsleiter', 'Liest das hier jemand?'],
-  ['12.11.', 1641, 1598, 'Amtsleiter', 'Offenbar nicht.'],
-  ['10.11.', 1639, 1591, 'Amtsleiter', 'Ich hebe das alles auf.'],
-  ['11.11.', 1644, 1607, 'Amtsleiter, Dr.', 'Geht heute per Paket an die Mole.'],
+  ['14.11.', 1353, 1319, 'Inspektor', 'Ladung tropft.'],
+  ['12.11.', 1351, 1316, 'Inspektor', 'Ladung tropft wieder.'],
+  ['10.11.', 1354, 1325, 'Inspektor', 'Deck sauber. Von selbst.'],
+  ['16.11.', 1350, 1307, 'Oberinspektor', 'Gefragt, was drin ist.'],
+  ['15.11.', 1352, 1315, 'Oberinspektor', 'Nochmal gefragt.'],
+  ['13.11.', 1354, 1318, 'Oberinspektor', 'Schriftlich gefragt.'],
+  ['12.11.', 1351, 1310, 'Amtmann', 'Antwort: Wird geprüft.'],
+  ['11.11.', 1353, 1322, 'Amtmann', 'Wird noch geprüft.'],
+  ['17.11.', 1350, 1309, 'Amtsrat', 'Möwe auf Kiste. Zufrieden.'],
+  ['15.11.', 1352, 1313, 'Amtsrat', 'Milder Herbst. Tropft früher.'],
+  ['14.11.', 1351, 1320, 'Oberamtsrat', 'Neue Kisten, altes Wasser.'],
+  ['13.11.', 1355, 1324, 'Amtsleiter', 'Liest das hier jemand?'],
+  ['12.11.', 1352, 1314, 'Amtsleiter', 'Offenbar nicht.'],
+  ['10.11.', 1350, 1311, 'Amtsleiter', 'Ich hebe das alles auf.'],
+  ['11.11.', 1353, 1321, 'Amtsleiter, Dr.', 'Geht heute per Paket an die Mole.'],
 ] as const).map(([d, laden, loeschen, grad, vermerk], i) => ({ jahr: 1979 + i, datum: `${d}${1979 + i}`, laden, loeschen, grad, vermerk }));
 
 const schild = (geraet: string, was: string, s: number) => `<h3>${geraet}</h3><p>${was}</p><p class="k5-zahl">${s} Sekunden</p>`;
@@ -30,7 +30,7 @@ export const docs: Record<string, Doc> = {
       <p>Der Leiter der Abteilung IV, Herr Bodo Klee, scheidet auf eigenen Wunsch</p>
       <p><b>mit Ablauf des 11. November 1993</b></p>
       <p>aus dem Amt.</p>
-      <p class="fein">Widerspruch ist möglich, solange die Frist läuft. Vordrucke beim Pförtner.</p>
+      <p class="fein">Uhrzeiten im Schreiben selbst sind unbeachtlich. Es gilt der ganze Tag. Vordrucke für Widersprüche beim Pförtner.</p>
       <p>Hafen- und Ordnungsamt</p>`,
   },
   merkblatt: {

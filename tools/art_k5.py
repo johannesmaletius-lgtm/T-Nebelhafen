@@ -243,17 +243,51 @@ def hafen(day):
 
 # ------------------------------------------------------------------ Innenräume
 def window(day=False):
-    """Bogenfenster aus dem Fundbüro, trocken und mit Morgenhimmel."""
+    """Bogenfenster aus dem Fundbüro, trocken: vor Tag mit erstem Licht, am Morgen neu verglast."""
     w = derain(load("fundbuero")).crop((282, 86, 652, 512))
     a = arr(w)
     hh, ww = a.shape[:2]
-    # Glas: bläulich, innerhalb des Rahmens, oberhalb des Wassers
-    glass = np.zeros((hh, ww), bool)
-    glass[44:400, 38:356] = True
-    glass &= (a[..., 2] > a[..., 0] * 1.25) & (a[..., 2] > 34)
-    s = arr(sky(ww, hh, DAY if day else DAWN, 0.6))
-    k = 0.86 if day else 0.62
-    return img(np.where(glass[..., None], a * (1 - k) + s * k, a))
+    if not day:
+        # Glas: bläulich, innerhalb des Rahmens, oberhalb des Wassers
+        glass = np.zeros((hh, ww), bool)
+        glass[44:226, 38:356] = True
+        glass &= (a[..., 2] > a[..., 0] * 1.25) & (a[..., 2] > 34)
+        s = arr(sky(ww, hh, DAWN, 0.6))
+        return img(np.where(glass[..., None], a * 0.38 + s * 0.62, a))
+    view = sky(ww, hh, DAY, 0.6).convert("RGBA")
+    im = small(ww, hh)
+    d = ImageDraw.Draw(im)
+    d.polygon([(8, 78), (30, 72), (52, 62), (70, 52), (92, 48), (92, 80), (8, 80)], fill=(112, 140, 140))
+    d.rectangle((72, 34, 76, 53), fill=(236, 226, 204), outline=(96, 104, 104))
+    d.rectangle((71, 32, 77, 35), fill=(60, 70, 78))
+    d.rectangle((8, 79, 92, 108), fill=(150, 168, 156))
+    for y in range(81, 107, 3):
+        for x in range(9 + y % 5, 90, 13):
+            d.line((x, y, x + 4 + (x * y) % 5, y), fill=(232, 208, 160) if (x + y) % 3 else (112, 140, 140))
+    d.rectangle((36, 72, 66, 79), fill=(232, 228, 214), outline=(84, 94, 100))
+    d.rectangle((42, 67, 58, 72), fill=(232, 228, 214), outline=(84, 94, 100))
+    d.line((50, 58, 50, 67), fill=(84, 94, 100))
+    # Sprossen und Rahmen
+    for x in (24, 38, 51, 64, 78):
+        d.rectangle((x, 8, x + 1, 108), fill=(22, 24, 30))
+    for y in (22, 45, 68, 91):
+        d.rectangle((8, y, 90, y + 1), fill=(22, 24, 30))
+    view.alpha_composite(up(im, ww, hh))
+    # Bogen in Zellen, damit die Kante hart bleibt
+    m = Image.new("L", (ww // CELL + 1, hh // CELL + 1), 0)
+    md = ImageDraw.Draw(m)
+    md.ellipse((8, 10, 89, 64), fill=255)
+    md.rectangle((9, 36, 88, 103), fill=255)
+    m = m.resize((m.width * CELL, m.height * CELL), Image.NEAREST).crop((0, 0, ww, hh))
+    # Die Hortensien stehen davor.
+    ImageDraw.Draw(m).ellipse((30, 326, 134, 392), fill=0)
+    ImageDraw.Draw(m).polygon([(50, 380), (114, 380), (116, 408), (100, 430), (62, 430), (46, 408)], fill=0)
+    keep = np.asarray(m) > 0
+    blue = (a[..., 2] > a[..., 0] * 1.15) & (a.mean(2) < 78)
+    blue[:326] = False
+    blue[:, :38] = blue[:, 356:] = False
+    w.paste(view.convert("RGB"), (0, 0), Image.fromarray(((keep | blue) * 255).astype(np.uint8)))
+    return w
 
 
 def ratssaal():
@@ -589,6 +623,12 @@ def laterne():
     return light(base, [(784, 360, 560, 620, 0.55), (1190, 560, 260, 220, 0.3)])
 
 
+def schluss():
+    """Schlussbild. Der Titel legt Raster und Schatten darüber, deshalb deutlich heller als der Platz selbst."""
+    a = arr(hafen(True)) / 255
+    return img((1 - (1 - np.clip(a * 1.12, 0, 1)) ** 1.7) * np.array([255, 246, 224]))
+
+
 def fundbuero():
     fb = load("fundbuero").copy()
     fb.paste(window(), (282, 86))
@@ -744,33 +784,48 @@ def sheet(p, x, y, w, h, c=(236, 226, 204), a=0.0):
 
 
 def quast():
+    """Wie k4-quast: sandfarbenes Haar, hellblaue Krawatte, graue Weste, dunkle Jacke, Augenringe."""
     p = Pen()
-    x, c = 64, (58, 62, 74)
+    x, c = 64, (46, 46, 58)
     legs(p, x, 128, 22, (44, 46, 56), (30, 26, 30))
-    coat(p, x, 62, 134, 32, 34, c, (222, 214, 196), 3, dark(c, 0.15))
-    p.poly([(x + 1, 62), (x + 9, 62), (x + 8, 98), (x + 4, 104), (x, 98)], (104, 44, 48))
-    p.poly([(x - 7, 52), (x + 12, 52), (x + 12, 64), (x - 7, 64)], dark(SKIN, 0.1))
-    face(p, x + 3, 36, 20, mix(SKIN, (206, 178, 160), 0.6), 1, (150, 144, 140), 0.75, 0.9, -0.9, False)
-    p.line([(x + 4, 44), (x + 9, 46)], dark(SKIN, 0.35), 1.2)
-    p.poly([(x - 16, 34), (x - 17, 20), (x - 8, 11), (x + 8, 9), (x + 19, 15), (x + 21, 25), (x + 8, 19), (x - 6, 22), (x - 10, 34)], (150, 148, 146))
-    p.line([(x - 6, 14), (x + 14, 14)], (196, 192, 186), 1.6)
-    glasses(p, x + 3, 36, 20, 1, (120, 104, 70))
-    arm(p, x - 30, 74, [(x - 34, 104), (x - 10, 116)], c, 14, cuff=(222, 214, 196))
-    arm(p, x + 31, 74, [(x + 36, 104), (x + 12, 117)], dark(c, 0.12), 14, cuff=(222, 214, 196))
+    coat(p, x, 62, 134, 32, 34, c, (112, 112, 122), 0, None)
+    p.poly([(x - 9, 60), (x + 14, 60), (x + 5, 84)], (232, 230, 222))
+    p.poly([(x, 62), (x + 8, 62), (x + 8, 88), (x + 4, 96), (x, 88)], (142, 186, 206))
+    p.line([(x - 9, 60), (x + 2, 98)], dark(c), 3)
+    p.line([(x + 14, 60), (x + 6, 98)], dark(c), 3)
+    p.poly([(x - 7, 52), (x + 12, 52), (x + 12, 63), (x - 7, 63)], dark(SKIN, 0.1))
+    skin = mix(SKIN, (206, 178, 160), 0.6)
+    face(p, x + 3, 36, 20, skin, 1, (150, 128, 92), 0.75, 0.9, -0.9, False)
+    for ex in (0.02, 0.6):
+        p.line([(x + 3 + 20 * ex - 4, 40), (x + 3 + 20 * ex + 3, 40)], mix(skin, (110, 84, 120), 0.5), 1.3)
+    hair = (190, 168, 118)
+    p.poly([(x - 16, 34), (x - 17, 20), (x - 8, 11), (x + 8, 9), (x + 19, 15), (x + 21, 25), (x + 12, 18), (x - 4, 19), (x - 10, 34)], hair)
+    p.line([(x - 6, 14), (x + 14, 14)], bright(hair, 0.4), 1.6)
+    arm(p, x - 30, 74, [(x - 34, 104), (x - 10, 116)], c, 14, cuff=(232, 230, 222))
+    arm(p, x + 31, 74, [(x + 36, 104), (x + 12, 117)], dark(c, 0.12), 14, cuff=(232, 230, 222))
     return p.done()
 
 
 def rux():
+    """Wie k2-rux: dunkelblaue Uniform, Schirmmütze mit Plakette, große Ohren, heller Schal."""
     p = Pen()
-    x, c = 62, (70, 40, 44)
-    legs(p, x, 126, 20, (48, 50, 60), (34, 28, 30))
-    coat(p, x, 64, 132, 27, 29, c, (206, 196, 172), 4, dark(c, 0.2))
-    p.poly([(x - 5, 54), (x + 10, 54), (x + 10, 65), (x - 5, 65)], dark(SKIN, 0.1))
-    face(p, x + 3, 38, 18, SKIN, 1, (110, 82, 60), 0.3, 1.25, 0.2)
-    p.poly([(x - 14, 40), (x - 15, 26), (x - 6, 24), (x - 8, 40)], (128, 96, 70))
-    p.poly([(x - 17, 25), (x - 14, 13), (x + 4, 7), (x + 20, 12), (x + 22, 22), (x + 4, 21)], c)
-    p.poly([(x + 2, 21), (x + 23, 21), (x + 31, 27), (x + 10, 27)], (26, 22, 26))
-    p.oval(x + 10, 12, x + 16, 18, (222, 178, 104))
+    x, c = 62, (40, 48, 96)
+    legs(p, x, 126, 20, (40, 44, 66), (30, 26, 30))
+    coat(p, x, 64, 132, 27, 29, c, None, 0, None)
+    for yy in (84, 100, 116):
+        for dx in (-5, 9):
+            p.oval(x + dx - 1.8, yy - 1.8, x + dx + 1.8, yy + 1.8, (222, 178, 104), False)
+    face(p, x + 3, 38, 18, SKIN, 1, (74, 56, 50), 0.45, 1.0, 0.1, False)
+    for ex, sh in ((-15, 0.05), (20, 0.25)):
+        p.oval(x + ex - 5, 31, x + ex + 5, 48, dark(SKIN, sh))
+        p.oval(x + ex - 2, 36, x + ex + 2, 44, dark(SKIN, sh + 0.22), False)
+    p.poly([(x - 13, 56), (x + 17, 56), (x + 20, 68), (x - 16, 68)], (228, 218, 188))
+    for q in (60, 64):
+        p.line([(x - 14, q), (x + 18, q)], (184, 170, 134), 1.2)
+    p.poly([(x - 21, 19), (x - 15, 9), (x + 4, 4), (x + 22, 9), (x + 27, 19), (x + 4, 20)], c)
+    p.poly([(x - 18, 19), (x + 24, 19), (x + 23, 27), (x - 17, 27)], (22, 22, 38))
+    p.poly([(x - 15, 26), (x + 22, 26), (x + 28, 32), (x - 10, 31)], (18, 16, 24))
+    p.poly([(x + 1, 10), (x + 8, 10), (x + 8, 18), (x + 1, 18)], (222, 178, 104))
     arm(p, x - 25, 76, [(x - 31, 104), (x - 22, 128)], c, 12)
     # Finger an den Lippen
     arm(p, x + 25, 76, [(x + 38, 90), (x + 23, 62)], dark(c, 0.1), 12)
@@ -786,28 +841,42 @@ def rux():
 
 
 def boysen():
+    """Wie k3-boysen: weiße Mütze, blonder Zopf, Zopfpullover, rostrote Latzhose, Gummistiefel."""
     p = Pen(140)
-    x, c = 68, (30, 44, 72)
-    legs(p, x, 132, 25, (40, 46, 58), (46, 38, 38))
-    coat(p, x, 66, 142, 37, 38, c, None, 0, dark(c, 0.25))
-    for yy in (90, 108, 126):
-        for dx in (-7, 9):
-            p.oval(x + dx - 2.4, yy - 2.4, x + dx + 2.4, yy + 2.4, (222, 178, 104))
-    p.poly([(x - 14, 55), (x + 18, 55), (x + 21, 70), (x - 17, 70)], (222, 212, 190))
+    x, c, wool = 68, (182, 72, 48), (226, 214, 184)
+    for s in (-1, 1):
+        p.poly([(x + (0 if s > 0 else -27), 124), (x + (27 if s > 0 else 0), 124), (x + s * 16 + 12, 174), (x + s * 16 - 12, 174)], c)
+        p.poly([(x + s * 16 - 11, 172), (x + s * 16 + 11, 172), (x + s * 16 + 12, 198), (x + s * 16 + 18, 206), (x + s * 16 - 12, 206)], (48, 62, 72))
+        p.line([(x + s * 16 - 7, 176), (x + s * 16 - 7, 198)], (92, 112, 122), 2)
+    coat(p, x, 66, 128, 35, 30, wool, None, 0, None)
+    for dx in (-26, -20, 22, 28):
+        for yy in range(78, 120, 7):
+            p.line([(x + dx - 2, yy), (x + dx + 2, yy + 4)], (184, 170, 138), 1.2)
+    p.poly([(x - 18, 84), (x + 22, 84), (x + 28, 134), (x - 28, 134)], c)
+    p.poly([(x - 7, 92), (x + 11, 92), (x + 11, 106), (x - 7, 106)], dark(c, 0.14))
+    p.line([(x - 16, 86), (x - 12, 66)], c, 6)
+    p.line([(x + 20, 86), (x + 16, 66)], c, 6)
+    for dx in (-15, 19):
+        p.oval(x + dx - 2.6, 85, x + dx + 2.6, 90, (222, 178, 104))
+    p.poly([(x - 14, 55), (x + 18, 55), (x + 21, 70), (x - 17, 70)], bright(wool, 0.3))
     for i in range(6):
-        p.line([(x - 12 + i * 6, 57), (x - 14 + i * 6.4, 68)], (176, 164, 140), 1)
-    p.poly([(x - 21, 44), (x - 24, 26), (x - 12, 14), (x + 20, 14), (x + 27, 30), (x + 26, 54), (x + 18, 60), (x - 16, 60)], (214, 176, 104))
-    face(p, x + 3, 39, 21, mix(SKIN, (212, 116, 92), 0.28), 1, (176, 138, 78), 0, 1.0, 1.6)
-    p.poly([(x + 8, 51), (x + 19, 49), (x + 15, 56)], (250, 246, 236))
+        p.line([(x - 12 + i * 6, 57), (x - 14 + i * 6.4, 68)], (184, 170, 138), 1)
+    hair = (206, 180, 122)
+    p.poly([(x - 20, 46), (x - 22, 26), (x - 10, 16), (x + 12, 16), (x + 4, 30), (x - 8, 48)], hair)
+    face(p, x + 3, 39, 21, mix(SKIN, (212, 116, 92), 0.28), 1, (166, 134, 84), 0, 1.0, 1.6)
+    p.poly([(x + 6, 50), (x + 20, 49), (x + 15, 58), (x + 9, 57)], (96, 30, 34))
+    p.poly([(x + 7, 50), (x + 19, 49), (x + 17, 53), (x + 9, 53)], (250, 246, 236), False)
+    for i in range(6):
+        p.oval(x - 25 + i * 0.6, 44 + i * 9, x - 13 + i * 0.6, 56 + i * 9, mix(hair, (150, 122, 74), 0.2 * (i % 2)))
+    p.poly([(x - 21, 100), (x - 11, 100), (x - 13, 112), (x - 20, 112)], hair)
+    p.line([(x - 21, 101), (x - 11, 101)], (170, 54, 44), 3)
     p.poly([(x - 20, 26), (x - 22, 14), (x - 8, 6), (x + 16, 5), (x + 28, 11), (x + 26, 23), (x + 4, 21)], (240, 234, 220))
     p.poly([(x - 20, 27), (x + 25, 22), (x + 26, 27), (x - 19, 32)], (24, 30, 48))
     p.poly([(x + 4, 27), (x + 26, 25), (x + 33, 31), (x + 12, 33)], (20, 20, 28))
     p.oval(x + 7, 14, x + 14, 21, (222, 178, 104))
-    arm(p, x - 35, 80, [(x - 46, 106), (x - 29, 124)], c, 16)
-    for q in (112, 117):
-        p.line([(x - 45, q), (x - 34, q + 7)], (222, 178, 104), 1.6)
+    arm(p, x - 33, 80, [(x - 46, 106), (x - 29, 124)], wool, 15)
     # Winkender Arm
-    arm(p, x + 35, 80, [(x + 53, 66), (x + 56, 40)], dark(c, 0.1), 15)
+    arm(p, x + 33, 80, [(x + 53, 66), (x + 56, 40)], dark(wool, 0.1), 14)
     for i in range(4):
         p.line([(x + 53 + i * 3, 38), (x + 50 + i * 4, 30 + abs(i - 1.5))], INK, 4)
         p.line([(x + 53 + i * 3, 38), (x + 50 + i * 4, 30 + abs(i - 1.5))], SKIN, 2.6)
@@ -815,25 +884,24 @@ def boysen():
 
 
 def matthes():
+    """Wie k4-matthes: grauer Bob, Bleistift hinterm Ohr, dunkelblaues Hemd, weiße Schürze, rosa Handschuhe."""
     p = Pen()
-    x, c = 62, (62, 104, 108)
+    x, c, glove = 62, (38, 50, 86), (236, 126, 110)
     legs(p, x, 126, 20, (52, 48, 52), (70, 84, 70))
     coat(p, x, 64, 132, 28, 29, c, None, 0, dark(c, 0.2))
-    p.poly([(x - 17, 80), (x + 21, 80), (x + 26, 160), (x - 24, 160)], (212, 206, 190))
-    p.line([(x - 15, 80), (x - 8, 62)], (212, 206, 190), 4)
-    p.line([(x + 19, 80), (x + 12, 62)], (212, 206, 190), 4)
-    p.line([(x - 8, 112), (x + 10, 118)], (160, 120, 112), 2)
+    p.poly([(x - 15, 76), (x + 19, 76), (x + 26, 160), (x - 24, 160)], (226, 230, 224))
+    p.line([(x - 13, 76), (x - 7, 60)], (226, 230, 224), 4)
+    p.line([(x + 17, 76), (x + 11, 60)], (226, 230, 224), 4)
     p.poly([(x - 5, 54), (x + 9, 54), (x + 9, 65), (x - 5, 65)], dark(SKIN, 0.1))
-    face(p, x + 3, 38, 18, SKIN, 1, (58, 40, 36), 0.2, 0.85, -0.2)
-    p.poly([(x - 17, 44), (x - 18, 24), (x - 6, 13), (x + 12, 13), (x + 21, 24), (x + 18, 27), (x + 4, 23), (x - 8, 30), (x - 9, 46)], (74, 46, 38))
-    p.poly([(x - 20, 27), (x - 14, 12), (x + 6, 7), (x + 20, 15), (x + 21, 23), (x + 2, 19), (x - 12, 26)], (186, 62, 52))
-    p.poly([(x - 18, 24), (x - 30, 20), (x - 28, 31), (x - 18, 30)], (186, 62, 52))
-    for q in ((x - 6, 15), (x + 6, 13), (x + 14, 18), (x - 13, 21)):
-        p.oval(q[0] - 1.6, q[1] - 1.6, q[0] + 1.6, q[1] + 1.6, (240, 222, 196), False)
-    arm(p, x - 27, 76, [(x - 38, 98), (x - 24, 112)], c, 13, cuff=(212, 206, 190))
-    arm(p, x + 27, 76, [(x + 40, 96), (x + 34, 74)], dark(c, 0.1), 13)
-    # Bleistift hinterm Ohr, Fisch in der Hand
-    p.line([(x - 14, 34), (x + 1, 29)], (232, 178, 84), 2.4)
+    grey, hi = (142, 142, 146), (190, 190, 190)
+    p.poly([(x - 17, 52), (x - 20, 28), (x - 10, 14), (x + 12, 13), (x + 24, 26), (x + 23, 50), (x + 14, 54), (x - 8, 56)], dark(grey, 0.2))
+    face(p, x + 3, 38, 18, SKIN, 1, (84, 78, 80), 0.2, 0.85, -0.2)
+    p.poly([(x - 17, 50), (x - 20, 27), (x - 9, 13), (x + 12, 12), (x + 24, 24), (x + 24, 34), (x + 10, 24), (x - 4, 27), (x - 9, 50)], grey)
+    p.line([(x - 12, 22), (x + 10, 16)], hi, 2)
+    p.line([(x + 12, 30), (x + 30, 21)], INK, 4)
+    p.line([(x + 12, 30), (x + 29, 21.5)], (240, 214, 150), 2.4)
+    arm(p, x - 27, 76, [(x - 38, 98), (x - 20, 110)], c, 13, hand=glove, cuff=glove)
+    arm(p, x + 27, 76, [(x + 40, 96), (x + 34, 74)], dark(c, 0.1), 13, hand=glove, cuff=glove)
     p.poly([(x + 30, 72), (x + 36, 52), (x + 44, 44), (x + 47, 56), (x + 42, 72), (x + 47, 82), (x + 34, 80)], (156, 178, 182))
     p.line([(x + 37, 70), (x + 44, 50)], (218, 230, 226), 1.8)
     p.oval(x + 41, 49, x + 44, 52, INK, False)
@@ -1082,7 +1150,7 @@ def things():
     icon(im, "k5-taste")
 
 
-ROOMS = {"k5-hafenplatz": lambda: hafen(False), "k5-morgen": lambda: hafen(True), "k5-fundbuero": fundbuero, "k5-ratssaal": ratssaal, "k5-uhrenboden": uhrenboden, "k5-laterne": laterne}
+ROOMS = {"k5-hafenplatz": lambda: hafen(False), "k5-schluss": schluss, "k5-fundbuero": fundbuero, "k5-ratssaal": ratssaal, "k5-uhrenboden": uhrenboden, "k5-laterne": laterne}
 
 
 def main():

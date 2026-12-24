@@ -56,7 +56,7 @@ export const dialogues: Dialogue[] = [
   },
   {
     npc: 'boysen',
-    greet: [['boysen', 'Moin! Ich stehe an Land! Sehen Sie sich das an!'], 'Wir sehen es.', ['boysen', 'Herrlich! Es bewegt sich überhaupt nicht!']],
+    greet: [['boysen', 'Moin! Ich stehe an Land! Guckt euch das an!'], 'Wir sehen es.', ['boysen', 'Herrlich! Es bewegt sich überhaupt nicht!']],
     again: [['boysen', 'Immer noch an Land! Ich kann gar nicht aufhören!']],
     topics: [
       { id: 'by_schreiben', text: 'Das rosa Blatt unterschreiben lassen', prio: 10, if: { has: 'k5-rosa' }, until: 'b_rosa',
@@ -66,7 +66,7 @@ export const dialogues: Dialogue[] = [
           ['boysen', 'Rosa! Das ist meins!'],
           ['boysen', 'Das Schiff bekommt immer das letzte Blatt. Und keiner fragt je, ob es jemand aufhebt!'],
           'Haben Sie es aufgehoben?',
-          ['boysen', 'Ich will am Freitag um neun ablegen! Wo muss ich hin?'],
+          ['boysen', 'Ich will am Freitag um neun ablegen! Gib her, wo muss ich hin?'],
           ['', 'Sie unterschreibt so kräftig, dass der Poller mitliest.'],
         ] },
       { id: 'by_zurueck', text: 'Wann fahren Sie zurück?', prio: 6, if: '!E',

@@ -44,13 +44,13 @@ export const stage: Stage = {
       // Saaluhr: kurz vor acht, nach dem Signal genau acht.
       const min = s.flags.E ? 0 : s.flags.V ? 59 : 40;
       const hour = s.flags.E ? 8 : 7;
-      g.fillStyle(0xded4ba, 1).fillCircle(836, 232, 58);
+      g.fillStyle(0xfff0c8, 1).fillCircle(836, 232, 50);
       const hand = (deg: number, len: number, w: number) => {
         const a = ((deg - 90) * Math.PI) / 180;
-        g.lineStyle(w, 0x121218, 1).lineBetween(836, 232, 836 + Math.cos(a) * len, 232 + Math.sin(a) * len);
+        g.lineStyle(w, 0x2a1c14, 1).lineBetween(836, 232, 836 + Math.cos(a) * len, 232 + Math.sin(a) * len);
       };
-      hand(hour * 30 + min / 2, 32, 7);
-      hand(min * 6, 50, 5);
+      hand(hour * 30 + min / 2, 28, 7);
+      hand(min * 6, 44, 5);
       g.fillStyle(0x121218, 1).fillCircle(836, 232, 6);
     }
     if (room === 'k5-uhrenboden' && s.flags.a_rad) {

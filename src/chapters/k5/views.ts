@@ -86,7 +86,7 @@ const schieber: Builder = (c) => {
     <g class="skala">${ticks(23, 31, X, 112, -1, (t) => String(t))}</g>
     <g class="streifen"><rect class="unten" x="-30" y="114" width="900" height="108"/><text class="tag" x="10" y="208">Freitag</text>
       <g class="skala">${ticks(0, 9, (t) => t * 86, 114, 1, (t) => String(t))}</g>
-      <path class="zeiger" d="M21.5 56 V150 M12 66 L21.5 52 L31 66"/><circle class="zeiger" cx="21.5" cy="150" r="5"/></g></svg>`;
+      <path class="zeiger" d="M21.5 90 V150 M13 101 L21.5 87 L30 101"/><circle class="zeiger" cx="21.5" cy="150" r="5"/></g></svg>`;
   const svg = wrap.querySelector('svg')!;
   const strip = wrap.querySelector<SVGGElement>('.streifen')!;
   const out = h('output', { 'aria-live': 'polite' });
@@ -186,7 +186,7 @@ const tagesrad: Builder = (c) => {
   const draw = () => {
     const big = 100;
     const small = big + z * 3.1 + 12 * 3.1 + 1;
-    svg.innerHTML = `<svg viewBox="-8 -8 262 216" role="img" aria-label="Tagesrad mit ${z} Zähnen, daneben das Stundenrad mit 12 Zähnen"><g class="gross">${gearPath(big, 100, z)}</g><g class="klein12">${gearPath(small, 100, 12)}</g><text x="${big}" y="${100 + z * 3.1 * 0.5}" text-anchor="middle">${z}</text></svg>`;
+    svg.innerHTML = `<svg viewBox="-8 -8 294 216" role="img" aria-label="Tagesrad mit ${z} Zähnen, daneben das Stundenrad mit 12 Zähnen"><g class="gross">${gearPath(big, 100, z)}</g><g class="klein12">${gearPath(small, 100, 12)}</g><text x="${big}" y="${100 + z * 3.1 * 0.5}" text-anchor="middle">${z}</text></svg>`;
     svg.dataset.klein = String(small);
     for (const b of shelf.children) b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.rad === `z${z}`));
   };
@@ -259,8 +259,9 @@ const zeit: Builder = (c) => {
       h('b', {}, f.label), text, result,
       h('div', { class: 'k5-achse' }, h('i', { class: 'k5-acht' }), bar, press, hit),
       h('div', { class: 'k5-knoepfe' },
-        h('button', { type: 'button', class: 'rund', 'data-frueher': f.id, 'aria-label': `${f.label}: eine Sekunde früher`, onclick: () => !busy && set(lead[f.id]! + 1) }, '−'), input,
-        h('button', { type: 'button', class: 'rund', 'data-spaeter': f.id, 'aria-label': `${f.label}: eine Sekunde später`, onclick: () => !busy && set(lead[f.id]! - 1) }, '+')));
+        input,
+        h('button', { type: 'button', class: 'rund', 'data-frueher': f.id, 'aria-label': `${f.label}: eine Sekunde früher`, onclick: () => !busy && set(lead[f.id]! + 1) }, '←'),
+        h('button', { type: 'button', class: 'rund', 'data-spaeter': f.id, 'aria-label': `${f.label}: eine Sekunde später`, onclick: () => !busy && set(lead[f.id]! - 1) }, '→')));
     set(0);
     return { id: f.id, row, hit, land, lag };
   });

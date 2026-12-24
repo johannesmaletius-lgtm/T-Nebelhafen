@@ -82,7 +82,7 @@ export const content: Content = {
     // ---------------------------------------------------------------- Bodo: das Amt
     {
       id: 'aushang_bodo', verb: 'ansehen', on: 'aushang', if: { is: 'bodo' }, doc: 'aushang', effects: [{ set: 'b_frist' }],
-      lines: ['„Der Leiter der Abteilung IV scheidet mit Ablauf des 11. November aus dem Amt.“', 'Mit Ablauf. Ein sehr genaues Wort. Vielleicht genauer, als es sollte.'],
+      lines: ['„Der Leiter der Abteilung IV scheidet mit Ablauf des 11. November aus dem Amt.“', 'Mit Ablauf. In meinem gefälschten Schreiben stand noch 24 Uhr. Amtlich zählt aber nur, was hier hängt.'],
     },
     { id: 'aushang_andere', verb: 'ansehen', on: 'aushang', doc: 'aushang', lines: ['Bodos Rücktritt, amtlich. Bodo sollte das selbst lesen. Er findet in so etwas immer eine Tür.'] },
     {
@@ -117,8 +117,8 @@ export const content: Content = {
     falschesBlatt('rux', 'k5-rosa', 'Rosa ist fürs Schiff. Mir wird schon im Paternoster schwindlig.'),
     falschesBlatt('matthes', 'k5-weiss', 'Weiß? Darin wickle ich Ihnen höchstens einen Hering ein. Ich nehme Gelb.'),
     falschesBlatt('matthes', 'k5-rosa', 'Rosa ist fürs Schiff. Rosa ist bei mir nur der Lachs.'),
-    falschesBlatt('boysen', 'k5-weiss', 'Zu weiß! Das ist was fürs Amt! Haben Sie nichts in Rosa?'),
-    falschesBlatt('boysen', 'k5-gelb', 'Gelb heißt bei uns Quarantäne! Bringen Sie das ins Lager!'),
+    falschesBlatt('boysen', 'k5-weiss', 'Zu weiß! Das ist was fürs Amt! Hast du nichts in Rosa?'),
+    falschesBlatt('boysen', 'k5-gelb', 'Gelb heißt bei uns Quarantäne! Ab ins Lager damit!'),
     { id: 'blatt_sommer_w', verb: 'geben', on: 'sommer', item: 'k5-weiss', lines: [['sommer', 'Ich prüfe. Wenn ich auch noch unterschreibe, muss mich jemand prüfen.']] },
     { id: 'blatt_sommer_g', verb: 'geben', on: 'sommer', item: 'k5-gelb', lines: [['sommer', 'Ich prüfe. Wenn ich auch noch unterschreibe, muss mich jemand prüfen.']] },
     { id: 'blatt_sommer_r', verb: 'geben', on: 'sommer', item: 'k5-rosa', lines: [['sommer', 'Ich prüfe. Wenn ich auch noch unterschreibe, muss mich jemand prüfen.']] },

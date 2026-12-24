@@ -16,5 +16,5 @@ export const chapter: Chapter = {
   views,
   // Zum Schluss reden alle in den Ratssaal hinein, auch wer draußen steht.
   voices: { sommer: 'sommer_saal', tidemann: 'tidemann_saal', schenk: 'saalfenster', matthes: 'saalfenster', boysen: 'saalfenster' },
-  end: { plate: 'k5-morgen', headline: 'Freitag', text: '12. November 1993, 8:00 Uhr. Findet statt.' },
+  end: { plate: 'k5-schluss', headline: 'Freitag', text: '12. November 1993, 8:00 Uhr. Findet statt.' },
 };
