@@ -19,8 +19,8 @@ const chainA: Step[] = [
 ];
 const chainL: Step[] = [
   ['l_liste', (p) => p.as('mara').go('k3-salon').verb('nehmen', 'liste')],
-  ['l_namen', (p) => p.bring('k3-liste', 'mara').as('mara').go('k3-salon').panel('seekarte')],
-  ['l_tarif', (p) => p.as('mara').go('k3-anleger').verb('ansehen', 'tariftafel')],
+  ['l_namen', (p) => p.bring('k3-liste', 'mara').as('mara').go('k3-bruecke').panel('seekarte')],
+  ['l_tarif', (p) => p.as('mara').go('k3-salon').verb('ansehen', 'tariftafel')],
   ['l_kasse', (p) => {
     p.as('mara').go('k3-salon');
     if (p.state.mode === 'entspannt') p.verb('ansehen', 'kasse');

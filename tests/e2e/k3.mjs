@@ -1,5 +1,5 @@
 // Kapitel 3 im Browser: alle Rätsel, beide Modi, zwei und mehr Reihenfolgen, Bedienung, Fenstergrößen.
-import { assert, layout, spiele } from './spiel.mjs';
+import { TELEFON, assert, finger, layout, spiele } from './spiel.mjs';
 
 const wege = {
   'k3-anleger': { '*': 'gangway' },
@@ -26,7 +26,7 @@ const loesung = {
     await schiebe(g, '.k3-regler input', 22 * 60 + 25);
     await klick(g, '.k3-regler button:last-child', 2);
     assert((await g.page.textContent('.k3-uhr')) === '22:35 Uhr', 'Uhrzeit am Dalben stimmt nicht');
-    if (g.foto) await g.shot('raetsel-dalben-geloest');
+    if (g.foto) await g.shot(`${g.vorn}raetsel-dalben-geloest`);
     await g.page.click('.k3-tide .haupt');
   },
   async ansage(g) {
@@ -37,7 +37,7 @@ const loesung = {
     await g.falsch(() => g.page.click('.k3-ansage .haupt'));
     await klick(g, '[data-weg]', 4);
     await sag((await modus(g)) === 'standard' ? 'Die Henriette|ist um|zwei|und|zwanzig|Uhr|fünf|und|dreißig|angekommen' : 'Die Henriette|ist um|zweiundzwanzig|Uhr|fünfunddreißig|angekommen');
-    if (g.foto) await g.shot('raetsel-ansage-satz');
+    if (g.foto) await g.shot(`${g.vorn}raetsel-ansage-satz`);
     await g.page.click('.k3-ansage .haupt');
   },
   async seekarte(g) {
@@ -50,7 +50,7 @@ const loesung = {
     assert((await g.page.locator('.k3-karten button:not(:disabled)').count()) === 2, 'Falsche Karten kommen nicht zurück');
     await steck('jens', 'bake');
     await steck('wiebke', 'pricke');
-    if (g.foto) await g.shot('raetsel-seekarte-voll');
+    if (g.foto) await g.shot(`${g.vorn}raetsel-seekarte-voll`);
     await g.page.click('.k3-neben .haupt');
   },
   async kasse(g) {
@@ -61,7 +61,7 @@ const loesung = {
     assert((await g.page.textContent('.antwort')).includes('Hunde'), 'Vierzig Hunde bleiben unkommentiert');
     await g.page.click('[data-tarif="S"]');
     await klick(g, '.k3-anzahl button:nth-child(4)');
-    if (g.foto) await g.shot('raetsel-kasse-voll');
+    if (g.foto) await g.shot(`${g.vorn}raetsel-kasse-voll`);
     await g.page.click('.maschine .haupt');
   },
   async echolot(g) {
@@ -70,7 +70,7 @@ const loesung = {
       await klick(g, '[data-feld="bereich"] button:first-of-type', 3);
     }
     await schiebe(g, '.k3-pult input', 5);
-    if (g.foto) await g.shot('raetsel-echolot-scharf');
+    if (g.foto) await g.shot(`${g.vorn}raetsel-echolot-scharf`);
     await g.page.click('.k3-pult .haupt');
   },
   async streifen(g, how) {
@@ -88,7 +88,7 @@ const loesung = {
       await klick(g, '[aria-label="Lukenmotor nach links"]', 5);
     }
     await klick(g, '[aria-label="Lineal später"]', 6);
-    if (g.foto) await g.shot('raetsel-streifen-gelegt');
+    if (g.foto) await g.shot(`${g.vorn}raetsel-streifen-gelegt`);
     await g.page.click('.k3-ablesen .haupt');
   },
   async kran(g) {
@@ -102,13 +102,19 @@ const loesung = {
     }
     await leg('2,1');
     await leg('4,0');
-    if (g.foto) await g.shot('raetsel-kran-halb');
+    if (g.foto) await g.shot(`${g.vorn}raetsel-kran-halb`);
     await g.page.click('[data-dreh]');
     await leg('2,5');
   },
   async block(g, how) {
     if (how === 'tasten') {
       for (let i = 0; i < 6; i++) await g.page.click('[data-schraffur]');
+    } else if (how === 'finger') {
+      const b = await g.page.locator('.k3-blatt').boundingBox();
+      const send = (type, x, y) => g.finger.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+      await send('touchStart', b.x + 20, b.y + 55);
+      for (let y = 55, l = true; y < b.height - 8; y += 14, l = !l) for (let i = 1; i <= 5; i++) await send('touchMove', b.x + (l ? 20 + ((b.width - 40) * i) / 5 : b.width - 20 - ((b.width - 40) * i) / 5), b.y + y);
+      await send('touchEnd');
     } else {
       const b = await g.page.locator('.k3-blatt').boundingBox();
       await g.page.mouse.move(b.x + 20, b.y + 60);
@@ -117,7 +123,7 @@ const loesung = {
       await g.page.mouse.up();
     }
     assert((await g.page.locator('.k3-blatt .lesbar').count()) === 6, 'Schraffur macht nicht alles lesbar');
-    if (g.foto) await g.shot('raetsel-block-lesbar');
+    if (g.foto) await g.shot(`${g.vorn}raetsel-block-lesbar`);
     await g.falsch(() => g.page.click('[data-zeile="kran"]'));
     await g.page.click('[data-zeile="an"]');
   },
@@ -144,10 +150,10 @@ const A = [
 const L = [
   ['l_liste', async (g) => (await in_(g, 'mara', 'k3-salon')).spot('liste')],
   ['l_namen', async (g) => {
-    await (await in_(g, 'mara', 'k3-salon')).spot('seekarte');
+    await (await in_(g, 'mara', 'k3-bruecke')).spot('seekarte');
     await g.raetsel('seekarte');
   }],
-  ['l_tarif', async (g) => (await in_(g, 'mara', 'k3-anleger')).spot('tariftafel')],
+  ['l_tarif', async (g) => (await in_(g, 'mara', 'k3-salon')).spot('tariftafel')],
   ['l_kasse', async (g) => {
     await (await in_(g, 'mara', 'k3-salon')).spot('kasse');
     if ((await modus(g)) === 'standard') await g.raetsel('kasse');
@@ -161,7 +167,7 @@ const S = [
   ['s_luke', async (g) => (await in_(g, 'ada', 'k3-salon')).verb('oeffnen', 'schaltkasten')],
   ['s_log', async (g) => (await in_(g, 'ada', 'k3-bruecke')).spot('logbuch')],
   ['S', async (g) => {
-    await (await in_(g, 'ada', 'k3-bruecke')).spot('kartentisch');
+    await (await in_(g, 'ada', 'k3-bruecke')).spot('schreiberpult');
     await g.raetsel('streifen', g.how);
   }],
 ];
@@ -178,7 +184,7 @@ const Z = [
 ];
 async function ende(g) {
   assert((await g.page.textContent('.epilog h1')) === 'Stückgut', 'Schlussbild fehlt');
-  if (g.foto) await g.shot('k3-schluss');
+  if (g.foto) await g.shot(`${g.vorn}k3-schluss`);
   await g.page.click('[data-start="titel"]');
   assert(await g.page.locator('[data-start="weiter"]').count(), 'Titel bietet kein Weiterspielen an');
 }
@@ -189,7 +195,7 @@ export const szenarien = {
   // Standard, jede Zeile gelesen, gezogen und schraffiert, Türen zu Fuß
   async standard(neu) {
     const g = await neu({ width: 1440, height: 900 }, { text: 'klick' });
-    g.foto = true;
+    g.foto = 'laptop-';
     g.how = 'ziehen';
     await g.start('standard');
     await spiele(g, [...A, ...L, ...S, ...Z]);
@@ -218,21 +224,41 @@ export const szenarien = {
     await ende(g);
     return 'reduzierte Bewegung';
   },
-  // Ganzes Kapitel auf dem Telefon: jede Rätselansicht muss in 390 px passen und mit dem Finger gehen.
-  async telefon(neu) {
-    const g = await neu({ width: 390, height: 844 }, { wege: 'karte' }, { hasTouch: true });
-    g.how = 'tasten';
-    const raetsel = g.raetsel.bind(g);
-    g.raetsel = async (id, how) => {
-      await g.page.waitForSelector(`.raetsel[data-panel="${id}"]`);
-      for (const p of await layout(g.page)) g.problems.push(`390×844 ${id}: ${p}`);
-      await g.shot(`telefon-${id}`);
-      return raetsel(id, how);
-    };
+  // Telefon hochkant, nur mit dem Finger: wischen, halten, tippen, schraffieren, zwischendurch gedreht
+  async handy(neu) {
+    const g = await neu(...TELEFON);
+    const { page } = g;
+    await finger(g);
+    g.foto = 'handy-';
+    g.how = 'finger';
     await g.start('standard');
-    await spiele(g, [...L, ...A, ...S, ...Z]);
+    const bild = async (id) => {
+      await page.waitForTimeout(500);
+      await g.shot(`handy-${id}`);
+      for (const p of await layout(page)) g.problems.push(`Handy ${id}: ${p}`);
+      // Jedes Ziel im Raum ist mit Wischen und Tippen erreichbar.
+      for (const ziel of await page.evaluate(() => [...document.querySelectorAll('.spot:not(.figur)')].map((e) => e.dataset.ziel))) await g.point(ziel).catch((e) => g.problems.push(`Handy ${id}: ${e.message}`));
+    };
+    await bild('k3-anleger');
+    const vorher = JSON.stringify((await g.state()).flags);
+    await g.act(async () => { const [x, y] = await g.point('dalben'); await g.halten(x, y); });
+    assert(!(await page.locator('.raetsel').count()) && JSON.stringify((await g.state()).flags) === vorher, 'Halten hat ein Rätsel geöffnet');
+    await spiele(g, L.slice(0, 1));
+    await bild('k3-salon');
+    await spiele(g, A.slice(0, 1));
+    await bild('k3-bruecke');
+    await spiele(g, [...A, ...L]);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.waitForTimeout(200);
+    await g.shot('handy-k3-quer');
+    for (const p of await layout(page)) g.problems.push(`Quer: ${p}`);
+    await spiele(g, S);
+    await page.setViewportSize({ width: 390, height: 664 });
+    await spiele(g, Z.slice(0, 2));
+    await bild('k3-laderaum');
+    await spiele(g, Z);
     await ende(g);
-    return 'alle Rätsel in 390 px';
+    return 'nur Finger, einmal gedreht';
   },
   // Nur mit der Tastatur: Rätsel, die sonst gezogen oder gemalt werden
   async tastatur(neu) {
@@ -256,7 +282,7 @@ export const szenarien = {
     await g.act(() => enter('.k3-tide .haupt'));
     assert(await g.has('a_tide'), 'Dalben per Tastatur');
 
-    await (await in_(g, 'mara', 'k3-salon')).spot('seekarte');
+    await (await in_(g, 'mara', 'k3-bruecke')).spot('seekarte');
     for (const [k, z] of [['grete', 'tonne'], ['ingo', 'boje'], ['jens', 'bake'], ['wiebke', 'pricke'], ['lars', 'spiere'], ['frieda', 'feuer']]) {
       await enter(`[data-karte="${k}"]`);
       await enter(`[data-zeichen="${z}"]`);
@@ -264,7 +290,7 @@ export const szenarien = {
     await g.act(() => enter('.k3-neben .haupt'));
     assert(await g.has('l_namen'), 'Seekarte per Tastatur');
 
-    await (await in_(g, 'ada', 'k3-bruecke')).spot('kartentisch');
+    await (await in_(g, 'ada', 'k3-bruecke')).spot('schreiberpult');
     await enter('[aria-label="Maschine nach links"]', 3);
     await enter('[aria-label="Echolot nach rechts"]', 2);
     await enter('[aria-label="Lukenmotor nach links"]', 5);

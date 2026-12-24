@@ -41,7 +41,7 @@ export const dialogues: Dialogue[] = [
       {
         id: 'bs_kalender', text: 'Haben Sie einen Tidenkalender?', prio: 8, until: 'a_kalender',
         if: { all: ['a_ordnung', { any: [{ mode: 'standard' }, { is: 'mara' }, { is: 'ada' }] }] },
-        lines: ['Haben Sie einen Tidenkalender?', ['boysen', 'Im Salon, zwischen den Illustrierten! Liest sonst keiner. Zu spannend, die Handlung geht ständig auf und ab!']],
+        lines: ['Haben Sie einen Tidenkalender?', ['boysen', 'Im Salon, zwischen den Prospekten! Liest sonst keiner. Zu spannend, die Handlung geht ständig auf und ab!']],
       },
       {
         id: 'bs_kalender_kurz', text: 'Haben Sie einen Tidenkalender?', prio: 8, until: 'a_kalender',
@@ -56,8 +56,8 @@ export const dialogues: Dialogue[] = [
           'Sie sind um 22:35 Uhr angekommen. Ihre Passagiere fahren als Stückgut. Und um 22:50 Uhr wurde das Schiff leichter.',
           ['boysen', 'Fünfzehn Jahre! Fünfzehn Jahre warte ich darauf, dass das mal einer ausrechnet!'],
           ['boysen', 'Erzählen darf ich nichts. Aber bestätigen darf ich alles!'],
-          ['', 'Sie legt einen Hebel um. Unten im Salon dreht sich ein Handrad.'],
-          ['boysen', 'Das Schott ist offen. Ab in den Laderaum, alle drei! Ich hol nur meine Lampe!'],
+          ['', 'Sie legt einen Hebel um. Unten im Salon springt ein Riegel auf.'],
+          ['boysen', 'Die Tür ist offen. Ab in den Laderaum, alle drei! Ich hol nur meine Lampe!'],
         ],
       },
       {
@@ -77,7 +77,7 @@ export const dialogues: Dialogue[] = [
         id: 'bs_passagiere_da', text: 'Wo sind Ihre Passagiere?', prio: 6, if: 'A', until: 'D',
         lines: [
           'Wo sind Ihre Passagiere?',
-          ['boysen', 'Einundvierzig Stück! Ruhige Leute. Keiner seekrank, keiner am Buffet, keiner auf der Toilette!'],
+          ['boysen', 'Einundvierzig Stück! Ruhige Leute. Keiner seekrank, keiner am Fenster, keiner auf der Toilette!'],
           'Stück?',
           ['boysen', 'Hab ich Stück gesagt? Über Passagiere gebe ich keine Auskunft. Datenschutz!'],
         ],
@@ -87,7 +87,7 @@ export const dialogues: Dialogue[] = [
         lines: [
           'Kennen Sie dieses Paket?',
           ['boysen', 'Nie gesehen!'],
-          ['', 'Sie grinst so breit, dass die Mütze verrutscht.'],
+          ['', 'Sie grinst so breit, dass der Schal verrutscht.'],
           ['boysen', 'Erst die Ladung, dann die Post! Sonst kommt alles durcheinander!'],
         ],
       },
@@ -121,7 +121,7 @@ export const dialogues: Dialogue[] = [
         effects: [{ set: 'z_absender' }, { goto: 'k3-laderaum', who: 'all' }],
         lines: [
           'Jetzt die Post. Wem gehört dieses Paket?',
-          ['boysen', 'Das hab ich gepackt! Von Bord durfte ich nicht. Also hat es heute Nacht der Kran mitgenommen, am letzten Haken!'],
+          ['boysen', 'Das hab ich gepackt! Von Bord durfte ich nicht. Also hat es heute Nacht der Kran mitgenommen, im letzten Fach!'],
           ['mara', 'Und wer soll es bekommen?'],
           ['boysen', 'Der Leiter von Abteilung IV, Alte Mole 4. Persönlich! Hab ich so draufgeschrieben, bis einer drüber gestrichen hat!'],
           ['mara', 'Was ist drin?'],
@@ -140,7 +140,7 @@ export const dialogues: Dialogue[] = [
           'Sie haben das die ganze Zeit gewusst.',
           ['boysen', 'Fünfzehn Jahre! Jeden November einundvierzig Kisten mit Namen und Fahrkarte!'],
           'Und nie etwas gesagt?',
-          ['boysen', 'Auf dem Papier sind es Passagiere. Dem Papier darf ich nicht widersprechen. Aber keiner verbietet mir, sauber zu decken!'],
+          ['boysen', 'Auf dem Papier sind es Passagiere. Dem Papier darf ich nicht widersprechen. Aber keiner verbietet mir, ihnen Platzkarten zu schreiben!'],
         ],
       },
       {
@@ -170,7 +170,7 @@ export const dialogues: Dialogue[] = [
   // ---------------------------------------------------------------- Die drei untereinander
   {
     npc: 'mara',
-    greet: ['Mara?', ['mara', 'Ja. Leise, sonst kommen die Teller ins Schwingen.']],
+    greet: ['Mara?', ['mara', 'Ja. Leise, sonst fragt noch jemand nach meiner Platzkarte.']],
     again: [['mara', 'Ich höre.']],
     topics: [
       { id: 'ma3_unheimlich', text: 'Ist dir das hier auch unheimlich?', prio: 5, until: 'l_namen',

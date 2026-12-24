@@ -78,12 +78,12 @@ const ansage: Builder = (c) => {
 
 // ------------------------------------------------------------------ Seekarte: Platzkarten an Seezeichen stecken
 const ZEICHEN: Record<string, { x: number; y: number; nr: number; bild: string }> = {
-  tonne: { x: 43, y: 17, nr: 3, bild: '<path d="M17 16h26v26H17z" fill="#3f7a52"/><path d="M12 42h36l-5 8H17z" fill="#2c5a3c"/><path d="M12 53q9-5 18 0t18 0" class="welle"/>' },
-  boje: { x: 62, y: 47, nr: 8, bild: '<circle cx="30" cy="31" r="17" fill="#a9382f"/><path d="M30 14V6" stroke="#1b2230" stroke-width="3"/><path d="M12 51q9-5 18 0t18 0" class="welle"/>' },
-  bake: { x: 37, y: 66, nr: 14, bild: '<path d="M30 6L14 53M30 6l16 47M21 33h18M17 45h26M22 20l17 13M38 20L21 33" fill="none" stroke="#5a4028" stroke-width="4"/><path d="M22 6h16v9H22z" fill="#5a4028"/>' },
-  pricke: { x: 86, y: 62, nr: 22, bild: '<path d="M30 54V22" stroke="#5a4028" stroke-width="4"/><path d="M30 34L14 14M30 32L22 6M30 30L32 4M30 31L42 8M30 34L49 18M30 38L11 26M30 38L51 30" stroke="#5a4028" stroke-width="2.5" fill="none"/>' },
-  spiere: { x: 84, y: 18, nr: 29, bild: '<path d="M26 4h8l2 46H24z" fill="#a9382f"/><path d="M12 53q9-5 18 0t18 0" class="welle"/>' },
-  feuer: { x: 62, y: 84, nr: 41, bild: '<path d="M24 24h12l5 30H19z" fill="#ece2cc" stroke="#1b2230" stroke-width="2"/><path d="M23 14h14v10H23z" fill="#d98c2a" stroke="#1b2230" stroke-width="2"/><path d="M18 19H4M42 19h14M20 11L8 3M40 11l12-8" stroke="#d98c2a" stroke-width="3"/>' },
+  tonne: { x: 43, y: 15, nr: 3, bild: '<path d="M17 16h26v26H17z" fill="#3f7a52"/><path d="M12 42h36l-5 8H17z" fill="#2c5a3c"/><path d="M12 53q9-5 18 0t18 0" class="welle"/>' },
+  boje: { x: 58, y: 43, nr: 8, bild: '<circle cx="30" cy="31" r="17" fill="#a9382f"/><path d="M30 14V6" stroke="#1b2230" stroke-width="3"/><path d="M12 51q9-5 18 0t18 0" class="welle"/>' },
+  bake: { x: 34, y: 64, nr: 14, bild: '<path d="M30 6L14 53M30 6l16 47M21 33h18M17 45h26M22 20l17 13M38 20L21 33" fill="none" stroke="#5a4028" stroke-width="4"/><path d="M22 6h16v9H22z" fill="#5a4028"/>' },
+  pricke: { x: 82, y: 62, nr: 22, bild: '<path d="M30 54V22" stroke="#5a4028" stroke-width="4"/><path d="M30 34L14 14M30 32L22 6M30 30L32 4M30 31L42 8M30 34L49 18M30 38L11 26M30 38L51 30" stroke="#5a4028" stroke-width="2.5" fill="none"/>' },
+  spiere: { x: 82, y: 17, nr: 29, bild: '<path d="M26 4h8l2 46H24z" fill="#a9382f"/><path d="M12 53q9-5 18 0t18 0" class="welle"/>' },
+  feuer: { x: 58, y: 85, nr: 41, bild: '<path d="M24 24h12l5 30H19z" fill="#ece2cc" stroke="#1b2230" stroke-width="2"/><path d="M23 14h14v10H23z" fill="#d98c2a" stroke="#1b2230" stroke-width="2"/><path d="M18 19H4M42 19h14M20 11L8 3M40 11l12-8" stroke="#d98c2a" stroke-width="3"/>' },
 };
 const seekarte: Builder = (c) => {
   const steckt: Record<string, string> = {};
@@ -298,7 +298,7 @@ const kran: Builder = (c) => {
       else {
         const neu = hier(id);
         if (da.length >= 5) c.say('Fünf Rahmen liegen schon. Einer müsste erst wieder weg.');
-        else if (!passt(neu, da)) c.say(da.some((x) => felder(x).some((f) => felder(neu).includes(f))) ? 'Da liegt schon ein Rahmen.' : 'So hängt ein Haken in der Luft. Der Rahmen braucht acht Abdrücke.');
+        else if (!passt(neu, da)) c.say(da.some((x) => felder(x).some((f) => felder(neu).includes(f))) ? 'Da liegt schon ein Rahmen.' : 'So bleibt ein Fach leer. Der Rahmen braucht acht Abdrücke.');
         else {
           da.push(neu);
           if (da.length === 5) {

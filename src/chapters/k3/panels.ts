@@ -69,10 +69,10 @@ export const panels: Panel[] = [
     id: 'seekarte',
     title: 'Seekarte',
     intro: 'Sechs Namen von der Passagierliste, sechs Zeichen auf der Karte. Steck jede Platzkarte an ihr Zeichen.',
-    room: 'k3-salon',
+    room: 'k3-bruecke',
     if: { all: [{ is: 'mara' }, { has: 'k3-liste' }] },
     denied: [
-      { if: { is: 'bodo' }, lines: ['Tonnen, Baken, Pricken. Meine alte Abteilung, gerahmt. Mara, kennst du die Liste schon?'] },
+      { if: { is: 'bodo' }, lines: ['Tonnen, Baken, Pricken. Meine alte Abteilung, im Maßstab eins zu hunderttausend. Mara, kennst du die Liste schon?'] },
       { if: { is: 'ada' }, lines: ['Kleine Zeichen im Wasser. Jedes sieht aus wie jemand. Vielleicht kennt Mara die Namen.'] },
       { if: '!l_liste', lines: ['Seezeichen vor Nebelhafen. Eins sieht aus wie meine Tante. Aber ohne Namen ist das nur ein Bild.'] },
     ],
@@ -98,9 +98,9 @@ export const panels: Panel[] = [
     if: { all: [{ is: 'mara' }, 'l_liste', 'l_tarif'] },
     denied: [
       { if: { is: 'bodo' }, lines: ['168,10 Mark für einundvierzig Personen. Entweder ein Wunder oder ein Tarif. Mara kann besser mit Kassen.'] },
-      { if: { is: 'ada' }, lines: ['Zahnräder, Kurbel, Klingel. Technisch perfekt. Was die Buchstaben kosten, weiß Mara eher.'] },
+      { if: { is: 'ada' }, lines: ['Zahnräder, Hebel, Klingel. Technisch perfekt. Was die Buchstaben kosten, weiß Mara eher.'] },
       { if: '!l_liste', lines: ['168,10 Mark, bar kassiert. Wofür, müsste auf einer Liste stehen.'] },
-      { if: '!l_tarif', lines: ['Tasten mit E, K, H, R und S. Die Tarife hängen am Anleger. Erst lesen, dann kurbeln.'] },
+      { if: '!l_tarif', lines: ['Tasten mit E, K, H, R und S. Die Tarife hängen direkt daneben. Erst lesen, dann kurbeln.'] },
     ],
     fields: [
       { id: 'tarif', label: 'Tarif', options: [ja('E', 'E'), ja('K', 'K'), ja('H', 'H'), ja('R', 'R'), ja('S', 'S')] },
@@ -109,9 +109,9 @@ export const panels: Panel[] = [
     solution: { tarif: 'S', anzahl: '41' },
     wrong: [
       { when: { tarif: 'H', anzahl: '40' }, lines: [['mara', '168 Mark. Fast. Aber vierzig Hunde hätte jemand gehört.']] },
-      { when: { tarif: 'H', anzahl: '41' }, lines: [['mara', 'Einundvierzig Hunde wären zu teuer. Und das Buffet wäre leer.']] },
+      { when: { tarif: 'H', anzahl: '41' }, lines: [['mara', 'Einundvierzig Hunde wären zu teuer. Und die Polster wären voller Haare.']] },
       { when: { tarif: 'E', anzahl: '41' }, lines: [['mara', 'Einundvierzig Erwachsene müssten dreimal so viel zahlen.']] },
-      { when: { tarif: 'K', anzahl: '41' }, lines: [['mara', 'Einundvierzig Kinder. Dann wären die Teller nicht sauber.']] },
+      { when: { tarif: 'K', anzahl: '41' }, lines: [['mara', 'Einundvierzig Kinder. Dann wären die Polster nicht sauber.']] },
       { when: { tarif: 'S', anzahl: '40' }, lines: [['mara', 'Tarif S kommt nah dran. Eine Karte fehlt noch. Wie viele stehen auf der Liste?']] },
       { when: { anzahl: 'andere' }, lines: [['mara', 'Die Zahl der Karten kenne ich: Die Liste hat einundvierzig Namen.']] },
     ],
@@ -159,7 +159,7 @@ export const panels: Panel[] = [
     room: 'k3-bruecke',
     if: { all: [{ is: 'ada' }, { has: 'k3-echostreifen' }, { has: 'k3-lukenstreifen' }, { any: ['s_log', { mode: 'entspannt' }] }] },
     denied: [
-      { if: { any: [{ is: 'mara' }, { is: 'bodo' }] }, lines: ['Eine Zeitleiste, ein Lineal, eine Lampe. Hier fehlt nur Ada mit ihrem Papier.'] },
+      { if: { any: [{ is: 'mara' }, { is: 'bodo' }] }, lines: ['Eine Zeitleiste, ein Lineal, zwei Zeiger. Hier fehlt nur Ada mit ihrem Papier.'] },
       { if: '!s_echo', lines: ['Hier kann ich Streifen auswerten. Das Echolot hat mir noch keinen gegeben.'] },
       { if: '!s_luke', lines: ['Ein Streifen allein beweist nichts. Die Luke hat auch einen Schreiber. Der Schaltkasten hängt unten im Salon.'] },
       { if: { all: ['!s_log', { mode: 'standard' }] }, lines: ['Die Streifen haben keine Uhrzeiten. Irgendetwas brauche ich zum Anlegen. Vielleicht steht im Logbuch, wann das Schiff fest war.'] },
