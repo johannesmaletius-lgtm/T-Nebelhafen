@@ -17,6 +17,7 @@ const ketteB: Step[] = [
   ['b_theorie', (p) => !p.has('b_amt') && std(p) && p.as('bodo').go('k5-ratssaal').topic('rux', 'rx_donnerstag')],
   ['b_amt', (p) => (std(p) ? p.bring('nachweis', 'bodo').as('bodo').go('k5-ratssaal').verb('geben', 'rux', 'nachweis') : p.as('bodo').go('k5-ratssaal').topic('rux', 'rx_donnerstag_kurz'))],
   ['b_satz', (p) => p.bring('k5-vordruck', 'bodo').as('bodo').go('k5-ratssaal').verb('benutzen', 'ratstisch', 'k5-vordruck').panel('durchschlag')],
+  ['b_teile', (p) => p.as('bodo').go('k5-ratssaal').verb('benutzen', 'ratstisch').panel('abschnitte')],
   ['b_weiss', (p) => p.bring('k5-weiss', 'bodo').as('bodo').go('k5-ratssaal').verb('geben', 'rux', 'k5-weiss')],
   ['b_gelb', (p) => p.bring('k5-gelb', 'bodo').as('bodo').go('k5-hafenplatz').topic('matthes', 'mt_schreiben')],
   ['b_rosa', (p) => p.bring('k5-rosa', 'ada').as('ada').go('k5-hafenplatz').verb('geben', 'boysen', 'k5-rosa')],
@@ -27,28 +28,19 @@ const ketteM: Step[] = [
   ['m_schon', (p) => p.as('mara').go('fundbuero').topic('tidemann', 'tm_zustellen')],
   ['m_frei', (p) => p.as('mara').go('fundbuero').panel('schieber')],
 ];
-const ketteA: Step[] = [
-  ['a_rad', (p) => p.as('ada').go('k5-uhrenboden').panel('tagesrad')],
-  ['a_fund', (p) => p.as('ada').go('fundbuero').topic('tidemann', 'tm_freitag')],
-  ['a_blech', (p) => p.bring('k5-freitag', 'ada').as('ada').go('k5-uhrenboden').verb('benutzen', 'blaetter', 'k5-freitag')],
-  ['a_glocke', (p) => p.as('ada').go('k5-uhrenboden').verb('ansehen', 'schild_glocke')],
-  ['a_zeit', (p) => p.as('ada').go('k5-laterne').panel('zeit')],
+const ketteT: Step[] = [
+  ['t_frage', (p) => p.as('ada').go('fundbuero').topic('tidemann', 'tm_band')],
+  ['T', (p) => p.as('ada').go('fundbuero').verb('ansehen', 'register').panel('etikett')],
 ];
-/** Maras Zustellung braucht Bodos Amt. */
+/** Mara's delivery needs Bodo's custody. */
 const zustellung: Step[] = [
   ['M2', (p) => p.as('bodo').go('fundbuero').as('mara').go('fundbuero').verb('geben', 'bodo', 'paket')],
   ['m_offen', (p) => p.bring('paket', 'bodo').as('bodo').go('fundbuero').verb('oeffnen', 'paket')],
   ['M', (p) => p.as('bodo').go('fundbuero').panel('blaetter')],
 ];
-const schluss: Step[] = [
-  ['s_da', (p) => p.go('k5-ratssaal')],
-  ['F1', (p) => p.go('k5-ratssaal').topic('quast', 'qu_eins').panel('aussage1')],
-  ['F2', (p) => p.go('k5-ratssaal').topic('quast', 'qu_zwei').panel('aussage2')],
-  ['F3', (p) => p.go('k5-ratssaal').topic('quast', 'qu_drei').panel('aussage3')],
-  ['V', (p) => p.bring('k5-stempel', 'bodo').as('bodo').go('k5-ratssaal').verb('benutzen', 'verlust', 'k5-stempel')],
-  ['E', (p) => p.bring('k5-taste', 'ada').as('ada').go('k5-ratssaal').verb('benutzen', 'saaluhr', 'k5-taste')],
-];
-/** In Entspannt entfallen diese Zwischenschritte. */
+const schluss: Step[] = [['Z', (p) => p.go('k5-ratssaal').topic('sommer_saal', 'ss_belege').panel('belege')]];
+const alles = [...ketteB, ...ketteM, ...ketteT, ...zustellung, ...schluss];
+/** These steps fall away in relaxed mode. */
 const KURZ = new Set(['b_theorie', 'b_stempel']);
 function spiele(p: Player, steps: Step[], after?: (p: Player) => void): Player {
   for (const s of steps) {
@@ -57,24 +49,24 @@ function spiele(p: Player, steps: Step[], after?: (p: Player) => void): Player {
   }
   return p;
 }
-const ende = (p: Player, order: Step[][] = [ketteB, ketteM, ketteA], after?: (p: Player) => void) => spiele(p, [...order.flat(), ...zustellung, ...schluss], after);
+const ende = (p: Player, order: Step[][] = [ketteB, ketteM, ketteT], after?: (p: Player) => void) => spiele(p, [...order.flat(), ...zustellung, ...schluss], after);
 
 describe('Kapitel 9', () => {
   for (const mode of modes) {
     it(`${mode}: alle sechs Reihenfolgen führen zum Ende`, () => {
-      const [a, b, c] = [ketteB, ketteM, ketteA];
+      const [a, b, c] = [ketteB, ketteM, ketteT];
       for (const order of [[a, b, c], [a, c, b], [b, a, c], [b, c, a], [c, a, b], [c, b, a]]) expect(ende(neu(mode), order).last.ended).toBe(true);
     });
 
     it(`${mode}: verschränkt, mit Speichern und Laden nach jedem Schritt`, () => {
       const mix: Step[] = [];
-      for (let i = 0; i < 10; i++) for (const k of [ketteA, ketteB, ketteM]) if (k[i]) mix.push(k[i]!);
+      for (let i = 0; i < 11; i++) for (const k of [ketteT, ketteB, ketteM]) if (k[i]) mix.push(k[i]!);
       const p = ende(neu(mode), [mix], (x) => {
         const back = parse(content, serialize(content, x.state));
         expect(back).toEqual(x.state);
         x.state = back!;
       });
-      expect(p.has('E')).toBe(true);
+      expect(p.has('Z')).toBe(true);
     });
   }
 
@@ -82,7 +74,7 @@ describe('Kapitel 9', () => {
     expect(neu().state.inv).toEqual({ mara: ['paket'], bodo: ['nachweis', 'k5-stempel'], ada: ['kassette'] });
   });
 
-  it('lässt das Paket erst los, wenn Bodo im Amt und der Eintrag gestrichen ist', () => {
+  it('lässt das Paket erst los, wenn Bodo zuständig und der Eintrag gestrichen ist', () => {
     const p = neu();
     p.as('mara').verb('geben', 'bodo', 'paket').verb('geben', 'ada', 'paket').verb('oeffnen', 'paket');
     expect(p.owner('paket')).toBe('mara');
@@ -94,6 +86,7 @@ describe('Kapitel 9', () => {
     expect(p.owner('paket')).toBe('mara');
     spiele(p, zustellung);
     expect(p.owner('k5-durchschlaege')).toBe('bodo');
+    expect(p.owner('k9-quittung')).toBe('mara');
     expect(p.owner('paket')).toBeUndefined();
   });
 
@@ -105,8 +98,16 @@ describe('Kapitel 9', () => {
     expect(p.owner('paket')).toBe('bodo');
   });
 
-  it('nimmt jedes Blatt nur in seinem Haus an', () => {
+  it('lässt niemanden einen leeren Abschnitt unterschreiben', () => {
     const p = spiele(neu(), ketteB.slice(0, 5));
+    p.as('bodo').go('k5-ratssaal').verb('geben', 'rux', 'k5-weiss').topic('rux', 'rx_leer');
+    p.go('k5-hafenplatz').verb('geben', 'matthes', 'k5-gelb').verb('geben', 'boysen', 'k5-rosa');
+    for (const f of ['b_weiss', 'b_gelb', 'b_rosa']) expect(p.has(f)).toBe(false);
+    expect(p.state.inv.bodo).toEqual(expect.arrayContaining(['k5-weiss', 'k5-gelb', 'k5-rosa']));
+  });
+
+  it('nimmt jedes Blatt nur in seinem Haus an', () => {
+    const p = spiele(neu(), ketteB.slice(0, 6));
     p.as('bodo').go('k5-ratssaal').verb('geben', 'rux', 'k5-gelb').verb('geben', 'rux', 'k5-rosa');
     p.go('k5-hafenplatz').verb('geben', 'matthes', 'k5-weiss').verb('geben', 'boysen', 'k5-gelb').verb('geben', 'sommer', 'k5-rosa');
     expect(p.state.inv.bodo).toEqual(expect.arrayContaining(['k5-weiss', 'k5-gelb', 'k5-rosa']));
@@ -114,11 +115,18 @@ describe('Kapitel 9', () => {
   });
 
   it('gibt auf jede falsche Antwort eine Rückmeldung und keinen Fortschritt', () => {
-    const p = spiele(neu(), [...ketteM.slice(0, 1), ...ketteB.slice(0, 4)]);
-    const orte: Record<string, [string, 'mara' | 'bodo' | 'ada']> = { durchschlag: ['k5-ratssaal', 'bodo'], schieber: ['fundbuero', 'mara'], tagesrad: ['k5-uhrenboden', 'ada'] };
-    for (const [id, [room, who]] of Object.entries(orte)) {
+    const vor: Record<string, [Step[], string, 'mara' | 'bodo' | 'ada']> = {
+      durchschlag: [ketteB.slice(0, 4), 'k5-ratssaal', 'bodo'],
+      abschnitte: [ketteB.slice(0, 5), 'k5-ratssaal', 'bodo'],
+      schieber: [ketteM.slice(0, 1), 'fundbuero', 'mara'],
+      etikett: [ketteT.slice(0, 1), 'fundbuero', 'ada'],
+      blaetter: [[...ketteB, ...ketteM, ...zustellung.slice(0, 2)], 'fundbuero', 'bodo'],
+      belege: [[...ketteB, ...ketteM, ...ketteT, ...zustellung], 'k5-ratssaal', 'mara'],
+    };
+    expect(Object.keys(vor).sort()).toEqual(content.panels.map((x) => x.id).sort());
+    for (const [id, [steps, room, who]] of Object.entries(vor)) {
       const panel = engine.panels.get(id)!;
-      p.as(who).go(room);
+      const p = spiele(neu(), steps).as(who).go(room);
       for (const f of panel.fields) for (const o of f.options) {
         if (o.id === panel.solution[f.id]) continue;
         const flags = JSON.stringify(p.state.flags);
@@ -130,17 +138,11 @@ describe('Kapitel 9', () => {
     }
   });
 
-  it('sendet erst nach Sitzung und Stempel', () => {
-    const p = spiele(neu(), [...ketteA, ...ketteB, ...ketteM, ...zustellung, ...schluss.slice(0, 4)]);
-    p.as('ada').verb('benutzen', 'saaluhr', 'k5-taste');
-    expect(p.has('E')).toBe(false);
-    expect(p.owner('k5-taste')).toBe('ada');
-  });
-
-  it('gibt den letzten Satz Bodo oder Mara', () => {
-    const last = ende(neu()).last.beats.at(-1)!;
-    expect(['bodo', 'mara']).toContain(last.who);
-    expect(last.text).toBe('Morgen ist Samstag. Da haben wir geschlossen.');
+  it('verrät nicht vor der Sitzung, wer es war', () => {
+    const p = ende(neu());
+    expect(p.last.beats.at(-1)!.who).toBe('mara');
+    const quast = JSON.stringify([content.dialogues.filter((d) => d.npc === 'quast'), content.rules, content.panels]);
+    expect(quast).not.toMatch(/I did it|It was me|Those are mine/);
   });
 
   it('lässt aus jedem Zufallszustand mit Übergaben, Fehlern und Moduswechsel das Ende zu', () => {
@@ -149,8 +151,8 @@ describe('Kapitel 9', () => {
       const pick = <T,>(l: readonly T[]) => l[Math.floor(r() * l.length)]!;
       const p = neu(pick(modes));
       let flags = 0;
-      // Die Hälfte beginnt mitten im Kapitel, damit auch späte Zustände drankommen.
-      if (seed % 2) spiele(p, [...ketteB, ...ketteM, ...ketteA, ...zustellung, ...schluss].slice(0, Math.floor(r() * 24)));
+      // Half of them start in the middle of the chapter, so that late states get their turn too.
+      if (seed % 2) spiele(p, alles.slice(0, Math.floor(r() * alles.length)));
       for (let i = 0; i < 220; i++) {
         p.act(zufall(p.state, pick, r));
         const owned = CHARS.flatMap((c) => p.state.inv[c]);
@@ -160,7 +162,7 @@ describe('Kapitel 9', () => {
         flags = n;
       }
       ende(p);
-      expect(p.has('E'), `Seed ${seed}`).toBe(true);
+      expect(p.has('Z'), `Seed ${seed}`).toBe(true);
     }
   });
 });
