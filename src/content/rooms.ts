@@ -65,7 +65,7 @@ export const rooms: Room[] = [
       { id: 'klingel', name: 'Klingel', rect: [0.518, 0.538, 0.034, 0.05], at: [0.53, 0.835], z: 2,
         look: 'Bitte nur einmal klingeln. Darunter: Danke, auch das war zu oft.' },
       { id: 'tidemann', name: 'Fräulein Tidemann', kind: 'person', rect: [0.56, 0.487, 0.066, 0.1], at: [0.505, 0.835], z: 3,
-        look: { mara: 'Ein grauer Dutt mit Bleistift. Vom Amt sieht man grundsätzlich nur die Spitze.', bodo: 'Fräulein Tidemann. Der Tresen wurde nach ihrer Einstellung geliefert.', ada: 'Der Dutt bewegt sich. Also ist jemand im Dienst.' } },
+        look: { mara: 'Ein grauer Dutt mit Bleistift. Vom Amt sieht man grundsätzlich nur die obere Hälfte.', bodo: 'Fräulein Tidemann. Der Tresen wurde nach ihrer Einstellung geliefert.', ada: 'Sie hat geblinzelt. Also ist jemand im Dienst.' } },
       { id: 'stempel', name: 'Stempelkarussell', rect: [0.632, 0.498, 0.05, 0.09], at: [0.655, 0.835], z: 1,
         look: { alle: 'Sechs Haken, fünf Stempel. Einer fehlt.', bodo: 'Der sechste Haken gehörte Abteilung IV. Der Stempel müsste längst vernichtet sein.' } },
       { id: 'kasse', name: 'Registrierkasse', rect: [0.684, 0.483, 0.076, 0.107], at: [0.72, 0.835],

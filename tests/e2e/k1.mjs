@@ -1,5 +1,5 @@
 // Kapitel 1 im Browser: alle Rätsel, beide Modi, Bedienung, Fenstergrößen.
-import { assert, drehen, layout, spiele, until } from './spiel.mjs';
+import { TELEFON, assert, drehen, finger, layout, spiele, until } from './spiel.mjs';
 
 const wege = {
   hafenplatz: { fundbuero: 'tuer_fundbuero', funkwerkstatt: 'weg_funk', hafentor: 'weg_tor', leuchtturm: 'weg_tor' },
@@ -150,7 +150,7 @@ const D = [
 ];
 async function ende(g) {
   assert((await g.page.textContent('.epilog h1')) === 'Freitag', 'Schlussbild fehlt');
-  if (g.foto) await g.shot('schluss');
+  if (g.foto) await g.shot(`${g.vorn}schluss`);
   await g.page.click('[data-start="titel"]');
   assert(await g.page.locator('[data-start="weiter"]').count(), 'Titel bietet kein Weiterspielen an');
 }
@@ -161,7 +161,7 @@ export const szenarien = {
   // Standard, jede Zeile gelesen und weitergeklickt, Rätsel gezogen, Türen zu Fuß
   async standard(neu) {
     const g = await neu({ width: 1440, height: 900 }, { text: 'klick' });
-    g.foto = true;
+    g.foto = 'laptop-';
     await g.start('standard');
     await spiele(g, [...P, ...A, ...B, ...C, ...FORM, ...D]);
     await ende(g);
@@ -314,6 +314,62 @@ export const szenarien = {
     await page.waitForSelector('#app[data-bereit]');
     assert((await page.locator('[data-start="weiter"]').count()) === 0, 'Kaputter Stand wird angeboten');
     return 'Tastatur, Abbruch, Speichern';
+  },
+  // Telefon hochkant, nur mit dem Finger: wischen, halten, tippen, ganzes Kapitel, zwischendurch gedreht
+  async handy(neu) {
+    const g = await neu(...TELEFON);
+    const { page } = g;
+    await finger(g);
+    g.karte = 'knoepfe';
+    g.foto = 'handy-';
+    await g.shot('handy-titel');
+    await g.start('standard');
+    await until('Bedienhinweis', () => page.evaluate(() => document.querySelector('.toast.an')?.textContent.includes('Lange drücken')));
+    await page.waitForTimeout(700);
+    await g.shot('handy-start');
+    const scene = await page.locator('.scene').boundingBox();
+    assert(scene.width === 390 && scene.height >= 300, `Szene hochkant nur ${scene.width}×${scene.height}`);
+    for (const p of await layout(page)) g.problems.push(`Handy: ${p}`);
+    const small = await page.evaluate(() => [...document.querySelectorAll('.hud button')].filter((b) => b.checkVisibility({ visibilityProperty: true }) && b.getBoundingClientRect().height < 40).map((b) => b.textContent));
+    assert(!small.length, `Zu flach für den Finger: ${small.join(', ')}`);
+
+    // Wischen zeigt mehr vom Platz, ohne dass jemand losläuft oder etwas ausgelöst wird.
+    const look = () => page.evaluate(() => document.querySelector('.layer').style.transform);
+    const before = [await look(), JSON.stringify(await g.state()), await page.evaluate(() => window.__laeufe)];
+    await g.wisch(160);
+    await page.waitForTimeout(400);
+    assert((await look()) !== before[0], 'Wischen bewegt das Bild nicht');
+    assert(JSON.stringify(await g.state()) === before[1] && (await page.evaluate(() => window.__laeufe)) === before[2], 'Wischen hat etwas ausgelöst');
+
+    // Halten sieht an, statt zu reden.
+    const [bx, by] = await g.point('bodo');
+    await g.act(() => g.halten(bx, by)).catch((e) => { throw new Error(`Halten: ${e.message}`); });
+    assert((await page.locator('.themen:not([hidden])').count()) === 0, 'Halten hat ein Gespräch begonnen');
+
+    // Knapp neben ein kleines Ding getippt zählt trotzdem.
+    await g.insBild('zettel');
+    const r = await page.locator('.spot[data-ziel="zettel"]').boundingBox();
+    await g.act(() => page.touchscreen.tap(r.x - 4, r.y + r.height / 2)).catch((e) => { throw new Error(`Knapp daneben: ${e.message}`); });
+    await page.tap('[data-tool="notizbuch"]');
+    assert((await page.textContent('.gesagt')).includes('Mit Kugelschreiber'), `Tipp neben den Zettel ergab: ${(await page.textContent('.gesagt')).slice(-120)}`);
+    await page.tap('[data-zu]');
+
+    // Lizenzen öffnen im Spiel, ohne neues Fenster.
+    await page.tap('[data-tool="menue"]');
+    await page.tap('[data-menue="lizenzen"]');
+    await until('Lizenztext', async () => ((await page.textContent('.lizenz').catch(() => '')) ?? '').includes('Phaser'));
+    await page.tap('[data-zu]');
+
+    await spiele(g, [...P, ...A, ...B]);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.waitForTimeout(200);
+    await g.shot('handy-quer');
+    for (const p of await layout(page)) g.problems.push(`Quer: ${p}`);
+    await spiele(g, C);
+    await page.setViewportSize({ width: 390, height: 664 });
+    await spiele(g, [...FORM, ...D]);
+    await ende(g);
+    return 'nur Finger, einmal gedreht';
   },
   // Gängige Fenstergrößen, vom iPad bis zum flachen Telefon
   fenster: (neu) => fenster(neu, false),
