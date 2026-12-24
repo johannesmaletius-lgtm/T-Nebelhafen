@@ -256,6 +256,8 @@ async function fenster(neu, big) {
       if ((await g.room()) !== ort) {
         await page.click('[data-tool="wege"]');
         await g.act(() => page.click(`[data-ort="${ort}"]`));
+        // Klickflächen folgen der Kamera erst mit dem nächsten Bild. Unter Last dauert das länger, als die Prüfung wartet.
+        await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(ok)))));
       }
       await check(ort, w, h);
       const ziele = await page.$$eval('.spot:not(.figur)', (l) => l.map((e) => e.dataset.ziel));
