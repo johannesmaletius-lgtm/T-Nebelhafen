@@ -146,7 +146,8 @@
   .k3-kai { max-height: 34vh; }
   .k3-tide text { font-size: 24px; }
   .k3-pult { grid-template-columns: 1fr; gap: 12px; }
-  .k3-schreiber .zeile-k3 { grid-template-columns: 1fr; gap: 4px; }
+  .k3-schreiber, .k3-schreiber .tisch, .k3-schreiber .zeile-k3 { grid-template-columns: minmax(0, 1fr); }
+  .k3-schreiber .zeile-k3 { gap: 4px; }
   .k3-schreiber .achse { margin-left: 0; }
   .k3-schreiber .fuehrung { left: 0; }
   .k3-schreiber .kopf-k3 { position: relative; z-index: 1; }

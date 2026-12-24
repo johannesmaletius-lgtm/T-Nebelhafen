@@ -154,7 +154,7 @@ export const panels: Panel[] = [
   },
   {
     id: 'streifen',
-    title: 'Drei Schreiberstreifen',
+    title: 'Drei Streifen',
     intro: 'Alle drei Geräte haben denselben Ruck beim Anlegen aufgezeichnet. Leg die Streifen passend an die Zeitleiste und dann das Lineal dorthin, wo das Schiff leichter wird.',
     room: 'k3-bruecke',
     if: { all: [{ is: 'ada' }, { has: 'k3-echostreifen' }, { has: 'k3-lukenstreifen' }, { any: ['s_log', { mode: 'entspannt' }] }] },
