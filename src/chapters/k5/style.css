@@ -1,0 +1,107 @@
+/* Rätselansichten von Kapitel 5 */
+.k5-knoepfe { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.k5-rechts { display: grid; gap: 18px; align-content: center; justify-items: start; }
+.k5-rosa { background-color: #e6bcbc; }
+.k5-zahl { font: 640 2.4em / 1 var(--weich); font-variation-settings: 'SOFT' 100; letter-spacing: -0.03em; }
+
+/* Durchschreibesatz */
+.k5-durchschlag { display: grid; grid-template-columns: 1.25fr 1fr; gap: 44px; align-items: center; }
+.k5-stapel { margin: 4px 0; }
+.k5-lage { display: grid; grid-template-columns: 1fr 7.4em 40px 40px 40px; gap: 8px; align-items: center; height: 58px; }
+.k5-blatt { height: 74px; margin: -8px 0; background: #f2ecdc; transform: perspective(420px) rotateX(62deg); box-shadow: 0 5px 0 rgb(0 0 0 / 0.35); }
+.k5-lage.gelb .k5-blatt { background: #ecce70; }
+.k5-lage.rosa .k5-blatt { background: #e8a8ac; }
+.k5-lage.kohle_ab .k5-blatt { background: #7c7f92; border-bottom: 9px solid #17182a; }
+.k5-lage.kohle_auf .k5-blatt { background: radial-gradient(circle, #34365a 0.8px, transparent 1.2px) 0 0 / 4px 4px #17182a; border-bottom: 9px solid #7c7f92; }
+.k5-name small { display: block; }
+.k5-abdruck { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; min-height: 9.5em; align-content: center; }
+.k5-abdruck > p { grid-column: 1 / 4; }
+.k5-zettel figcaption { font-size: 0.8em; margin-top: 6px; color: var(--leise); }
+.k5-schrift { display: grid; place-items: center; height: 7em; padding: 8px; background: #f2ecdc; color: #2a3a6a; font: 700 0.86em / 1.25 var(--akte); overflow: hidden; }
+.k5-zettel.gelb .k5-schrift { background: #ecce70; }
+.k5-zettel.rosa .k5-schrift { background: #e8a8ac; }
+.k5-zettel.spiegelverkehrt .k5-schrift { transform: scaleX(-1); opacity: 0.8; }
+.k5-zettel.beidseitig .k5-schrift { text-shadow: -7px 6px 0 rgb(42 58 106 / 0.45); }
+
+/* Zeitschieber */
+.k5-schieber { display: grid; gap: 14px; }
+.k5-schieber svg { width: 100%; max-height: 34vh; display: block; touch-action: none; cursor: grab; border-radius: 2px; }
+.k5-schieber .oben { fill: var(--papier); }
+.k5-schieber .unten { fill: #f1c36f; }
+.k5-schieber .skala { stroke: #1b2230; stroke-width: 2; }
+.k5-schieber .skala text { stroke: none; fill: #1b2230; font: 700 25px var(--akte); }
+.k5-schieber .tag { fill: #6a5c3e; font: 600 20px var(--text); }
+.k5-schieber .zeiger { fill: none; stroke: #97352e; stroke-width: 4; }
+.k5-schieber circle.zeiger { fill: #97352e; }
+.k5-schieber output { min-width: 13em; text-align: center; font-weight: 600; }
+.k5-touren { padding: 14px 22px; }
+.overlay .k5-touren button { display: grid; grid-template-columns: 10.5em 1fr; gap: 10px; width: 100%; min-height: 40px; padding: 4px; border: 0; border-top: 1px solid rgb(27 34 48 / 0.2); border-radius: 0; text-align: left; align-items: center; }
+
+/* Daumenkino */
+.k5-blaettern { display: grid; grid-template-columns: 1fr 1.3fr; gap: 44px; align-items: center; }
+.k5-jahre { display: grid; gap: 18px; }
+.k5-jahr { font: 640 clamp(3.4rem, 9vw, 7rem) / 0.9 var(--weich); font-variation-settings: 'SOFT' 100; letter-spacing: -0.05em; }
+.k5-jahre .k5-knoepfe { justify-content: start; }
+.k5-blaettern input, .k5-zeit input { flex: 1; min-width: 0; height: 28px; margin: 0; accent-color: var(--licht); }
+.k5-kino { padding: 22px 26px; }
+.overlay .k5-kino button { display: grid; grid-template-columns: 9.5em 1fr; gap: 12px; align-items: baseline; width: 100%; min-height: 44px; padding: 6px 4px; border: 0; border-top: 1px solid rgb(27 34 48 / 0.24); border-radius: 0; text-align: left; }
+
+/* Tagesrad */
+.k5-tagesrad { display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: center; }
+.k5-werk svg { width: 100%; max-height: 46vh; display: block; }
+.k5-werk polygon { fill: #b98f4a; }
+.k5-werk .klein12 polygon { fill: #8a949c; }
+.k5-werk .loch { fill: var(--nacht); }
+.k5-werk line { stroke: #b98f4a; stroke-width: 8; }
+.k5-werk .klein12 line { stroke: #8a949c; stroke-width: 5; }
+.k5-werk .nabe { fill: #f0d086; }
+.k5-werk text { fill: var(--creme); font: 600 13px var(--text); }
+.k5-anzeige { display: flex; align-items: center; gap: 16px; }
+.k5-blech { min-width: 2.1em; padding: 0.16em 0.2em 0.22em; text-align: center; background: linear-gradient(var(--papier) 49%, #8f8468 49% 51%, var(--papier) 51%); color: var(--tinte); border-radius: 3px; font: 640 2.6rem / 1 var(--weich); font-variation-settings: 'SOFT' 100; }
+.k5-regal { display: grid; grid-template-columns: repeat(2, auto); gap: 8px; }
+.overlay .k5-regal [aria-pressed='true'], .overlay .k5-beweise [aria-pressed='true'] { border-color: var(--licht); color: var(--licht); background: rgb(228 160 76 / 0.12); }
+
+/* Punkt acht */
+.k5-zeit { display: grid; gap: 12px; }
+.k5-kopf { position: relative; display: flex; justify-content: space-between; font-size: 0.8em; color: var(--leise); }
+.k5-acht-text { position: absolute; left: calc(9 / 17 * 100%); transform: translateX(-50%); color: var(--licht); }
+.k5-spur { position: relative; display: grid; grid-template-columns: 9em 8em 1fr; gap: 4px 12px; align-items: baseline; padding-bottom: 10px; border-bottom: 1px solid var(--linie); }
+.k5-ergebnis { text-align: right; min-height: 1.4em; }
+.k5-spur.gut .k5-ergebnis { color: var(--licht); }
+.k5-achse { position: relative; grid-column: 1 / 4; height: 26px; background: repeating-linear-gradient(90deg, var(--linie) 0 1px, transparent 1px calc(100% / 17)); }
+.k5-achse i { position: absolute; top: 0; bottom: 0; }
+.k5-acht { left: calc(9 / 17 * 100%); width: 2px; margin-left: -1px; background: var(--licht); }
+.k5-druck { width: 4px; margin-left: -2px; background: var(--creme); }
+.k5-balken { display: none; top: 9px !important; bottom: 9px !important; background: rgb(236 226 204 / 0.45); }
+.k5-spur.balken .k5-balken { display: block; }
+.k5-treffer { width: 14px; height: 14px; margin: 6px 0 0 -7px; border-radius: 50%; background: var(--licht); box-shadow: 0 0 16px 5px rgb(228 160 76 / 0.6); }
+.k5-spur .k5-knoepfe { grid-column: 1 / 4; }
+.k5-spur input { max-width: 26em; }
+.k5-notiz { font-size: 0.93em; color: var(--leise); }
+.k5-zeit > .haupt { justify-self: start; }
+
+/* Rotstift */
+.k5-aussage { display: grid; gap: 22px; }
+.k5-protokoll { padding: 22px 28px; }
+.overlay .k5-protokoll button { display: block; width: 100%; min-height: 50px; padding: 8px 4px; border: 0; text-align: left; font-size: 1.2em; }
+.overlay .k5-protokoll [aria-pressed='true'] span { text-decoration: underline wavy #97352e 2px; text-underline-offset: 6px; }
+.k5-beweise { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.overlay .k5-beweise button { display: grid; justify-items: center; gap: 6px; padding: 12px 6px; border-color: var(--linie); }
+.k5-beweise img { width: 64px; height: 64px; image-rendering: pixelated; }
+.k5-aussage > .haupt { justify-self: start; }
+
+@media (max-width: 760px) {
+  .k5-durchschlag, .k5-blaettern, .k5-tagesrad { grid-template-columns: 1fr; gap: 20px; }
+  .k5-lage { grid-template-columns: 1fr 6.4em 40px 40px 40px; gap: 6px; height: 50px; }
+  .k5-blatt { height: 60px; margin: -5px 0; }
+  .k5-abdruck { min-height: 0; }
+  .k5-werk svg { max-height: 30vh; }
+  .overlay .k5-kino button { grid-template-columns: 1fr; gap: 0; }
+  .k5-kino { padding: 16px 18px; }
+  .k5-touren { padding: 10px 14px; }
+  .overlay .k5-touren button { grid-template-columns: 1fr; gap: 0; }
+  .k5-spur { grid-template-columns: 1fr 1fr; }
+  .k5-ergebnis { grid-column: 1 / 3; text-align: left; }
+  .k5-achse, .k5-spur .k5-knoepfe { grid-column: 1 / 3; }
+  .k5-beweise { grid-template-columns: 1fr 1fr; }
+}
