@@ -1,5 +1,5 @@
 // Kapitel 5 im Browser: alle Rätsel, beide Modi, zwei Reihenfolgen und eine verschränkte, Bedienung der Ansichten, Fenstergrößen.
-import { assert, layout, spiele } from './spiel.mjs';
+import { TELEFON, assert, finger, layout, spiele, until } from './spiel.mjs';
 
 const wege = {
   'k5-hafenplatz': { fundbuero: 'tuer_fundbuero', 'k5-laterne': 'weg_turm', '*': 'weg_rathaus' },
@@ -31,7 +31,7 @@ const loesung = {
   async durchschlag(g) {
     const lagen = () => g.page.$$eval('.k5-lage', (l) => l.map((e) => e.dataset.lage));
     await g.falsch(() => g.page.click('.k5-durchschlag .haupt'));
-    if (g.foto) await g.shot('raetsel-durchschlag-falsch');
+    if (g.foto) await g.shot(`${g.vorn}raetsel-durchschlag-falsch`);
     for (let i = 0; i < 5; i++) if ((await lagen())[i] === 'kohle_auf') await g.page.click(`[data-taste="wenden${i}"]`);
     const ziel = ['weiss', 'kohle_ab', 'gelb', 'kohle_ab', 'rosa'];
     for (let i = 0; i < 5; i++) for (let k = (await lagen()).indexOf(ziel[i], i); k > i; k--) await g.page.click(`[data-taste="hoch${k}"]`);
@@ -72,7 +72,7 @@ const loesung = {
   },
   async zeit(g, how) {
     await g.falsch(() => g.page.click('.k5-zeit > .haupt'));
-    if (g.foto) await g.shot('raetsel-zeit-falsch');
+    if (g.foto) await g.shot(`${g.vorn}raetsel-zeit-falsch`);
     await g.page.waitForFunction(() => !document.querySelector('.k5-spur .k5-jetzt'));
     await spur(g, 'licht', 4, how);
     await spur(g, 'funk', 2, how);
@@ -157,12 +157,12 @@ async function ende(g) {
   assert((await g.page.textContent('.epilog h1')) === 'Freitag', 'Schlussbild fehlt');
   assert((await g.page.locator('.epilog h1 s').count()) === 0, 'Freitag ist noch durchgestrichen');
   assert((await g.page.textContent('.epilog .unter')).startsWith('12. November 1993, 8:00 Uhr'), 'Datum fehlt');
-  if (g.foto) await g.shot('k5-schluss');
+  if (g.foto) await g.shot(`${g.vorn}schluss`);
   // Wer sich noch umsieht, trifft alle am Freitag wieder.
   await g.page.click('[data-start="umsehen"]');
   await g.rede('quast', 'qu_ende');
   await g.geh('k5-hafenplatz');
-  if (g.foto) await g.shot('k5-freitag');
+  if (g.foto) await g.shot(`${g.vorn}freitag`);
   await g.rede('matthes', 'mt_ende');
 }
 
@@ -172,7 +172,7 @@ export const szenarien = {
   // Standard, jede Zeile gelesen und weitergeklickt, Türen zu Fuß, erst Bodo, dann Mara, dann Ada
   async standard(neu) {
     const g = await neu({ width: 1440, height: 900 }, { text: 'klick' });
-    g.foto = true;
+    g.foto = 'k5-laptop-';
     await g.start('standard');
     await spiele(g, [...B, ...M, ...Z, ...A, ...S]);
     await ende(g);
@@ -200,6 +200,33 @@ export const szenarien = {
     await ende(g);
     return 'reduzierte Bewegung';
   },
+  // Telefon hochkant, nur mit dem Finger, ganzes Kapitel, zwischendurch quer gedreht
+  async handy(neu) {
+    const g = await neu(...TELEFON);
+    const { page } = g;
+    await finger(g);
+    g.how = 'knoepfe';
+    g.foto = 'k5-handy-';
+    await g.start('standard');
+    await until('Bedienhinweis', () => page.evaluate(() => document.querySelector('.toast.an')?.textContent.includes('Lange drücken')));
+    const scene = await page.locator('.scene').boundingBox();
+    assert(scene.width === 390 && scene.height >= 300, `Szene hochkant nur ${scene.width}×${scene.height}`);
+    for (const p of await layout(page)) g.problems.push(`Handy: ${p}`);
+    // Halten sieht Frau Sommer an, statt sie anzusprechen.
+    const [x, y] = await g.point('sommer');
+    await g.act(() => g.halten(x, y));
+    assert((await page.locator('.themen:not([hidden])').count()) === 0, 'Halten hat ein Gespräch begonnen');
+    await spiele(g, [...M, ...B]);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.waitForTimeout(200);
+    await g.shot('k5-handy-quer');
+    for (const p of await layout(page)) g.problems.push(`Quer: ${p}`);
+    await spiele(g, A);
+    await page.setViewportSize({ width: 390, height: 664 });
+    await spiele(g, [...Z, ...S]);
+    await ende(g);
+    return 'nur Finger, einmal gedreht';
+  },
   fenster: (neu) => fenster(neu, false),
   fenster_gross: (neu) => fenster(neu, true),
   // Jede Rätselansicht bei jeder Größe
@@ -207,7 +234,7 @@ export const szenarien = {
   ansichten_gross: (neu) => ansichten(neu, true),
 };
 
-const GROESSEN = [[1280, 720], [1440, 900], [1920, 1080], [2560, 1440], [1180, 820], [1024, 768], [820, 1180], [844, 390], [390, 844]];
+const GROESSEN = [[1280, 720], [1440, 900], [1920, 1080], [2560, 1440], [1180, 820], [1024, 768], [820, 1180], [844, 390], [390, 844], [390, 664]];
 async function gross(g) {
   await g.page.click('[data-tool="menue"]');
   await g.page.click('.wahl button:has-text("Groß")');
@@ -255,6 +282,8 @@ async function ansichten(neu, big) {
   const g = await neu({ width: 1280, height: 720 }, { wege: 'karte' });
   const { page } = g;
   let n = 0;
+  // Was oben aus dem Fenster ragt, lässt sich nicht heranrollen.
+  const oben = () => page.evaluate(() => Math.round(document.querySelector('.overlay').getBoundingClientRect().top - document.querySelector('.raetsel h2').getBoundingClientRect().top - document.querySelector('.overlay').scrollTop));
   /** Prüft die offene Ansicht in allen Größen und löst sie dann in der ursprünglichen. */
   const alt = g.raetsel.bind(g);
   g.raetsel = async (id, how) => {
@@ -264,7 +293,8 @@ async function ansichten(neu, big) {
       await page.setViewportSize({ width: w, height: h });
       await page.waitForTimeout(60);
       for (const p of await layout(page)) g.problems.push(`${w}×${h} ${id}: ${p}`);
-      if (!big && ((w === 390 && h === 844) || w === 1440)) await g.shot(`k5-${id}-${w}`);
+      if ((await oben()) > 0) g.problems.push(`${w}×${h} ${id}: Überschrift ist oben abgeschnitten`);
+      if (!big && ((w === 390 && h === 664) || w === 1440)) await g.shot(`k5-${id}-${w}`);
     }
     await page.setViewportSize({ width: 1280, height: 720 });
     return alt(id, how);

@@ -42,7 +42,7 @@ export const dialogues: Dialogue[] = [
           ['matthes', 'Das Lager bin ich. Worum geht es?'],
           'Um den Freitag.',
           ['matthes', 'Freitag verkaufe ich mehr als Montag bis Donnerstag. Geben Sie her.'],
-          ['', 'Sie unterschreibt mit dem Bleistift hinter ihrem Ohr. Das Blatt riecht jetzt amtlich und nach Hering.'],
+          ['', 'Sie unterschreibt mit einem Bleistift aus der Schürze. Das Blatt riecht jetzt amtlich und nach Hering.'],
         ] },
       { id: 'mt_freitag', text: 'Was machen Sie ohne Freitag?', prio: 6, until: 'b_gelb',
         lines: ['Was machen Sie ohne Freitag?', ['matthes', 'Pleite. Freitag ist Fisch. Donnerstag ist Eintopf.'], ['matthes', 'Wer mir den Freitag streicht, streicht mir die halbe Woche.']] },

@@ -4,13 +4,13 @@ export const stage: Stage = {
   props: [
     // Nach dem Ende ist es auch draußen Morgen. Liegt unter allen Figuren.
     { key: 'k5-morgen', room: 'k5-hafenplatz', at: [0.5, 1], if: (s) => !!s.flags.E },
-    { key: 'k5-sommer-bank', room: 'k5-hafenplatz', at: [0.122, 0.805], scale: 1.5, if: (s) => !s.flags.s_da },
-    { key: 'k5-boysen', room: 'k5-hafenplatz', at: [0.684, 0.69], scale: 1.27 },
-    { key: 'k5-matthes', room: 'k5-hafenplatz', at: [0.842, 0.502], scale: 1.25 },
+    { key: 'k5-sommer-bank', room: 'k5-hafenplatz', at: [0.125, 0.79], scale: 0.98, if: (s) => !s.flags.s_da },
+    { key: 'k5-boysen', room: 'k5-hafenplatz', at: [0.684, 0.7], scale: 0.84 },
+    { key: 'k5-matthes', room: 'k5-hafenplatz', at: [0.842, 0.502] },
 
     { key: 'k5-fenster-tag', room: 'fundbuero', at: [0.2793, 0.5441], if: (s) => !!s.flags.E },
     { key: 'dutt', room: 'fundbuero', at: [0.592, 0.5815], if: (s) => !s.flags.M2 },
-    { key: 'k5-tidemann', room: 'fundbuero', at: [0.6, 0.583], scale: 1.45, if: (s) => !!s.flags.M2 && !s.flags.s_da },
+    { key: 'k5-tidemann', room: 'fundbuero', at: [0.592, 0.583], scale: 1.12, if: (s) => !!s.flags.M2 && !s.flags.s_da },
     { key: 'kater', room: 'fundbuero', at: [0.334, 0.706], scale: 0.92, if: (s) => !s.flags.s_da },
     { key: 'kater', room: 'fundbuero', at: [0.595, 0.583], scale: 0.92, if: (s) => !!s.flags.s_da },
 
@@ -19,18 +19,18 @@ export const stage: Stage = {
     { key: 'k5-do', room: 'k5-ratssaal', at: [0.5, 0.4124], if: (s) => !s.flags.E },
     { key: 'k5-fr', room: 'k5-ratssaal', at: [0.5, 0.4124], if: (s) => !!s.flags.E },
     // Zwei Einträge: Wenn die hellen Fenster dazukommen, wird Rux danach neu davorgestellt.
-    { key: 'k5-rux', room: 'k5-ratssaal', at: [0.207, 0.815], scale: 1.62, if: (s) => !s.flags.s_da },
-    { key: 'k5-rux', room: 'k5-ratssaal', at: [0.208, 0.815], scale: 1.62, if: (s) => !!s.flags.s_da },
-    { key: 'k5-quast', room: 'k5-ratssaal', at: [0.5, 0.602], scale: 1.45 },
-    { key: 'k5-sommer', room: 'k5-ratssaal', at: [0.648, 0.602], scale: 1.45, if: (s) => !!s.flags.s_da },
-    { key: 'k5-tidemann-saal', room: 'k5-ratssaal', at: [0.775, 0.808], scale: 1.6, if: (s) => !!s.flags.s_da },
-    { key: 'k5-korb', room: 'k5-ratssaal', at: [0.338, 0.603], if: (s) => !s.flags.B },
-    { key: 'k5-korb-voll', room: 'k5-ratssaal', at: [0.338, 0.603], if: (s) => !!s.flags.B },
+    { key: 'k5-rux', room: 'k5-ratssaal', at: [0.292, 0.602], scale: 1.2, if: (s) => !s.flags.s_da },
+    { key: 'k5-rux', room: 'k5-ratssaal', at: [0.293, 0.602], scale: 1.2, if: (s) => !!s.flags.s_da },
+    { key: 'k5-quast', room: 'k5-ratssaal', at: [0.5, 0.602], scale: 0.92 },
+    { key: 'k5-sommer', room: 'k5-ratssaal', at: [0.648, 0.602], scale: 0.92, if: (s) => !!s.flags.s_da },
+    { key: 'k5-tidemann-saal', room: 'k5-ratssaal', at: [0.775, 0.808], scale: 1.5, if: (s) => !!s.flags.s_da },
+    { key: 'k5-korb', room: 'k5-ratssaal', at: [0.392, 0.603], if: (s) => !s.flags.B },
+    { key: 'k5-korb-voll', room: 'k5-ratssaal', at: [0.392, 0.603], if: (s) => !!s.flags.B },
     { key: 'k5-verlust', room: 'k5-ratssaal', at: [0.583, 0.605], if: (s) => !!s.flags.F3 && !s.flags.V },
 
     { key: 'k5-blech', room: 'k5-uhrenboden', at: [0.8122, 0.5314], if: (s) => !!s.flags.a_blech },
 
-    { key: 'k5-schenk', room: 'k5-laterne', at: [0.247, 0.845], scale: 1.58 },
+    { key: 'k5-schenk', room: 'k5-laterne', at: [0.247, 0.845], scale: 1.18 },
   ],
   lights: {
     'k5-hafenplatz': [[197, 262, 170], [1412, 352, 130], [1590, 335, 90], [1253, 130, 70]],

@@ -144,7 +144,7 @@ export const content: Content = {
     { id: 'einreichen_andere', verb: 'benutzen', on: 'eingang', item: 'k5-widerspruch', lines: ['Einreichen muss ihn der Leiter von Abteilung IV. Das ist Bodo. Das ist ja der ganze Witz.'] },
 
     // ---------------------------------------------------------------- Mara: die Zustellung
-    { id: 'tide_sitzt', verb: 'ansehen', on: 'tidemann', if: '!M2', lines: ['Ein grauer Dutt mit Bleistift. Der Rest des Amtes sitzt darunter.'] },
+    { id: 'tide_sitzt', verb: 'ansehen', on: 'tidemann', if: '!M2', lines: ['Fräulein Tidemann, von der Tischkante aufwärts. Weiter reicht das Amt bisher nicht.'] },
     { id: 'tide_steht', verb: 'ansehen', on: 'tidemann', lines: ['Fräulein Tidemann, stehend. Mit Brosche. Der Tresen wirkt auf einmal kleiner.'] },
     { id: 'register_ansehen', verb: 'ansehen', on: 'register', if: '!m_frei', panel: 'schieber' },
     { id: 'register_benutzen', verb: 'benutzen', on: 'register', panel: 'schieber' },
