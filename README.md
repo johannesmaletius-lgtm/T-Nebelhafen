@@ -14,7 +14,22 @@ Das Rathaus hat den morgigen Tag gestrichen. Eine Nachtschicht-Kurierin, ein ehe
 - [Zusammenarbeit James ↔ Claude](docs/zusammenarbeit/LEITFADEN.md): Zuständigkeiten, Aufgaben, Abnahmekriterien.
 - [Aktueller Stand](docs/zusammenarbeit/STATUS.md).
 
+## Spielen und testen
+Braucht Node.js ab Version 22.12.
+
+```
+npm ci
+npm run dev      # Spiel starten, Adresse steht im Terminal
+npm test         # Regeln, Rätselgraph, Spielstände
+npm run build    # fertiger Stand in dist/, läuft in jedem Unterordner
+npm run e2e      # Browserläufe am fertigen Stand, einmalig vorher: npx playwright install chromium
+```
+
+Gespielt wird mit Maus oder Trackpad, alles geht auch mit der Tastatur. Rechtsklick sieht sich etwas an, Doppelklick auf einen Ausgang geht sofort, Esc überspringt.
+
 ## Status
- Konzept und erste visuelle Richtung genehmigt. Engine/Assets und Gameplay befinden sich noch in Entwicklung. Kein spielbarer Build veröffentlicht. Entwicklung privat; Veröffentlichung erst nach Test und Datenschutzprüfung.
+Kapitel 1 ist spielbar, siehe [Bericht](docs/zusammenarbeit/feedback/P1-CLAUDE.md) und [Engine-Entscheidung](docs/zusammenarbeit/feedback/P0-CLAUDE.md). Einige Grafiken sind noch Platzhalter. Entwicklung privat; Veröffentlichung erst nach Test und Datenschutzprüfung.
 
 Alle Figuren, Szenen, Texte und Rätsel sind eigenständig. Externe Projekte ausschließlich unter ihrer jeweiligen Lizenz verwenden; keine Originaldateien, Spielskripte oder Grafiken aus kommerziellen Adventures importieren.
+
+Verwendete Bausteine und ihre Lizenzen: [public/lizenzen.txt](public/lizenzen.txt).

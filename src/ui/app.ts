@@ -29,6 +29,8 @@ export class App {
   }
   private advance: ((all: boolean) => void) | null = null;
   private npc: string | null = null;
+  private starting = false;
+  private warned = false;
   private order = 0;
   private said: Beat[] = [];
   private focusBack: HTMLElement | null = null;
@@ -151,7 +153,10 @@ export class App {
   }
 
   private async begin(o: Outcome): Promise<void> {
-    if (this.root.dataset.bereit !== 'ja') while (this.root.dataset.bereit !== 'ja') await wait(30);
+    if (this.starting) return;
+    this.starting = true;
+    while (this.root.dataset.bereit !== 'ja') await wait(30);
+    this.starting = false;
     this.said = [];
     this.npc = null;
     this.cancel();
@@ -172,7 +177,8 @@ export class App {
   private save(slot: string = AUTO): boolean {
     if (!this.state) return false;
     const ok = write(slot, serialize(chapter1, this.state));
-    if (!ok) this.notice('Speichern ist in diesem Browser gesperrt.');
+    if (!ok && (!this.warned || slot !== AUTO)) this.notice('Speichern ist in diesem Browser gesperrt.');
+    this.warned ||= !ok;
     return ok;
   }
 
@@ -396,7 +402,10 @@ export class App {
 
   private key(e: KeyboardEvent): void {
     if (e.key === 'Escape') {
-      if (!this.overlay.hidden) return this.overlay.dataset.art === 'voll' ? undefined : this.close();
+      if (!this.overlay.hidden) {
+        if (this.overlay.dataset.art !== 'voll') return this.close();
+        return this.overlay.querySelector<HTMLElement>('[data-nein]')?.click();
+      }
       if (this.advance) return this.advance(true);
       if (this.npc) return this.endTalk();
       return this.cancel();
@@ -496,6 +505,9 @@ export class App {
   // ---------------------------------------------------------------- Überlagerungen
   private show(content: HTMLElement, kind: 'voll' | 'blatt' = 'blatt'): void {
     if (this.overlay.hidden) this.focusBack = document.activeElement as HTMLElement | null;
+    // Wer etwas aufschlägt, bleibt stehen. Sonst liefe die Handlung verdeckt weiter.
+    this.order++;
+    this.view.stop();
     this.overlay.replaceChildren(content);
     this.overlay.dataset.art = kind;
     this.overlay.hidden = false;
@@ -510,8 +522,16 @@ export class App {
     this.stage.inert = false;
     const cb = this.onClose;
     this.onClose = null;
-    if (!silent) this.focusBack?.focus({ preventScroll: true });
+    if (!silent) this.refocus();
     cb?.();
+  }
+
+  /** Zurück zum Ausgangspunkt, auch wenn das Ziel inzwischen neu gezeichnet wurde. */
+  private refocus(): void {
+    const el = this.focusBack;
+    const id = el?.dataset.ziel;
+    const now = el?.isConnected ? el : id ? this.spots.querySelector<HTMLElement>(`[data-ziel="${id}"]`) : null;
+    now?.focus({ preventScroll: true });
   }
 
   private sheet(title: string, small: string, cls: string, ...body: (Node | string | false | null | undefined)[]): HTMLElement {
@@ -538,12 +558,14 @@ export class App {
       void reply.offsetWidth;
       reply.classList.add('neu');
     };
+    let solved = false;
     const body = builders[id]!({
       panel: p,
       engine: this.engine,
       state: this.state!,
       say,
       submit: (answer) => {
+        if (solved) return true;
         const o = this.engine.dispatch(this.state!, { t: 'panel', panel: id, answer });
         if (o.panel) {
           this.state = o.state;
@@ -552,15 +574,17 @@ export class App {
           return false;
         }
         // Gelöst: kurz stehen lassen, damit die Lösung sichtbar ist. Gespeichert wird sofort.
+        solved = true;
         const before = this.state!;
         this.state = o.state;
         this.save();
+        this.busy = true;
         this.overlay.classList.add('geloest');
         void wait(this.options.calm ? 150 : 700).then(() => {
           this.overlay.classList.remove('geloest');
           this.close(true);
           this.state = before;
-          void this.apply(o);
+          void this.apply(o).then(() => this.refocus());
         });
         return true;
       },
@@ -628,8 +652,10 @@ export class App {
     });
     const set = (patch: Partial<Options>) => {
       Object.assign(this.options, patch);
+      const label = document.activeElement?.textContent;
       this.applyOptions();
       this.menu();
+      [...this.overlay.querySelectorAll('button')].find((b) => b.textContent === label)?.focus({ preventScroll: true });
     };
     const choice = <T extends string | boolean>(name: string, value: T, list: [T, string][], pick: (v: T) => void) =>
       h('div', { class: 'wahl', role: 'group', 'aria-label': name }, h('span', {}, name), h('div', {}, ...list.map(([v, t]) => h('button', { type: 'button', 'aria-pressed': String(v === value), onclick: () => pick(v) }, t))));

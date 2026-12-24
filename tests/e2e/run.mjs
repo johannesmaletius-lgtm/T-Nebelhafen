@@ -96,11 +96,13 @@ class Spiel {
           doc: !!document.querySelector('.dokument'),
           run: app.hasAttribute('data-laeuft'),
           line: document.querySelector('.bubble.an')?.textContent ?? '',
+          off: Math.round(Math.abs(document.querySelector('.canvas').getBoundingClientRect().bottom - r.bottom)),
           cut: b ? b.left < r.left - 1 || b.right > r.right + 1 || b.top < r.top - 1 || b.bottom > r.bottom + 1 : false,
           at: b ? [b, r].map((q) => [q.left, q.top, q.right, q.bottom].map(Math.round).join(' ')).join(' in ') : '',
         };
       });
       if (s.cut) this.problems.push(`Text ragt aus der Szene (${s.at}): ${s.line}`);
+      if (s.off > 1) this.problems.push(`Bild ist um ${s.off} px verschoben`);
       if (s.doc) await this.page.click('.dokument [data-zu]');
       else if (s.line) {
         this.lines++;
@@ -471,6 +473,7 @@ const SZENARIEN = {
     };
     await tab('[data-verb="benutzen"]');
     await page.keyboard.press('Enter');
+    for (const id of ['gully', 'weg_funk', 'weg_tor']) await page.focus(`[data-ziel="${id}"]`);
     await tab('[data-ziel="telefon"]');
     assert((await page.textContent('.satz')) === 'Benutzen: Telefonzelle', 'Satzzeile stimmt nicht');
     await g.act(() => page.keyboard.press('Enter'));
@@ -497,6 +500,46 @@ const SZENARIEN = {
     await page.click('.wahl button:has-text("Entspannt")');
     await page.keyboard.press('Escape');
     assert((await g.state()).mode === 'entspannt' && (await g.has('P')), 'Moduswechsel hat Fortschritt verloren');
+
+    // Notizbuch beim Gehen: Die Handlung wartet nicht heimlich dahinter.
+    const [bx, by] = await g.point('bank');
+    const runs = await page.evaluate(() => window.__laeufe);
+    await page.mouse.click(bx, by);
+    await page.click('[data-tool="notizbuch"]');
+    await page.waitForTimeout(3500);
+    assert((await page.evaluate(() => window.__laeufe)) === runs, 'Handlung lief hinter dem Notizbuch weiter');
+    await page.keyboard.press('Escape');
+
+    // Rückfrage lässt sich mit Esc verneinen, Einstellungen behalten den Fokus.
+    await page.click('[data-tool="menue"]');
+    await page.click('[data-menue="neu"]');
+    await page.keyboard.press('Escape');
+    assert((await page.locator('.menue').count()) === 1, 'Esc bricht die Rückfrage nicht ab');
+    await page.focus('.wahl button:has-text("Immer")');
+    await page.keyboard.press('Enter');
+    assert((await page.evaluate(() => document.activeElement?.textContent)) === 'Immer', 'Fokus geht nach einer Einstellung verloren');
+    await page.click('.wahl button:has-text("Aus")');
+    await page.keyboard.press('Escape');
+
+    // Rätsel per Tastatur: Doppeltes Enter löst nur einmal, danach steht der Fokus wieder am Ziel.
+    await g.als('ada');
+    await g.spot('pruefmodul');
+    await g.spot('geraeteblatt');
+    await page.focus('[data-verb="oeffnen"]');
+    await page.keyboard.press('Enter');
+    await page.focus('[data-ziel="schubladen"]');
+    await g.act(() => page.keyboard.press('Enter'));
+    await page.focus('[data-wahl="z3mond"]');
+    await g.act(async () => {
+      await page.keyboard.press('Enter');
+      await page.keyboard.press('Enter');
+    });
+    assert(await g.has('B1'), 'Rätsel ging per Tastatur nicht');
+    assert((await page.evaluate(() => document.activeElement?.getAttribute('data-ziel'))) === 'schubladen', 'Fokus kehrt nach dem Rätsel nicht zurück');
+
+    // Fokus auf ein halb abgeschnittenes Ziel verschiebt das Bild nicht.
+    for (const id of ['oszilloskop', 'kiste_funk', 'aus_funk']) await page.focus(`[data-ziel="${id}"]`);
+    await g.settle();
 
     // Hinweise kommen einzeln.
     await page.click('[data-tool="notizbuch"]');

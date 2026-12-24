@@ -3,10 +3,10 @@
 | --- | --- | --- |
 | R0: Vergleich Thimbleweed Park, Quellen, Mechanik, Retro-Qualität | James | Fertig (siehe Recherche); kein eigener Full Playthrough. |
 | D0: Nebelhafen-Stil und Originalstory, Spielvertrag | James | Erster Hafenplatz-Entwurf visuell freigegeben. |
-| P0-C: Engine-Spike und Entscheidung | Claude | Bereit, noch nicht implementiert/getestet. |
-| P1-J: getrennte originale Szenen-/Figurenassets, Inventarobjekte | James | In Planung/Produktion; Konzept nicht als Runtime-Art ausgeben. |
-| P1-C: Erstes spielbares Kapitel | Claude | Auftrag bereit, abhängig von P0 und Handoff. |
-| P1-Q: Blindtest, Rätselgraph, Browser-Review | Beide | Nach Spielbarkeit. |
+| P0-C: Engine-Spike und Entscheidung | Claude | Fertig: Phaser mit eigenem Regelkern, siehe [P0-CLAUDE](feedback/P0-CLAUDE.md). Safari und iPad offen. |
+| P1-J: getrennte originale Szenen-/Figurenassets, Inventarobjekte | James | Räume und Standbilder der drei Figuren eingebaut. Offen: Laufbewegung, Nebenfiguren, Inventarbilder. |
+| P1-C: Erstes spielbares Kapitel | Claude | Spielbar in beiden Modi, Tests grün, siehe [P1-CLAUDE](feedback/P1-CLAUDE.md). Wartet auf Review. |
+| P1-Q: Blindtest, Rätselgraph, Browser-Review | Beide | Kann beginnen. |
 | Release | Beide | Privat, keine öffentliche Auslieferung. |
 
-Nächster Schritt: Claude beginnt P0-C, während James die freigegebene Art Direction in verwendbare Assets übersetzt. Mit `docs/vertical-slice.md` anfangen.
+Nächster Schritt: James prüft das Kapitel anhand der offenen Punkte in [P1-CLAUDE](feedback/P1-CLAUDE.md). Danach ein Blindtest mit jemandem, der die Lösung nicht kennt.
