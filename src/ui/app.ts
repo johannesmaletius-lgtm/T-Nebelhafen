@@ -3,6 +3,7 @@ import { CHAPTERS } from '../chapters';
 import type { Chapter } from '../chapters/types';
 import { Engine } from '../core/engine';
 import { parse, serialize } from '../core/save';
+import { archive, newCasebook, readCasebook, recordChapter, recordDocument, restartChapter, type Casebook } from '../core/casebook';
 import { CHARS, type Action, type Beat, type CharId, type GameState, type Hotspot, type Mode, type Outcome, type VerbId } from '../core/types';
 import { PLATE, frame, pickTarget, type Target } from '../core/view';
 import { SceneView, type View } from '../render/scene';
@@ -18,6 +19,7 @@ const SLACK = 12;
 interface Saved {
   chapter: Chapter;
   state: GameState;
+  casebook: Casebook;
 }
 const resume = (state: GameState): Outcome => ({ state, beats: [], applied: [], ended: false });
 
@@ -27,6 +29,8 @@ export class App {
   private readonly view = new SceneView();
   private options: Options = loadOptions();
   private state: GameState | null = null;
+  private casebook = newCasebook();
+  private panelSerial = 0;
   private verb: VerbId | null = null;
   private item: string | null = null;
   private hover: string | null = null;
@@ -181,7 +185,7 @@ export class App {
     const text = read(slot);
     for (const chapter of CHAPTERS) {
       const state = parse(chapter.content, text);
-      if (state) return { chapter, state };
+      if (state) return { chapter, state, casebook: readCasebook(text ?? '', CHAPTERS, chapter, state) };
     }
     return null;
   }
@@ -199,7 +203,7 @@ export class App {
       h('h1', {}, 'Nebelhafen'),
       h('p', { class: 'unter' }, 'Morgen fällt aus.'),
       h('div', { class: 'start' },
-        saved && h('button', { type: 'button', class: 'haupt', 'data-start': 'weiter', onclick: () => void this.begin(resume(saved.state), saved.chapter) }, 'Weiterspielen'),
+        saved && h('button', { type: 'button', class: 'haupt', 'data-start': 'weiter', onclick: () => void this.begin(resume(saved.state), saved.chapter, saved.casebook) }, 'Weiterspielen'),
         h('button', { type: 'button', class: saved ? '' : 'haupt', 'data-start': 'standard', onclick: () => this.fresh(first, 'standard') }, 'Neues Spiel', h('small', {}, 'Standard')),
         h('button', { type: 'button', 'data-start': 'entspannt', onclick: () => this.fresh(first, 'entspannt') }, 'Neues Spiel', h('small', {}, 'Entspannt: kürzere Rätsel')),
         CHAPTERS.length > 1 && h('button', { type: 'button', 'data-start': 'kapitel', onclick: () => this.chapters() }, 'Kapitel', h('small', {}, `${CHAPTERS.length} spielbar`))),
@@ -207,23 +211,23 @@ export class App {
   }
 
   /** Beginnt ein Kapitel von vorn. Fragt nach, wenn dabei ein Stand verloren geht. */
-  private fresh(c: Chapter, mode: Mode): void {
-    const go = () => void this.begin(new Engine(c.content).newGame(mode), c);
+  private fresh(c: Chapter, mode: Mode, preview = false): void {
+    const go = () => void this.begin(new Engine(c.content).newGame(mode), c, newCasebook(preview ? 'preview' : 'campaign'));
     if (this.load(AUTO)) this.confirm('Neues Spiel beginnen?', 'Der automatische Spielstand wird überschrieben. Eigene Speicherplätze bleiben.', 'Neu beginnen', go, () => this.title());
     else go();
   }
 
   private chapters(): void {
     this.show(h('section', { class: 'blatt kapitelwahl', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Kapitel' },
-      h('header', {}, h('h2', {}, 'Kapitel'), h('p', { class: 'klein' }, 'Jedes Kapitel lässt sich einzeln spielen.'),
+      h('header', {}, h('h2', {}, 'Kapitel'), h('p', { class: 'klein' }, 'Individual chapter preview · contains story spoilers. New Game is the connected campaign.'),
         h('button', { type: 'button', class: 'zu', 'data-nein': '', onclick: () => this.title() }, 'Zurück')),
       h('ol', {}, ...CHAPTERS.map((c) => h('li', { 'data-kapitel': c.nr },
         h('img', { src: art(`rooms/${c.cover}.webp`), alt: '' }), h('b', {}, `${c.nr}. ${c.title}`),
         h('div', { class: 'reihe' }, ...(['standard', 'entspannt'] as const).map((m) =>
-          h('button', { type: 'button', 'data-modus': m, onclick: () => this.fresh(c, m) }, m === 'standard' ? 'Standard' : 'Entspannt'))))))), 'voll');
+          h('button', { type: 'button', 'data-modus': m, onclick: () => this.fresh(c, m, true) }, m === 'standard' ? 'Standard' : 'Entspannt'))))))), 'voll');
   }
 
-  private async begin(o: Outcome, chapter: Chapter = this.chapter): Promise<void> {
+  private async begin(o: Outcome, chapter: Chapter = this.chapter, book: Casebook = this.casebook): Promise<void> {
     if (this.starting) return;
     this.starting = true;
     while (this.root.dataset.bereit !== 'ja') await wait(30);
@@ -232,6 +236,7 @@ export class App {
     this.npc = null;
     // Erst leeren, dann wechseln: Die Leiste kennt nur Räume des laufenden Kapitels.
     this.state = null;
+    this.casebook = book;
     this.cancel();
     this.close(true);
     if (chapter !== this.chapter) {
@@ -256,7 +261,8 @@ export class App {
 
   private save(slot: string = AUTO): boolean {
     if (!this.state) return false;
-    const ok = write(slot, serialize(this.chapter.content, this.state));
+    this.casebook = recordChapter(this.casebook, this.chapter, this.state);
+    const ok = write(slot, JSON.stringify({ ...JSON.parse(serialize(this.chapter.content, this.state)), casebook: this.casebook }));
     if (!ok && (!this.warned || slot !== AUTO)) this.notice('Speichern ist in diesem Browser gesperrt.');
     this.warned ||= !ok;
     return ok;
@@ -627,6 +633,7 @@ export class App {
 
   private onClose: (() => void) | null = null;
   private close(silent = false): void {
+    this.panelSerial++;
     this.overlay.hidden = true;
     this.overlay.replaceChildren();
     this.stage.inert = false;
@@ -652,6 +659,8 @@ export class App {
 
   private doc(id: string): Promise<void> {
     const d = this.chapter.docs[id]!;
+    this.casebook = recordDocument(this.casebook, this.chapter, id);
+    this.save();
     return new Promise((done) => {
       this.onClose = done;
       this.show(h('section', { class: 'dokument', role: 'dialog', 'aria-modal': 'true', 'aria-label': d.title, onclick: () => this.close() },
@@ -661,20 +670,25 @@ export class App {
 
   private panel(id: string): void {
     const p = this.engine.panels.get(id)!;
+    const serial = ++this.panelSerial;
     const reply = h('p', { class: 'antwort', role: 'status' });
     const say = (text: string, who = '') => {
+      if (serial !== this.panelSerial) return;
       reply.replaceChildren(...(who ? [h('b', {}, who)] : []), text);
       reply.classList.remove('neu');
       void reply.offsetWidth;
       reply.classList.add('neu');
     };
     let solved = false;
+    let undo: (() => boolean) | undefined;
     const body = this.chapter.views[id]!({
       panel: p,
       engine: this.engine,
       state: this.state!,
       say,
+      registerUndo: (fn) => { undo = fn; },
       submit: (answer) => {
+        if (serial !== this.panelSerial) return false;
         if (solved) return true;
         const o = this.engine.dispatch(this.state!, { t: 'panel', panel: id, answer });
         if (o.panel) {
@@ -699,7 +713,17 @@ export class App {
         return true;
       },
     });
-    this.show(this.sheet(p.title, p.intro, 'raetsel', body, reply));
+    const controls = h('div', { class: 'puzzle-recovery', role: 'group', 'aria-label': 'Puzzle recovery' },
+      undo ? h('button', { type: 'button', 'data-puzzle-undo': '', onclick: () => {
+        if (solved || serial !== this.panelSerial) return;
+        say(undo!() ? 'Last move undone.' : 'Nothing to undo yet.');
+      } }, '↶ Undo') : null,
+      h('button', { type: 'button', 'data-puzzle-reset': '', onclick: () => {
+        if (solved || serial !== this.panelSerial) return;
+        this.panel(id);
+      } }, '⟳ Reset puzzle'),
+      h('span', { class: 'klein' }, 'Only this puzzle resets. Your evidence and chapter progress stay saved.'));
+    this.show(this.sheet(p.title, p.intro, 'raetsel', body, reply, controls));
     this.overlay.querySelector<HTMLElement>('.raetsel')!.dataset.panel = id;
   }
 
@@ -719,11 +743,22 @@ export class App {
       }));
     };
     drawHints();
+    const entries = archive(this.casebook, CHAPTERS, this.chapter);
+    const archiveView = entries.length ? h('section', { class: 'case-archive' }, h('h3', {}, 'Casebook · discovered evidence'),
+      ...entries.map((entry) => h('details', { 'data-case-chapter': entry.chapter.nr },
+        h('summary', {}, 'Chapter ' + entry.chapter.nr + ' · ' + entry.facts.length + ' notes · ' + entry.docs.length + ' documents'),
+        h('ul', { class: 'fakten' }, ...entry.facts.map((f) => h('li', {}, f.text))),
+        ...entry.docs.map((id) => {
+          const doc = entry.chapter.docs[id]!;
+          return h('details', { class: 'case-document', 'data-case-doc': id }, h('summary', {}, doc.title),
+            h('div', { class: 'papier ' + doc.cls, html: doc.html() }));
+        })))) : null;
     this.show(this.sheet('Notizbuch', this.engine.here(s).name, 'notizbuch',
       h('div', { class: 'spalten' },
         h('section', {}, h('h3', {}, 'Offen'), h('ul', { class: 'ziele' }, ...(goals.length ? goals.map((g) => h('li', {}, g.text)) : [h('li', {}, 'Für heute ist alles notiert.')]))),
         h('section', {}, h('h3', {}, 'Gesichert'), facts.length ? h('ul', { class: 'fakten' }, ...facts.map((f) => h('li', {}, f.text))) : h('p', { class: 'fein' }, 'Noch nichts, was man unterschreiben könnte.')),
         h('section', {}, h('h3', {}, 'Hinweise'), hintList)),
+      archiveView,
       this.said.length > 0 && h('details', {}, h('summary', {}, 'Zuletzt gesagt'), h('ul', { class: 'gesagt' }, ...this.said.map((b) => h('li', {}, b.who ? h('b', {}, this.chapter.content.actors.find((a) => a.id === b.who)?.name ?? '') : null, b.text))))));
   }
 
@@ -759,7 +794,7 @@ export class App {
           if (there) this.confirm(`Platz ${id} überschreiben?`, `Dort liegt: ${where}.`, 'Überschreiben', go, () => this.menu());
           else go();
         } }, 'Speichern'),
-        h('button', { type: 'button', 'data-laden': id, disabled: !there, onclick: () => there && void this.begin(resume(there.state), there.chapter) }, 'Laden'));
+        h('button', { type: 'button', 'data-laden': id, disabled: !there, onclick: () => there && void this.begin(resume(there.state), there.chapter, there.casebook) }, 'Laden'));
     });
     const set = (patch: Partial<Options>) => {
       Object.assign(this.options, patch);
@@ -775,7 +810,7 @@ export class App {
         h('section', {}, h('h3', {}, 'Speicherplätze'), h('ul', { class: 'plaetze' }, ...slots),
           h('div', { class: 'reihe' },
             h('button', { type: 'button', 'data-menue': 'titel', onclick: () => { this.close(true); this.title(); } }, 'Zum Titel'),
-            h('button', { type: 'button', 'data-menue': 'neu', onclick: () => this.confirm('Kapitel neu beginnen?', 'Der automatische Spielstand geht verloren.', 'Neu beginnen', () => void this.begin(this.engine.newGame(s.mode)), () => this.menu()) }, 'Neu beginnen'),
+            h('button', { type: 'button', 'data-menue': 'neu', onclick: () => this.confirm('Kapitel neu beginnen?', 'Der automatische Spielstand geht verloren.', 'Neu beginnen', () => void this.begin(this.engine.newGame(s.mode), this.chapter, restartChapter(this.casebook, CHAPTERS, this.chapter)), () => this.menu()) }, 'Neu beginnen'),
             h('button', { type: 'button', class: 'leise', 'data-menue': 'lizenzen', onclick: () => void this.licences() }, 'Lizenzen'))),
         h('section', {}, h('h3', {}, 'Einstellungen'),
           choice('Rätsel', s.mode, [['standard', 'Standard'], ['entspannt', 'Entspannt']], (v) => { this.state = this.engine.dispatch(this.state!, { t: 'mode', mode: v }).state; this.save(); set({ mode: v }); }),

@@ -1,6 +1,6 @@
 // Rätselansichten von Kapitel 5. Sie sammeln nur eine Antwort; ob sie stimmt, entscheidet der Kern.
 import { h, wait } from '../../ui/dom';
-import { label, type Builder } from '../../ui/panels';
+import { label, reversible, type Builder } from '../../ui/panels';
 import { BLAETTER } from './docs';
 
 type Answer = Record<string, string>;
@@ -31,7 +31,9 @@ const durchschlag: Builder = (c) => {
   const pile = h('ol', { class: 'k5-stapel' });
   const prints = h('div', { class: 'k5-abdruck', 'aria-live': 'polite' });
   let focus = '';
+  const remember = reversible(c, () => [...stack], (old) => { stack.splice(0, stack.length, ...old); focus = ''; draw(); });
   const swap = (i: number, k: number) => {
+    remember();
     [stack[i], stack[k]] = [stack[k]!, stack[i]!];
     draw();
   };
@@ -44,7 +46,7 @@ const durchschlag: Builder = (c) => {
       return h('li', { class: `k5-lage ${id}`, 'data-lage': id },
         h('span', { class: 'k5-blatt', 'aria-hidden': 'true' }),
         h('span', { class: 'k5-name' }, kohle(id) ? 'Kohlepapier' : FARBE[id]!, kohle(id) && h('small', {}, id === 'kohle_ab' ? 'Farbe unten' : 'Farbe oben')),
-        kohle(id) && !easy ? btn('wenden', '⟲', 'wenden', () => { stack[i] = id === 'kohle_ab' ? 'kohle_auf' : 'kohle_ab'; draw(); }) : h('span', {}),
+        kohle(id) && !easy ? btn('wenden', '⟲', 'wenden', () => { remember(); stack[i] = id === 'kohle_ab' ? 'kohle_auf' : 'kohle_ab'; draw(); }) : h('span', {}),
         btn('hoch', '▲', 'nach oben', () => swap(i, i - 1), i === 0), btn('tief', '▼', 'nach unten', () => swap(i, i + 1), i === stack.length - 1));
     }));
     if (focus) pile.querySelector<HTMLElement>(`[data-taste="${focus}"]:not(:disabled)`)?.focus({ preventScroll: true });
@@ -98,6 +100,8 @@ const schieber: Builder = (c) => {
     svg.setAttribute('aria-valuetext', `Null Uhr liegt auf ${zero} Uhr`);
     out.textContent = `00:15 zeigt auf ${zero}:15`;
   };
+  const remember = reversible(c, () => zero, (old) => set(old));
+  const change = (hour: number) => { if (Math.max(23, Math.min(29, hour)) !== zero) remember(); set(hour); };
   const px = (e: PointerEvent) => ((e.clientX - svg.getBoundingClientRect().left) / svg.getBoundingClientRect().width) * 720;
   let grab: number | null = null;
   svg.addEventListener('pointerdown', (e) => {
@@ -108,7 +112,7 @@ const schieber: Builder = (c) => {
     if (grab !== null) place(Math.max(X(23) - 20, Math.min(X(29) + 20, px(e) - grab)));
   });
   const drop = (e: PointerEvent) => {
-    if (grab !== null) set(Math.round((px(e) - grab - 30) / 86) + 23);
+    if (grab !== null) change(Math.round((px(e) - grab - 30) / 86) + 23);
     grab = null;
   };
   svg.addEventListener('pointerup', drop);
@@ -117,13 +121,13 @@ const schieber: Builder = (c) => {
     const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
     if (!d) return;
     e.preventDefault();
-    set(zero + d);
+    change(zero + d);
   });
   set(zero);
   wrap.append(
     h('div', { class: 'k5-knoepfe' },
-      h('button', { type: 'button', class: 'rund', 'data-schieb': '-1', 'aria-label': 'Freitag eine Stunde nach links', onclick: () => set(zero - 1) }, '←'), out,
-      h('button', { type: 'button', class: 'rund', 'data-schieb': '1', 'aria-label': 'Freitag eine Stunde nach rechts', onclick: () => set(zero + 1) }, '→')),
+      h('button', { type: 'button', class: 'rund', 'data-schieb': '-1', 'aria-label': 'Freitag eine Stunde nach links', onclick: () => change(zero - 1) }, '←'), out,
+      h('button', { type: 'button', class: 'rund', 'data-schieb': '1', 'aria-label': 'Freitag eine Stunde nach rechts', onclick: () => change(zero + 1) }, '→')),
     h('div', { class: 'papier k5-touren' }, h('p', { class: 'fein' }, 'Tourenbuch M. Fink, Donnerstag. Wo war das Paket?'),
       ...c.panel.fields[1]!.options.map((o) => {
         const [when, what] = o.label.split(' – ');
@@ -135,7 +139,7 @@ const schieber: Builder = (c) => {
 // ------------------------------------------------------------------ M: Daumenkino
 const blaetter: Builder = (c) => {
   let i = 0;
-  const range = h('input', { type: 'range', min: 0, max: BLAETTER.length - 1, value: 0, 'aria-label': 'Jahr', oninput: () => show(Number(range.value)) });
+  const range = h('input', { type: 'range', min: 0, max: BLAETTER.length - 1, value: 0, 'aria-label': 'Jahr', oninput: () => change(Number(range.value)) });
   const year = h('output', { class: 'k5-jahr' });
   const cells = new Map<string, HTMLElement>();
   const row = (id: string) => {
@@ -154,12 +158,14 @@ const blaetter: Builder = (c) => {
     for (const [id, el] of cells) el.textContent = text[id]!;
     if (sheet.isConnected && !calm()) sheet.animate([{ transform: 'rotate(-1.4deg) translateY(-5px)' }, { transform: 'none' }], { duration: 140 });
   };
+  const remember = reversible(c, () => i, (old) => show(old));
+  const change = (n: number) => { remember(); show(n); };
   show(0);
   return h('div', { class: 'k5-blaettern' },
     h('div', { class: 'k5-jahre' }, year,
       h('div', { class: 'k5-knoepfe' },
-        h('button', { type: 'button', class: 'rund', 'data-blatt': '-1', 'aria-label': 'Voriges Jahr', onclick: () => show(i - 1) }, '‹'), range,
-        h('button', { type: 'button', class: 'rund', 'data-blatt': '1', 'aria-label': 'Nächstes Jahr', onclick: () => show(i + 1) }, '›'))),
+        h('button', { type: 'button', class: 'rund', 'data-blatt': '-1', 'aria-label': 'Voriges Jahr', onclick: () => change(i - 1) }, '‹'), range,
+        h('button', { type: 'button', class: 'rund', 'data-blatt': '1', 'aria-label': 'Nächstes Jahr', onclick: () => change(i + 1) }, '›'))),
     sheet);
 };
 
@@ -195,9 +201,11 @@ const tagesrad: Builder = (c) => {
     svg.querySelector('.klein12')?.setAttribute('transform', `rotate(${-(hours / 12) * 360 + 15} ${svg.dataset.klein} 100)`);
     counter.textContent = `Donnerstag, ${Math.floor(hours)} Uhr`;
   };
+  const remember = reversible(c, () => z, (old) => { z = old; flap.textContent = 'DO'; draw(); turn(0); }, () => !busy);
   const shelf = h('div', { class: 'k5-regal', role: 'group', 'aria-label': 'Zahnräder' }, ...c.panel.fields[0]!.options.map((o) =>
     h('button', { type: 'button', 'data-rad': o.id, onclick: () => {
       if (busy) return;
+      remember();
       z = Number(o.id.slice(1));
       flap.textContent = 'DO';
       draw();
@@ -229,6 +237,7 @@ const zeit: Builder = (c) => {
   // Achse: 9 s vor acht bis 8 s danach.
   const pos = (s: number) => `${((s + 9) / 17) * 100}%`;
   const line = h('i', { class: 'k5-jetzt', hidden: true });
+  const remember = reversible(c, () => ({ ...lead }), (old) => { rows.forEach((r) => r.set(old[r.id]!)); }, () => !busy);
   const rows = c.panel.fields.map((f) => {
     const lag = VORLAUF[f.id]!;
     const press = h('i', { class: 'k5-druck' });
@@ -236,7 +245,7 @@ const zeit: Builder = (c) => {
     const hit = h('i', { class: 'k5-treffer', hidden: true });
     const text = h('output', {});
     const result = h('small', { class: 'k5-ergebnis' });
-    const input = h('input', { type: 'range', min: -9, max: 0, step: 1, value: 0, 'aria-label': `${f.label}: Auslöser, Sekunden vor acht`, oninput: () => { if (!busy) set(-Number(input.value)); else input.value = String(-lead[f.id]!); } });
+    const input = h('input', { type: 'range', min: -9, max: 0, step: 1, value: 0, 'aria-label': `${f.label}: Auslöser, Sekunden vor acht`, oninput: () => { if (!busy) { remember(); set(-Number(input.value)); } else input.value = String(-lead[f.id]!); } });
     const set = (n: number) => {
       lead[f.id] = Math.max(0, Math.min(9, n));
       input.value = String(-lead[f.id]!);
@@ -246,6 +255,7 @@ const zeit: Builder = (c) => {
       bar.style.left = pos(-lead[f.id]!);
       bar.style.width = `${(lag / 17) * 100}%`;
       hit.hidden = true;
+      row.classList.remove('gut');
       result.textContent = '';
     };
     const land = () => {
@@ -260,10 +270,10 @@ const zeit: Builder = (c) => {
       h('div', { class: 'k5-achse' }, h('i', { class: 'k5-acht' }), bar, press, hit),
       h('div', { class: 'k5-knoepfe' },
         input,
-        h('button', { type: 'button', class: 'rund', 'data-frueher': f.id, 'aria-label': `${f.label}: eine Sekunde früher`, onclick: () => !busy && set(lead[f.id]! + 1) }, '←'),
-        h('button', { type: 'button', class: 'rund', 'data-spaeter': f.id, 'aria-label': `${f.label}: eine Sekunde später`, onclick: () => !busy && set(lead[f.id]! - 1) }, '→')));
+        h('button', { type: 'button', class: 'rund', 'data-frueher': f.id, 'aria-label': `${f.label}: eine Sekunde früher`, onclick: () => { if (!busy) { remember(); set(lead[f.id]! + 1); } } }, '←'),
+        h('button', { type: 'button', class: 'rund', 'data-spaeter': f.id, 'aria-label': `${f.label}: eine Sekunde später`, onclick: () => { if (!busy) { remember(); set(lead[f.id]! - 1); } } }, '→')));
     set(0);
-    return { id: f.id, row, hit, land, lag };
+    return { id: f.id, row, hit, land, lag, set };
   });
   const notes = !easy && h('p', { class: 'k5-notiz' }, 'Vorlauf laut Typenschild: Licht 4 s, Sender 2 s, Glocke 7 s.');
   const root: HTMLElement = h('div', { class: 'k5-zeit' }, h('div', { class: 'k5-kopf' }, h('span', {}, 'früher'), h('span', { class: 'k5-acht-text' }, 'Punkt acht'), h('span', {}, 'später')),
@@ -299,6 +309,7 @@ const zeit: Builder = (c) => {
 const BILD: Record<string, string> = { kassette: 'kassette', stempel: 'k5-stempel', rosa: 'k5-durchschlaege', nachweis: 'nachweis' };
 const aussage: Builder = (c) => {
   const pick: Answer = c.state.mode === 'entspannt' ? { satz: c.panel.solution.satz! } : {};
+  const remember = reversible(c, () => ({ ...pick }), (old) => { for (const k of Object.keys(pick)) delete pick[k]; Object.assign(pick, old); mark(); });
   const go = h('button', { type: 'button', class: 'haupt', disabled: true, onclick: () => c.submit({ ...pick }) }, 'Einspruch');
   const mark = () => {
     for (const b of root.querySelectorAll<HTMLElement>('[data-satz]')) b.setAttribute('aria-pressed', String(b.dataset.satz === pick.satz));
@@ -307,9 +318,9 @@ const aussage: Builder = (c) => {
   };
   const root = h('div', { class: 'k5-aussage' },
     h('div', { class: 'papier k5-protokoll' }, h('p', { class: 'fein' }, 'Protokoll der Sondersitzung. Dr. Quast erklärt:'),
-      ...c.panel.fields[0]!.options.map((o) => h('button', { type: 'button', 'data-satz': o.id, onclick: () => { pick.satz = o.id; mark(); } }, h('span', {}, o.label)))),
+      ...c.panel.fields[0]!.options.map((o) => h('button', { type: 'button', 'data-satz': o.id, onclick: () => { remember(); pick.satz = o.id; mark(); } }, h('span', {}, o.label)))),
     h('div', { class: 'k5-beweise', role: 'group', 'aria-label': 'Belege' }, ...c.panel.fields[1]!.options.map((o) =>
-      h('button', { type: 'button', 'data-beweis': o.id, onclick: () => { pick.beleg = o.id; mark(); } },
+      h('button', { type: 'button', 'data-beweis': o.id, onclick: () => { remember(); pick.beleg = o.id; mark(); } },
         h('img', { src: `${import.meta.env.BASE_URL}art/items/${BILD[o.id]}.png`, alt: '', draggable: 'false' }), h('span', {}, o.label)))),
     go);
   mark();

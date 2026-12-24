@@ -1,5 +1,5 @@
 // Rätselansichten von Kapitel 2. Sie sammeln nur eine Antwort; ob sie stimmt, entscheidet der Kern.
-import type { Builder } from '../../ui/panels';
+import { reversible, type Builder } from '../../ui/panels';
 import { h } from '../../ui/dom';
 import { ECHT, FALSCH, docs, schrift } from './docs';
 import { GESCHOSS, HELL, STOCK, ZIMMER } from './zimmer';
@@ -39,7 +39,9 @@ const tee: Builder = (c) => {
     uhr.innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92"/>${ticks}<path class="gross" d="M100 100V32" transform="rotate(${(m % 60) * 6} 100 100)"/><path class="kurz" d="M100 100V54" transform="rotate(${(m % 720) / 2} 100 100)"/></svg>`;
     zeit.textContent = zeiten[i]!;
   };
+  const remember = reversible(c, () => i, (old) => { i = old; zeig(); });
   const dreh = (d: number) => {
+    remember();
     i = Math.max(0, Math.min(zeiten.length - 1, i + d));
     zeig();
   };
@@ -72,13 +74,16 @@ const tresor: Builder = (c) => {
       li.classList.toggle('dran', k === zahlen.length);
     });
   };
+  const remember = reversible(c, () => ({ wert, zahlen: [...zahlen] }), (old) => { wert = old.wert; zahlen.splice(0, zahlen.length, ...old.zahlen); zeig(); });
   const dreh = (d: number) => {
     if (zu) return;
+    remember();
     wert = (((wert + d) % 100) + 100) % 100;
     zeig();
   };
   const setzen = () => {
     if (zu) return;
+    remember();
     zahlen.push(wert);
     zeig();
     if (zahlen.length < 3) return;
@@ -86,7 +91,7 @@ const tresor: Builder = (c) => {
     const antwort: Answer = Object.fromEntries(c.panel.fields.map((f, k) => [f.id, f.options.some((o) => o.id === String(zahlen[k])) ? String(zahlen[k]) : 'anders']));
     zu = c.submit(antwort);
     if (!zu) {
-      zahlen.length = 0;
+      zahlen.length = 0; // Undo restores the previous attempt without restarting the chapter.
       zeig();
     }
   };
@@ -133,8 +138,10 @@ const vermittlung: Builder = (c) => {
   const cords = c.panel.fields.map((f) => h('button', { type: 'button', class: `k2-stecker ${f.id}`, 'data-kabel': f.id, onclick: () => { hand = hand === f.id ? null : f.id; zeig(); } }, h('i', {}), h('span', {}, f.label), h('small', {})));
   const los = h('button', { type: 'button', class: 'haupt', onclick: () => c.submit({ ...steckt }) }, 'Verbinden');
   const brett = h('div', { class: 'k2-brett' }, kabel, h('div', { class: 'k2-buchsen' }, ...jacks), h('div', { class: 'k2-kabelreihe' }, ...cords));
+  const remember = reversible(c, () => ({ steckt: { ...steckt }, hand }), (old) => { for (const k of Object.keys(steckt)) delete steckt[k]; Object.assign(steckt, old.steckt); hand = old.hand; zeig(); });
   const stecke = (n: string) => {
     if (!hand) return c.say('Nimm zuerst unten ein Kabel.');
+    remember();
     for (const k of Object.keys(steckt)) if (steckt[k] === n) delete steckt[k];
     steckt[hand] = n;
     hand = c.panel.fields.find((f) => !steckt[f.id])?.id ?? null;
@@ -190,9 +197,11 @@ const telex: Builder = (c) => {
     z.querySelector('b')!.textContent = k < n ? wort[k]! : '';
     z.classList.toggle('dran', k === n);
   });
+  const remember = reversible(c, () => n, (old) => { n = old; zeig(); });
   const druck = (b: string) => {
     if (n >= wort.length) return;
     if (b !== wort[n]) return void c.submit({ wort: 'anders' });
+    remember();
     n++;
     zeig();
     if (n === wort.length) c.submit({ wort });
@@ -203,6 +212,7 @@ const telex: Builder = (c) => {
     h('div', { class: 'k2-tasten' }, ...TASTEN.map((r) => h('div', {}, ...r.map(([b, z]) =>
       h('button', { type: 'button', 'data-taste': b, 'aria-label': `${b}, darüber ${z}`, onclick: () => druck(b) }, h('small', {}, z), h('span', {}, b)))))));
   root.addEventListener('keydown', (e) => {
+    if (e.key === 'Backspace' && n > (c.panel.presetIn === c.state.mode ? 5 : 0)) { e.preventDefault(); remember(); n--; zeig(); return; }
     const b = e.key.toUpperCase();
     if (!e.ctrlKey && !e.metaKey && !e.altKey && zeichen.has(b)) druck(b);
   });
@@ -329,9 +339,11 @@ const bescheid: Builder = (c) => {
   const liegt = ['akte', 'leer', 'verfuegung', 'ruecktritt'];
   let hand: number | null = null;
   const root = h('div', { class: 'k2-bescheid' });
+  const remember = reversible(c, () => ({ liegt: [...liegt], hand }), (old) => { liegt.splice(0, liegt.length, ...old.liegt); hand = old.hand; zeig(); });
   const tausch = (i: number) => {
     if (hand === null) hand = i;
     else {
+      remember();
       [liegt[hand], liegt[i]] = [liegt[i]!, liegt[hand]!];
       hand = null;
     }
