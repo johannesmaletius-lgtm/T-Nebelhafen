@@ -61,7 +61,7 @@ const loesung = {
   async p5_light(g, how) {
     const svg = g.page.locator('.kit-light svg');
     const easy = await leicht(g);
-    const [dx, dy] = easy ? [-50, 30] : [-150, 90];
+    const [dx, dy] = easy ? [-17, 28] : [-50, 85];
     if (how === 'tasten') {
       await svg.focus();
       for (let i = 0; i < Math.round(-dx / 10); i++) await g.page.keyboard.press('ArrowRight');
@@ -81,7 +81,7 @@ const loesung = {
       };
       await g.falsch(() => zieh(60, 0));
       await falschBild(g, 'p5_light');
-      await zieh(90, -90);
+      await zieh(-10, -85);
     }
     await g.page.waitForSelector('.folie.passt');
     await g.falsch(() => g.page.click('[data-antwort="custody"]'));
@@ -175,8 +175,9 @@ const B = [
   }],
   ['B', async (g) => {
     if (await g.has('B')) return;
-    await (await hin(g, 'ada', 'registratur')).spot('leselampe');
+    await hin(g, 'ada', 'registratur');
     if (g.foto) await g.shot(`${g.vorn}raum-registratur`);
+    await g.spot('leselampe');
     await g.raetsel('p5_light', g.how);
   }],
 ];

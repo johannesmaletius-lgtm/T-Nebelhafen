@@ -2,16 +2,17 @@ import type { Doc } from '../../ui/docs';
 
 const row = (a: string, b: string) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`;
 
-/** One line of the outgoing register, also shown beside Mara's extract. */
+const entry = (date: string, paper: string, out: string) => `<tr><td style="white-space:nowrap;padding-right:1em">${date}</td><td style="white-space:nowrap;padding-right:1em">${paper}</td><td>${out}</td></tr>`;
+/** The page of the outgoing register, also shown beside Mara's extract. */
 export const REGISTER = `<h3>Outgoing register, November 1993</h3>
   <table>
-    <tr><th scope="col">Date</th><th scope="col">Paper</th><th scope="col">Out</th></tr>
-    <tr><td>9 Nov</td><td>W-07</td><td>original, back the same day</td></tr>
-    <tr><td>10 Nov</td><td>P-118</td><td>nothing issued, applicant told to write</td></tr>
-    <tr class="wichtig"><td>10 Nov</td><td>W-19</td><td>one working copy, issued to the Harbour Office</td></tr>
-    <tr><td>11 Nov</td><td>1 umbrella</td><td>refused by owner</td></tr>
+    <tr><th scope="col">Date</th><th scope="col">Item</th><th scope="col">Out</th></tr>
+    ${entry('9 Nov', 'W-07', 'original, returned the same day')}
+    ${entry('10 Nov', 'P-118', 'nothing issued, applicant told to write')}
+    ${entry('10 Nov', 'W-19', 'one working copy, issued to the Harbour Office')}
+    ${entry('11 Nov', 'umbrella', 'refused by owner')}
   </table>
-  <p class="fein">Purpose: enter only if stated. <br/>W-19: none stated.</p>`;
+  <p class="fein">Purpose is entered only if stated. W-19: none stated.</p>`;
 
 export const docs: Record<string, Doc> = {
   rota: {

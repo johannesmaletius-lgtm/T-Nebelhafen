@@ -17,8 +17,9 @@ export const stage: Stage = {
     if (room === 'k2-foyer') clock(g, 1016, 205, 40, 3, 25);
     // What lies on the glass under the reading lamp.
     if (room === 'registratur') {
-      if (s.flags.b_l1) g.fillStyle(0xe2c48c, 1).fillRect(872, 578, 46, 12);
-      if (s.flags.b_l2) g.fillStyle(0xf4ead2, 1).fillRect(s.flags.B ? 872 : 922, s.flags.B ? 574 : 578, 46, 10);
+      const sheet = (x: number, y: number, fill: number) => g.fillStyle(0x2a1c14, 0.5).fillRect(x + 2, y + 3, 54, 12).fillStyle(fill, 1).fillRect(x, y, 54, 12);
+      if (s.flags.b_l1) sheet(912, 580, 0xe2c48c);
+      if (s.flags.b_l2) sheet(s.flags.B ? 914 : 924, s.flags.B ? 578 : 575, 0xf4ead2);
     }
     // The telephone rings.
     if (room === 'personalamt' && s.flags.D && !s.flags.E) {

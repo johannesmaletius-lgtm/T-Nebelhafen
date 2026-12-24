@@ -102,7 +102,7 @@ export const dialogues: Dialogue[] = [
       { id: 'tm_kater', text: 'Is that your cat?', prio: 2,
         lines: ['Is that your cat?', ['tidemann', 'He’s an item. The owner has fourteen years left to come forward.']] },
       { id: 'tm_ende', text: 'Thank you for the telephone call.', prio: 9, if: 'E',
-        lines: ['Thank you for the telephone call.', ['tidemann', 'I didn’t call. I returned a question before it was asked. It saves the evening.']] },
+        lines: ['Thank you for the telephone call.', ['tidemann', 'It was cheaper than having all three of you at my counter again.']] },
     ],
   },
   {

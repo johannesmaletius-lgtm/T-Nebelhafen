@@ -8,7 +8,7 @@ export const rooms: Room[] = [
   room('k2-foyer', 'k2-foyer', 'Town Hall Lobby', [
     door('aus_foyer', 'To the Lost Property Office', p(12, 190, 158, 540), [0.075, 0.85], 'fundbuero', [0.09, 0.87],
       'Out, across the square, in again. The Lost Property Office is the lit window.'),
-    person('rux', 'Alwin Rux', p(466, 420, 136, 166), [0.31, 0.83], {
+    person('rux', 'Alwin Rux', p(466, 420, 136, 166), [0.41, 0.84], {
       mara: 'Night porter. He looks like a man who has counted the tiles and wasn’t happy with the result.',
       bodo: 'Mr Rux. Nine years on nights, and not one unlogged umbrella.',
       ada: 'He writes things down when they happen. I wish more machines did.',
@@ -66,15 +66,15 @@ export const rooms: Room[] = [
       bodo: 'I’m in the second drawer, under K. It’s a strange feeling to be filed two metres away from oneself.',
       ada: 'Ten drawers. The one marked K isn’t quite shut.',
     }),
-    thing('telefon', 'Telephone', p(628, 488, 118, 84), [0.43, 0.87], undefined, { z: 6 }),
-    person('juergens', 'Helene Jürgens', p(862, 375, 165, 162), [0.57, 0.87], {
+    thing('telefon', 'Telephone', p(628, 488, 118, 84), [0.35, 0.87], undefined, { z: 6 }),
+    person('juergens', 'Helene Jürgens', p(862, 375, 165, 162), [0.735, 0.87], {
       mara: 'She reads everything twice before she touches a pen. I wish my customers did.',
       bodo: 'Mrs Jürgens never signs what she hasn’t checked. It has cost her two promotions.',
       ada: 'She has a stamp, a pen and a cup of cold tea. In that order.',
     }),
-    thing('p118', 'P-118', p(814, 536, 94, 48), [0.51, 0.87], undefined, { z: 14 }),
-    thing('r118', 'R-118', p(912, 536, 90, 48), [0.57, 0.87], undefined, { z: 14 }),
-    thing('notizwand', 'Notice board', p(832, 252, 180, 122), [0.55, 0.88], undefined, { z: 3 }),
+    thing('p118', 'P-118', p(814, 536, 94, 48), [0.665, 0.87], undefined, { z: 14 }),
+    thing('r118', 'R-118', p(912, 536, 90, 48), [0.665, 0.87], undefined, { z: 14 }),
+    thing('notizwand', 'Notice board', p(832, 252, 180, 122), [0.47, 0.88], undefined, { z: 3 }),
     thing('kalender_amt', 'Desk calendar', p(1030, 480, 108, 80), [0.65, 0.87], {
       mara: 'Open at the eleventh. She tears off a sheet when a day is finished. This one isn’t.',
       bodo: 'Thursday the eleventh. Mrs Jürgens will not turn a page on hearsay.',
@@ -114,14 +114,14 @@ export const rooms: Room[] = [
       bodo: 'Department IV had the bottom row. One got used to kneeling.',
       ada: 'Labels typed on four different machines. The E on this one jumps.',
     }),
-    thing('leselampe', 'Reading lamp', p(948, 412, 120, 162), [0.6, 0.88], undefined, { z: 5 }),
-    thing('register_offen', 'Open register', p(985, 532, 162, 60), [0.62, 0.89], {
+    thing('leselampe', 'Reading lamp', p(948, 412, 120, 162), [0.49, 0.88], undefined, { z: 5 }),
+    thing('register_offen', 'Open register', p(985, 532, 162, 60), [0.49, 0.89], {
       mara: 'Every folder that was ever carried out of here, and who brought it back. It’s practically my round.',
       bodo: 'My own handwriting, on and off, until June. After that it gets tidier and says less.',
       ada: 'Two columns, “out” and “in”. The second one is shorter.',
     }, { z: 4 }),
-    thing('mappe', 'Case folder 41/78', p(1150, 536, 124, 52), [0.72, 0.88], undefined, { z: 6 }),
-    thing('stempel_reg', 'Filing stamp', p(1278, 496, 88, 90), [0.8, 0.88], {
+    thing('mappe', 'Case folder 41/78', p(1150, 536, 124, 52), [0.81, 0.88], undefined, { z: 6 }),
+    thing('stempel_reg', 'Filing stamp', p(1278, 496, 88, 90), [0.86, 0.88], {
       mara: '“Filed.” The most final word in this building.',
       bodo: 'It says “Filed”. It should be used last. Some people start with it.',
       ada: 'Dry pad. Nothing has been finished here for a while.',
@@ -145,8 +145,8 @@ export const rooms: Room[] = [
       bodo: 'Miss Tidemann knows every paper that has crossed this counter. She will tell you exactly that much.',
       ada: 'Precise, awake and impossible to bluff. I’d hire her.',
     }),
-    thing('ausgang', 'Outgoing register', [0.385, 0.5, 0.107, 0.093], [0.44, 0.84], undefined, { z: 4 }),
-    thing('klingel', 'Bell', [0.518, 0.538, 0.034, 0.05], [0.53, 0.84], 'For service. She is sitting thirty centimetres away from it.', { z: 4 }),
+    thing('ausgang', 'Outgoing register', [0.385, 0.5, 0.107, 0.093], [0.34, 0.86], undefined, { z: 4 }),
+    thing('klingel', 'Bell', [0.518, 0.538, 0.034, 0.05], [0.47, 0.84], 'For service. She is sitting thirty centimetres away from it.', { z: 4 }),
     thing('stempelkarussell', 'Stamp stand', [0.637, 0.498, 0.045, 0.09], [0.655, 0.84], {
       alle: 'Received, returned, refused. And one that only says “Hm.”',
       bodo: 'There’s a stamp for everything that can happen to an object. People are harder.',
