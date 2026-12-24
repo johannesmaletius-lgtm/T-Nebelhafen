@@ -74,7 +74,7 @@ export const dialogues: Dialogue[] = [
       { id: 'rx_quast', text: 'Wer ist Dr. Quast?', prio: 5,
         lines: ['Wer ist dieser Dr. Quast?', ['rux', 'Der Amtsleiter. Sehr höflich. Er schließt Türen so leise, dass sie sich bedanken.'], 'Arbeitet er immer nachts?', ['rux', 'Nur wenn am Tag etwas nicht aufgeht.']] },
       { id: 'rx_schluessel', text: 'Kennen Sie wirklich jeden Schlüssel?', prio: 3, if: 'C1',
-        lines: ['Kennen Sie wirklich jeden Schlüssel?', ['rux', 'Jeden. Am Klang.'], 'Und wofür sie sind?', ['rux', 'Das hat mir nie jemand gesagt. Ich habe auch nie gefragt. Es war immer nachts.']] },
+        lines: ['Kennen Sie wirklich jeden Schlüssel?', ['rux', 'Jeden. Am Klang. Deshalb trage ich sie in der Weste.'], 'Und wofür sie sind?', ['rux', 'Das hat mir nie jemand gesagt. Ich habe auch nie gefragt. Es war immer nachts.']] },
       { id: 'rx_fluestern', text: 'Warum flüstern Sie?', prio: 4,
         lines: ['Warum flüstern Sie?', ['rux', 'Wenn das Gebäude aufwacht, öffnen die Schalter.'], 'Wäre das so schlimm?', ['rux', 'Um diese Zeit? Dann bräuchten alle eine Nummer.']] },
       { id: 'rx_schicht', text: 'Wann haben Sie Feierabend?', prio: 2, if: 'B2',

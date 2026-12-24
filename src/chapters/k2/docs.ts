@@ -109,7 +109,7 @@ export const docs: Record<string, Doc> = {
     html: () => `<p>An mich, im Hause</p><p>Hiermit trete ich als Leiter der Abteilung IV zurück. Wirksam Donnerstag, 11. November 1993, 24:00 Uhr.</p><p>Gründe habe ich keine.</p>${zeichen(FALSCH)}`,
   },
   kaffeeliste: {
-    title: 'Kaffeeliste',
+    title: 'Kaffeebuch',
     cls: 'plan',
     html: () => `<h3>Kaffeekasse 1993, bezahlt</h3><table>${ECHT.map(([m, h]) => `<tr><td>${m}</td><td>${zeichen(h)}</td></tr>`).join('')}</table>`,
   },

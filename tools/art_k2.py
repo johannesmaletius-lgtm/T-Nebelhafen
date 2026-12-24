@@ -3,8 +3,9 @@
 
 Aufruf: python3 tools/art_k2.py   (Python 3, Pillow, numpy)
 
-Alles hier ist gezeichneter Ersatz, bis James nach design/handoff/K2-ART.md liefert.
-Arbeitsraster 558×314, dreifach vergrößert auf 1672×941. Dieselben Zahlen stehen in src/chapters/k2/rooms.ts.
+Die Innenräume und Alwin Rux sind Originale von James (Branch james/p1-art, P2-J-ART). Gezeichneter Ersatz sind nur noch
+der Rathausplatz, die Einbauten (Telefonzentrale, Panzerschrank …) und die Gegenstände, siehe design/handoff/K2-ART.md.
+Arbeitsraster 558×314, dreifach vergrößert auf 1672×941.
 """
 import math
 from pathlib import Path
@@ -192,7 +193,10 @@ class Plate:
         vig = 1 - 0.42 * np.clip(np.hypot((xx - W / 2) / (W / 2), (yy - H * 0.52) / (H / 2)) - 0.55, 0, 1)
         out = (out * vig[..., None]).clip(0, 1) ** 0.94
         im = Image.fromarray((out * 255).astype("uint8")).quantize(112, Image.MEDIANCUT, dither=Image.NONE).convert("RGB")
-        im.resize((W * K, H * K), Image.NEAREST).crop((0, 0, 1672, 941)).save(OUT / "rooms" / f"{name}.webp", lossless=True, method=6)
+        im = im.resize((W * K, H * K), Image.NEAREST).crop((0, 0, 1672, 941))
+        if name:
+            im.save(OUT / "rooms" / f"{name}.webp", lossless=True, method=6)
+        return im
 
 
 # ------------------------------------------------------------------ Rathausplatz
@@ -472,7 +476,7 @@ def foyer():
     p.pendant(62, 62, power=0.75)
     p.pendant(238, 58, power=0.85)
     p.pendant(462, 62, power=0.95)
-    p.render("k2-foyer")
+    return p.render(None)
 
 
 # ------------------------------------------------------------------ Zeitstelle
@@ -574,7 +578,7 @@ def zeitstelle():
     p.pendant(410, 58, (92, 70, 40), 0.8)
     p.lamp(500, 90, 70, WARM, 0.45)
     p.lamp(28, 90, 60, WARM, 0.5)
-    p.render("k2-zeitstelle")
+    return p.render(None)
 
 
 # ------------------------------------------------------------------ Abteilung IV
@@ -668,7 +672,7 @@ def abteilung4():
     p.lamp(33, 96, 70, WARM, 0.55)
     p.lamp(484, 60, 120, COLD, 0.35)
     p.lamp(110, 130, 90, COLD, 0.45)
-    p.render("k2-abteilung4")
+    return p.render(None)
 
 
 # ------------------------------------------------------------------ Requisiten
@@ -678,75 +682,49 @@ def save(im, sub, name, k=1):
     im.save(OUT / sub / f"{name}.png", optimize=True)
 
 
-def rux():
-    """Alwin Rux, Brustbild: schmal, lange Ohren, zu große Dienstmütze, cremeweißer Schal, Schlüsselbund in einer Wollsocke."""
-    im = Image.new("RGBA", (56, 60), CLEAR)
-    d = ImageDraw.Draw(im)
-    o = (20, 15, 18)
-    coat, coat2 = (38, 48, 84), (58, 72, 116)
-    skin, light, dark = (206, 158, 122), (232, 190, 150), (158, 108, 84)
-    d.polygon([(5, 59), (7, 46), (16, 40), (38, 40), (48, 46), (51, 59)], fill=coat, outline=o)
-    d.line((9, 48, 8, 58), fill=coat2)
-    d.line((17, 42, 10, 46), fill=coat2)
-    for y in (50, 55):
-        d.point((31, y), fill=(228, 180, 90))
-        d.point((24, y), fill=(228, 180, 90))
-    # Schal
-    d.polygon([(17, 37), (37, 37), (40, 43), (35, 47), (19, 47), (14, 43)], fill=(226, 214, 184), outline=o)
-    d.line((18, 41, 36, 41), fill=(180, 166, 136))
-    d.line((17, 44, 37, 44), fill=(180, 166, 136))
-    # Kopf: lang und schmal
-    d.polygon([(19, 15), (35, 15), (36, 28), (33, 36), (30, 40), (24, 40), (21, 36), (18, 28)], fill=skin, outline=o)
-    d.rectangle((20, 18, 24, 34), fill=light)
-    d.ellipse((13, 20, 19, 31), fill=skin, outline=o)
-    d.ellipse((35, 20, 41, 31), fill=dark, outline=o)
-    d.point((16, 25), fill=dark)
-    # schwere Lider, lange Nase, kleiner Mund
-    for x in (21, 29):
-        d.rectangle((x, 22, x + 4, 23), fill=dark)
-        d.line((x, 24, x + 4, 24), fill=o)
-        d.point((x + 2, 25), fill=(70, 92, 110))
-        d.line((x + 1, 27, x + 4, 27), fill=(176, 128, 104))
-    d.polygon([(26, 23), (28, 23), (30, 32), (25, 32)], fill=light, outline=dark)
-    d.line((25, 36, 29, 36), fill=(118, 62, 58))
-    d.line((20, 30, 21, 34), fill=dark)
-    # Mütze, eine Nummer zu groß
-    d.polygon([(12, 12), (15, 3), (24, 0), (34, 1), (42, 6), (43, 12), (40, 15), (15, 15)], fill=coat, outline=o)
-    d.line((17, 5, 32, 3), fill=coat2)
-    d.rectangle((14, 13, 41, 16), fill=(24, 28, 48), outline=o)
-    d.rectangle((26, 7, 29, 11), fill=(228, 180, 90), outline=(110, 78, 34))
-    d.polygon([(15, 16), (40, 16), (36, 19), (19, 19)], fill=(16, 16, 22), outline=o)
-    # Schlüsselbund in der Socke
-    d.polygon([(40, 45), (47, 45), (48, 55), (53, 57), (52, 59), (41, 59)], fill=(150, 62, 58), outline=o)
-    d.line((41, 48, 47, 48), fill=(222, 210, 180))
-    d.line((41, 51, 47, 51), fill=(222, 210, 180))
-    d.arc((41, 40, 47, 47), 160, 20, fill=(220, 180, 96))
-    save(im, "props", "k2-rux", 3)
+def einbauten():
+    """Einbauten aus den eigenen Raumentwürfen, für die Platten von James."""
+    f, z, v = foyer(), zeitstelle(), abteilung4()
+
+    def cut(plate, x, y, w, h, name, k=1.0, holes=()):
+        im = plate.crop((x * K, y * K, (x + w) * K, (y + h) * K))
+        # Heller und wärmer, passend zum Lampenlicht der Platten von James.
+        lut = np.asarray(im).astype(float) / 255 * np.array([1.5, 1.32, 1.08])
+        im = Image.fromarray((lut.clip(0, 1) ** 0.88 * 255).astype("uint8")).convert("RGBA")
+        d = ImageDraw.Draw(im)
+        for a, b, c, e in holes:
+            d.rectangle(((a - x) * K, (b - y) * K, (c - x) * K - 1, (e - y) * K - 1), fill=CLEAR)
+        if k != 1:
+            im = im.resize((round(im.width * k), round(im.height * k)), Image.NEAREST)
+        save(im, "props", name)
+
+    cut(f, 428, 116, 76, 120, "k2-zentrale", holes=((428, 116, 432, 176), (500, 116, 504, 176), (428, 184, 432, 236), (500, 184, 504, 236)))
+    cut(f, 376, 102, 52, 56, "k2-hausplan", 0.62)
+    cut(z, 62, 168, 52, 68, "k2-tresor", 1.2)
+    cut(z, 376, 140, 66, 56, "k2-telex", 0.74, holes=((376, 140, 384, 166), (432, 140, 442, 166), (384, 140, 390, 154), (426, 140, 432, 154)))
+    cut(v, 326, 77, 36, 103, "k2-rohrpost", holes=((326, 77, 333, 126), (355, 77, 362, 126), (343, 77, 345, 126)))
+
+
+def james():
+    """Alwin Rux von James (design/p2-props/pahl.png), dazu sein Blick durch die Nachtklappe und das Zifferblatt."""
+    im = Image.open(OUT.parent.parent / "design" / "p2-props" / "pahl.png").convert("RGBA")
+    save(im, "props", "k2-rux")
+    save(im.crop((42, 14, 118, 74)).resize((53, 42), Image.LANCZOS), "props", "k2-klappe")
+    c = Image.new("RGBA", (82, 82), CLEAR)
+    d = ImageDraw.Draw(c)
+    d.ellipse((1, 1, 80, 80), fill=(218, 193, 150), outline=(76, 56, 36), width=2)
+    for i in range(60):
+        a, n = i * math.pi / 30, 6 if i % 5 == 0 else 2
+        d.line([(41 + math.sin(a) * r, 41 - math.cos(a) * r) for r in (37, 37 - n)], fill=(52, 39, 24), width=2 if i % 5 == 0 else 1)
+    for a, n, w in ((math.pi * 2 * (20 / 60) / 12, 20, 5), (math.pi * 2 * 20 / 60, 31, 3)):
+        d.line((41, 41, 41 + math.sin(a) * n, 41 - math.cos(a) * n), fill=(38, 28, 20), width=w)
+    d.ellipse((37, 37, 44, 44), fill=(150, 112, 56), outline=(38, 28, 20))
+    save(c, "props", "k2-uhr")
 
 
 def props():
-    rux()
-    # Augen hinter der Nachtklappe
-    im = Image.new("RGBA", (18, 14), CLEAR)
-    d = ImageDraw.Draw(im)
-    d.rectangle((3, 3, 14, 13), fill=(196, 146, 112))
-    d.rectangle((1, 0, 16, 3), fill=(38, 48, 84))
-    d.line((2, 4, 15, 4), fill=(16, 16, 22))
-    for x in (5, 10):
-        d.line((x, 7, x + 2, 7), fill=(24, 16, 18))
-        d.point((x + 1, 8), fill=(70, 92, 110))
-    d.line((8, 8, 8, 13), fill=(232, 190, 150))
-    save(im, "props", "k2-klappe", 3)
-    # Teetasse mit Thermometer
-    im = Image.new("RGBA", (18, 18), CLEAR)
-    d = ImageDraw.Draw(im)
-    d.ellipse((1, 13, 16, 17), fill=(196, 188, 166), outline=INK)
-    d.polygon([(4, 7), (13, 7), (11, 15), (6, 15)], fill=(224, 216, 194), outline=INK)
-    d.arc((11, 8, 16, 13), 270, 90, fill=(224, 216, 194))
-    d.line((5, 7, 12, 7), fill=(150, 78, 36))
-    d.line((11, 0, 9, 7), fill=(206, 214, 220))
-    d.point((11, 0), fill=(190, 50, 44))
-    save(im, "props", "k2-tee", 3)
+    einbauten()
+    james()
     # Amtssiegel mit Papierstreifen
     im = Image.new("RGBA", (34, 16), CLEAR)
     d = ImageDraw.Draw(im)
@@ -817,9 +795,6 @@ def main():
     for sub in ("rooms", "props", "items"):
         (OUT / sub).mkdir(parents=True, exist_ok=True)
     rathausplatz()
-    foyer()
-    zeitstelle()
-    abteilung4()
     props()
     items()
     print("Kapitel 2 gezeichnet")
