@@ -783,131 +783,6 @@ def sheet(p, x, y, w, h, c=(236, 226, 204), a=0.0):
         p.line([(x + ca * 3 - sa * v, y + sa * 3 + ca * v), (x + ca * (w - 4) - sa * v, y + sa * (w - 4) + ca * v)], mix(c, (90, 70, 60), 0.5), 0.9)
 
 
-def quast():
-    """Wie k4-quast: sandfarbenes Haar, hellblaue Krawatte, graue Weste, dunkle Jacke, Augenringe."""
-    p = Pen()
-    x, c = 64, (46, 46, 58)
-    legs(p, x, 128, 22, (44, 46, 56), (30, 26, 30))
-    coat(p, x, 62, 134, 32, 34, c, (112, 112, 122), 0, None)
-    p.poly([(x - 9, 60), (x + 14, 60), (x + 5, 84)], (232, 230, 222))
-    p.poly([(x, 62), (x + 8, 62), (x + 8, 88), (x + 4, 96), (x, 88)], (142, 186, 206))
-    p.line([(x - 9, 60), (x + 2, 98)], dark(c), 3)
-    p.line([(x + 14, 60), (x + 6, 98)], dark(c), 3)
-    p.poly([(x - 7, 52), (x + 12, 52), (x + 12, 63), (x - 7, 63)], dark(SKIN, 0.1))
-    skin = mix(SKIN, (206, 178, 160), 0.6)
-    face(p, x + 3, 36, 20, skin, 1, (150, 128, 92), 0.75, 0.9, -0.9, False)
-    for ex in (0.02, 0.6):
-        p.line([(x + 3 + 20 * ex - 4, 40), (x + 3 + 20 * ex + 3, 40)], mix(skin, (110, 84, 120), 0.5), 1.3)
-    hair = (190, 168, 118)
-    p.poly([(x - 16, 34), (x - 17, 20), (x - 8, 11), (x + 8, 9), (x + 19, 15), (x + 21, 25), (x + 12, 18), (x - 4, 19), (x - 10, 34)], hair)
-    p.line([(x - 6, 14), (x + 14, 14)], bright(hair, 0.4), 1.6)
-    arm(p, x - 30, 74, [(x - 34, 104), (x - 10, 116)], c, 14, cuff=(232, 230, 222))
-    arm(p, x + 31, 74, [(x + 36, 104), (x + 12, 117)], dark(c, 0.12), 14, cuff=(232, 230, 222))
-    return p.done()
-
-
-def rux():
-    """Wie k2-rux: dunkelblaue Uniform, Schirmmütze mit Plakette, große Ohren, heller Schal."""
-    p = Pen()
-    x, c = 62, (40, 48, 96)
-    legs(p, x, 126, 20, (40, 44, 66), (30, 26, 30))
-    coat(p, x, 64, 132, 27, 29, c, None, 0, None)
-    for yy in (84, 100, 116):
-        for dx in (-5, 9):
-            p.oval(x + dx - 1.8, yy - 1.8, x + dx + 1.8, yy + 1.8, (222, 178, 104), False)
-    face(p, x + 3, 38, 18, SKIN, 1, (74, 56, 50), 0.45, 1.0, 0.1, False)
-    for ex, sh in ((-15, 0.05), (20, 0.25)):
-        p.oval(x + ex - 5, 31, x + ex + 5, 48, dark(SKIN, sh))
-        p.oval(x + ex - 2, 36, x + ex + 2, 44, dark(SKIN, sh + 0.22), False)
-    p.poly([(x - 13, 56), (x + 17, 56), (x + 20, 68), (x - 16, 68)], (228, 218, 188))
-    for q in (60, 64):
-        p.line([(x - 14, q), (x + 18, q)], (184, 170, 134), 1.2)
-    p.poly([(x - 21, 19), (x - 15, 9), (x + 4, 4), (x + 22, 9), (x + 27, 19), (x + 4, 20)], c)
-    p.poly([(x - 18, 19), (x + 24, 19), (x + 23, 27), (x - 17, 27)], (22, 22, 38))
-    p.poly([(x - 15, 26), (x + 22, 26), (x + 28, 32), (x - 10, 31)], (18, 16, 24))
-    p.poly([(x + 1, 10), (x + 8, 10), (x + 8, 18), (x + 1, 18)], (222, 178, 104))
-    arm(p, x - 25, 76, [(x - 31, 104), (x - 22, 128)], c, 12)
-    # Finger an den Lippen
-    arm(p, x + 25, 76, [(x + 38, 90), (x + 23, 62)], dark(c, 0.1), 12)
-    p.line([(x + 23, 60), (x + 17, 50)], INK, 5)
-    p.line([(x + 23, 60), (x + 17, 50)], SKIN, 3)
-    # Schlüsselbund
-    p.d.ellipse(((x - 28) * K, 128 * K, (x - 14) * K, 142 * K), outline=(222, 178, 104), width=2 * K)
-    for i, (dx, ln) in enumerate(((-26, 15), (-21, 19), (-16, 13))):
-        p.line([(x + dx, 140), (x + dx - 1 + i, 140 + ln)], INK, 4)
-        p.line([(x + dx, 140), (x + dx - 1 + i, 140 + ln)], (196, 156, 82), 2.2)
-        p.line([(x + dx, 140 + ln - 2), (x + dx + 4, 140 + ln - 2)], (196, 156, 82), 2)
-    return p.done()
-
-
-def boysen():
-    """Wie k3-boysen: weiße Mütze, blonder Zopf, Zopfpullover, rostrote Latzhose, Gummistiefel."""
-    p = Pen(140)
-    x, c, wool = 68, (182, 72, 48), (226, 214, 184)
-    for s in (-1, 1):
-        p.poly([(x + (0 if s > 0 else -27), 124), (x + (27 if s > 0 else 0), 124), (x + s * 16 + 12, 174), (x + s * 16 - 12, 174)], c)
-        p.poly([(x + s * 16 - 11, 172), (x + s * 16 + 11, 172), (x + s * 16 + 12, 198), (x + s * 16 + 18, 206), (x + s * 16 - 12, 206)], (48, 62, 72))
-        p.line([(x + s * 16 - 7, 176), (x + s * 16 - 7, 198)], (92, 112, 122), 2)
-    coat(p, x, 66, 128, 35, 30, wool, None, 0, None)
-    for dx in (-26, -20, 22, 28):
-        for yy in range(78, 120, 7):
-            p.line([(x + dx - 2, yy), (x + dx + 2, yy + 4)], (184, 170, 138), 1.2)
-    p.poly([(x - 18, 84), (x + 22, 84), (x + 28, 134), (x - 28, 134)], c)
-    p.poly([(x - 7, 92), (x + 11, 92), (x + 11, 106), (x - 7, 106)], dark(c, 0.14))
-    p.line([(x - 16, 86), (x - 12, 66)], c, 6)
-    p.line([(x + 20, 86), (x + 16, 66)], c, 6)
-    for dx in (-15, 19):
-        p.oval(x + dx - 2.6, 85, x + dx + 2.6, 90, (222, 178, 104))
-    p.poly([(x - 14, 55), (x + 18, 55), (x + 21, 70), (x - 17, 70)], bright(wool, 0.3))
-    for i in range(6):
-        p.line([(x - 12 + i * 6, 57), (x - 14 + i * 6.4, 68)], (184, 170, 138), 1)
-    hair = (206, 180, 122)
-    p.poly([(x - 20, 46), (x - 22, 26), (x - 10, 16), (x + 12, 16), (x + 4, 30), (x - 8, 48)], hair)
-    face(p, x + 3, 39, 21, mix(SKIN, (212, 116, 92), 0.28), 1, (166, 134, 84), 0, 1.0, 1.6)
-    p.poly([(x + 6, 50), (x + 20, 49), (x + 15, 58), (x + 9, 57)], (96, 30, 34))
-    p.poly([(x + 7, 50), (x + 19, 49), (x + 17, 53), (x + 9, 53)], (250, 246, 236), False)
-    for i in range(6):
-        p.oval(x - 25 + i * 0.6, 44 + i * 9, x - 13 + i * 0.6, 56 + i * 9, mix(hair, (150, 122, 74), 0.2 * (i % 2)))
-    p.poly([(x - 21, 100), (x - 11, 100), (x - 13, 112), (x - 20, 112)], hair)
-    p.line([(x - 21, 101), (x - 11, 101)], (170, 54, 44), 3)
-    p.poly([(x - 20, 26), (x - 22, 14), (x - 8, 6), (x + 16, 5), (x + 28, 11), (x + 26, 23), (x + 4, 21)], (240, 234, 220))
-    p.poly([(x - 20, 27), (x + 25, 22), (x + 26, 27), (x - 19, 32)], (24, 30, 48))
-    p.poly([(x + 4, 27), (x + 26, 25), (x + 33, 31), (x + 12, 33)], (20, 20, 28))
-    p.oval(x + 7, 14, x + 14, 21, (222, 178, 104))
-    arm(p, x - 33, 80, [(x - 46, 106), (x - 29, 124)], wool, 15)
-    # Winkender Arm
-    arm(p, x + 33, 80, [(x + 53, 66), (x + 56, 40)], dark(wool, 0.1), 14)
-    for i in range(4):
-        p.line([(x + 53 + i * 3, 38), (x + 50 + i * 4, 30 + abs(i - 1.5))], INK, 4)
-        p.line([(x + 53 + i * 3, 38), (x + 50 + i * 4, 30 + abs(i - 1.5))], SKIN, 2.6)
-    return p.done()
-
-
-def matthes():
-    """Wie k4-matthes: grauer Bob, Bleistift hinterm Ohr, dunkelblaues Hemd, weiße Schürze, rosa Handschuhe."""
-    p = Pen()
-    x, c, glove = 62, (38, 50, 86), (236, 126, 110)
-    legs(p, x, 126, 20, (52, 48, 52), (70, 84, 70))
-    coat(p, x, 64, 132, 28, 29, c, None, 0, dark(c, 0.2))
-    p.poly([(x - 15, 76), (x + 19, 76), (x + 26, 160), (x - 24, 160)], (226, 230, 224))
-    p.line([(x - 13, 76), (x - 7, 60)], (226, 230, 224), 4)
-    p.line([(x + 17, 76), (x + 11, 60)], (226, 230, 224), 4)
-    p.poly([(x - 5, 54), (x + 9, 54), (x + 9, 65), (x - 5, 65)], dark(SKIN, 0.1))
-    grey, hi = (142, 142, 146), (190, 190, 190)
-    p.poly([(x - 17, 52), (x - 20, 28), (x - 10, 14), (x + 12, 13), (x + 24, 26), (x + 23, 50), (x + 14, 54), (x - 8, 56)], dark(grey, 0.2))
-    face(p, x + 3, 38, 18, SKIN, 1, (84, 78, 80), 0.2, 0.85, -0.2)
-    p.poly([(x - 17, 50), (x - 20, 27), (x - 9, 13), (x + 12, 12), (x + 24, 24), (x + 24, 34), (x + 10, 24), (x - 4, 27), (x - 9, 50)], grey)
-    p.line([(x - 12, 22), (x + 10, 16)], hi, 2)
-    p.line([(x + 12, 30), (x + 30, 21)], INK, 4)
-    p.line([(x + 12, 30), (x + 29, 21.5)], (240, 214, 150), 2.4)
-    arm(p, x - 27, 76, [(x - 38, 98), (x - 20, 110)], c, 13, hand=glove, cuff=glove)
-    arm(p, x + 27, 76, [(x + 40, 96), (x + 34, 74)], dark(c, 0.1), 13, hand=glove, cuff=glove)
-    p.poly([(x + 30, 72), (x + 36, 52), (x + 44, 44), (x + 47, 56), (x + 42, 72), (x + 47, 82), (x + 34, 80)], (156, 178, 182))
-    p.line([(x + 37, 70), (x + 44, 50)], (218, 230, 226), 1.8)
-    p.oval(x + 41, 49, x + 44, 52, INK, False)
-    return p.done()
-
-
 def sommer(sit=False):
     p = Pen()
     x, c = 62, (176, 92, 70)
@@ -968,29 +843,70 @@ def tidemann(step=False):
     return p.done()
 
 
-def schenk():
-    p = Pen()
-    x, c = 62, (38, 46, 66)
-    legs(p, x, 136, 21, (34, 38, 50), (32, 28, 32))
-    coat(p, x, 64, 152, 30, 34, c, None, 0, dark(c, 0.2))
-    for yy in (86, 104, 122, 138):
-        p.oval(x + 1.4, yy - 2.2, x + 5.8, yy + 2.2, (222, 178, 104))
-    p.poly([(x - 7, 54), (x + 12, 54), (x + 12, 67), (x - 7, 67)], (150, 146, 140))
-    face(p, x + 3, 38, 19, mix(SKIN, (212, 116, 92), 0.15), 1, (120, 76, 44), 0.25, 1.15, 0)
-    moustache(p, x + 3, 38, 19, (150, 92, 48), 1, 1.15)
-    p.poly([(x - 16, 38), (x - 17, 26), (x - 8, 24), (x - 10, 38)], (128, 124, 122))
-    p.poly([(x - 22, 20), (x - 14, 8), (x + 8, 5), (x + 26, 10), (x + 25, 20), (x + 4, 19)], c)
-    p.poly([(x - 18, 20), (x + 22, 18), (x + 23, 26), (x - 17, 28)], dark(c, 0.3))
-    p.poly([(x + 2, 26), (x + 23, 25), (x + 31, 31), (x + 10, 32)], (18, 18, 24))
-    p.oval(x + 7, 9, x + 14, 16, (222, 178, 104))
-    arm(p, x - 28, 78, [(x - 35, 108), (x - 26, 134)], c, 14)
-    arm(p, x + 28, 78, [(x + 40, 100), (x + 24, 110)], dark(c, 0.1), 14)
-    # Thermoskanne
-    p.poly([(x + 16, 92), (x + 28, 92), (x + 28, 122), (x + 16, 122)], (150, 54, 46))
-    p.poly([(x + 17, 85), (x + 27, 85), (x + 27, 93), (x + 17, 93)], (196, 200, 200))
-    p.line([(x + 19, 96), (x + 19, 118)], (214, 120, 96), 1.8)
-    p.oval(x + 20, 104, x + 31, 114, SKIN)
-    return p.done()
+PEOPLE = ROOT / "design"
+
+
+def bust(path):
+    return Image.open(path).convert("RGBA")
+
+
+def stand(b, coat_c, hem, total, legs_c, boots, buttons=True, skirt=None):
+    """Setzt James' Brustbild auf einen gezeichneten Körper. hem und total in Pixeln unter der Oberkante."""
+    w, h0 = b.size
+    p = Pen(w, total)
+    a = np.asarray(b)[..., 3] > 0
+    xs = np.nonzero(a[h0 - 3])[0]
+    x0, x1 = int(xs.min()), int(xs.max())
+    mid, half = (x0 + x1) / 2, (x1 - x0) / 2
+    y = h0 - 4
+    if skirt:
+        p.poly([(mid - half * 0.56, hem - 6), (mid + half * 0.56, hem - 6), (mid + half * 0.7, hem + skirt), (mid - half * 0.7, hem + skirt)], legs_c)
+        p.line([(mid + half * 0.2, hem), (mid + half * 0.28, hem + skirt - 2)], dark(legs_c), 1.4)
+    foot = total - 4
+    for s in (-1, 1):
+        q = mid + s * half * 0.32
+        lw = half * (0.13 if skirt else 0.27)
+        top = hem + (skirt or 0) - 4
+        p.poly([(q - lw, top), (q + lw, top), (q + lw * 0.86, foot - 12), (q - lw * 0.86, foot - 12)], (112, 106, 108) if skirt else legs_c)
+        p.poly([(q - lw - 2, foot - 14), (q + lw + 1, foot - 14), (q + lw + 11, foot - 6), (q + lw + 11, foot), (q - lw - 3, foot)], boots)
+    # Weiter Mantel: Er nimmt die Schulterbreite auf, deshalb braucht es keine Arme.
+    p.poly([(x0 + 1, y - 6), (x1 - 1, y - 6), (mid + half * 0.8, y + (hem - y) * 0.45), (mid + half * 0.84, hem), (mid - half * 0.84, hem), (mid - half * 0.8, y + (hem - y) * 0.45)], coat_c)
+    p.tone([(mid + half * 0.42, y), (x1 - 4, y), (mid + half * 0.77, y + (hem - y) * 0.45), (mid + half * 0.8, hem - 2), (mid + half * 0.5, hem - 2)], dark(coat_c, 0.25))
+    for f in (-0.5, -0.24, 0.3):
+        p.line([(mid + half * f, y + 10), (mid + half * f * 1.15, hem - 4)], dark(coat_c, 0.3), 1.3)
+    p.line([(mid + half * 0.06, y), (mid + half * 0.06, hem - 1)], dark(coat_c, 0.45), 1.5)
+    if buttons:
+        for q in range(int(y + 12), int(hem - 8), 19):
+            p.oval(mid - half * 0.1 - 2.4, q - 2.4, mid - half * 0.1 + 2.4, q + 2.4, (222, 178, 104))
+    out = p.done()
+    out.alpha_composite(b, (0, 0))
+    return out
+
+
+def tidemann(step=False):
+    """Zum ersten Mal in ganzer Höhe."""
+    b = bust(OUT / "props" / "dutt.png")
+    return stand(b, (108, 30, 46), 150, 226, (62, 62, 74), (42, 30, 34), skirt=44)
+
+
+def sommer(sit=False):
+    """Frau Sommer nach dem Brustbild „juergens“ aus James' Paket 2, auf der Bank mit gezeichneten Beinen."""
+    b = bust(PEOPLE / "p2-props" / "juergens.png")
+    if not sit:
+        return b
+    w, h0 = b.size
+    p = Pen(w + 14, h0 + 116)
+    c, leg = (74, 78, 96), (54, 48, 62)
+    m = w * 0.46
+    p.poly([(3, h0 - 6), (w - 6, h0 - 6), (m + 60, h0 + 34), (m - 58, h0 + 36)], c)
+    p.poly([(m - 50, h0 + 24), (m + 40, h0 + 20), (m + 66, h0 + 30), (m + 64, h0 + 50), (m - 50, h0 + 48)], leg)
+    for s in (0, 1):
+        q = m + 40 + s * 17
+        p.poly([(q - 8, h0 + 38), (q + 8, h0 + 38), (q + 5, h0 + 102), (q - 7, h0 + 102)], dark(leg, 0.2 * (1 - s)))
+        p.poly([(q - 8, h0 + 99), (q + 5, h0 + 99), (q + 15, h0 + 106), (q + 15, h0 + 112), (q - 8, h0 + 112)], (92, 46, 42))
+    out = p.done()
+    out.alpha_composite(b, (0, 0))
+    return out
 
 
 def crop_to(im, y1=None):
@@ -999,16 +915,18 @@ def crop_to(im, y1=None):
 
 
 def people():
+    """James' Brustbilder, wo nötig mit gezeichnetem Körper darunter."""
     p = OUT / "props"
-    crop_to(quast(), 122).save(p / "k5-quast.png", optimize=True)
-    crop_to(rux()).save(p / "k5-rux.png", optimize=True)
-    crop_to(boysen()).save(p / "k5-boysen.png", optimize=True)
-    crop_to(matthes(), 96).save(p / "k5-matthes.png", optimize=True)
+    bust(PEOPLE / "p4-props" / "quast.png").save(p / "k5-quast.png", optimize=True)
+    bust(PEOPLE / "p2-props" / "pahl.png").save(p / "k5-rux.png", optimize=True)
+    bust(PEOPLE / "p4-props" / "matthes.png").save(p / "k5-matthes.png", optimize=True)
+    sommer().save(p / "k5-sommer.png", optimize=True)
     crop_to(sommer(True)).save(p / "k5-sommer-bank.png", optimize=True)
-    crop_to(sommer(), 122).save(p / "k5-sommer.png", optimize=True)
-    crop_to(tidemann(), 128).save(p / "k5-tidemann.png", optimize=True)
-    crop_to(tidemann(True)).save(p / "k5-tidemann-saal.png", optimize=True)
-    crop_to(schenk()).save(p / "k5-schenk.png", optimize=True)
+    crop_to(stand(bust(PEOPLE / "p3-props" / "enna.png"), (36, 38, 58), 258, 334, (52, 48, 58), (74, 46, 38))).save(p / "k5-boysen.png", optimize=True)
+    crop_to(stand(bust(p / "schenk.png"), (36, 38, 58), 200, 270, (38, 38, 50), (34, 28, 32))).save(p / "k5-schenk.png", optimize=True)
+    t = tidemann()
+    crop_to(t, 146).save(p / "k5-tidemann.png", optimize=True)
+    crop_to(t).save(p / "k5-tidemann-saal.png", optimize=True)
 
 
 # ------------------------------------------------------------------ Requisiten und Gegenstände
