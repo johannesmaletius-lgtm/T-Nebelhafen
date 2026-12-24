@@ -1,3 +1,5 @@
+> HISTORICAL DRAFT: See [canonical English ten-chapter outline](../en/TEN-CHAPTERS.md). Unified 1978 / 41/78 / pink-copy storyline; preliminary theft and early parcel opening are superseded.
+
 # Kapitel 3 – Einundvierzig Namen (Implementationsbrief V0.1)
 Ziel 51 Minuten Standard (45–60, Blindtest erforderlich). 12 Lösungsmomente, vier Orte. Rätselziel: die tatsächliche Besatzung/Fahrtart identifizieren, freigegebenen Original-Fahrtenstreifen aus dem Paket lesen, echten Lagerauftrag lokalisieren. Kein Massenverschwinden. Noch kein Schuldnachweis.
 

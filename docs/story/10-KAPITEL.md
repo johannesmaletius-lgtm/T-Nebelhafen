@@ -1,3 +1,5 @@
+> HISTORICAL DRAFT: See [canonical English ten-chapter outline](en/TEN-CHAPTERS.md). Unified 1978 / 41/78 / pink-copy storyline; preliminary theft and early parcel opening are superseded.
+
 # Nebelhafen – Morgen fällt aus
 ## Staffelplan V0.2 (24.12.)
 **Ziel nach Jo:** zehn vollständige Kapitel, Standardmodus jeweils ca. 45–60 Minuten beim ersten Spielen. Insgesamt 7,5–10 Stunden; Planwert 50–55 Minuten je Abschnitt. Keine Pflicht-Minuten, kein Timer, kein unnötiges Laufen. Kapitel 1 ist bislang ein kürzerer spielbarer Pilot; erst nach Erweiterung und Blindtest ist es ein vollwertiges Kapitel. Entspannt kürzt einzelne Kombinations-/Schlussfolgerungsschritte, nicht Story oder zentrale Enthüllungen.

@@ -1,5 +1,5 @@
 # P3-J — Ferry scenes and characters
-**Player-facing game language is now English.** Keep internal filenames / IDs stable. Four new original 1672×941 room plates: `kai2.webp` (Pier 2), `henriette-fahrgastraum.webp` (Passenger Lounge), `henriette-bruecke.webp` (Wheelhouse), `anlegerbuero.webp` (Ferry Office). There are no necessary clue values baked into any image. The English documents and puzzle logic are DOM overlays. Original NPC sprites: `design/p3-props/enna.png`, `moeller.png` (stationary busts with true alpha); lossless `ferry-npcs.webp` source and reproducible export. No animations claimed. Place Enna behind the chart desk near (495,470), Möller behind the ticket counter near (230,527). Adjust to the foreground depth of actual scene. Neither should obscure the document hotspots. 
+**Player-facing game language is now English.** Keep internal filenames / IDs stable. Four new original 1672×941 room plates: `kai2.webp` (Pier 2), `henriette-fahrgastraum.webp` (Passenger Lounge), `henriette-bruecke.webp` (Wheelhouse), `anlegerbuero.webp` (Ferry Office). There are no necessary clue values baked into any image. The English documents and puzzle logic are DOM overlays. Original NPC sprites (enna.png portrays Swantje Boysen): `design/p3-props/enna.png`, `moeller.png` (stationary busts with true alpha); lossless `ferry-npcs.webp` source and reproducible export. No animations claimed. Place Captain Swantje Boysen (asset enna.png) behind the chart desk near (495,470), Möller behind the ticket counter near (230,527). Adjust to the foreground depth of actual scene. Neither should obscure the document hotspots. 
 See [canonical English script](../../docs/story/en/03-FORTY-ONE-NAMES.md), and the [original German technical draft](../../docs/story/kapitel/03-EINUNDVIERZIG-NAMEN.md) only for structural context. The English version supersedes German wording completely.
  
 ### Provisional scene geometry (normalised x,y,width,height; at = foot coordinate)
@@ -21,7 +21,7 @@ See [canonical English script](../../docs/story/en/03-FORTY-ONE-NAMES.md), and t
 | | forward corridor | .821,.245,.101,.455 | .87,.765 |
 | | wheelhouse door right | .941,.28,.058,.504 | .957,.84 |
 | Wheelhouse | exit left | .003,.097,.097,.744 | .105,.87 |
-| | Enna (sprite) | .244,.31,.11,.18 | .31,.80 |
+| | Boysen (sprite) | .244,.31,.11,.18 | .31,.80 |
 | | bridge log | .144,.50,.083,.073 | .19,.81 |
 | | chart | .215,.49,.119,.076 | .29,.81 |
 | | helm | .427,.427,.155,.264 | .51,.79 |

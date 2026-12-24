@@ -1,3 +1,5 @@
+> HISTORICAL DRAFT: See [canonical English ten-chapter outline](../en/TEN-CHAPTERS.md). Unified 1978 / 41/78 / pink-copy storyline; preliminary theft and early parcel opening are superseded.
+
 # Kapitel 2 – Der falsche Dienstweg (Implementationsbrief V0.1)
 Ziel 52 Minuten beim Blindtest (45–60). 12 Lösungsmomente, vier Orte, drei Personen mit eigenem Einsatz. Rätselziel: Bodos Originalakte finden, beweisen dass etwas nachträglich eingetragen wurde, die korrekte Route des Pakets identifizieren. Täter bleibt offen. Der Spieler erfährt **nicht** sofort, dass die Unterschrift aus einem anderen Formular kopiert wurde; der Nachweis folgt in K5.
 

@@ -1,5 +1,5 @@
 # Nebelhafen: Tomorrow Is Cancelled
-**Canonical game language: English.** Owner direction 24 December, 15:16 CET supersedes earlier German drafts. All player-facing strings, not just character dialogue. Nebelhafen is a fictional North German harbour town, 1993; its proper name remains. The story is in English, with a lightly British-inflected coastal register (harbour, parcel, mum if appropriate). Keep proper names and internally stable IDs. Avoid Americanising the setting or serving German grammar in English punctuation.
+**Canonical game language: English. Unified ten-chapter story uses Claude’s 1978 missing-lamp premise (see TEN-CHAPTERS.md).** Owner direction 24 December, 15:16 CET supersedes earlier German drafts. All player-facing strings, not just character dialogue. Nebelhafen is a fictional North German harbour town, 1993; its proper name remains. The story is in English, with a lightly British-inflected coastal register (harbour, parcel, mum if appropriate). Keep proper names and internally stable IDs. Avoid Americanising the setting or serving German grammar in English punctuation.
 
 ## Story voice
 Write precise, human sentences. A joke should reveal something about its speaker, the town, or the logic of a procedure. Ordinary people treating an absurd situation as routine are funnier than everyone performing a joke. Allow silence and earnest lines. No stock dramatic fragments, no constant quips, no AI-style “not X but Y” peppered everywhere, no forced heroic metaphors.
@@ -8,7 +8,7 @@ Write precise, human sentences. A joke should reveal something about its speaker
 - **Ada Voss:** radio technician; concise, specific. She separates measurement from inference, explains to ordinary people, admits when she doesn't know. Her rare jokes are dry.
 - **Miss Tidemann** (the English UI can use Miss Tidemann, never "Fräulein" everywhere): deeply competent, institutionally constrained. Doesn't speak nonsense unless a rule forces it.
 - **Schenk:** meticulous harbour watchman; describes what he saw rather than what he believes. Thermos and elderly tape player.
-- **Gernot Pahl:** night porter, reasonable once he has a rule he can follow. **Helene Jürgens:** personnel clerk who hates signing something before checking it. **Enna Kruse:** ferry captain, calm, direct. **Hendrik Möller:** deckhand, concerned for his crew. Names stay unchanged.
+- **Alwin Rux:** night porter, reasonable once he has a rule he can follow. **Helene Jürgens:** personnel clerk who hates signing something before checking it. **Swantje Boysen:** ferry captain, calm, direct. **Hendrik Möller:** deckhand, concerned for his crew. Names stay unchanged.
 - The mystery is strange because of real contradictory observations, not because the prose keeps claiming that everything is mysterious.
 
 ## Terminology (consistent everywhere)
