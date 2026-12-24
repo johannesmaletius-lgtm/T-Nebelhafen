@@ -1,17 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { chapter1 as c } from '../../src/content/chapter1';
+import { existsSync } from 'node:fs';
+import { CHAPTERS } from '../../src/chapters';
+import { Engine } from '../../src/core/engine';
 import { inside } from '../../src/core/nav';
 import { CHARS, type Condition, type Effect, type Line } from '../../src/core/types';
-
-const rooms = new Set(c.rooms.map((r) => r.id));
-const items = new Set(c.items.map((i) => i.id));
-const actors = new Set(c.actors.map((a) => a.id));
-const spots = c.rooms.flatMap((r) => r.hotspots.map((h) => h.id));
-const targets = new Set([...spots, ...items, ...CHARS]);
-const panels = new Set(c.panels.map((p) => p.id));
-
-const effects: Effect[] = [...c.rules, ...c.panels, ...c.triggers, ...c.dialogues.flatMap((d) => d.topics)].flatMap((x) => x.effects ?? []);
-const setFlags = new Set([...effects.flatMap((e) => ('set' in e ? [e.set] : [])), ...c.panels.map((p) => p.done)]);
+import { suche } from './suche';
 
 function flagsIn(x: Condition | undefined): string[] {
   if (!x) return [];
@@ -21,7 +14,18 @@ function flagsIn(x: Condition | undefined): string[] {
   return [];
 }
 
-describe('Kapiteldaten', () => {
+describe.each(CHAPTERS.map((k) => ({ name: `Kapitel ${k.nr}`, k })))('$name', ({ k }) => {
+  const c = k.content;
+  const rooms = new Set(c.rooms.map((r) => r.id));
+  const items = new Set(c.items.map((i) => i.id));
+  const actors = new Set(c.actors.map((a) => a.id));
+  const spots = c.rooms.flatMap((r) => r.hotspots.map((h) => h.id));
+  const targets = new Set([...spots, ...items, ...CHARS]);
+  const panels = new Set(c.panels.map((p) => p.id));
+
+  const effects: Effect[] = [...c.rules, ...c.panels, ...c.triggers, ...c.dialogues.flatMap((d) => d.topics)].flatMap((x) => x.effects ?? []);
+  const setFlags = new Set([...effects.flatMap((e) => ('set' in e ? [e.set] : [])), ...c.panels.map((p) => p.done)]);
+
   it('hat eindeutige IDs', () => {
     const lists = [spots, [...c.rules.map((r) => r.id)], c.dialogues.flatMap((d) => d.topics.map((t) => t.id)), c.hints.map((h) => h.id), c.goals.map((g) => g.id), c.triggers.map((t) => t.id)];
     for (const l of lists) expect(l.filter((x, i) => l.indexOf(x) !== i)).toEqual([]);
@@ -93,4 +97,30 @@ describe('Kapiteldaten', () => {
     expect(silent.map((h) => h.id)).toEqual([]);
     for (const h of c.hints) expect(new Set(h.stages).size).toBe(3);
   });
+
+  it('hat zu jedem Rätsel, Schriftstück und Bild etwas zu zeigen', () => {
+    const missing = [
+      ...c.panels.filter((p) => !k.views[p.id]).map((p) => `Ansicht ${p.id}`),
+      ...c.rules.filter((r) => r.doc && !k.docs[r.doc]).map((r) => `Schriftstück ${r.doc}`),
+      ...k.stage.props.filter((p) => !rooms.has(p.room)).map((p) => `Raum für ${p.key}`),
+      ...[
+        ...[...c.rooms.map((r) => r.plate), k.cover, k.end.plate].map((p) => `rooms/${p}.webp`),
+        ...c.items.map((i) => `items/${i.id}.png`),
+        ...k.stage.props.map((p) => `props/${p.key}.png`),
+      ].filter((f) => !existsSync(new URL(`../../public/art/${f}`, import.meta.url))),
+    ];
+    expect(missing).toEqual([]);
+  });
+
+  it.each(['standard', 'entspannt'] as const)('%s: aus jedem erreichbaren Zustand ist das Ende erreichbar', (mode) => {
+    const { states, stuck } = suche(new Engine(c), mode);
+    console.info(`Kapitel ${k.nr}, ${mode}: ${states} Zustände geprüft`);
+    expect(states).toBeGreaterThan(100);
+    expect(stuck).toEqual([]);
+  });
+});
+
+it('gibt jedem Kapitel eine eigene Nummer und Kennung', () => {
+  expect(new Set(CHAPTERS.map((k) => k.nr)).size).toBe(CHAPTERS.length);
+  expect(new Set(CHAPTERS.map((k) => k.content.id)).size).toBe(CHAPTERS.length);
 });

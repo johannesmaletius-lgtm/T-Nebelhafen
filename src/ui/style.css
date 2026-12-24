@@ -324,3 +324,11 @@ summary { cursor: pointer; color: var(--leise); }
 }
 .ruhig * { animation-duration: 0.01ms !important; transition: none !important; }
 .ruhig .toast.an { animation-duration: 2.8s !important; }
+
+/* ---------------------------------------------------------------- Kapitelwahl */
+.kapitelwahl { margin: auto; }
+.kapitelwahl ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 26px 18px; overflow: auto; }
+.kapitelwahl li { display: grid; gap: 10px; align-content: start; }
+.kapitelwahl img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 3px; }
+.kapitelwahl b { font-weight: 600; }
+.kapitelwahl .reihe button { min-height: 40px; padding: 4px 14px; }

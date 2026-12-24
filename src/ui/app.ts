@@ -1,19 +1,25 @@
 // Steuerung: Eingabe → Kern → Speichern → Bild → Text. Der Zustand gilt, bevor eine Zeile läuft.
-import { chapter1 } from '../content/chapter1';
+import { CHAPTERS } from '../chapters';
+import type { Chapter } from '../chapters/types';
 import { Engine } from '../core/engine';
 import { parse, serialize } from '../core/save';
 import { CHARS, type Action, type Beat, type CharId, type GameState, type Hotspot, type Mode, type Outcome, type VerbId } from '../core/types';
 import { PLATE, SceneView, type View } from '../render/scene';
 import { art, h, wait } from './dom';
-import { docs } from './docs';
-import { builders } from './panels';
 import { AUTO, SLOTS, loadOptions, read, saveOptions, write, type Options } from './store';
 
 const VERBS: [VerbId, string][] = [['ansehen', 'Ansehen'], ['nehmen', 'Nehmen'], ['benutzen', 'Benutzen'], ['reden', 'Reden'], ['oeffnen', 'Öffnen'], ['geben', 'Geben']];
 const NAMES: Record<CharId, string> = { mara: 'Mara', bodo: 'Bodo', ada: 'Ada' };
 
+interface Saved {
+  chapter: Chapter;
+  state: GameState;
+}
+const resume = (state: GameState): Outcome => ({ state, beats: [], applied: [], ended: false });
+
 export class App {
-  private readonly engine = new Engine(chapter1);
+  private chapter: Chapter = CHAPTERS[0]!;
+  private engine = new Engine(this.chapter.content);
   private readonly view = new SceneView();
   private options: Options = loadOptions();
   private state: GameState | null = null;
@@ -80,6 +86,7 @@ export class App {
     window.visualViewport?.addEventListener('resize', () => this.layout());
 
     await this.view.boot(this.canvas);
+    this.view.use(this.chapter.stage);
     this.view.calm = this.options.calm;
     this.view.onView = (v) => this.align(v);
     this.layout();
@@ -130,37 +137,70 @@ export class App {
   }
 
   // ---------------------------------------------------------------- Spielstart und Speichern
+  /** Der Spielstand nennt sein Kapitel selbst. */
+  private load(slot: string): Saved | null {
+    const text = read(slot);
+    for (const chapter of CHAPTERS) {
+      const state = parse(chapter.content, text);
+      if (state) return { chapter, state };
+    }
+    return null;
+  }
+
   private title(): void {
     this.state = null;
     this.stage.inert = true;
-    const saved = parse(chapter1, read(AUTO));
-    const start = (mode: Mode) => {
-      const go = () => void this.begin(this.engine.newGame(mode));
-      if (saved) this.confirm('Neues Spiel beginnen?', 'Der automatische Spielstand wird überschrieben. Eigene Speicherplätze bleiben.', 'Neu beginnen', go, () => this.title());
-      else go();
-    };
+    const saved = this.load(AUTO);
+    const first = CHAPTERS[0]!;
+    const c = saved?.chapter ?? first;
     this.show(h('section', { class: 'titel', 'aria-label': 'Titel' },
-      h('div', { class: 'titelbild', 'aria-hidden': 'true', style: `background-image:url(${art('rooms/hafenplatz.webp')})` }),
+      h('div', { class: 'titelbild', 'aria-hidden': 'true', style: `background-image:url(${art(`rooms/${c.cover}.webp`)})` }),
       h('div', { class: 'raster', 'aria-hidden': 'true' }),
-      h('p', { class: 'klein oben' }, 'Donnerstag, 11. November 1993'),
+      h('p', { class: 'klein oben' }, c.date),
       h('h1', {}, 'Nebelhafen'),
       h('p', { class: 'unter' }, 'Morgen fällt aus.'),
       h('div', { class: 'start' },
-        saved && h('button', { type: 'button', class: 'haupt', 'data-start': 'weiter', onclick: () => void this.begin({ state: saved, beats: [], applied: [], ended: false }) }, 'Weiterspielen'),
-        h('button', { type: 'button', class: saved ? '' : 'haupt', 'data-start': 'standard', onclick: () => start('standard') }, 'Neues Spiel', h('small', {}, 'Standard')),
-        h('button', { type: 'button', 'data-start': 'entspannt', onclick: () => start('entspannt') }, 'Neues Spiel', h('small', {}, 'Entspannt: kürzere Rätsel'))),
-      h('p', { class: 'klein unten' }, 'Kapitel 1: Ein Tag fehlt')), 'voll');
+        saved && h('button', { type: 'button', class: 'haupt', 'data-start': 'weiter', onclick: () => void this.begin(resume(saved.state), saved.chapter) }, 'Weiterspielen'),
+        h('button', { type: 'button', class: saved ? '' : 'haupt', 'data-start': 'standard', onclick: () => this.fresh(first, 'standard') }, 'Neues Spiel', h('small', {}, 'Standard')),
+        h('button', { type: 'button', 'data-start': 'entspannt', onclick: () => this.fresh(first, 'entspannt') }, 'Neues Spiel', h('small', {}, 'Entspannt: kürzere Rätsel')),
+        CHAPTERS.length > 1 && h('button', { type: 'button', 'data-start': 'kapitel', onclick: () => this.chapters() }, 'Kapitel', h('small', {}, `${CHAPTERS.length} spielbar`))),
+      h('p', { class: 'klein unten' }, `Kapitel ${c.nr}: ${c.title}`)), 'voll');
   }
 
-  private async begin(o: Outcome): Promise<void> {
+  /** Beginnt ein Kapitel von vorn. Fragt nach, wenn dabei ein Stand verloren geht. */
+  private fresh(c: Chapter, mode: Mode): void {
+    const go = () => void this.begin(new Engine(c.content).newGame(mode), c);
+    if (this.load(AUTO)) this.confirm('Neues Spiel beginnen?', 'Der automatische Spielstand wird überschrieben. Eigene Speicherplätze bleiben.', 'Neu beginnen', go, () => this.title());
+    else go();
+  }
+
+  private chapters(): void {
+    this.show(h('section', { class: 'blatt kapitelwahl', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Kapitel' },
+      h('header', {}, h('h2', {}, 'Kapitel'), h('p', { class: 'klein' }, 'Jedes Kapitel lässt sich einzeln spielen.'),
+        h('button', { type: 'button', class: 'zu', 'data-nein': '', onclick: () => this.title() }, 'Zurück')),
+      h('ol', {}, ...CHAPTERS.map((c) => h('li', { 'data-kapitel': c.nr },
+        h('img', { src: art(`rooms/${c.cover}.webp`), alt: '' }), h('b', {}, `${c.nr}. ${c.title}`),
+        h('div', { class: 'reihe' }, ...(['standard', 'entspannt'] as const).map((m) =>
+          h('button', { type: 'button', 'data-modus': m, onclick: () => this.fresh(c, m) }, m === 'standard' ? 'Standard' : 'Entspannt'))))))), 'voll');
+  }
+
+  private async begin(o: Outcome, chapter: Chapter = this.chapter): Promise<void> {
     if (this.starting) return;
     this.starting = true;
     while (this.root.dataset.bereit !== 'ja') await wait(30);
     this.starting = false;
     this.said = [];
     this.npc = null;
+    // Erst leeren, dann wechseln: Die Leiste kennt nur Räume des laufenden Kapitels.
+    this.state = null;
     this.cancel();
     this.close(true);
+    if (chapter !== this.chapter) {
+      this.chapter = chapter;
+      this.engine = new Engine(chapter.content);
+    }
+    this.view.use(chapter.stage);
+    this.root.dataset.kapitel = String(chapter.nr);
     this.options.mode = o.state.mode;
     saveOptions(this.options);
     this.busy = true;
@@ -169,14 +209,14 @@ export class App {
     this.busy = false;
     this.save();
     // Übrige Räume laden, während der erste Text läuft.
-    void this.view.preload(chapter1.rooms.map((r) => r.plate));
+    void this.view.preload(this.chapter.content.rooms.map((r) => r.plate));
     await this.after(o);
-    if (o.state.flags[chapter1.end]) this.epilogue();
+    if (o.state.flags[this.chapter.content.end]) this.epilogue();
   }
 
   private save(slot: string = AUTO): boolean {
     if (!this.state) return false;
-    const ok = write(slot, serialize(chapter1, this.state));
+    const ok = write(slot, serialize(this.chapter.content, this.state));
     if (!ok && (!this.warned || slot !== AUTO)) this.notice('Speichern ist in diesem Browser gesperrt.');
     this.warned ||= !ok;
     return ok;
@@ -436,7 +476,7 @@ export class App {
     else if (moved) this.refresh();
     this.busy = false;
     await this.after(o);
-    if (o.ended && !before.flags[chapter1.end]) this.epilogue();
+    if (o.ended && !before.flags[this.chapter.content.end]) this.epilogue();
   }
 
   private async after(o: Outcome): Promise<void> {
@@ -475,7 +515,7 @@ export class App {
   }
 
   private speak(b: Beat): void {
-    const name = chapter1.actors.find((a) => a.id === b.who)?.name;
+    const name = this.chapter.content.actors.find((a) => a.id === b.who)?.name;
     this.bubble.replaceChildren(...(name ? [h('b', {}, name)] : []), h('span', {}, b.text));
     this.bubble.className = `bubble an ${b.who === '' ? 'erzaehlt' : ''}`;
     this.speaker = b.who;
@@ -498,7 +538,7 @@ export class App {
     const b = CHARS.includes(who as CharId) ? this.view.box(who as CharId) : null;
     if (b) return { x: b.x + b.w / 2, y: b.y };
     const spots = this.engine.hotspots(this.state);
-    const spot = spots.find((x) => x.id === who) ?? (who === 'ada' ? spots.find((x) => x.id === 'telefon') : who === 'tidemann' ? spots.find((x) => x.id === 'schalter_aussen') : undefined);
+    const spot = spots.find((x) => x.id === who) ?? spots.find((x) => x.id === this.chapter.voices?.[who]);
     return spot ? { x: spot.rect[0] + spot.rect[2] / 2, y: spot.rect[1] } : null;
   }
 
@@ -541,7 +581,7 @@ export class App {
   }
 
   private doc(id: string): Promise<void> {
-    const d = docs[id]!;
+    const d = this.chapter.docs[id]!;
     return new Promise((done) => {
       this.onClose = done;
       this.show(h('section', { class: 'dokument', role: 'dialog', 'aria-modal': 'true', 'aria-label': d.title, onclick: () => this.close() },
@@ -559,7 +599,7 @@ export class App {
       reply.classList.add('neu');
     };
     let solved = false;
-    const body = builders[id]!({
+    const body = this.chapter.views[id]!({
       panel: p,
       engine: this.engine,
       state: this.state!,
@@ -570,7 +610,7 @@ export class App {
         if (o.panel) {
           this.state = o.state;
           const b = o.beats[0];
-          if (b) say(b.text, chapter1.actors.find((a) => a.id === b.who)?.name);
+          if (b) say(b.text, this.chapter.content.actors.find((a) => a.id === b.who)?.name);
           return false;
         }
         // Gelöst: kurz stehen lassen, damit die Lösung sichtbar ist. Gespeichert wird sofort.
@@ -596,8 +636,8 @@ export class App {
   private journal(): void {
     const s = this.state;
     if (!s || this.busy) return;
-    const goals = chapter1.goals.filter((g) => this.engine.holds(s, g.if) && !s.flags[g.until]);
-    const facts = chapter1.insights.filter((i) => s.flags[i.flag]).reverse();
+    const goals = this.chapter.content.goals.filter((g) => this.engine.holds(s, g.if) && !s.flags[g.until]);
+    const facts = this.chapter.content.insights.filter((i) => s.flags[i.flag]).reverse();
     const hints = this.engine.openHints(s);
     const hintList = h('div', { class: 'hinweise' });
     const drawHints = () => {
@@ -614,14 +654,14 @@ export class App {
         h('section', {}, h('h3', {}, 'Offen'), h('ul', { class: 'ziele' }, ...(goals.length ? goals.map((g) => h('li', {}, g.text)) : [h('li', {}, 'Für heute ist alles notiert.')]))),
         h('section', {}, h('h3', {}, 'Gesichert'), facts.length ? h('ul', { class: 'fakten' }, ...facts.map((f) => h('li', {}, f.text))) : h('p', { class: 'fein' }, 'Noch nichts, was man unterschreiben könnte.')),
         h('section', {}, h('h3', {}, 'Hinweise'), hintList)),
-      this.said.length > 0 && h('details', {}, h('summary', {}, 'Zuletzt gesagt'), h('ul', { class: 'gesagt' }, ...this.said.map((b) => h('li', {}, b.who ? h('b', {}, chapter1.actors.find((a) => a.id === b.who)?.name ?? '') : null, b.text))))));
+      this.said.length > 0 && h('details', {}, h('summary', {}, 'Zuletzt gesagt'), h('ul', { class: 'gesagt' }, ...this.said.map((b) => h('li', {}, b.who ? h('b', {}, this.chapter.content.actors.find((a) => a.id === b.who)?.name ?? '') : null, b.text))))));
   }
 
   private map(): void {
     const s = this.state;
     if (!s || this.busy) return;
     this.show(this.sheet('Wege', `${NAMES[s.active]} geht direkt dorthin.`, 'wege',
-      h('div', { class: 'orte' }, ...chapter1.rooms.map((r) => {
+      h('div', { class: 'orte' }, ...this.chapter.content.rooms.map((r) => {
         const known = s.discovered.includes(r.id);
         const here = s.pos[s.active].room === r.id;
         const who = s.unlocked.filter((c) => s.pos[c].room === r.id).map((c) => NAMES[c]).join(', ');
@@ -640,15 +680,16 @@ export class App {
     if (this.busy) return;
     const s = this.state!;
     const slots = SLOTS.map((id) => {
-      const there = parse(chapter1, read(id));
-      const where = there ? `${NAMES[there.active]}, ${this.engine.here(there).name}` : 'leer';
+      const there = this.load(id);
+      const at = there && there.chapter.content.rooms.find((r) => r.id === there.state.pos[there.state.active].room);
+      const where = there ? `Kapitel ${there.chapter.nr}: ${NAMES[there.state.active]}, ${at!.name}` : 'leer';
       return h('li', {}, h('span', {}, `Platz ${id}`, h('small', {}, where)),
         h('button', { type: 'button', 'data-speichern': id, onclick: () => {
           const go = () => { if (this.save(id)) this.notice(`Auf Platz ${id} gespeichert.`); this.menu(); };
           if (there) this.confirm(`Platz ${id} überschreiben?`, `Dort liegt: ${where}.`, 'Überschreiben', go, () => this.menu());
           else go();
         } }, 'Speichern'),
-        h('button', { type: 'button', 'data-laden': id, disabled: !there, onclick: () => there && void this.begin({ state: there, beats: [], applied: [], ended: false }) }, 'Laden'));
+        h('button', { type: 'button', 'data-laden': id, disabled: !there, onclick: () => there && void this.begin(resume(there.state), there.chapter) }, 'Laden'));
     });
     const set = (patch: Partial<Options>) => {
       Object.assign(this.options, patch);
@@ -680,12 +721,17 @@ export class App {
   }
 
   private epilogue(): void {
-    this.show(h('section', { class: 'titel epilog', 'aria-label': 'Ende von Kapitel 1' },
-      h('div', { class: 'titelbild', 'aria-hidden': 'true', style: `background-image:url(${art('rooms/leuchtturm.webp')})` }), h('div', { class: 'raster', 'aria-hidden': 'true' }),
-      h('p', { class: 'klein oben' }, 'Ende von Kapitel 1'),
-      h('h1', {}, h('s', {}, 'Freitag')),
-      h('p', { class: 'unter' }, 'Im Rathaus brennt noch Licht.'),
-      h('div', { class: 'start' }, h('button', { type: 'button', class: 'haupt', 'data-start': 'titel', onclick: () => { this.close(true); this.title(); } }, 'Zum Titel'),
+    const { nr, end } = this.chapter;
+    const next = CHAPTERS.find((c) => c.nr === nr + 1);
+    const mode = this.state!.mode;
+    this.show(h('section', { class: 'titel epilog', 'aria-label': `Ende von Kapitel ${nr}` },
+      h('div', { class: 'titelbild', 'aria-hidden': 'true', style: `background-image:url(${art(`rooms/${end.plate}.webp`)})` }), h('div', { class: 'raster', 'aria-hidden': 'true' }),
+      h('p', { class: 'klein oben' }, `Ende von Kapitel ${nr}`),
+      h('h1', {}, end.struck ? h('s', {}, end.headline) : end.headline),
+      h('p', { class: 'unter' }, end.text),
+      h('div', { class: 'start' },
+        next && h('button', { type: 'button', class: 'haupt', 'data-start': 'naechstes', onclick: () => void this.begin(new Engine(next.content).newGame(mode), next) }, `Kapitel ${next.nr}`, h('small', {}, next.title)),
+        h('button', { type: 'button', class: next ? '' : 'haupt', 'data-start': 'titel', onclick: () => { this.close(true); this.title(); } }, 'Zum Titel'),
         h('button', { type: 'button', 'data-start': 'umsehen', onclick: () => this.close() }, 'Weiter umsehen'))), 'voll');
   }
 

@@ -10,9 +10,6 @@ const orders = [
 ];
 const modes: Mode[] = ['standard', 'entspannt'];
 
-const progress = (s: GameState) =>
-  JSON.stringify([Object.keys(s.flags).filter((f) => !f.startsWith('~')).sort(), CHARS.map((c) => [...s.inv[c]].sort()), s.unlocked.length, [...s.discovered].sort()]);
-
 describe('Rätselgraph', () => {
   for (const mode of modes) {
     it(`${mode}: alle sechs Reihenfolgen führen zum Ende`, () => {
@@ -32,36 +29,6 @@ describe('Rätselgraph', () => {
         x.state = back!;
       });
       expect(p.has('E')).toBe(true);
-    });
-
-    // Vollständige Suche über Regeln, Themen, Panels und Türen. Übergaben prüft der Zufallstest unten.
-    it(`${mode}: aus jedem erreichbaren Zustand ist das Ende erreichbar`, () => {
-      const start = engine.newGame(mode).state;
-      const states = new Map([[progress(start), start]]);
-      const next = new Map<string, Set<string>>();
-      const queue = [start];
-      for (let s = queue.pop(); s; s = queue.pop()) {
-        const key = progress(s);
-        const out = new Set<string>();
-        next.set(key, out);
-        for (const [, to] of successors(s)) {
-          const k = progress(to);
-          if (k === key) continue;
-          out.add(k);
-          if (!states.has(k)) {
-            states.set(k, to);
-            queue.push(to);
-          }
-        }
-      }
-      const good = new Set([...states].filter(([, s]) => s.flags.E).map(([k]) => k));
-      for (let grew = true; grew; ) {
-        grew = false;
-        for (const [k, outs] of next) if (!good.has(k) && [...outs].some((o) => good.has(o))) { good.add(k); grew = true; }
-      }
-      console.info(`${mode}: ${states.size} Zustände geprüft`);
-      expect(states.size).toBeGreaterThan(100);
-      expect([...states.keys()].filter((k) => !good.has(k))).toEqual([]);
     });
   }
 
@@ -93,44 +60,6 @@ describe('Rätselgraph', () => {
     }
   });
 });
-
-function* answers(panel: string): Generator<Record<string, string>> {
-  const p = engine.panels.get(panel)!;
-  yield p.solution;
-  for (const f of p.fields) for (const o of f.options) yield { ...p.solution, [f.id]: o.id };
-}
-
-function* successors(s: GameState): Generator<[Action, GameState]> {
-  for (const who of s.unlocked) {
-    const me = engine.dispatch(s, { t: 'switch', who }).state;
-    const visited = new Set([me.pos[who].room]);
-    const todo = [me];
-    for (let at = todo.pop(); at; at = todo.pop()) {
-      const here = new Set(engine.hotspots(at).map((h) => h.id));
-      const acts = new Map<string, Action>();
-      const add = (a: Action) => acts.set(JSON.stringify(a), a);
-      for (const rule of chapter1.rules) {
-        if (!here.has(rule.on) && !at.inv[who].includes(rule.on)) continue;
-        if (rule.item && !at.inv[who].includes(rule.item)) continue;
-        add({ t: 'verb', verb: rule.verb, on: rule.on, ...(rule.item ? { item: rule.item } : {}) });
-      }
-      for (const d of chapter1.dialogues) for (const t of engine.topics(at, d.npc)) add({ t: 'topic', npc: d.npc, topic: t.id });
-      for (const p of chapter1.panels) if (p.room === at.pos[who].room) for (const answer of answers(p.id)) add({ t: 'panel', panel: p.id, answer });
-      for (const a of acts.values()) yield [a, engine.dispatch(at, a).state];
-      for (const h of engine.hotspots(at)) {
-        if (!h.exit) continue;
-        const a: Action = { t: 'verb', verb: 'benutzen', on: h.id };
-        const to = engine.dispatch(at, a).state;
-        const room = to.pos[who].room;
-        yield [a, to];
-        if (!visited.has(room)) {
-          visited.add(room);
-          todo.push(to);
-        }
-      }
-    }
-  }
-}
 
 function randomAction(s: GameState, pick: <T>(l: readonly T[]) => T, r: () => number): Action {
   const spots = engine.hotspots(s).map((h) => h.id);

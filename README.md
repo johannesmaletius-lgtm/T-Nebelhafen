@@ -10,6 +10,8 @@ Das Rathaus hat den morgigen Tag gestrichen. Eine Nachtschicht-Kurierin, ein ehe
 ## Start hier
 - [Recherche und Spielanalyse](docs/recherche.md): Thimbleweed Park, Technik, Lob und Kritik, Lizenzprüfung.
 - [Spielvertrag und Art Direction](docs/spielvertrag.md): eigene Welt, Figuren, Bedienung und Rätseldesign.
+- [Geschichte über fünf Kapitel](docs/geschichte.md): Auflösung, Zeitleiste, Figuren, Übergaben.
+- [Ein Kapitel bauen](docs/zusammenarbeit/KAPITEL.md): Dateien, Umfang, Tests.
 - [Erstes Kapitel – spielbarer Vertical Slice](docs/vertical-slice.md): Räume, Abhängigkeiten, konkrete Hinweise und Dialoge.
 - [Zusammenarbeit James ↔ Claude](docs/zusammenarbeit/LEITFADEN.md): Zuständigkeiten, Aufgaben, Abnahmekriterien.
 - [Aktueller Stand](docs/zusammenarbeit/STATUS.md).
@@ -22,7 +24,7 @@ npm ci
 npm run dev      # Spiel starten, Adresse steht im Terminal
 npm test         # Regeln, Rätselgraph, Spielstände
 npm run build    # fertiger Stand in dist/, läuft in jedem Unterordner
-npm run e2e      # Browserläufe am fertigen Stand, einmalig vorher: npx playwright install chromium
+npm run e2e      # Browserläufe am fertigen Stand (nur ein Kapitel: npm run e2e -- k1), einmalig vorher: npx playwright install chromium
 ```
 
 Gespielt wird mit Maus oder Trackpad, alles geht auch mit der Tastatur. Rechtsklick sieht sich etwas an, Doppelklick auf einen Ausgang geht sofort, Esc überspringt.
