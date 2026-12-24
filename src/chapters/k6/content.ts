@@ -147,11 +147,11 @@ export const content: Content = {
 
   goals: [
     { id: 'z_p1', text: 'Find out where Edda Böhm lives', until: 'p_adresse' },
-    { id: 'z_p2', text: 'Go upstairs and talk to Edda', if: 'p_adresse', until: 'P' },
+    { id: 'z_p2', text: 'Take the stairs on the left of the workshop and talk to Edda', if: 'p_adresse', until: 'P' },
     { id: 'z_a1', text: 'Ada: compare the tape with the receiver’s own log', if: 'P', until: 'a_zeit' },
     { id: 'z_a2', text: 'Tell Edda what the receiver recorded', if: 'a_zeit', until: 'a_bank' },
     { id: 'z_a3', text: 'Ada: run the test on Edda’s bench', if: 'a_bank', until: 'A' },
-    { id: 'z_b1', text: 'Bodo: find the sheet for the 21:10 signal in the old relay station', if: 'P', until: 'b_fach' },
+    { id: 'z_b1', text: 'Bodo: find the sheet for the 21:10 signal in the old relay station, along the quay behind the workshop', if: 'P', until: 'b_fach' },
     { id: 'z_b2', text: 'Mara: put the evening in order at the shift recorder', if: 'b_fach', until: 'B' },
     { id: 'z_c1', text: 'Ask Edda for a way into the clock loft', if: 'P', until: 'c_vermerk' },
     { id: 'z_c2', text: 'Give Rux the inspection note', if: 'c_vermerk', until: 'c_zettel' },

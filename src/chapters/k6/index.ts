@@ -13,5 +13,5 @@ export const chapter: Chapter = {
   stage,
   docs,
   views,
-  end: { plate: 'k5-uhrenboden', headline: '28:20 is 4:20', text: 'Friday, 12 November 1993, 04:20. Officially still Thursday. Next: Chapter 7, Fifteen Years on Paper.' },
+  end: { plate: 'funkwerkstatt', headline: '28:20 is 4:20', text: 'Friday, 12 November 1993, 04:20. Officially still Thursday. Next: Chapter 7, Fifteen Years on Paper.' },
 };

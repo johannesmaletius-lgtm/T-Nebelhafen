@@ -94,7 +94,7 @@ export const panels: Panel[] = [
     if: { is: 'bodo' },
     denied: [{ if: { any: [{ is: 'mara' }, { is: 'ada' }] }, lines: ['A filing cabinet with a steering wheel. This one is for Bodo. He’s already straightening his tie.'] }],
     fields: [
-      { id: 'quelle', label: 'Source', options: [{ id: 'local', label: 'LOCAL' }, { id: 'schedule', label: 'ROTA' }, { id: 'manual', label: 'MANUAL' }] },
+      { id: 'quelle', label: 'Source', options: [{ id: 'local', label: 'LOCAL' }, { id: 'schedule', label: 'SCHEDULE' }, { id: 'manual', label: 'MANUAL' }] },
       { id: 'schicht', label: 'Shift', options: [{ id: 'day', label: 'DAY' }, { id: 'late', label: 'LATE' }, { id: 'night', label: 'NIGHT' }] },
       { id: 'kopf', label: 'Header', options: ['WED', 'THU', 'FRI', 'SAT'].map((d) => ({ id: d.toLowerCase(), label: d })) },
     ],
