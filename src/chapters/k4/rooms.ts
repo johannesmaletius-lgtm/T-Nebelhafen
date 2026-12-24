@@ -17,7 +17,7 @@ export const rooms: Room[] = [
       { id: 'lampe', name: 'Arbeitslampe', rect: [0.257, 0.34, 0.036, 0.23], at: [0.27, 0.835], z: 1,
         look: 'Hell genug, um durch Papier zu sehen.' },
       { id: 'band', name: 'Drei Kisten auf dem Band', rect: [0.362, 0.51, 0.2, 0.27], at: [0.46, 0.835] },
-      { id: 'luke', name: 'Dachluke', rect: [0.4, 0.02, 0.145, 0.12], at: [0.47, 0.835] },
+      { id: 'luke', name: 'Dachluke', rect: [0.398, 0.09, 0.15, 0.122], at: [0.47, 0.835] },
       { id: 'waage', name: 'Balkenwaage', rect: [0.585, 0.43, 0.105, 0.36], at: [0.63, 0.835] },
       { id: 'matthes', name: 'Hilke Matthes', kind: 'person', rect: [0.77, 0.375, 0.058, 0.19], at: [0.735, 0.84], z: 3,
         look: { mara: 'Weiße Schürze, lachsrote Handschuhe bis zum Ellenbogen. Sie zählt beim Reden mit.', bodo: 'Frau Matthes. Ihre Gewerbeanmeldung war immer vollständig und roch.', ada: 'Sie nimmt den Fisch schneller aus, als er merkt, dass er tot ist.' } },

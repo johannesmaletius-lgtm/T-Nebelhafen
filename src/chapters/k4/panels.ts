@@ -180,6 +180,7 @@ export const panels: Panel[] = [
       { when: { kran: 'schnee' }, lines: [['ada', 'Heute Nacht regnet es.']] },
     ],
     otherwise: [['bodo', 'Zu jedem Satz gibt es einen Beleg. Da steht, wer es war.']],
+    presetIn: 'entspannt',
     done: 'E',
     effects: [{ gain: 'k4-stempel', who: 'bodo' }],
     lines: [

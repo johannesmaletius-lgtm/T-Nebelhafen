@@ -14,5 +14,5 @@ export const chapter: Chapter = {
   stage,
   docs,
   views,
-  end: { plate: 'k4-kontor', headline: 'Eis', text: 'Um dreißig Uhr geht das Kreisblatt in Druck.' },
+  end: { plate: 'k4-kuehlraum', headline: 'Eis', text: 'Um dreißig Uhr geht das Kreisblatt in Druck.' },
 };

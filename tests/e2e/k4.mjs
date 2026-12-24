@@ -320,7 +320,12 @@ async function fenster(neu, big) {
     const rect = () => page.evaluate(() => JSON.stringify(document.querySelector('.scene').getBoundingClientRect()));
     const before = await rect();
     await g.verb('reden', 'quast');
-    await check('Gespräch', w, h);
+    // Lange Gespräche rollen innerhalb der Leiste. Was dort abgeschnitten ist, verdeckt nichts.
+    const rollt = await page.evaluate(() => {
+      const t = document.querySelector('.themen').getBoundingClientRect();
+      return [...document.querySelectorAll('.themen button')].filter((b) => b.getBoundingClientRect().bottom > t.bottom + 1).map((b) => b.textContent.slice(0, 30));
+    });
+    for (const p of await layout(page)) if (!rollt.some((t) => p.startsWith(t))) g.problems.push(`${w}×${h} Gespräch: ${p}`);
     if ((await rect()) !== before) g.problems.push(`${w}×${h}: Szene springt beim Gespräch`);
     await page.click('[data-thema="ende"]');
     for (const t of ['notizbuch', 'wege', 'menue']) {

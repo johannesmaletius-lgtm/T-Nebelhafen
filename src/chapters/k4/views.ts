@@ -312,10 +312,10 @@ const kiste: Builder = (c) => {
 };
 
 // ------------------------------------------------------------------ Vermerk: Namen in Passivsätze stempeln
-const SATZ: Record<string, { vor: string; nach: string; aktiv: (n: string) => string; beleg: string }> = {
-  eis78: { vor: '1978 wurden 41 Kisten auf das Eis gestellt von', nach: '.', aktiv: (n) => `${n} hat 1978 41 Kisten auf das Eis gestellt.`, beleg: 'Frachtzettel im Eis: „Angeordnet: H. Quast, Anwärter“' },
-  bestellt: { vor: 'Jeden November wurden 41 Blöcke Eis bestellt von', nach: '.', aktiv: (n) => `${n} hat jeden November 41 Blöcke Eis bestellt.`, beleg: 'Bestellbuch Matthes: eine Unterschrift mit Schleife am Q' },
-  kran: { vor: 'Heute um 24:50 Uhr wurde Kiste 17 weggehängt von', nach: '.', aktiv: (n) => `${n} hat heute um 24:50 Uhr Kiste 17 weggehängt.`, beleg: 'Kranstreifen: Karte 1. Kartenkasten: 1 = Amtsleitung' },
+const SATZ: Record<string, { vor: string; nach: string; aktiv: (n: string) => string; beleg: string; genau: string }> = {
+  eis78: { vor: '1978 wurden 41 Kisten auf das Eis gestellt von', nach: '.', aktiv: (n) => `${n} hat 1978 41 Kisten auf das Eis gestellt.`, beleg: 'Beleg: Frachtzettel im Eis', genau: '„Angeordnet: H. Quast, Anwärter“' },
+  bestellt: { vor: 'Jeden November wurden 41 Blöcke Eis bestellt von', nach: '.', aktiv: (n) => `${n} hat jeden November 41 Blöcke Eis bestellt.`, beleg: 'Beleg: Bestellbuch von Frau Matthes', genau: 'Unterschrift mit einer Schleife am Q' },
+  kran: { vor: 'Heute um 24:50 Uhr wurde Kiste 17 weggehängt von', nach: '.', aktiv: (n) => `${n} hat heute um 24:50 Uhr Kiste 17 weggehängt.`, beleg: 'Beleg: Kranstreifen, Karte 1', genau: 'im Kartenkasten: „1 Amtsleitung“' },
 };
 const vermerk: Builder = (c) => {
   const set: Record<string, string> = {};
@@ -332,7 +332,7 @@ const vermerk: Builder = (c) => {
             if (!hand) return c.say('Wähl zuerst unten einen Namensstempel.');
             set[f.id] = hand;
             draw();
-          } }, h('span', {}, `${s.vor} `, n ? h('b', { class: 'rot' }, label(c.panel, f.id, n)) : h('i', {}, 'niemandem'), s.nach), h('small', {}, s.beleg));
+          } }, h('span', {}, `${s.vor} `, n ? h('b', { class: 'rot' }, label(c.panel, f.id, n)) : h('i', {}, 'niemandem'), s.nach), h('small', {}, easy(c) ? `${s.beleg}, ${s.genau}` : s.beleg));
         })),
       h('div', { class: 'k4-namen', role: 'group', 'aria-label': 'Namensstempel' }, ...c.panel.fields[0]!.options.map((o) =>
         h('button', { type: 'button', 'data-knopf': `st-${o.id}`, 'data-stempel': o.id, 'aria-pressed': String(hand === o.id), onclick: () => { hand = hand === o.id ? null : o.id; draw(); } }, o.label))),

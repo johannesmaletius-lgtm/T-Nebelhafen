@@ -46,7 +46,7 @@
 .k4-zettel { display: grid; grid-template-columns: 1fr 1.25fr; gap: 26px; align-items: center; }
 .k4-stapel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .overlay .k4-stapel button { display: grid; gap: 2px; padding: 12px 8px; background-color: #e3c564; border: 0; text-align: left; font-size: 0.95em; }
-.overlay .k4-stapel button:hover:not(:disabled) { background-color: #ecd37d; }
+.overlay .k4-stapel button:hover:not(:disabled) { color: var(--tinte); background-color: #ecd37d; }
 .k4-stapel i { font-style: normal; font-size: 0.8em; color: #5c4a1a; }
 .overlay .k4-stapel button[aria-pressed='true'] { outline: 3px solid var(--licht); outline-offset: 2px; }
 .k4-licht { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; padding: 18px; border-radius: 3px; background: radial-gradient(circle at 50% 45%, #fff3cf, #e8b65c 58%, #8d5a22); }
@@ -123,11 +123,25 @@
   .overlay .k4-licht button { min-height: 30px; }
 }
 @media (max-width: 760px) {
-  .k4-waage, .k4-scheibe, .k4-zettel { grid-template-columns: 1fr; }
+  .k4-waage, .k4-scheibe, .k4-zettel { grid-template-columns: minmax(0, 1fr); }
+  .k4-lauf { gap: 5px; }
+  .k4-zeit { min-width: 0; font-size: 1.4em; }
   .k4-waage .k4-bild { grid-row: auto; }
   .k4-waage svg { max-height: 26vh; }
   .k4-rund svg { max-height: 36vh; }
   .k4-blick { gap: 8px; }
   .k4-licht { padding: 10px; }
   .k4-blatt { padding: 16px 16px 8px; }
+}
+/* Flaches Telefon: enger setzen, Rückmeldung bleibt beim Rollen sichtbar */
+@media (max-height: 480px) {
+  .raetsel[data-panel^='k4-'] .antwort { position: sticky; bottom: 0; z-index: 2; min-height: 0; padding: 6px 0; background: rgb(8 13 22 / 0.94); }
+  .raetsel[data-panel^='k4-'] .antwort:empty { padding: 0; }
+  .k4-steine { gap: 5px; }
+  .overlay .k4-steine button { padding: 0 8px; }
+  .k4-protokoll { padding: 6px 16px; }
+  .k4-kran svg { max-height: 34vh; }
+  .overlay .k4-stapel button { padding: 5px 8px; }
+  .overlay .satz4 { padding: 5px 4px; }
+  .k4-blatt { padding: 10px 20px 4px; }
 }

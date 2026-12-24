@@ -230,7 +230,7 @@ def fischhalle():
     p.box(128, 20, 242, 104, (92, 104, 110), (18, 22, 28), (142, 154, 156), (58, 68, 74))
     for x in (58, 178):
         p.box(x, 52, x + 26, 66, (186, 148, 74), (52, 36, 18))
-    put(im, p.out(), (662, 10))
+    put(im, p.out(), (662, 80))
     put(im, PENDANT, (1164, 74 - 40))
     put(im, PENDANT, (722 + 200, 74 - 60))
     # Tür zum Kontor
@@ -567,14 +567,12 @@ def kontor():
     p = Pix(130, 230)
     p.box(4, 0, 118, 120, (70, 48, 40), (22, 14, 14), (112, 78, 60), (44, 30, 28))
     put(im, p.out(), (896, 440))
-    save(shade_edges(im), "k4-kontor-hinten")  # nur Zwischenschritt
-    im = shade_edges(im)
-    save(im, "k4-kontor")
-    (OUT / "rooms" / "k4-kontor-hinten.webp").unlink()
+    put(im, desk(), (683, 412))
+    save(shade_edges(im), "k4-kontor")
 
 
 def desk():
-    """Schreibtisch samt Tischlampe, Schreibmaschine und Tee: liegt als Requisite vor Quast."""
+    """Schreibtisch mit Schreibmaschine, Bleistiften und Tee."""
     o = Image.new("RGBA", (640, 340), CLEAR)
     body = cut(TURM, (556, 594, 1214, 738)).resize((570, 144), Image.NEAREST)
     put(o, body, (4, 186))
@@ -583,8 +581,7 @@ def desk():
     p.poly([(52, 5), (524, 5), (540, 26), (36, 26)], (52, 82, 72), (92, 62, 40))
     p.box(0, 32, 579, 46, (150, 98, 60), (34, 20, 14), (206, 146, 92), (92, 58, 38))
     put(o, p.out(), (0, 146))
-    lamp = cut(TURM, (820, 410, 968, 556), [(826, 540), (846, 532), (846, 474), (854, 456), (880, 446), (902, 416), (928, 416), (934, 440), (958, 460), (965, 474), (930, 484), (874, 478), (862, 480), (864, 530), (878, 546), (874, 555), (822, 555)])
-    # Tee mit Untertasse und drei sauberen Tassen
+    # Tee mit Untertasse
     p = Pix(150, 70)
     p.oval(20, 46, 84, 62, (222, 222, 212), (40, 44, 48))
     p.box(32, 22, 70, 54, (236, 234, 222), (40, 44, 48), (255, 252, 240))
@@ -645,7 +642,7 @@ def matthes():
         skin, sk2, sk3 = (222, 160, 124), (192, 126, 96), (238, 184, 146)
         # Fischerhemd, dunkelblau mit hellen Streifen
         P([(14, 62), (22, 53), (44, 53), (54, 62), (58, 122), (8, 122)], (40, 58, 88))
-        for y in range(58, 122, 7):
+        for y in range(65, 122, 7):
             L([(9, y + 2), (57, y + 2)], (206, 206, 196), 1.6)
         # Schürze, weißer Gummi
         P([(22, 66), (46, 66), (52, 122), (15, 122)], (226, 230, 224))
@@ -672,8 +669,8 @@ def matthes():
         P([(14, 40), (13, 22), (17, 14), (18, 40)], (104, 106, 112))
         L([(24, 12), (22, 24)], (112, 114, 118), 1)
         # Gesicht: kräftige Brauen, wache Augen, schiefer Mund
-        L([(23, 27), (30, 26)], (92, 88, 88), 1.8)
-        L([(36, 25), (43, 27)], (92, 88, 88), 1.8)
+        L([(23, 25.5), (30, 27.5)], (92, 88, 88), 1.8)
+        L([(36, 27.5), (43, 24.5)], (92, 88, 88), 1.8)
         for x in (24, 37):
             R(x, 30, x + 5.4, 33.4, (244, 240, 230))
             R(x + 2.4, 30, x + 4.6, 33.4, (34, 58, 72))
@@ -742,13 +739,8 @@ def quast():
 def props():
     p = OUT / "props"
     matthes().save(p / "k4-matthes.png", optimize=True)
-    # Quast sitzt hinter dem Tisch: beide in einem Bild, damit die Reihenfolge immer stimmt.
-    q = quast()
-    d = desk()
-    o = Image.new("RGBA", (640, 349), CLEAR)
-    put(o, q, (254, 0))
-    put(o, d, (30, 19))
-    o.save(p / "k4-quast.png", optimize=True)
+    # Der Tisch gehört zur Raumplatte. Quast endet genau an der hinteren Tischkante.
+    quast().crop((0, 0, 96, 166)).save(p / "k4-quast.png", optimize=True)
     old = crate(144, 105, (118, 110, 96), 0.05, (150, 160, 166), old=True)
     old.save(p / "k4-kiste17.png", optimize=True)
     # offene Kiste mit leuchtendem Eis
