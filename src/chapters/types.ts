@@ -46,5 +46,6 @@ export interface Chapter {
   views: Record<string, Builder>;
   /** Sprechende ohne eigene Figur im Raum: Hotspot-IDs, über denen ihr Text steht. */
   voices?: Record<string, string>;
-  end: { plate: string; headline: string; struck?: boolean; text: string };
+  /** `bright`: das Schlussbild bleibt hell statt nachtdunkel. */
+  end: { plate: string; headline: string; struck?: boolean; bright?: boolean; text: string };
 }

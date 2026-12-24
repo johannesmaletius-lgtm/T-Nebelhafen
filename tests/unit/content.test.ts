@@ -113,10 +113,11 @@ describe.each(CHAPTERS.map((k) => ({ name: `Kapitel ${k.nr}`, k })))('$name', ({
   });
 
   it.each(['standard', 'entspannt'] as const)('%s: aus jedem erreichbaren Zustand ist das Ende erreichbar', (mode) => {
-    const { states, stuck } = suche(new Engine(c), mode);
+    const { states, stuck, gesperrt } = suche(new Engine(c), mode);
     console.info(`Kapitel ${k.nr}, ${mode}: ${states} Zustände geprüft`);
     expect(states).toBeGreaterThan(100);
     expect(stuck).toEqual([]);
+    expect(gesperrt).toEqual([]);
   });
 });
 

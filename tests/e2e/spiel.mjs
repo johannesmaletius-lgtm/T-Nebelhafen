@@ -291,7 +291,12 @@ export const layout = (page) => page.evaluate(() => {
   const open = !document.querySelector('.overlay').hidden;
   const root = document.querySelector(open ? '.overlay' : '.hud');
   const els = [...root.querySelectorAll('button, .fach, h1, h2, input')].filter((e) => e.checkVisibility({ visibilityProperty: true }));
-  const rects = els.map((e) => [e, e.getBoundingClientRect()]);
+  // Lange Gesprächslisten rollen. Was dort abgeschnitten ist, verdeckt nichts.
+  const rects = els.map((e) => {
+    const r = e.getBoundingClientRect();
+    const t = e.closest('.themen')?.getBoundingClientRect();
+    return [e, t ? { left: r.left, right: r.right, top: Math.max(r.top, t.top), bottom: Math.min(r.bottom, t.bottom) } : r];
+  }).filter(([, r]) => r.bottom > r.top);
   const name = (e) => (e.getAttribute('aria-label') || e.textContent || e.className).trim().slice(0, 30);
   for (const [e, r] of rects) {
     if (r.left < -1 || r.right > W + 1) out.push(`${name(e)} ragt seitlich heraus`);
