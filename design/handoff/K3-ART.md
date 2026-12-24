@@ -22,7 +22,7 @@ Für James. Alle Bilder in `public/art/**/k3-*` sind **gerechnete Platzhalter** 
 | Boden begehbar | ab Höhe 75 |
 
 ## 2. `rooms/k3-salon.webp`
-> [Vorspann] Speisesalon einer alten Fähre, innen, warmes Licht, Wandvertäfelung aus rötlichem Holz, vier grüne Hängelampen, burgundroter Teppichstreifen auf Dielen. In der Mitte eine lange, makellos weiß gedeckte Tafel mit burgundroten Stühlen: 41 identische Gedecke, 20 vorn, 20 hinten, eines allein am Kopfende. Teller unbenutzt, Servietten alle im selben Winkel. Kein Mantel, kein Koffer, kein Krümel. Die Ordnung soll leicht unheimlich wirken. Links Außentür mit Regenfenster und ein Illustriertenständer. An der Rückwand kleine Fenster mit Vorhängen und eine große gerahmte Seekarte. Rechts der Mitte ein Pult mit mechanischer Registrierkasse und Klemmbrett, dahinter Suppenterrine und Tellerstapel. Rechts ein grauer Schaltkasten mit rotem Hebel und Papierschreiber, eine steile Treppe nach oben mit Messinggeländer, ganz rechts eine Stahltür mit Handrad.
+> [Vorspann] Speisesalon einer alten Fähre, innen, warmes Licht, Wandvertäfelung aus rötlichem Holz, vier grüne Hängelampen, burgundroter Teppichstreifen auf Dielen. In der Mitte eine lange, makellos weiß gedeckte Tafel mit burgundroten Stühlen: 41 identische Gedecke, 20 vorn, 20 hinten, eines allein am Kopfende. Teller unbenutzt, Servietten alle im selben Winkel. Kein Mantel, kein Koffer, kein Krümel. Die Ordnung soll leicht unheimlich wirken. Links Außentür mit Regenfenster und ein Illustriertenständer (oben Mitte eine Lücke). An der Rückwand kleine Fenster mit Vorhängen und eine große gerahmte Seekarte. Rechts der Mitte ein Pult mit mechanischer Registrierkasse, daneben eine freie Stelle, dahinter Suppenterrine und Tellerstapel. Rechts ein grauer Schaltkasten mit rotem Hebel und Papierschreiber, eine steile Treppe nach oben mit Messinggeländer, ganz rechts eine Stahltür mit Handrad.
 
 | Stelle | Lage % |
 | --- | --- |
@@ -30,7 +30,7 @@ Für James. Alle Bilder in `public/art/**/k3-*` sind **gerechnete Platzhalter** 
 | Illustriertenständer | 11, 49, 17,5, 68 |
 | Tafel | 19, 46, 58, 68 |
 | Seekarte | 39,5, 12, 59,5, 38 |
-| Registrierkasse, daneben Klemmbrett | 60,5, 41, 68, 50,5 und 68, 45, 72, 50,5 |
+| Registrierkasse, daneben Platz für das Klemmbrett (eigene Ebene) | 60,5, 41, 68, 50,5 und 68, 45, 72, 50,5 |
 | Schaltkasten | 73, 22, 80, 43 |
 | Treppe | 82,5, 9, 91, 68 |
 | Stahltür, Handrad bei 96, 45 | 92, 22, 100, 69 |
@@ -96,6 +96,8 @@ Laut, herzlich, wetterfest. Der Gegenpol zum stillen Schiff. Sie soll schon als 
 | Datei | Maß | Inhalt |
 | --- | --- | --- |
 | `props/k3-moewe.png` | 66×60 | Die Möwe vom Hafenplatz, sitzt auf dem rechten Poller |
+| `props/k3-klemmbrett.png` | 66×51 | Klemmbrett auf dem Pult, verschwindet beim Nehmen |
+| `props/k3-kalender.png` | 39×45 | Blaues Heft im Illustriertenständer, Lage 13,5, 50, 16, 55 |
 | `items/k3-tidenkalender.png` | 81×81 | Schmales blaues Heft mit Wellenlinie und Mond, ohne Schrift |
 | `items/k3-liste.png` | 81×81 | Klemmbrett mit Namensliste, Zeilen nur angedeutet |
 | `items/k3-echostreifen.png` | 81×81 | Papierstreifen, grüne Linie mit Stufen nach oben |

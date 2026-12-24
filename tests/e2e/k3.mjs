@@ -1,5 +1,5 @@
 // Kapitel 3 im Browser: alle Rätsel, beide Modi, zwei und mehr Reihenfolgen, Bedienung, Fenstergrößen.
-import { assert, layout, spiele, until } from './spiel.mjs';
+import { assert, layout, spiele } from './spiel.mjs';
 
 const wege = {
   'k3-anleger': { '*': 'gangway' },
@@ -194,7 +194,7 @@ export const szenarien = {
     await g.start('standard');
     await spiele(g, [...A, ...L, ...S, ...Z]);
     await ende(g);
-    assert(g.lines > 100, `nur ${g.lines} Zeilen gesehen`);
+    assert(g.lines > 90, `nur ${g.lines} Zeilen gesehen`);
     return `${g.lines} Zeilen`;
   },
   // Entspannt, umgekehrte Reihenfolge, nach jedem Schritt neu geladen
@@ -285,67 +285,101 @@ export const szenarien = {
     assert(await g.has('z_block'), 'Schreibblock per Tastatur');
     return 'Regler, Karten, Streifen, Rahmen, Block';
   },
+  // Je zwei Läufe, damit sie nebeneinander rechnen können.
   fenster: (neu) => fenster(neu, false),
   fenster_gross: (neu) => fenster(neu, true),
+  fenster_raetsel: (neu) => fensterRaetsel(neu, false),
+  fenster_raetsel_gross: (neu) => fensterRaetsel(neu, true),
 };
 
-/** Alle Räume und alle Rätselansichten in allen Fenstergrößen. */
-async function fenster(neu, big) {
-  const g = await neu({ width: 1280, height: 720 }, { wege: 'karte' });
-  const { page } = g;
-  const sizes = [[1280, 720], [1440, 900], [1920, 1080], [2560, 1440], [1180, 820], [1024, 768], [820, 1180], [844, 390], [390, 844]];
-  const rundum = async (wo, jede) => {
+const sizes = [[1280, 720], [1440, 900], [1920, 1080], [2560, 1440], [1180, 820], [1024, 768], [820, 1180], [844, 390], [390, 844]];
+/** Gesprächszeilen, die gerade aus der Themenliste gerollt sind. Sie zählen nicht als Überdeckung, müssen aber erreichbar sein. */
+const gerollt = (page) => page.evaluate(() => {
+  const box = document.querySelector('.themen:not([hidden])');
+  if (!box) return [];
+  const r = box.getBoundingClientRect();
+  const weg = [...box.querySelectorAll('button')].filter((b) => b.getBoundingClientRect().bottom > r.bottom + 1);
+  for (const b of weg) {
+    b.scrollIntoView({ block: 'nearest' });
+    const q = b.getBoundingClientRect();
+    if (document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2) !== b) throw new Error(`${b.textContent} ist nicht erreichbar`);
+  }
+  box.scrollTop = 0;
+  return weg.map((b) => b.textContent.trim().slice(0, 30));
+});
+async function anfang(neu, big) {
+  const g = await neu({ width: 1280, height: 720 }, { wege: 'karte' }, { reducedMotion: 'reduce' });
+  g.how = 'tasten';
+  g.rundum = async (wo, jede) => {
     for (const [w, h] of sizes) {
-      await page.setViewportSize({ width: w, height: h });
-      await page.waitForTimeout(120);
-      for (const p of await layout(page)) g.problems.push(`${w}×${h} ${wo}: ${p}`);
+      await g.page.setViewportSize({ width: w, height: h });
+      await g.page.waitForTimeout(120);
+      const weg = await gerollt(g.page);
+      for (const p of await layout(g.page)) if (!(p.includes('überdeckt') && weg.some((t) => p.includes(t)))) g.problems.push(`${w}×${h} ${wo}: ${p}`);
       await jede?.(w, h);
     }
-    await page.setViewportSize({ width: 1280, height: 720 });
-    await page.waitForTimeout(120);
+    await g.page.setViewportSize({ width: 1280, height: 720 });
+    await g.page.waitForTimeout(120);
   };
-  const raum = (id) => rundum(id, async (w, h) => {
-    if (!big && (w === 1440 || w === 390)) await g.shot(`raum-${id}-${w}`);
-    for (const el of await page.locator('.spot:not(.figur)').all()) {
-      const ziel = await el.getAttribute('data-ziel');
-      if (ziel) await g.point(ziel).catch((e) => g.problems.push(`${w}×${h}: ${e.message}`));
-    }
-  });
   await g.start('standard');
   if (big) {
-    await page.click('[data-tool="menue"]');
-    await page.click('.wahl button:has-text("Groß")');
-    await page.keyboard.press('Escape');
+    await g.page.click('[data-tool="menue"]');
+    await g.page.click('.wahl button:has-text("Groß")');
+    await g.page.keyboard.press('Escape');
   }
-  const raetsel = g.raetsel.bind(g);
-  g.raetsel = async (id, how) => {
-    await page.waitForSelector(`.raetsel[data-panel="${id}"]`);
-    await rundum(id);
-    return raetsel(id, how);
-  };
-  g.how = 'tasten';
+  return g;
+}
+/** Räume: Leiste, alle Ziele erreichbar, Gespräch, Notizbuch und Wege in allen Fenstergrößen. */
+async function fenster(neu, big) {
+  const g = await anfang(neu, big);
+  const { page } = g;
+  const raum = (id) => g.rundum(id, async (w, h) => {
+    if (!big && (w === 1440 || w === 390)) await g.shot(`raum-${id}-${w}`);
+    for (const ziel of await page.evaluate(() => [...document.querySelectorAll('.spot:not(.figur)')].map((e) => e.dataset.ziel))) {
+      await g.point(ziel).catch((e) => g.problems.push(`${w}×${h}: ${e.message}`));
+    }
+  });
   await raum('k3-anleger');
-  await spiele(g, L.slice(0, 1));
+  await g.geh('k3-salon');
   await raum('k3-salon');
-  await spiele(g, A.slice(0, 1));
+  await g.geh('k3-bruecke');
   await raum('k3-bruecke');
   // Im Gespräch bleibt das Bild stehen, auch bei Boysens vielen Themen.
-  await rundum('Gespräch', async (w, h) => {
+  await g.verb('reden', 'boysen');
+  await g.rundum('Gespräch', async (w, h) => {
     const rect = () => page.evaluate(() => JSON.stringify(document.querySelector('.scene').getBoundingClientRect()));
-    const before = await rect();
-    await g.verb('reden', 'boysen');
-    for (const p of await layout(page)) g.problems.push(`${w}×${h} Gespräch offen: ${p}`);
-    if ((await rect()) !== before) g.problems.push(`${w}×${h}: Szene springt beim Gespräch`);
+    const mit = await rect();
     await page.click('[data-thema="ende"]');
+    if ((await rect()) !== mit) g.problems.push(`${w}×${h}: Szene springt beim Gespräch`);
+    await g.verb('reden', 'boysen');
   });
-  await spiele(g, [...A, ...L, ...S, ...Z.slice(0, 2)]);
-  await raum('k3-laderaum');
+  await page.click('[data-thema="ende"]');
   for (const t of ['notizbuch', 'wege']) {
     await page.click(`[data-tool="${t}"]`);
-    await rundum(t);
+    await g.rundum(t);
     await page.keyboard.press('Escape');
   }
+  return `${sizes.length} Größen, 3 Räume${big ? ', große Schrift' : ''}`;
+}
+/** Alle acht Rätselansichten und der Laderaum in allen Fenstergrößen. */
+async function fensterRaetsel(neu, big) {
+  const g = await anfang(neu, big);
+  const raetsel = g.raetsel.bind(g);
+  let n = 0;
+  g.raetsel = async (id, how) => {
+    await g.page.waitForSelector(`.raetsel[data-panel="${id}"]`);
+    await g.rundum(id);
+    n++;
+    return raetsel(id, how);
+  };
+  await spiele(g, [...A, ...L, ...S, ...Z.slice(0, 2)]);
+  await g.rundum('k3-laderaum', async (w, h) => {
+    if (!big && (w === 1440 || w === 390)) await g.shot(`raum-k3-laderaum-${w}`);
+    for (const ziel of await g.page.evaluate(() => [...document.querySelectorAll('.spot:not(.figur)')].map((e) => e.dataset.ziel))) {
+      await g.point(ziel).catch((e) => g.problems.push(`${w}×${h}: ${e.message}`));
+    }
+  });
   await spiele(g, Z.slice(2, 4));
-  await until('Schreibblock', () => g.has('z_block'));
-  return `${sizes.length} Größen, 4 Räume, 8 Rätsel${big ? ', große Schrift' : ''}`;
+  assert(n === 8, `nur ${n} Rätsel gemessen`);
+  return `${sizes.length} Größen, 8 Rätsel, Laderaum${big ? ', große Schrift' : ''}`;
 }

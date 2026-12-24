@@ -122,7 +122,7 @@ export const rooms: Room[] = [
       { id: 'abdruecke', name: 'Nasse Abdrücke', rect: r(140, 206, 440, 304), at: [0.42, 0.8] },
       { id: 'kapitaenin', name: 'Swantje Boysen', kind: 'person', rect: r(358, 92, 416, 214), at: [0.63, 0.745], z: 2,
         look: { mara: 'Sie steht breitbeinig im leeren Laderaum und strahlt. Endlich Publikum.', bodo: 'Angekommen, ausgerufen, anwesend. In dieser Reihenfolge gehört sich das.', ada: 'Unten hallt sie sogar.' } },
-      { id: 'luke', name: 'Ladeluke', rect: r(170, 0, 400, 26), at: [0.5, 0.75],
+      { id: 'luke', name: 'Ladeluke', rect: r(170, 0, 400, 66), at: [0.5, 0.75],
         look: { mara: 'Groß genug für alles, was nicht zu Fuß geht.', bodo: 'Die Dichtung ist neu. Durch diese Luke kam kein Tropfen Regen.', ada: 'Die Luke ist dicht. Der Boden ist trotzdem nass. Das merke ich mir.' } },
       { id: 'kranhaken_unten', name: 'Kranrahmen', rect: r(242, 36, 326, 60), at: [0.5, 0.75], z: 1,
         look: 'Acht Haken, zwei mal vier. Er hebt immer acht auf einmal. Oder gar nicht.' },

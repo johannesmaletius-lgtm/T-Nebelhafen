@@ -439,8 +439,6 @@ def salon():
             c = [(150, 70, 56), (70, 100, 110), (190, 160, 90), (120, 90, 110), (60, 90, 70)][(i * 3 + j) % 5]
             r.d.rectangle((x, y, x + 8, y + 12), fill=c, outline=dark(c, 0.5))
         r.d.rectangle((64, y + 8, 96, y + 13), fill=(104, 70, 46))
-    r.d.rectangle((77, 158, 87, 173), fill=(40, 92, 120), outline=(16, 30, 44))
-    r.d.arc((78, 162, 86, 170), 180, 360, fill=(230, 224, 200))
     r.box(64, 172, 96, 177, (104, 70, 46))
     # Buffet
     r.box(336, 122, 396, 146, (96, 62, 42))
@@ -496,10 +494,6 @@ def salon():
             r.d.rectangle((x, y, x + 2, y + 2), fill=(236, 230, 210))
     r.d.line((370, 142, 375, 136), fill=(60, 60, 62), width=2)
     r.d.ellipse((373, 132, 378, 137), fill=(140, 46, 42))
-    r.poly([(380, 158), (383, 144), (398, 144), (399, 158)], (92, 62, 40))
-    r.poly([(382, 157), (385, 147), (397, 147), (397, 157)], (238, 230, 206), False)
-    for y in range(149, 156, 2):
-        r.d.line((386, y, 395, y), fill=(120, 108, 90))
     for x in (90, 212, 338, 454):
         r.pendant(x, 42, 22)
     r.finish("k3-salon", 214, 0.32)
@@ -840,7 +834,21 @@ def save(im, sub, name, k=3):
 def props():
     save(boysen(False), "props", "k3-boysen", 1)
     save(boysen(True), "props", "k3-boysen-gruss", 1)
-    # Klemmbrett auf dem Pult: verschwindet, wenn Mara es nimmt, deshalb eigene Ebene nicht nötig.
+    # Klemmbrett und Tidenkalender: eigene Ebenen, weil sie mitgenommen werden.
+    b = Image.new("RGBA", (22, 17), CLEAR)
+    d = ImageDraw.Draw(b)
+    d.polygon([(1, 15), (4, 1), (19, 1), (20, 15)], fill=(112, 74, 46))
+    d.polygon([(3, 14), (6, 4), (18, 4), (18, 14)], fill=(250, 226, 176))
+    d.rectangle((9, 1, 14, 3), fill=(170, 174, 172))
+    for y in range(6, 13, 2):
+        d.line((7, y, 16, y), fill=(130, 104, 76))
+    save(rim(b), "props", "k3-klemmbrett")
+    b = Image.new("RGBA", (13, 15), CLEAR)
+    d = ImageDraw.Draw(b)
+    d.rectangle((1, 1, 11, 14), fill=(58, 108, 128))
+    d.arc((3, 4, 9, 11), 180, 360, fill=(238, 222, 184))
+    d.line((2, 11, 10, 11), fill=(238, 222, 184))
+    save(rim(b), "props", "k3-kalender")
     m = Image.new("RGBA", (22, 20), CLEAR)
     d = ImageDraw.Draw(m)
     d.ellipse((5, 5, 16, 15), fill=(232, 232, 228))
