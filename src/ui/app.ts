@@ -22,7 +22,6 @@ interface Saved {
   casebook: Casebook;
 }
 const resume = (state: GameState): Outcome => ({ state, beats: [], applied: [], ended: false });
-const zahl = (n: number, eins: string, viele: string) => `${n} ${n === 1 ? eins : viele}`;
 
 export class App {
   private chapter: Chapter = CHAPTERS[0]!;
@@ -222,7 +221,7 @@ export class App {
 
   private chapters(): void {
     this.show(h('section', { class: 'blatt kapitelwahl', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Kapitel' },
-      h('header', {}, h('h2', {}, 'Kapitel'), h('p', { class: 'klein' }, 'Jedes Kapitel lässt sich einzeln spielen. Das verrät, was davor geschah.'),
+      h('header', {}, h('h2', {}, 'Kapitel'), h('p', { class: 'klein' }, 'Individual chapter preview · contains story spoilers. New Game is the connected campaign.'),
         h('button', { type: 'button', class: 'zu', 'data-nein': '', onclick: () => this.title() }, 'Zurück')),
       h('ol', {}, ...CHAPTERS.map((c) => h('li', { 'data-kapitel': c.nr },
         h('img', { src: art(`rooms/${c.cover}.webp`), alt: '' }), h('b', {}, `${c.nr}. ${c.title}`),
@@ -723,15 +722,16 @@ export class App {
         return true;
       },
     });
-    const controls = h('div', { class: 'puzzle-recovery', role: 'group', 'aria-label': 'Rätsel zurücksetzen' },
+    const controls = h('div', { class: 'puzzle-recovery', role: 'group', 'aria-label': 'Puzzle recovery' },
       undo ? h('button', { type: 'button', 'data-puzzle-undo': '', onclick: () => {
         if (solved || serial !== this.panelSerial) return;
-        say(undo!() ? 'Ein Schritt zurück.' : 'Hier gibt es noch nichts zurückzunehmen.');
-      } }, 'Schritt zurück') : null,
+        say(undo!() ? 'Last move undone.' : 'Nothing to undo yet.');
+      } }, '↶ Undo') : null,
       h('button', { type: 'button', 'data-puzzle-reset': '', onclick: () => {
         if (solved || serial !== this.panelSerial) return;
         this.panel(id);
-      } }, 'Rätsel neu'));
+      } }, '⟳ Reset puzzle'),
+      h('span', { class: 'klein' }, 'Only this puzzle resets. Your evidence and chapter progress stay saved.'));
     this.show(this.sheet(p.title, p.intro, 'raetsel', body, reply, controls));
     this.overlay.querySelector<HTMLElement>('.raetsel')!.dataset.panel = id;
   }
@@ -753,9 +753,9 @@ export class App {
     };
     drawHints();
     const entries = archive(this.casebook, CHAPTERS, this.chapter);
-    const archiveView = entries.length ? h('section', { class: 'case-archive' }, h('h3', {}, 'Akte'),
+    const archiveView = entries.length ? h('section', { class: 'case-archive' }, h('h3', {}, 'Casebook · discovered evidence'),
       ...entries.map((entry) => h('details', { 'data-case-chapter': entry.chapter.nr },
-        h('summary', {}, `Kapitel ${entry.chapter.nr}: ${entry.chapter.title}`, h('small', {}, zahl(entry.facts.length, 'Notiz', 'Notizen') + ', ' + zahl(entry.docs.length, 'Papier', 'Papiere'))),
+        h('summary', {}, 'Chapter ' + entry.chapter.nr + ' · ' + entry.facts.length + ' notes · ' + entry.docs.length + ' documents'),
         h('ul', { class: 'fakten' }, ...entry.facts.map((f) => h('li', {}, f.text))),
         ...entry.docs.map((id) => {
           const doc = entry.chapter.docs[id]!;
