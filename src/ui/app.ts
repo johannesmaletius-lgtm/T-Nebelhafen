@@ -1,0 +1,679 @@
+// Steuerung: Eingabe → Kern → Speichern → Bild → Text. Der Zustand gilt, bevor eine Zeile läuft.
+import { chapter1 } from '../content/chapter1';
+import { Engine } from '../core/engine';
+import { parse, serialize } from '../core/save';
+import { CHARS, type Action, type Beat, type CharId, type GameState, type Hotspot, type Mode, type Outcome, type VerbId } from '../core/types';
+import { PLATE, SceneView, type View } from '../render/scene';
+import { art, h, wait } from './dom';
+import { docs } from './docs';
+import { builders } from './panels';
+import { AUTO, SLOTS, loadOptions, read, saveOptions, write, type Options } from './store';
+
+const VERBS: [VerbId, string][] = [['ansehen', 'Ansehen'], ['nehmen', 'Nehmen'], ['benutzen', 'Benutzen'], ['reden', 'Reden'], ['oeffnen', 'Öffnen'], ['geben', 'Geben']];
+const NAMES: Record<CharId, string> = { mara: 'Mara', bodo: 'Bodo', ada: 'Ada' };
+
+export class App {
+  private readonly engine = new Engine(chapter1);
+  private readonly view = new SceneView();
+  private options: Options = loadOptions();
+  private state: GameState | null = null;
+  private verb: VerbId | null = null;
+  private item: string | null = null;
+  private hover: string | null = null;
+  /** Läuft gerade Text oder ein Raumwechsel? Steht auch am Wurzelelement, für Gestaltung und Prüfung. */
+  private get busy(): boolean {
+    return this.root.hasAttribute('data-laeuft');
+  }
+  private set busy(on: boolean) {
+    this.root.toggleAttribute('data-laeuft', on);
+  }
+  private advance: ((all: boolean) => void) | null = null;
+  private npc: string | null = null;
+  private order = 0;
+  private said: Beat[] = [];
+  private focusBack: HTMLElement | null = null;
+  /** Wer gerade spricht; null = niemand, '' = Erzähler. */
+  private speaker: string | null = null;
+  private top = 0;
+
+  private readonly canvas = h('div', { class: 'canvas', 'aria-hidden': 'true' });
+  private readonly layer = h('div', { class: 'layer' });
+  private readonly spots = h('div', { class: 'spots' });
+  private readonly bubble = h('div', { class: 'bubble', 'aria-live': 'polite' });
+  private readonly catcher = h('button', { type: 'button', class: 'catcher', 'aria-label': 'Weiter', hidden: true });
+  private readonly scene = h('section', { class: 'scene', 'aria-label': 'Szene' }, this.canvas, this.layer, h('div', { class: 'korn', 'aria-hidden': 'true' }));
+  private readonly sentence = h('p', { class: 'satz', 'aria-live': 'polite' });
+  private readonly verbs = h('div', { class: 'verben', role: 'group', 'aria-label': 'Verben' });
+  private readonly bag = h('div', { class: 'inventar', role: 'group', 'aria-label': 'Inventar' });
+  private readonly cast = h('div', { class: 'figuren', role: 'group', 'aria-label': 'Figuren' });
+  private readonly tools = h('nav', { class: 'werkzeug', 'aria-label': 'Spiel' });
+  private readonly topics = h('div', { class: 'themen', hidden: true, role: 'group', 'aria-label': 'Gespräch' });
+  private readonly hud = h('section', { class: 'hud', 'aria-label': 'Steuerung' }, this.sentence, this.verbs, this.bag, this.topics, this.cast, this.tools);
+  private readonly stage = h('div', { class: 'stage' }, this.scene, this.hud, this.catcher);
+  private readonly fade = h('div', { class: 'blende', 'aria-hidden': 'true' });
+  private readonly overlay = h('div', { class: 'overlay', hidden: true });
+  private readonly toast = h('p', { class: 'toast', role: 'status' });
+
+  constructor(private readonly root: HTMLElement) {}
+
+  // ---------------------------------------------------------------- Aufbau
+  async boot(): Promise<void> {
+    this.layer.append(this.spots);
+    this.scene.append(this.bubble);
+    this.root.append(this.stage, this.fade, this.overlay, this.toast);
+    this.applyOptions();
+    this.title();
+    for (const [id, name] of VERBS) this.verbs.append(h('button', { type: 'button', 'data-verb': id, onclick: () => this.pickVerb(id) }, name));
+    const tool = (id: string, name: string, run: () => void) => this.tools.append(h('button', { type: 'button', 'data-tool': id, onclick: run }, name));
+    tool('notizbuch', 'Notizbuch', () => this.journal());
+    tool('wege', 'Wege', () => this.map());
+    tool('zeigen', 'Zeigen', () => this.reveal());
+    tool('menue', 'Menü', () => this.menu());
+
+    this.catcher.addEventListener('click', () => this.advance?.(false));
+    this.scene.addEventListener('click', (e) => this.floor(e));
+    this.scene.addEventListener('contextmenu', (e) => e.preventDefault());
+    document.addEventListener('keydown', (e) => this.key(e));
+    window.addEventListener('resize', () => this.layout());
+    window.visualViewport?.addEventListener('resize', () => this.layout());
+
+    await this.view.boot(this.canvas);
+    this.view.calm = this.options.calm;
+    this.view.onView = (v) => this.align(v);
+    this.layout();
+    this.root.dataset.bereit = 'ja';
+  }
+
+  private applyOptions(): void {
+    this.root.classList.toggle('gross', this.options.text === 'gross');
+    this.root.classList.toggle('ruhig', this.options.calm);
+    this.root.classList.toggle('marken', this.options.marks);
+    this.view.calm = this.options.calm;
+    saveOptions(this.options);
+    if (this.root.dataset.bereit) this.layout();
+  }
+
+  /** Szene so groß wie möglich: volle Breite, höchstens 15 % der Höhe über die Kamera. */
+  private layout(): void {
+    const w = this.root.clientWidth;
+    const hh = this.root.clientHeight;
+    const side = hh < 480 && w > hh * 1.45;
+    const em = parseFloat(getComputedStyle(this.root).fontSize);
+    this.stage.className = `stage ${side ? 'seitlich' : w < 620 ? 'schmal' : w < 77 * em ? 'mittel' : ''}`;
+    const hud = side ? 0 : Math.max(this.hud.offsetHeight, 96);
+    const roomW = side ? w - 250 : w;
+    const roomH = hh - hud;
+    const aspect = Math.max(16 / 9, Math.min(2.16, roomW / roomH));
+    const sw = Math.min(roomW, roomH * aspect);
+    this.scene.style.width = `${Math.floor(sw)}px`;
+    this.scene.style.height = `${Math.floor(sw / aspect)}px`;
+    this.stage.style.setProperty('--breite', `${Math.floor(sw)}px`);
+    this.view.resize(aspect);
+    const dpr = window.devicePixelRatio || 1;
+    this.canvas.classList.toggle('pixel', (sw * dpr) / PLATE.w >= 1);
+  }
+
+  /** Klickflächen und Text folgen der Kamera. */
+  private align(v: View): void {
+    const k = this.scene.clientWidth / PLATE.w;
+    this.layer.style.height = `${PLATE.h * k}px`;
+    this.layer.style.transform = `translateY(${-v.top * k}px)`;
+    for (const c of CHARS) {
+      const el = this.spots.querySelector<HTMLElement>(`[data-ziel="${c}"]`);
+      const b = this.view.box(c);
+      if (el && b) box(el, [b.x, b.y, b.w, b.h]);
+    }
+    this.top = v.top * k;
+    if (this.speaker !== null) this.placeBubble();
+  }
+
+  // ---------------------------------------------------------------- Spielstart und Speichern
+  private title(): void {
+    this.state = null;
+    this.stage.inert = true;
+    const saved = parse(chapter1, read(AUTO));
+    const start = (mode: Mode) => {
+      const go = () => void this.begin(this.engine.newGame(mode));
+      if (saved) this.confirm('Neues Spiel beginnen?', 'Der automatische Spielstand wird überschrieben. Eigene Speicherplätze bleiben.', 'Neu beginnen', go, () => this.title());
+      else go();
+    };
+    this.show(h('section', { class: 'titel', 'aria-label': 'Titel' },
+      h('div', { class: 'titelbild', 'aria-hidden': 'true', style: `background-image:url(${art('rooms/hafenplatz.webp')})` }),
+      h('div', { class: 'raster', 'aria-hidden': 'true' }),
+      h('p', { class: 'klein oben' }, 'Donnerstag, 11. November 1993'),
+      h('h1', {}, 'Nebelhafen'),
+      h('p', { class: 'unter' }, 'Morgen fällt aus.'),
+      h('div', { class: 'start' },
+        saved && h('button', { type: 'button', class: 'haupt', 'data-start': 'weiter', onclick: () => void this.begin({ state: saved, beats: [], applied: [], ended: false }) }, 'Weiterspielen'),
+        h('button', { type: 'button', class: saved ? '' : 'haupt', 'data-start': 'standard', onclick: () => start('standard') }, 'Neues Spiel', h('small', {}, 'Standard')),
+        h('button', { type: 'button', 'data-start': 'entspannt', onclick: () => start('entspannt') }, 'Neues Spiel', h('small', {}, 'Entspannt: kürzere Rätsel'))),
+      h('p', { class: 'klein unten' }, 'Kapitel 1: Ein Tag fehlt')), 'voll');
+  }
+
+  private async begin(o: Outcome): Promise<void> {
+    if (this.root.dataset.bereit !== 'ja') while (this.root.dataset.bereit !== 'ja') await wait(30);
+    this.said = [];
+    this.npc = null;
+    this.cancel();
+    this.close(true);
+    this.options.mode = o.state.mode;
+    saveOptions(this.options);
+    this.busy = true;
+    this.state = o.state;
+    await this.enter(false);
+    this.busy = false;
+    this.save();
+    // Übrige Räume laden, während der erste Text läuft.
+    void this.view.preload(chapter1.rooms.map((r) => r.plate));
+    await this.after(o);
+    if (o.state.flags[chapter1.end]) this.epilogue();
+  }
+
+  private save(slot: string = AUTO): boolean {
+    if (!this.state) return false;
+    const ok = write(slot, serialize(chapter1, this.state));
+    if (!ok) this.notice('Speichern ist in diesem Browser gesperrt.');
+    return ok;
+  }
+
+  // ---------------------------------------------------------------- Bild
+  private async enter(fade = true): Promise<void> {
+    const s = this.state!;
+    if (fade && !this.options.calm) {
+      this.fade.classList.add('zu');
+      await wait(200);
+    }
+    const room = this.engine.here(s);
+    await this.view.show(room, s);
+    this.scene.setAttribute('aria-label', `Szene: ${room.name}`);
+    this.scene.dataset.raum = room.id;
+    this.refresh();
+    this.fade.classList.remove('zu');
+  }
+
+  private refresh(): void {
+    const s = this.state;
+    if (!s) return;
+    this.view.sync(s);
+    this.drawSpots(s);
+    this.drawHud(s);
+  }
+
+  private drawSpots(s: GameState): void {
+    const active = document.activeElement?.getAttribute('data-ziel');
+    const list: HTMLElement[] = [];
+    const make = (id: string, name: string, kind: string, z: number) => {
+      const el = h('button', { type: 'button', class: `spot ${kind}`, 'data-ziel': id, 'aria-label': name, style: `z-index:${z}` }, h('span', {}, name));
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        void this.target(id, e.detail >= 2);
+      });
+      el.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        this.cancel();
+        void this.target(id, false, 'ansehen');
+      });
+      const on = () => { this.hover = id; this.drawSentence(); };
+      const off = () => { if (this.hover === id) this.hover = null; this.drawSentence(); };
+      el.addEventListener('pointerenter', on);
+      el.addEventListener('pointerleave', off);
+      el.addEventListener('focus', on);
+      el.addEventListener('blur', off);
+      return el;
+    };
+    for (const x of this.engine.hotspots(s)) {
+      const el = make(x.id, x.name, x.kind ?? 'ding', (x.rect[2] * x.rect[3] < 0.024 ? 10 : 1) + (x.z ?? 0));
+      box(el, x.rect);
+      list.push(el);
+    }
+    // Wer herumsteht, verdeckt nie ein kleineres Ziel dahinter.
+    for (const c of this.engine.company(s)) list.push(make(c, NAMES[c], 'figur', 6));
+    this.spots.replaceChildren(...list);
+    if (this.hover && !list.some((e) => e.dataset.ziel === this.hover)) this.hover = null;
+    if (active) list.find((e) => e.dataset.ziel === active)?.focus({ preventScroll: true });
+  }
+
+  private drawHud(s: GameState): void {
+    for (const b of this.verbs.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.verb === this.verb));
+    const inv = s.inv[s.active];
+    this.bag.replaceChildren(
+      ...inv.map((id) => {
+        const name = this.engine.nameOf(s, id);
+        const b = h('button', { type: 'button', class: 'fach', 'data-item': id, 'aria-label': name, 'aria-pressed': String(this.item === id), onclick: () => void this.useItem(id) }, h('img', { src: art(`items/${id}.png`), alt: '', draggable: 'false' }));
+        b.addEventListener('contextmenu', (e) => { e.preventDefault(); this.cancel(); void this.run({ t: 'verb', verb: 'ansehen', on: id }); });
+        const on = () => { this.hover = id; this.drawSentence(); };
+        const off = () => { if (this.hover === id) this.hover = null; this.drawSentence(); };
+        b.addEventListener('pointerenter', on);
+        b.addEventListener('pointerleave', off);
+        b.addEventListener('focus', on);
+        b.addEventListener('blur', off);
+        return b;
+      }),
+      ...Array.from({ length: Math.max(0, 6 - inv.length) }, () => h('span', { class: 'fach leer', 'aria-hidden': 'true' })));
+    this.cast.replaceChildren(...s.unlocked.map((c) => {
+      const place = this.engine.room(s.pos[c].room).name;
+      return h('button', { type: 'button', class: 'figur', 'data-figur': c, 'aria-pressed': String(c === s.active), 'aria-label': `${NAMES[c]}, ${place}`, onclick: () => void this.portrait(c) },
+        h('img', { src: art(`cast/${c}-kopf.png`), alt: '', draggable: 'false' }), h('b', {}, NAMES[c]), h('small', {}, place));
+    }));
+    this.drawTopics(s);
+    this.drawSentence();
+  }
+
+  private drawSentence(): void {
+    const s = this.state;
+    if (!s) return;
+    const name = (id: string) => this.engine.nameOf(s, id);
+    const spot = this.hover ? this.engine.hotspots(s).find((x) => x.id === this.hover) : undefined;
+    const closing = !!spot?.openFlag && !!s.flags[spot.openFlag];
+    const label = (v: VerbId) => (v === 'oeffnen' && closing ? 'Schließen' : VERBS.find((x) => x[0] === v)![1]);
+    const open = this.verbs.querySelector('[data-verb="oeffnen"]');
+    if (open) open.textContent = label('oeffnen');
+
+    let text = '';
+    if (this.npc) text = `Gespräch mit ${name(this.npc)}`;
+    else if (this.item) {
+      const rest = this.hover && this.hover !== this.item ? ` ${name(this.hover)}` : ' …';
+      text = `${label(this.verb ?? 'benutzen')}: ${name(this.item)} ${this.verb === 'geben' ? 'an' : 'mit'}${rest}`;
+    } else if (this.verb) text = `${label(this.verb)}: ${this.hover ? name(this.hover) : '…'}`;
+    else if (this.hover) text = this.engine.items.has(this.hover) ? name(this.hover) : spot?.kind === 'ausgang' ? name(this.hover) : `${label(this.engine.defaultVerb(s, this.hover))}: ${name(this.hover)}`;
+    this.sentence.textContent = text || this.engine.here(s).name;
+    this.sentence.classList.toggle('aktiv', !!text);
+  }
+
+  private drawTopics(s: GameState): void {
+    const talking = !!this.npc && !this.busy;
+    this.topics.hidden = !talking;
+    this.verbs.hidden = this.bag.hidden = talking;
+    if (!talking) return;
+    this.topics.replaceChildren(
+      ...this.engine.topics(s, this.npc!).map((t) =>
+        h('button', { type: 'button', class: t.heard ? 'gehoert' : '', 'data-thema': t.id, onclick: () => void this.run({ t: 'topic', npc: this.npc!, topic: t.id }) }, t.text, t.heard && h('small', {}, 'gehört'))),
+      h('button', { type: 'button', class: 'ende', 'data-thema': 'ende', onclick: () => this.endTalk() }, 'Bis später.'));
+  }
+
+  // ---------------------------------------------------------------- Eingabe
+  private pickVerb(v: VerbId): void {
+    if (this.busy) return;
+    const item = v === 'benutzen' || v === 'geben' ? this.item : null;
+    this.verb = this.verb === v && !this.item ? null : v;
+    this.item = item;
+    this.refreshHud();
+  }
+
+  private refreshHud(): void {
+    if (this.state) this.drawHud(this.state);
+  }
+
+  private cancel(): void {
+    this.verb = null;
+    this.item = null;
+    this.refreshHud();
+  }
+
+  private endTalk(): void {
+    this.npc = null;
+    this.refreshHud();
+  }
+
+  private async useItem(id: string): Promise<void> {
+    if (this.busy) return;
+    if (this.item && this.item !== id && this.verb !== 'geben') {
+      const item = this.item;
+      this.cancel();
+      return this.run({ t: 'verb', verb: 'benutzen', on: id, item });
+    }
+    if (this.item === id) return this.cancel();
+    if (this.verb === 'ansehen' || this.verb === 'oeffnen') {
+      const verb = this.verb;
+      this.cancel();
+      return this.run({ t: 'verb', verb, on: id });
+    }
+    this.verb = this.verb === 'geben' ? 'geben' : 'benutzen';
+    this.item = id;
+    this.refreshHud();
+  }
+
+  private async portrait(c: CharId): Promise<void> {
+    const s = this.state;
+    if (!s || this.busy) return;
+    if (this.item && this.verb === 'geben' && c !== s.active) return this.target(c, false);
+    if (c === s.active) return;
+    this.cancel();
+    this.npc = null;
+    this.keepPlace();
+    await this.run({ t: 'switch', who: c });
+  }
+
+  private floor(e: MouseEvent): void {
+    const s = this.state;
+    if (!s || this.busy) return;
+    if (this.npc) return this.endTalk();
+    if (this.verb || this.item) return this.cancel();
+    const r = this.layer.getBoundingClientRect();
+    void this.view.walk(s.active, [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]).then(() => this.keepPlace(true));
+  }
+
+  private async target(id: string, fast: boolean, force?: VerbId): Promise<void> {
+    const s = this.state;
+    if (!s || this.busy) return;
+    if (this.npc) this.endTalk();
+    const item = this.item ?? undefined;
+    const verb = force ?? this.verb ?? this.engine.defaultVerb(s, id);
+    if (verb === 'geben' && !item) return this.notice('Erst einen Gegenstand im Inventar wählen.');
+    const spot = this.engine.hotspots(s).find((x) => x.id === id);
+    const order = ++this.order;
+    if (!(await this.approach(s.active, id, spot, fast)) || order !== this.order || this.busy) return;
+    this.cancel();
+    await this.run({ t: 'verb', verb, on: id, ...(item ? { item } : {}) });
+  }
+
+  private async approach(me: CharId, id: string, spot: Hotspot | undefined, fast: boolean): Promise<boolean> {
+    if (fast && spot?.exit) return this.view.stop(), true;
+    if (spot) {
+      const ok = await this.view.walk(me, spot.at);
+      if (ok) this.view.face(me, spot.rect[0] + spot.rect[2] / 2);
+      return ok;
+    }
+    const other = this.view.place(id as CharId);
+    if (!other) return true;
+    const mine = this.view.place(me);
+    const side = mine && mine.x > other.x ? 0.075 : -0.075;
+    const ok = await this.view.walk(me, [Math.max(0.03, Math.min(0.97, other.x + side)), other.y]);
+    this.view.face(me, other.x);
+    this.view.face(id as CharId, this.view.place(me)?.x ?? 0);
+    return ok;
+  }
+
+  /** Übernimmt die sichtbare Position in den Spielstand. */
+  private keepPlace(save = false): void {
+    const s = this.state;
+    const p = s && this.view.place(s.active);
+    if (!s || !p || this.busy) return;
+    this.state = { ...s, pos: { ...s.pos, [s.active]: { ...s.pos[s.active], x: p.x, y: p.y } } };
+    if (save) this.save();
+  }
+
+  private key(e: KeyboardEvent): void {
+    if (e.key === 'Escape') {
+      if (!this.overlay.hidden) return this.overlay.dataset.art === 'voll' ? undefined : this.close();
+      if (this.advance) return this.advance(true);
+      if (this.npc) return this.endTalk();
+      return this.cancel();
+    }
+    if (this.advance && (e.key === ' ' || e.key === 'Enter')) {
+      e.preventDefault();
+      if (!e.repeat) this.advance(false);
+    }
+  }
+
+  // ---------------------------------------------------------------- Ablauf
+  private async run(a: Action): Promise<void> {
+    if (!this.state || this.busy) return;
+    this.view.stop();
+    this.keepPlace();
+    await this.apply(this.engine.dispatch(this.state, a));
+  }
+
+  private async apply(o: Outcome): Promise<void> {
+    const before = this.state!;
+    this.state = o.state;
+    this.save();
+    const moved = before.active !== o.state.active || CHARS.some((c) => before.pos[c].room !== o.state.pos[c].room);
+    const newRoom = before.pos[before.active].room !== o.state.pos[o.state.active].room;
+    this.npc = o.dialogue ?? null;
+    this.busy = true;
+    if (newRoom) await this.enter();
+    else if (moved) this.refresh();
+    this.busy = false;
+    await this.after(o);
+    if (o.ended && !before.flags[chapter1.end]) this.epilogue();
+  }
+
+  private async after(o: Outcome): Promise<void> {
+    this.busy = true;
+    this.refresh();
+    if (o.doc) await this.doc(o.doc);
+    await this.play(o.beats);
+    this.busy = false;
+    this.refresh();
+    if (o.panel) this.panel(o.panel);
+  }
+
+  private async play(beats: Beat[]): Promise<void> {
+    if (!beats.length) return;
+    this.said = [...this.said, ...beats].slice(-14);
+    this.catcher.hidden = false;
+    let all = false;
+    for (const b of beats) {
+      if (all) break;
+      this.speak(b);
+      all = await new Promise<boolean>((next) => {
+        const time = this.options.flow ? setTimeout(() => done(false), 1500 + b.text.length * 58) : 0;
+        const done = (skip: boolean) => {
+          clearTimeout(time);
+          this.advance = null;
+          next(skip);
+        };
+        this.advance = done;
+      });
+    }
+    this.advance = null;
+    this.catcher.hidden = true;
+    this.speaker = null;
+    this.bubble.className = 'bubble';
+    this.bubble.replaceChildren();
+  }
+
+  private speak(b: Beat): void {
+    const name = chapter1.actors.find((a) => a.id === b.who)?.name;
+    this.bubble.replaceChildren(...(name ? [h('b', {}, name)] : []), h('span', {}, b.text));
+    this.bubble.className = `bubble an ${b.who === '' ? 'erzaehlt' : ''}`;
+    this.speaker = b.who;
+    this.placeBubble();
+  }
+
+  /** Über dem Kopf, immer ganz im Bild. Läuft mit, solange die Kamera nachzieht. */
+  private placeBubble(): void {
+    const head = this.head(this.speaker ?? '');
+    const { clientWidth: w, clientHeight: hh } = this.scene;
+    const { offsetWidth: bw, offsetHeight: bh } = this.bubble;
+    const x = Math.max(bw / 2 + 12, Math.min(w - bw / 2 - 12, (head?.x ?? 0.5) * w));
+    const y = head ? head.y * this.layer.clientHeight - this.top - bh - 14 : hh - bh - 26;
+    this.bubble.style.left = `${x}px`;
+    this.bubble.style.top = `${Math.max(12, Math.min(hh - bh - 12, y))}px`;
+  }
+
+  private head(who: string): { x: number; y: number } | null {
+    if (!who || !this.state) return null;
+    const b = CHARS.includes(who as CharId) ? this.view.box(who as CharId) : null;
+    if (b) return { x: b.x + b.w / 2, y: b.y };
+    const spots = this.engine.hotspots(this.state);
+    const spot = spots.find((x) => x.id === who) ?? (who === 'ada' ? spots.find((x) => x.id === 'telefon') : who === 'tidemann' ? spots.find((x) => x.id === 'schalter_aussen') : undefined);
+    return spot ? { x: spot.rect[0] + spot.rect[2] / 2, y: spot.rect[1] } : null;
+  }
+
+  // ---------------------------------------------------------------- Überlagerungen
+  private show(content: HTMLElement, kind: 'voll' | 'blatt' = 'blatt'): void {
+    if (this.overlay.hidden) this.focusBack = document.activeElement as HTMLElement | null;
+    this.overlay.replaceChildren(content);
+    this.overlay.dataset.art = kind;
+    this.overlay.hidden = false;
+    this.stage.inert = true;
+    (content.querySelector<HTMLElement>('[data-fokus]') ?? content.querySelector<HTMLElement>('button, [tabindex]'))?.focus({ preventScroll: true });
+  }
+
+  private onClose: (() => void) | null = null;
+  private close(silent = false): void {
+    this.overlay.hidden = true;
+    this.overlay.replaceChildren();
+    this.stage.inert = false;
+    const cb = this.onClose;
+    this.onClose = null;
+    if (!silent) this.focusBack?.focus({ preventScroll: true });
+    cb?.();
+  }
+
+  private sheet(title: string, small: string, cls: string, ...body: (Node | string | false | null | undefined)[]): HTMLElement {
+    const s = h('section', { class: `blatt ${cls}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+      h('header', {}, h('h2', {}, title), h('p', { class: 'klein' }, small), h('button', { type: 'button', class: 'zu', 'data-zu': '', 'aria-label': 'Schließen', onclick: () => this.close() }, 'Schließen')), ...body);
+    return s;
+  }
+
+  private doc(id: string): Promise<void> {
+    const d = docs[id]!;
+    return new Promise((done) => {
+      this.onClose = done;
+      this.show(h('section', { class: 'dokument', role: 'dialog', 'aria-modal': 'true', 'aria-label': d.title, onclick: () => this.close() },
+        h('div', { class: `papier ${d.cls}`, html: d.html() }), h('button', { type: 'button', class: 'haupt', 'data-zu': '' }, 'Weglegen')));
+    });
+  }
+
+  private panel(id: string): void {
+    const p = this.engine.panels.get(id)!;
+    const reply = h('p', { class: 'antwort', role: 'status' });
+    const say = (text: string, who = '') => {
+      reply.replaceChildren(...(who ? [h('b', {}, who)] : []), text);
+      reply.classList.remove('neu');
+      void reply.offsetWidth;
+      reply.classList.add('neu');
+    };
+    const body = builders[id]!({
+      panel: p,
+      engine: this.engine,
+      state: this.state!,
+      say,
+      submit: (answer) => {
+        const o = this.engine.dispatch(this.state!, { t: 'panel', panel: id, answer });
+        if (o.panel) {
+          this.state = o.state;
+          const b = o.beats[0];
+          if (b) say(b.text, chapter1.actors.find((a) => a.id === b.who)?.name);
+          return false;
+        }
+        // Gelöst: kurz stehen lassen, damit die Lösung sichtbar ist. Gespeichert wird sofort.
+        const before = this.state!;
+        this.state = o.state;
+        this.save();
+        this.overlay.classList.add('geloest');
+        void wait(this.options.calm ? 150 : 700).then(() => {
+          this.overlay.classList.remove('geloest');
+          this.close(true);
+          this.state = before;
+          void this.apply(o);
+        });
+        return true;
+      },
+    });
+    this.show(this.sheet(p.title, p.intro, 'raetsel', body, reply));
+    this.overlay.querySelector<HTMLElement>('.raetsel')!.dataset.panel = id;
+  }
+
+  private journal(): void {
+    const s = this.state;
+    if (!s || this.busy) return;
+    const goals = chapter1.goals.filter((g) => this.engine.holds(s, g.if) && !s.flags[g.until]);
+    const facts = chapter1.insights.filter((i) => s.flags[i.flag]).reverse();
+    const hints = this.engine.openHints(s);
+    const hintList = h('div', { class: 'hinweise' });
+    const drawHints = () => {
+      const now = this.state!;
+      hintList.replaceChildren(...hints.map((x) => {
+        const n = now.hints[x.id] ?? 0;
+        return h('div', { class: 'hinweis', 'data-hinweis': x.id }, h('h4', {}, x.question), n > 0 && h('ol', {}, ...x.stages.slice(0, n).map((t) => h('li', {}, t))),
+          n < 3 && h('button', { type: 'button', onclick: () => { this.state = this.engine.dispatch(this.state!, { t: 'hint', hint: x.id }).state; this.save(); drawHints(); } }, n === 0 ? 'Kleiner Hinweis' : n === 1 ? 'Deutlicher' : 'Lösung zeigen'));
+      }));
+    };
+    drawHints();
+    this.show(this.sheet('Notizbuch', this.engine.here(s).name, 'notizbuch',
+      h('div', { class: 'spalten' },
+        h('section', {}, h('h3', {}, 'Offen'), h('ul', { class: 'ziele' }, ...(goals.length ? goals.map((g) => h('li', {}, g.text)) : [h('li', {}, 'Für heute ist alles notiert.')]))),
+        h('section', {}, h('h3', {}, 'Gesichert'), facts.length ? h('ul', { class: 'fakten' }, ...facts.map((f) => h('li', {}, f.text))) : h('p', { class: 'fein' }, 'Noch nichts, was man unterschreiben könnte.')),
+        h('section', {}, h('h3', {}, 'Hinweise'), hintList)),
+      this.said.length > 0 && h('details', {}, h('summary', {}, 'Zuletzt gesagt'), h('ul', { class: 'gesagt' }, ...this.said.map((b) => h('li', {}, b.who ? h('b', {}, chapter1.actors.find((a) => a.id === b.who)?.name ?? '') : null, b.text))))));
+  }
+
+  private map(): void {
+    const s = this.state;
+    if (!s || this.busy) return;
+    this.show(this.sheet('Wege', `${NAMES[s.active]} geht direkt dorthin.`, 'wege',
+      h('div', { class: 'orte' }, ...chapter1.rooms.map((r) => {
+        const known = s.discovered.includes(r.id);
+        const here = s.pos[s.active].room === r.id;
+        const who = s.unlocked.filter((c) => s.pos[c].room === r.id).map((c) => NAMES[c]).join(', ');
+        return h('button', { type: 'button', 'data-ort': r.id, disabled: !known || here, onclick: () => { this.close(true); this.endTalk(); void this.run({ t: 'travel', to: r.id }); } },
+          known ? h('img', { src: art(`rooms/${r.plate}.webp`), alt: '' }) : h('span', { class: 'unbekannt', 'aria-hidden': 'true' }),
+          h('b', {}, known ? r.name : 'Unbekannt'), h('small', {}, known ? who : 'Noch nicht entdeckt'));
+      }))));
+  }
+
+  private reveal(): void {
+    this.scene.classList.add('zeigt');
+    setTimeout(() => this.scene.classList.remove('zeigt'), 2600);
+  }
+
+  private menu(): void {
+    if (this.busy) return;
+    const s = this.state!;
+    const slots = SLOTS.map((id) => {
+      const there = parse(chapter1, read(id));
+      const where = there ? `${NAMES[there.active]}, ${this.engine.here(there).name}` : 'leer';
+      return h('li', {}, h('span', {}, `Platz ${id}`, h('small', {}, where)),
+        h('button', { type: 'button', 'data-speichern': id, onclick: () => {
+          const go = () => { if (this.save(id)) this.notice(`Auf Platz ${id} gespeichert.`); this.menu(); };
+          if (there) this.confirm(`Platz ${id} überschreiben?`, `Dort liegt: ${where}.`, 'Überschreiben', go, () => this.menu());
+          else go();
+        } }, 'Speichern'),
+        h('button', { type: 'button', 'data-laden': id, disabled: !there, onclick: () => there && void this.begin({ state: there, beats: [], applied: [], ended: false }) }, 'Laden'));
+    });
+    const set = (patch: Partial<Options>) => {
+      Object.assign(this.options, patch);
+      this.applyOptions();
+      this.menu();
+    };
+    const choice = <T extends string | boolean>(name: string, value: T, list: [T, string][], pick: (v: T) => void) =>
+      h('div', { class: 'wahl', role: 'group', 'aria-label': name }, h('span', {}, name), h('div', {}, ...list.map(([v, t]) => h('button', { type: 'button', 'aria-pressed': String(v === value), onclick: () => pick(v) }, t))));
+    this.show(this.sheet('Menü', 'Automatisch gespeichert nach jedem Schritt.', 'menue',
+      h('div', { class: 'spalten zwei' },
+        h('section', {}, h('h3', {}, 'Speicherplätze'), h('ul', { class: 'plaetze' }, ...slots),
+          h('div', { class: 'reihe' },
+            h('button', { type: 'button', 'data-menue': 'titel', onclick: () => { this.close(true); this.title(); } }, 'Zum Titel'),
+            h('button', { type: 'button', 'data-menue': 'neu', onclick: () => this.confirm('Kapitel neu beginnen?', 'Der automatische Spielstand geht verloren.', 'Neu beginnen', () => void this.begin(this.engine.newGame(s.mode)), () => this.menu()) }, 'Neu beginnen'),
+            h('a', { href: `${import.meta.env.BASE_URL}lizenzen.txt`, target: '_blank', rel: 'noopener' }, 'Lizenzen'))),
+        h('section', {}, h('h3', {}, 'Einstellungen'),
+          choice('Rätsel', s.mode, [['standard', 'Standard'], ['entspannt', 'Entspannt']], (v) => { this.state = this.engine.dispatch(this.state!, { t: 'mode', mode: v }).state; this.save(); set({ mode: v }); }),
+          choice('Text', this.options.flow, [[true, 'Läuft weiter'], [false, 'Auf Klick']], (v) => set({ flow: v })),
+          choice('Schrift', this.options.text, [['normal', 'Normal'], ['gross', 'Groß']], (v) => set({ text: v })),
+          choice('Bewegung', this.options.calm, [[false, 'Voll'], [true, 'Reduziert']], (v) => set({ calm: v })),
+          choice('Markierungen', this.options.marks, [[false, 'Aus'], [true, 'Immer']], (v) => set({ marks: v })))))); 
+  }
+
+  private confirm(title: string, text: string, yes: string, go: () => void, back: () => void): void {
+    this.show(h('section', { class: 'frage', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': title }, h('h2', {}, title), h('p', {}, text),
+      h('div', { class: 'reihe' }, h('button', { type: 'button', class: 'haupt', 'data-ja': '', onclick: go }, yes), h('button', { type: 'button', 'data-nein': '', 'data-fokus': '', onclick: back }, 'Abbrechen'))), 'voll');
+  }
+
+  private epilogue(): void {
+    this.show(h('section', { class: 'titel epilog', 'aria-label': 'Ende von Kapitel 1' },
+      h('div', { class: 'titelbild', 'aria-hidden': 'true', style: `background-image:url(${art('rooms/leuchtturm.webp')})` }), h('div', { class: 'raster', 'aria-hidden': 'true' }),
+      h('p', { class: 'klein oben' }, 'Ende von Kapitel 1'),
+      h('h1', {}, h('s', {}, 'Freitag')),
+      h('p', { class: 'unter' }, 'Im Rathaus brennt noch Licht.'),
+      h('div', { class: 'start' }, h('button', { type: 'button', class: 'haupt', 'data-start': 'titel', onclick: () => { this.close(true); this.title(); } }, 'Zum Titel'),
+        h('button', { type: 'button', 'data-start': 'umsehen', onclick: () => this.close() }, 'Weiter umsehen'))), 'voll');
+  }
+
+  private notice(text: string): void {
+    this.toast.textContent = text;
+    this.toast.classList.remove('an');
+    void this.toast.offsetWidth;
+    this.toast.classList.add('an');
+  }
+}
+
+function box(el: HTMLElement, r: readonly [number, number, number, number]): void {
+  el.style.left = `${r[0] * 100}%`;
+  el.style.top = `${r[1] * 100}%`;
+  el.style.width = `${r[2] * 100}%`;
+  el.style.height = `${r[3] * 100}%`;
+}
