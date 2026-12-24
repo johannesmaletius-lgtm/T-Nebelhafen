@@ -140,7 +140,7 @@ button.fach[aria-pressed='true'] { border-color: var(--licht); background: rgb(2
 @keyframes toast { 0%, 100% { opacity: 0; } 8%, 80% { opacity: 1; } }
 
 /* ---------------------------------------------------------------- Überlagerungen */
-.overlay { position: absolute; inset: 0; z-index: 80; display: grid; place-items: center; overflow: auto; background: rgb(8 13 22 / 0.9); }
+.overlay { position: absolute; inset: 0; z-index: 80; display: grid; place-items: center; place-items: safe center; overflow: auto; background: rgb(8 13 22 / 0.9); }
 .overlay[data-art='voll'] { background: var(--nacht); }
 .overlay button { min-height: 36px; padding: 0 14px; border: 1px solid var(--linie-stark); border-radius: 3px; }
 .overlay button:hover:not(:disabled) { border-color: var(--licht); color: var(--licht); }
