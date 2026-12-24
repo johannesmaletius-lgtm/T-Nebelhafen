@@ -68,9 +68,19 @@ Mara: "For the first time tonight, I don't have anything to deliver."
 Bodo: "I haven't got anything left to sign."
 [Sunrise. Notice at door: "Friday will take place after all. Opening hours as usual."]
 Tidemann: "Subject to the usual exceptions."
-Mara: "Fancy a cup of tea, Bodo?"
-Bodo: "I'd like that. Do we need a form?"
-Mara: "Not from me, you don't."
+Bodo: "Your bus. Nine-ten. I can walk you to the stop."
+Mara: "You'll get wet."
+Bodo: "It appears to have stopped."
+Mara: [a pause] "All right. I'll send you a postcard."
+Ada: "Put the right date on it."
+Bodo: "And don't use a form."
+Mara: "Promise."
 End credits (English), no automatically playing music unless explicitly sourced/authorised, no external protected music.
  
-QA: each claim must be refuted by appropriate evidence, alternatives allowed where they logically support same claim. No accidental earlier confession/pink copy leak. Verified old resignation and proper receipt accessible in final journal. No real physical time override; only display restored. Show consequence for every central claim. All final menu options retain saves, chapter selection correctly unlocked. 
+QA: each claim must be refuted by appropriate evidence, alternatives allowed where they logically support same claim. No accidental earlier confession/pink copy leak. Verified old resignation and proper receipt accessible in final journal. No real physical time override; only display restored. Show consequence for every central claim. All final menu options retain saves, chapter selection correctly unlocked.
+
+## Character arc — integrated dialogue and staging pass
+**At the hearing, after the actual proof and before/through Quast’s admission:** Bodo asks Quast directly what he did, not whether he was a bad man. Quast eventually uses an active sentence, acknowledges the 1978 loss and knowingly maintaining false entries and authorising the signature alteration; no earlier knowledge is silently promoted to proof. Bodo answers, “The report can be wrong without you having to stay wrong.” Quast signs the correction himself. Ada preserves the independent time; Mara insists the parcel was delivered properly, not just marked delivered. Their choices enable the ending.
+**Dawn (mandatory short epilogue, bus not a timer):** use the final dialogue above verbatim, not a second explanation. Bodo offers to accompany Mara to the bus stop; she accepts the help and promises a postcard. No one asks her to abandon her plans. Repeat the opening harbour geometry in dawn light; the parcel is gone, the notice corrected, and the actual time is Friday 08:00. Rain has eased. The bus is scheduled for 09:10; no need to show it departing or depict new NPCs. Player inference matters more than explaining what she learned.
+
+**Integration:** place these short exchanges beside the named existing success/entry beats, not in new exposition scenes. Where they replace equivalent lines above, use these lines; never play both versions. All existing evidence, puzzle IDs, solutions, order constraints and save flags are unchanged. No new required branch, item or deadline.

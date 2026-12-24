@@ -57,3 +57,9 @@ Sommer: "Then we'll establish his authority first. Bring the documents to the co
 End: "Chapter 9 — Through the Proper Channels."
  
 Hints: verified claim vs rumour / ask what each actually witnessed / mark three incorrect lines / pause unverified closure notice not whole newspaper / show still-unaccepted parcel plus recorded future completion. No press release outside fiction. Preserve all copies and leave definitive guilt for K10.
+
+## Character arc — integrated dialogue and staging pass
+**At Ruth's newsroom, before the schedule puzzle:** Ruth sees a headline in the forty-one names and asks if they are missing passengers. Mara, who made that same mistake in K3, rejects the exaggeration herself: “We already got that wrong once. Print what we can prove.” Ruth: “That’s a smaller headline.” Bodo: “It is a larger correction.” Ada asks her to separate rumour from evidence. The player schedules the verified jobs in the existing reversible print puzzle and withholds the unsupported notice.
+**After the corrected proof:** Ruth has visibly struck the false headline and prints a smaller accurate one; her change validates Mara's growth. Mara checks her bus ticket, but doesn't ask the others to hurry: “A quarter of an hour won't make this true.” No deadline mechanically imposed, no guaranteed bus operation before the official correction.
+
+**Integration:** place these short exchanges beside the named existing success/entry beats, not in new exposition scenes. Where they replace equivalent lines above, use these lines; never play both versions. All existing evidence, puzzle IDs, solutions, order constraints and save flags are unchanged. No new required branch, item or deadline.

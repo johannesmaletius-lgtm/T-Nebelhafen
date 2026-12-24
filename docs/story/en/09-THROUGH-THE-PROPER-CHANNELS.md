@@ -57,4 +57,10 @@ Bodo: "The copies were here all those years. Somebody just had to put them toget
 Sommer: "Bring those originals to the hearing. We can now ask what happened to the delivery itself."
 End: Chapter 10 — Friday Is On.
  
-QA: authority must precede Bodo accepting parcel, no premature opening, valid carbon order and distinct signatures, no permanent lost documents or repeated duplicates, all witness claims accurate and independently sourced. K9 grants receipt only; final date restoration and original lapse accountability are K10. 
+QA: authority must precede Bodo accepting parcel, no premature opening, valid carbon order and distinct signatures, no permanent lost documents or repeated duplicates, all witness claims accurate and independently sourced. K9 grants receipt only; final date restoration and original lapse accountability are K10.
+
+## Character arc — integrated dialogue and staging pass
+**Before signing the three-copy objection:** Bodo hesitates above the signature. Mara doesn't prompt him with a legal maxim. She places the sealed parcel within his reach without handing it over yet: “I'm here when you're ready.” Player produces authentic documents and gathers the three existing witness signatures. Bodo files the objection in his own name, then receives the confirmed legal acceptance. 
+**Delivery (mandatory, only after valid acceptance):** Mara: “I've been trying to get this out of my hands all night.” Bodo: “You could have left it on that bench.” Mara: “No. I couldn't.” He signs with the distinctive full stop, she hands over the parcel, and he opens it himself. Only now reveal the fifteen pink copies. “Three copies, normally,” Bodo says quietly. Mara: “Someone kept the right one.” Ada gives him room to absorb the evidence. The full-stop and receipt motifs pay off without a new rule or leak.
+
+**Integration:** place these short exchanges beside the named existing success/entry beats, not in new exposition scenes. Where they replace equivalent lines above, use these lines; never play both versions. All existing evidence, puzzle IDs, solutions, order constraints and save flags are unchanged. No new required branch, item or deadline.

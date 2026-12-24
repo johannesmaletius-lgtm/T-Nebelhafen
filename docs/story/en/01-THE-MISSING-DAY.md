@@ -2,15 +2,16 @@
 **Canonical English story/puzzle script.** Underlying 8 puzzle chain A1/A2, B1/B2, C1/C2, D, E unchanged; extend four deductions inside chains for 45–60-minute target. Based on actual Claude prototype d2c292b and James's tested P1 polish, not a fresh retelling. UI shows English descriptions; clue and options are exact. 11 November is Thursday, 12 November is Friday in 1993.
 
 ## 1. Opening
-Narration: "Nebelhafen. Thursday, 11 November 1993. 23:47. The last ferry is tied up for the night, and the light is still on at the Lost Property Office."
-Bodo: "Tomorrow's cancelled. There's a notice on the door."
-Mara: "They can do that?"
-Bodo: "Not without a form. Three copies, normally."
-Mara: "Then tomorrow's been cancelled three times."
-Bodo: "I had an appointment at eight. According to my file I've resigned from an appointment. I retired in June, so I'd rather like to know what I'm supposed to have resigned from."
-Mara: "I finished my round an hour ago. Look at that parcel on the bench. Whoever left it there isn't doing it any favours."
-Bodo: "I noticed it earlier. I didn't touch it."
-Mara: "Good. Let's not add a missing parcel to our missing day."
+Narration: "Nebelhafen. Thursday, 11 November 1993, 23:47. Rain rattles against a parcel on the bench."
+Mara: "Nine-ten bus tomorrow. One way. My sister’s made up the spare bed. Last round done."
+Bodo: "I'd read the notice before celebrating."
+Mara: "'Tomorrow is cancelled.' Very funny."
+Bodo: "I was summoned for eight. First time they’ve asked me back since I retired."
+Mara: "Is that parcel yours?"
+Bodo: "No. I didn't touch it. There's no receipt."
+Mara: "Someone’s waiting for it. I'll get it out of the rain."
+
+**Playable handoff:** show the existing parcel and notice; the player retrieves the parcel and investigates the ferry board exactly as before. Do not introduce a collectible bus ticket, new flag, required conversation, timed step, or additional input mode.
 
 **Notice**: "TOMORROW IS CANCELLED. — Town Hall." The town is in Germany; English player-facing notice is a real overlay. 
 **Parcel**: "Tied with string, sealed, sitting in the rain. A dispatch sleeve is tucked under the string." Take: Mara: "Courier's rule number one: get it out of the rain before you worry about the paperwork."
@@ -104,6 +105,7 @@ Bodo: "And I want the original of my personnel file."
 Mara: "We'll go to the town hall tomorrow."
 Bodo: "Mara."
 Mara: "I know. Now."
+Mara checks her ticket and chooses the town hall first.
 End card: *FRIDAY* struck out. "There's still a light at the town hall." Optional text: "Someone has written the day to a close before it has ended. The three set off to find out why." 
 Keep author truth secret: the evidence establishes incorrect future record and manual date setting, not perpetrator or true cargo yet.
 
@@ -131,3 +133,9 @@ Ada:
 - Warm tea: "This has been brewed three times. The teabag's resigned."
 - Wrong item: "Wrong socket. Right idea, wrong machine."
 All flavor lines in actual engine also need idiomatic English; avoid exposing information not yet discovered.
+
+## Character arc — integrated dialogue and staging pass
+**After the telephone call (mandatory):** Mara starts to leave, then asks Ada for the actual time on her receiver. Bodo holds the door, not a debate. Mara: “I was finished for the night.” Ada: “So was I.” Bodo: “Then this is a rather unfortunate coincidence.” Mara: “All right. We find out where this thing goes, then I'm off.” The player can immediately follow either unlocked chain. 
+**Before the lighthouse end card:** Bodo insists the handwriting belongs to his department; Mara pushes back: “That's a stamp. Not a person.” Ada confirms both the actual time and the date header. Mara looks at her ticket, then places it back in her pocket: “Town hall first. The bus can wait that long.” Preserve the existing deduction and the struck-out Friday card.
+
+**Integration:** place these short exchanges beside the named existing success/entry beats, not in new exposition scenes. Where they replace equivalent lines above, use these lines; never play both versions. All existing evidence, puzzle IDs, solutions, order constraints and save flags are unchanged. No new required branch, item or deadline.

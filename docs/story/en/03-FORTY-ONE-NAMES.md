@@ -72,3 +72,9 @@ C: Which source recorded actual voyage? / Bridge log names date and shift, cargo
 D: Mara's rule matters. / Boysen knows intended recipient and has a fresh paper outside the parcel. / Show route and sleeve; obtain current bridge strip without opening parcel, compare and present evidence.
 Relaxed highlights relevant comparison rows/segments, story unchanged. No hidden game flags from unused options. 
 QA: A2/A3 independent, B vs C order permutable; D1 requires sender+route, no early opening, no duplicate strip or lost parcel; no earlier E-7 destination before the directory; reload after each step; same outcome in relaxed. Confirm Chapter 4 transition, all documents and hints read in English.
+
+## Character arc — integrated dialogue and staging pass
+**After examining the forty-one names but before solving the frame:** Mara initially assumes they are actual people. She asks Boysen whether their families know. Boysen does not patronise her: “Look at the deck, then at the list. Tell me what you actually saw.” Bodo begins to recite a regulation; Ada quietly asks him to let Mara finish. The player matches existing freight/name evidence. Once solved, Mara: “I was wrong about the people.” Boysen: “You asked. That's better than putting their names in another book.” No evidence is granted before the existing solution. 
+**After the captain identifies the lawful recipient:** Boysen refuses to reopen the formally sealed packet. Mara: “Good. I don't make exceptions for myself.” Bodo: “Most people do.” Her professional rule becomes a moral stance, not an arbitrary lock. Existing dispatch evidence still points to E-7.
+
+**Integration:** place these short exchanges beside the named existing success/entry beats, not in new exposition scenes. Where they replace equivalent lines above, use these lines; never play both versions. All existing evidence, puzzle IDs, solutions, order constraints and save flags are unchanged. No new required branch, item or deadline.

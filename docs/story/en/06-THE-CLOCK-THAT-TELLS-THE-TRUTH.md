@@ -53,4 +53,10 @@ End: "Chapter 7 — Fifteen Years on Paper."
  
 ## Hints / QA
 A: what does receiver record? / distinguish clock from source header / show tape and compare A/B. B: find override if local clock correct / arrange real events / select flagged manual source. C: ask permission for loft / compare 24 and 32 display divisions / locate plate inventory at R-11 and note for later. D: show independent time and manual record; don't push final correction. 
-A/B/C partly parallel, never reveal actual culprit by stamp alone. No true magical time loop and no gameplay countdown. Record exact display conversion in journal. Preserve existing finale's three-signal and clock restoration for K10; use evidence/diagnostic layers now. 
+A/B/C partly parallel, never reveal actual culprit by stamp alone. No true magical time loop and no gameplay countdown. Record exact display conversion in journal. Preserve existing finale's three-signal and clock restoration for K10; use evidence/diagnostic layers now.
+
+## Character arc — integrated dialogue and staging pass
+**With Edda, before the independent clock reconstruction:** Ada insists the receiver is trustworthy, then admits that someone else assigned the date header. Edda: “You used to bring me broken radios and say the set was wrong. Half the time it was the aerial.” Ada: “Half?” Edda: “I'm being kind.” Ada asks Bodo to distinguish the legal entry from the physical observation, and trusts Mara's route memory. The player triangulates the existing 21:10–23:47 events. Ada: “Right. Three people, three records. No single clock gets to be king.” No real equipment instructions or magical time travel.
+**After the official 32-hour wheel:** Mara sees her ticket is dated Friday, but Ada's watch is already Friday; Bodo notes the institutions may be closed regardless of what the bus ticket says. Mara: “So we haven't lost a day. Someone's stopped us using it.” Do not create a real-time countdown.
+
+**Integration:** place these short exchanges beside the named existing success/entry beats, not in new exposition scenes. Where they replace equivalent lines above, use these lines; never play both versions. All existing evidence, puzzle IDs, solutions, order constraints and save flags are unchanged. No new required branch, item or deadline.

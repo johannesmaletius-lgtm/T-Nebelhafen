@@ -47,3 +47,9 @@ Ada: "We have enough to ask the right questions. Not enough to make accusations.
 Tidemann: "If you want someone outside this office to hear those questions, I know somebody at the Gazette."
  
 Hints: yearly records same reference / compare actual observed incident with date of notice / 1978→1993 15 years / three copies, missing ship version. QA: no pink content leaked or package opening; Nissen memory not substituted for actual document; evidence never lost if user returns to prior rooms.
+
+## Character arc — integrated dialogue and staging pass
+**After the archive partial order and old consignment evidence:** Bodo recognises the routine of copying an open account forward. He remembers initialling comparable summaries years ago, not personally approving 41/78 or witnessing the 1978 loss. He says, “I knew the shape of the file better than I knew what was in it.” Mara: “You know now.” He decides to put his name on the objection even if it invites questions about his department. Ada doesn't offer absolution; she checks what is documented.
+**At the return to the quay:** Boysen recalls an old crew member who used to pencil the actual arrival beside the printed entry so his relief knew when to come in. “He said the book couldn't carry a crate, but it could tell the next man when to show up.” Mara: “That's what a receipt's for.” Keep the pink originals hidden until K9; no extra witness needed.
+
+**Integration:** place these short exchanges beside the named existing success/entry beats, not in new exposition scenes. Where they replace equivalent lines above, use these lines; never play both versions. All existing evidence, puzzle IDs, solutions, order constraints and save flags are unchanged. No new required branch, item or deadline.

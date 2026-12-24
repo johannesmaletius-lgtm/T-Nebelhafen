@@ -68,3 +68,9 @@ C4: What would a genuine completed delivery show? / Arrival is confirmed, accept
 D1: Jürgens needs checked information. / Two independently established discrepancies. / Present the original/new personnel comparison and H-41 copy.
 Relaxed highlights relevant sectors/lines after the clues are found, retains all dialogue and endings.
 QA: Allow B and C in either order. Wrong box never confiscates evidence. Both P/R values yield relevant files. No duplicated permit. Save/reload at every stable flag, both modes; do not reveal H-41 before the relevant record.
+
+## Character arc — integrated dialogue and staging pass
+**At the porter’s desk, after the recipient rule is established:** Rux directs Bodo to the old queue and addresses Mara as his messenger. Bodo reflexively starts giving her orders. Mara: “I carry parcels, not people’s errands.” Bodo: “Quite right. I’m out of practice at asking.” Rux: “The register makes no distinction.” Mara: “I do.” The player chooses which protagonist handles their existing route; no relationship meter and no new gate.
+**After the three parallel chains:** The false resignation hits Bodo personally. He straightens his jacket, then folds the copy instead of signing anything. Mara: “Do you want me to leave you with this?” Bodo: “No. I rather think I’d like you to stay.” Ada: “Then we should find the records from the ferry, not guess.” Mara stays by choice, no timer. End on the next concrete lead.
+
+**Integration:** place these short exchanges beside the named existing success/entry beats, not in new exposition scenes. Where they replace equivalent lines above, use these lines; never play both versions. All existing evidence, puzzle IDs, solutions, order constraints and save flags are unchanged. No new required branch, item or deadline.
