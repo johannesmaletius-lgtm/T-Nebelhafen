@@ -1,0 +1,27 @@
+name: Nebelhafen responsive dock validation
+on:
+  push:
+    branches:
+      - james/nebelhafen-release-check-responsive
+permissions:
+  contents: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: ["k3:fenster_gross", "k3:fenster_raetsel_gross", "k3:handy"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e -- "${{ matrix.scenario }}"
