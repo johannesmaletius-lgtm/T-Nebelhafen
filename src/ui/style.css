@@ -223,7 +223,7 @@ summary { cursor: pointer; color: var(--leise); }
 .zettel .hand:not(.klein) { font: 600 2.9em / 1 var(--weich); font-variation-settings: 'SOFT' 100; letter-spacing: -0.03em; }
 .etikett .hand { font-size: 1.7em; font-weight: 700; }
 .papier table { width: 100%; border-collapse: collapse; }
-.papier th, .papier td { text-align: left; padding: 5px 0; border-bottom: 1px solid rgb(27 34 48 / 0.18); font-weight: 400; }
+.papier th, .papier td { text-align: left; padding: 5px 0.7em 5px 0; border-bottom: 1px solid rgb(27 34 48 / 0.18); font-weight: 400; }
 .papier th[scope='col'] { font-weight: 700; }
 .papier caption { text-align: left; font-weight: 700; padding: 8px 0 2px; }
 .papier ol { list-style: decimal; padding-left: 1.4em; }

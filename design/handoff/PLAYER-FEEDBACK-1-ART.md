@@ -62,6 +62,23 @@ Icon format as before (transparent PNG, same size as `public/art/items/kassette.
 | `k9-tinte.png` | Small jar of cuttlefish ink | 9 |
 | `k10-schnur.png`, `k10-kloeppel.png` | Parcel string; the NZ 4 stamp hanging on that string as a bell clapper | 10 |
 
+## Priority 4: puzzle pictures as pixel art
+
+Many puzzle windows still show smooth vector drawings made by code: straight edges, flat colours, no pixels. Next to the rooms they look like another game. Please draw them on the same grid and with the colours of the room they belong to.
+
+| Chapter | Pictures that are vector drawings now |
+| --- | --- |
+| 1 | Harbour map with the sheet of tracing paper, the plugs of the test module, the wall of clocks |
+| 2 | Town Hall front with the windows, teacup with thermometer, clock face, safe dial, switchboard |
+| 3 | Mooring post with the ship's side, sea chart with its marks, crane frame with the prints |
+| 4 | Scale with crate and weights, recorder disc, crane from the side and from above, crate 17 from above |
+
+- **Order:** start with the Town Hall front, the teacup and the mooring post as a sample. The rest after Jo has seen them.
+- **File names:** `public/art/puzzles/k<chapter>-<name>.png`, 1 native pixel shown as 2×2. Width at most 418 native pixels, because phones in portrait are narrow.
+- **Moving or clickable parts as separate transparent files** (clock hands, weights, plugs, the ship), each cropped to its own size.
+- **No words or numbers in the picture.** The game writes them, so they stay readable.
+- Whatever shows the solution now (which window is lit, the height of the red rail, the shape of a stamp) must stay just as clear.
+
 ## Please do not change
 
 File names, camera, positions of doors and objects, code, texts, puzzles. If a picture needs something moved, write it in your handoff note and Claude moves the clickable area.
