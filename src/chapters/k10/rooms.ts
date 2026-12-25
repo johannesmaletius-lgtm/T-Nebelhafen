@@ -23,7 +23,7 @@ export const rooms: Room[] = [
     thing('verlust', 'Loss report', [0.555, 0.565, 0.055, 0.045], [0.57, 0.84], undefined, { z: 15, if: { all: ['L', '!V'] } }),
     thing('saalfenster', 'Window', [0.61, 0.13, 0.18, 0.28], [0.66, 0.84],
       { mara: 'The window to the harbour. Down there they’re all waiting for it to be Friday.', bodo: 'From here one sees the square and the lighthouse. It’s getting light, whatever the calendar says.', ada: 'There’s a clear line from here to the lighthouse. A remote key would reach.' }),
-    thing('fenster_links', 'Hydrangeas', [0.135, 0.43, 0.035, 0.12], [0.2, 0.85], 'Hydrangeas, freshly watered. Rux does that on every night shift.'),
+    thing('fenster_links', 'Hydrangeas', [0.138, 0.435, 0.07, 0.12], [0.2, 0.85], 'Hydrangeas, freshly watered. Rux does that on every night shift.'),
   ]),
   room('k5-hafenplatz', 'k5-hafenplatz', 'Harbour Square', [
     door('tuer_fundbuero', 'Lost Property Office', [0.316, 0.337, 0.064, 0.322], [0.352, 0.725], 'fundbuero', [0.09, 0.86],
@@ -80,7 +80,7 @@ export const rooms: Room[] = [
     thing('uhrwerk', 'Clockwork', [0.248, 0.49, 0.268, 0.32], [0.38, 0.85], undefined, { z: 2 }),
     thing('zifferblatt', 'Clock face from behind', [0.345, 0.08, 0.31, 0.4], [0.55, 0.85],
       { mara: 'The clock face from behind. From here time runs the other way, which explains a few things.', bodo: 'The clock face from behind. The hands have been right all night, it’s the weekday that got stuck.', ada: 'The clock face from behind. The hands are fine, the trouble is in the part that changes the day.' }),
-    thing('gewichte', 'Weights', [0.54, 0.55, 0.05, 0.15], [0.565, 0.85],
+    thing('gewichte', 'Weights', [0.54, 0.55, 0.05, 0.2], [0.565, 0.85],
       { mara: 'The clock weights. The lower they hang, the later it is, and I know the feeling.', bodo: 'Two weights that drive the clock. If one took them off, it would stop.', ada: 'Two weights, and they drive the whole clock. Nobody has wound them up since Thursday morning.' }, { z: 3 }),
     thing('blaetter', 'Weekday plates', [0.683, 0.415, 0.208, 0.15], [0.78, 0.85], undefined, { z: 2 }),
     thing('glocke_rathaus', 'Hour bell', [0.77, 0.1, 0.115, 0.3], [0.8, 0.86], undefined, { z: 2 }),

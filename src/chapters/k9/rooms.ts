@@ -79,6 +79,6 @@ export const rooms: Room[] = [
       { mara: 'The council table. At eight the hearing will be held here.', bodo: 'The council table. It’s hard and level, so a pen presses through all the copies.', ada: 'The council table, solid oak. Good if you have to press hard.' }),
     thing('saalfenster', 'Window', [0.61, 0.13, 0.18, 0.28], [0.66, 0.84],
       { mara: 'From here you can see the square, the ferry and everybody who’s waiting for Friday.', bodo: 'The lighthouse, the quay, the square. From up here it all looks very orderly.', ada: 'There’s a clear view from here to the lighthouse. That may be useful later.' }),
-    thing('fenster_links', 'Hydrangeas', [0.135, 0.43, 0.035, 0.12], [0.2, 0.85], 'Hydrangeas, freshly watered. Rux does that on every night shift.'),
+    thing('fenster_links', 'Hydrangeas', [0.138, 0.435, 0.07, 0.12], [0.2, 0.85], 'Hydrangeas, freshly watered. Rux does that on every night shift.'),
   ]),
 ];
