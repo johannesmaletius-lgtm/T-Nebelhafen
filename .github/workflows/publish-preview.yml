@@ -1,0 +1,99 @@
+name: Publish Nebelhafen preview
+
+on:
+  push:
+    branches:
+      - main
+      - claude/confident-albattani-hrd09u
+  workflow_dispatch:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+
+concurrency:
+  group: nebelhafen-pages-preview
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    outputs:
+      changed: ${{ steps.version.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/confident-albattani-hrd09u
+          persist-credentials: false
+      - name: Check published version
+        id: version
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -eu
+          sha="$(git rev-parse HEAD)"
+          echo "source=$sha" >> "$GITHUB_OUTPUT"
+          current="$(curl -fsSL --max-time 10 'https://johannesmaletius-lgtm.github.io/T-Nebelhafen/release.json' || true)"
+          if [ "$EVENT" = schedule ] && printf '%s' "$current" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("commit",""))' 2>/dev/null | grep -Fxq "$sha"; then
+            echo changed=false >> "$GITHUB_OUTPUT"
+          else
+            echo changed=true >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.version.outputs.changed == 'true'
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        if: steps.version.outputs.changed == 'true'
+        run: npm ci --no-audit --no-fund
+      - name: Test rules and all chapters
+        if: steps.version.outputs.changed == 'true'
+        run: npm test
+      - name: Build preview
+        if: steps.version.outputs.changed == 'true'
+        run: npm run build
+      - name: Check deployable files for private contacts and secrets
+        if: steps.version.outputs.changed == 'true'
+        env:
+          SOURCE_SHA: ${{ steps.version.outputs.source }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          root = Path('dist')
+          assert (root / 'index.html').is_file(), 'Missing entry point'
+          patterns = [
+              re.compile(r'[\w.+-]+@(?:gmail\.com|googlemail\.com|icloud\.com|me\.com|outlook\.com|hotmail\.com|gmx\.(?:de|net)|web\.de|yahoo\.com|proton(?:mail)?\.(?:com|me))', re.I),
+              re.compile(r'(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)'),
+              re.compile(r'(?:Telefon|Tel\.|Mobilnummer|Handynummer|phone number)\s*[:=]\s*(?:\+\d[\d ()/-]{8,}|0\d[\d ()/-]{8,})', re.I),
+          ]
+          for file in root.rglob('*'):
+              if file.is_symlink(): raise SystemExit('Unexpected symlink in output')
+              if file.suffix.lower() not in {'.js','.mjs','.json','.html','.css','.txt','.svg','.map','.xml'}: continue
+              data = file.read_text(encoding='utf-8', errors='ignore')
+              if any(p.search(data) for p in patterns):
+                  raise SystemExit('Privacy check failed; publishing stopped. Review file: ' + str(file.relative_to(root)))
+          (root / 'release.json').write_text(json.dumps({'commit':os.environ['SOURCE_SHA'],'status':'preview'})+'\n', encoding='utf-8')
+          PY
+      - name: Upload compiled site
+        if: steps.version.outputs.changed == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  publish:
+    needs: build
+    if: needs.build.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
