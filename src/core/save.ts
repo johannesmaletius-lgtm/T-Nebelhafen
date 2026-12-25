@@ -35,6 +35,18 @@ export const MIGRATIONS: Migrations = {
       if (Array.isArray(state.discovered) && state.discovered.includes('k2-foyer')) flags.t_k2_lobby = true;
     }
 
+    if (content.id === 'nebelhafen-k3') {
+      // The old two-strip puzzle already established the sequence, and the
+      // previous crane puzzle could be completed before the pump was added.
+      if (flags.S === true) {
+        flags.s_doppel = true;
+        const who = owner('k3-echostreifen') ?? owner('k3-lukenstreifen') ?? 'ada';
+        for (const c of CHARS) inv[c] = inv[c].filter((i) => i !== 'k3-echostreifen' && i !== 'k3-lukenstreifen');
+        if (!owner('k3-doppelstreifen')) inv[who].push('k3-doppelstreifen');
+      }
+      if (flags.z_kran === true) flags.z_pumpe = true;
+    }
+
     if (content.id === 'nebelhafen-k4' && flags.q_eis === true) {
       // In v1 Quast could read the name through the ice and acknowledge the
       // evidence directly. The new tray puzzle must not invalidate his reply.
