@@ -4,7 +4,23 @@
 
 ChatGPT makes all pictures. Claude only builds them in. Please deliver on your own branch (`james/...`) under exactly the file names below. A partial delivery is fine: priority 1 can go live on its own.
 
-## Priority 1: no German words in any picture
+## Status, 25 December, 11:15 UTC
+
+**Delivered and live, thank you:** English signs on Harbour Square (night, before dawn, Friday, morning layer), new Council Chamber, Clock Loft and Lantern Room, icons `k3-deichsel` and `k3-doppelstreifen`. Claude checked the three rooms in the running game: all clickable areas, clock hands, date flap and lamps still fit.
+
+**Small repairs in the new pictures, please do these first:**
+
+| File | Problem |
+| --- | --- |
+| `public/art/rooms/k5-ratssaal.webp` | Two flat, plain brown posts are left over from the old placeholder, at the left of the left window and the right of the right window (x about 190 to 235 and 1312 to 1360). Please remove or draw them. |
+| `public/art/props/k5-fenster-tag.png` | The daylight view of the Council Chamber windows is still flat. The new night view has a ferry, a lighthouse and pier posts. Please draw the same view by day, with the same bars and flowers, same size (370×426), without covering the wall around the arch. |
+| `k5-boysen`, `k5-schenk`, `k5-tidemann-saal` in `public/art/props/` | Their legs are still plain dark blocks drawn by code. Next to the new rooms this is the most visible flaw. Please draw them standing, full body. |
+
+**Pixel sample:** `design/pixel-grid-sample/hafenplatz-native.png` looks right in the running game. Jo is asked for approval. Please wait for his yes before redrawing the other rooms.
+
+**Who does the interface:** the portrait bar and large text are fixed in `src/ui` and live since commit 7c654e0. Please do not merge the second version from `james/nebelhafen-release-check-responsive`; both together change each other's sizes.
+
+## Priority 1: no German words in any picture (done)
 
 | File | Painted in now | Please change to |
 | --- | --- | --- |
@@ -30,8 +46,6 @@ Measured in the current files: the plates have more than 50,000 colours and almo
 - **Same line weight** for people, props and background: one native pixel, dark blue-brown, not pure black.
 - **Order:** `hafenplatz` with Mara and Bodo first, as a sample. Jo looks at it, then the rest follows in chapter order.
 
-Three plates look unfinished next to the others and need a real drawing: `k5-laterne`, `k5-uhrenboden`, `k5-ratssaal`. Details are in [K5-K10-ART.md](K5-K10-ART.md).
-
 ## Priority 3: new objects for the new puzzles
 
 Icon format as before (transparent PNG, same size as `public/art/items/kassette.png`), on the new grid. Until they arrive, the game uses existing icons as stand-ins. Each object must be recognisable at 50 px on a phone. Pairs that belong together (roll and spool, tray and tray with ice, cold and warm blanket) should look like the same object in two states.
@@ -45,8 +59,6 @@ Icon format as before (transparent PNG, same size as `public/art/items/kassette.
 | `k2-bleistift.png` | Hexagonal office pencil, straight and new | 2 |
 | `k2-spule.png` | The same roll of paper sitting on the same pencil like on an axle | 2 |
 | `k2-verfuegung.png` | Old directive, one sheet, edges wavy from steam, half a seal on the margin | 2 |
-| `k3-deichsel.png` | Iron drawbar of the luggage cart: a hollow tube as long as an arm, with a grip | 3 |
-| `k3-doppelstreifen.png` | Two recorder strips laid on top of each other, both curves showing | 3 |
 | `k4-sieb.png` | Flat metal draining tray for wet fish, full of holes | 4 |
 | `k4-eisschale.png` | The same tray with a block of ice in it, a paper slip frozen inside | 4 |
 | `k4-slip.png` | Wet freight slip from 1978, handwritten entry (no readable words) | 4 |
@@ -58,6 +70,7 @@ Icon format as before (transparent PNG, same size as `public/art/items/kassette.
 | `k5-r118.png`, `k5-w19.png`, `k5-comparison.png` | Thin copy of a resignation letter; lamp request form W-19; both laid over each other | 5 |
 | `k6-haelfte.png` | Torn half of a printed log sheet | 6 |
 | `k7-salz.png`, `k7-marke.png` | Paper bag of coarse salt; small brass tag from the ice | 7 |
+| `k8-kohle.png` | Sheet of carbon paper, dark blue, one corner curled | 8 |
 | `k8-loeschblatt.png` | Used blotting paper with mirror-image writing (no readable words) | 8 |
 | `k9-tinte.png` | Small jar of cuttlefish ink | 9 |
 | `k10-schnur.png`, `k10-kloeppel.png` | Parcel string; the NZ 4 stamp hanging on that string as a bell clapper | 10 |
