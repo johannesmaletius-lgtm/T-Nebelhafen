@@ -1,5 +1,5 @@
-// Kapitel 6 im Browser: alle acht Rätsel mit je einer falschen Antwort, beide Modi, zwei Reihenfolgen, Telefon.
-import { TELEFON, assert, finger, layout, spiele } from './spiel.mjs';
+// Kapitel 6 im Browser: alle Rätsel mit je einer falschen Antwort, das zerrissene Protokoll in zwei Reihenfolgen, beide Modi, Telefon.
+import { TELEFON, assert, finger, layout, spiele, until } from './spiel.mjs';
 
 const wege = {
   funkwerkstatt: { 'k6-flat': 'treppe_hoch', 'k6-relay': 'weg_relais', '*': 'aus_funk' },
@@ -21,13 +21,6 @@ const bis = async (g, knopf, lesen, ziel) => {
 };
 
 const loesung = {
-  async vergleich(g) {
-    await g.page.click('[data-detail="kopf"]');
-    await g.falsch(() => senden(g));
-    await g.page.click('[data-detail="kopf"]');
-    for (const id of ['tag', 'zeit', 'staerke']) if (!(await g.page.locator(`[data-detail="${id}"][aria-pressed="true"]`).count())) await g.page.click(`[data-detail="${id}"]`);
-    await senden(g);
-  },
   async abtest(g) {
     assert(!(await g.page.locator('[data-antwort]').first().isVisible()), 'Frage steht schon vor dem Versuch da');
     await g.page.click('[data-test]');
@@ -74,13 +67,6 @@ const loesung = {
     await leg('r11', 'haken');
     await senden(g);
   },
-  async befund(g) {
-    const gib = (satz, stempel) => g.page.click(`[data-satz="${satz}"] [data-stempel="${stempel}"]`);
-    for (const [s, x] of [['empfang', 'gemessen'], ['kopf', 'gemessen'], ['uhr', 'gemessen'], ['rota', 'erklaert'], ['anzeige', 'geaendert'], ['rad', 'geaendert']]) await gib(s, x);
-    await g.falsch(() => senden(g));
-    await gib('kopf', 'erklaert');
-    await senden(g);
-  },
   async vermerk(g) {
     const steht = (id) => () => g.page.getAttribute(`[data-zeile="${id}"]`, 'data-wert');
     await g.falsch(() => senden(g));
@@ -101,15 +87,41 @@ const hin = async (g, who, room) => {
   }
   return g;
 };
+const bild = async (g, name) => {
+  if (g.foto) await g.shot(`${g.vorn}${name}`);
+};
+/** Wie g.verb, macht aber mit g.foto ein Bild, solange die erste Blase oder das Schriftstück zu sehen ist. */
+const mitBild = async (g, name, verb, id, item) => {
+  if (!g.foto) return g.verb(verb, id, item);
+  if (verb !== 'benutzen' || !item) await g.page.click(`[data-verb="${verb}"]`);
+  if (item) await g.page.click(`[data-item="${item}"]`);
+  const spot = await g.page.locator(`.spot[data-ziel="${id}"]`).count();
+  const wo = spot ? await g.point(id) : null;
+  await g.act(async () => {
+    await (wo ? g.page.mouse.click(...wo) : g.page.click(`[data-item="${id}"]`));
+    await g.page.waitForSelector('.bubble.an, .dokument');
+    await g.page.waitForTimeout(300);
+    await bild(g, name);
+  });
+};
+/** Ein kluger Fehlversuch: Es kommt eine Antwort, aber kein Fortschritt und kein Verlust. */
+const ohneWirkung = async (g, tun) => {
+  const was = async () => {
+    const s = await g.state();
+    return JSON.stringify([Object.keys(s.flags).filter((f) => !f.startsWith('~')).sort(), s.inv]);
+  };
+  const vor = await was();
+  const zeilen = g.lines;
+  await tun();
+  assert(g.lines > zeilen, 'Auf den Versuch kommt keine Antwort');
+  assert((await was()) === vor, 'Ein Fehlversuch hat etwas verändert');
+};
 const P = [
   ['p_adresse', async (g) => (await hin(g, 'bodo', 'funkwerkstatt')).spot('wandkarte')],
   ['P', async (g) => (await hin(g, 'mara', 'k6-flat')).rede('edda', 'ed_start')],
 ];
 const A = [
-  ['a_zeit', async (g) => {
-    await (await hin(g, 'ada', 'funkwerkstatt')).spot('radio');
-    await g.raetsel('vergleich');
-  }],
+  ['a_zeit', async (g) => (await hin(g, 'ada', 'funkwerkstatt')).spot('radio')],
   ['a_bank', async (g) => (await hin(g, 'ada', 'k6-flat')).rede('edda', 'ed_bank')],
   ['A', async (g) => {
     await hin(g, 'ada', 'k6-flat');
@@ -125,11 +137,52 @@ const B = [
     await g.spot('schrank_r');
     await g.raetsel('register');
   }],
+  ['b_haelfte', async (g) => {
+    await hin(g, 'bodo', 'k6-relay');
+    if (g.lesen) for (const id of ['papierstapel', 'kranbild', 'thermos']) await g.spot(id);
+    // Entspannt genügt Ansehen, sonst muss man zugreifen.
+    if (await leicht(g)) await g.spot('papierstapel');
+    else await mitBild(g, 'stapel', 'nehmen', 'papierstapel');
+    assert((await g.state()).inv.bodo.includes('k6-haelfte'), 'Die Hälfte liegt nicht im Inventar');
+    await bild(g, 'haelfte');
+  }],
+  ['b_tee', async (g) => {
+    await hin(g, 'bodo', 'k6-relay');
+    if (!(await leicht(g))) {
+      await ohneWirkung(g, () => mitBild(g, 'kanne-zu', 'benutzen', 'thermos', 'k6-haelfte'));
+      if (g.lesen) for (const id of ['fenster_r', 'wahlkasten', 'schreiber']) await ohneWirkung(g, () => g.verb('benutzen', id, 'k6-haelfte'));
+      await g.verb('oeffnen', 'thermos');
+      assert(await g.has('b_kanne'), 'Die Kanne ist nicht offen');
+    }
+    await mitBild(g, 'tee', 'benutzen', 'thermos', 'k6-haelfte');
+    if (g.foto) await mitBild(g, 'oben', 'ansehen', 'k6-haelfte');
+  }],
+  ['b_ganz', async (g) => {
+    await g.als('bodo');
+    await mitBild(g, 'zusammen', 'benutzen', 'k6-protokoll', 'k6-haelfte');
+    const inv = (await g.state()).inv.bodo;
+    assert(inv.includes('k6-protokoll') && !inv.includes('k6-haelfte'), 'Die Hälften sind nicht ein Blatt');
+    if (g.foto) await mitBild(g, 'ganz', 'ansehen', 'k6-protokoll');
+  }],
   ['B', async (g) => {
-    if (g.lesen) await (await g.als('bodo')).verb('ansehen', 'k6-protokoll');
     await (await hin(g, 'mara', 'k6-relay')).spot('schreiber');
     await g.raetsel('folge');
   }],
+];
+/** Dieselben Schritte andersherum: erst zusammenfügen, dann Tee auf das ganze Blatt. */
+const B_ANDERS = [
+  ...B.slice(0, 2),
+  ['b_passt', async (g) => {
+    await g.als('bodo');
+    await g.verb('benutzen', 'k6-haelfte', 'k6-protokoll');
+    assert(!(await g.has('b_ganz')), 'Das Blatt ist ohne Tee schon lesbar');
+  }],
+  ['b_ganz', async (g) => {
+    await hin(g, 'bodo', 'k6-relay');
+    if (!(await leicht(g))) await g.verb('oeffnen', 'thermos');
+    await g.verb('benutzen', 'thermos', 'k6-protokoll');
+  }],
+  B[B.length - 1],
 ];
 const C = [
   ['c_vermerk', async (g) => (await hin(g, 'bodo', 'k6-flat')).rede('edda', 'ed_vermerk')],
@@ -150,12 +203,7 @@ const C = [
   }],
 ];
 const S = [
-  ['S', async (g) => {
-    await hin(g, 'mara', 'k6-flat');
-    await g.verb('reden', 'edda');
-    await g.act(() => g.page.click('[data-thema="ed_befund"]'));
-    await g.raetsel('befund');
-  }],
+  ['S', async (g) => (await hin(g, 'mara', 'k6-flat')).rede('edda', 'ed_befund')],
   ['E', async (g) => {
     await (await hin(g, 'bodo', 'k6-flat')).spot('schreibtisch');
     await g.raetsel('vermerk');
@@ -207,7 +255,7 @@ export const szenarien = {
     const g = await neu({ width: 1280, height: 720 }, { neuLaden: true, wege: 'karte' });
     await g.start('entspannt');
     assert(await leicht(g), 'Modus stimmt nicht');
-    await spiele(g, [...P, ...C, ...B, ...A, ...S]);
+    await spiele(g, [...P, ...C, ...B_ANDERS, ...A, ...S]);
     await ende(g);
     return `${g.lines} Texte übersprungen`;
   },
@@ -219,6 +267,10 @@ export const szenarien = {
     g.foto = 'k6-handy-';
     await g.start('standard');
     for (const p of await layout(page)) g.problems.push(`Handy: ${p}`);
+    // Das zerrissene Blatt im hohen Fenster, der Rest im kleinen mit Adressleiste.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await until('hohes Fenster', () => page.evaluate(() => innerHeight === 844));
+    for (const p of await layout(page)) g.problems.push(`Hoch: ${p}`);
     await spiele(g, [...P, ...B]);
     await page.setViewportSize({ width: 844, height: 390 });
     await page.waitForTimeout(200);
