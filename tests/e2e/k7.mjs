@@ -10,7 +10,6 @@ const wege = {
 };
 
 const senden = (g) => g.page.click('.raetsel [data-senden]');
-const stempel = async (g, answers) => { for (const [k, v] of Object.entries(answers)) await g.page.click(`[data-satz="${k}"] [data-stempel="${v}"]`); };
 /** Clicks a button until the marked element carries the wanted value. */
 const bis = async (g, button, read, want) => {
   for (let i = 0; i < 6; i++) {
@@ -19,7 +18,36 @@ const bis = async (g, button, read, want) => {
   }
   throw new Error(`${button} never reaches ${want}`);
 };
-const bild = (g, name) => g.foto && g.shot(`${g.vorn}${name}`);
+const bild = async (g, name) => {
+  if (g.foto) await g.shot(`${g.vorn}${name}`);
+};
+/** Like g.verb, but with g.foto it takes a picture while the first bubble or the paper is visible. */
+const mitBild = async (g, name, verb, id, item) => {
+  if (!g.foto) return g.verb(verb, id, item);
+  if (verb !== 'benutzen' || !item) await g.page.click(`[data-verb="${verb}"]`);
+  if (item) await g.page.click(`[data-item="${item}"]`);
+  const spot = await g.page.locator(`.spot[data-ziel="${id}"]`).count();
+  const wo = spot ? await g.point(id) : null;
+  await g.act(async () => {
+    await (wo ? g.page.mouse.click(...wo) : g.page.click(`[data-item="${id}"]`));
+    await g.page.waitForSelector('.bubble.an, .dokument');
+    await g.page.waitForTimeout(300);
+    await bild(g, name);
+  });
+};
+/** A wrong attempt: there is an answer, but no progress and nothing changes hands. */
+const ohneWirkung = async (g, tun) => {
+  const was = async () => {
+    const s = await g.state();
+    return JSON.stringify([Object.keys(s.flags).filter((f) => !f.startsWith('~')).sort(), s.inv]);
+  };
+  const vor = await was();
+  const zeilen = g.lines;
+  await tun();
+  assert(g.lines > zeilen, 'the attempt gets no answer');
+  assert((await was()) === vor, 'a wrong attempt changed something');
+};
+const leicht = async (g) => (await g.state()).mode === 'entspannt';
 
 const loesung = {
   async crates(g) {
@@ -34,19 +62,6 @@ const loesung = {
       await bild(g, 'raetsel-crates-falsch');
     }
     for (const f of ['y1979', 'y1987', 'y1993']) await bis(g, `[data-zug="${f}+"]`, wert(f), 'c17');
-    await senden(g);
-  },
-  async invoice(g) {
-    await stempel(g, { sold: 'yes', paid: 'yes', same: 'yes', knew: 'yes', lamps: 'no' });
-    await g.falsch(() => senden(g));
-    await bild(g, 'raetsel-invoice-falsch');
-    await stempel(g, { knew: 'no' });
-    await senden(g);
-  },
-  async memory(g) {
-    await stempel(g, { ice: 'saw', booked: 'saw', empty: 'saw', others: 'unknown', found: 'unknown' });
-    await g.falsch(() => senden(g));
-    await stempel(g, { booked: 'read' });
     await senden(g);
   },
   async archive(g) {
@@ -124,9 +139,50 @@ const hin = async (g, who, room) => (await g.als(who)).geh(room);
 const A = [
   ['a_dockets', async (g) => (await hin(g, 'mara', FISH)).rede('matthes', 'mt_dockets')],
   ['a_crate', async (g) => { await (await hin(g, 'mara', FISH)).spot('dockets'); await g.raetsel('crates'); }],
-  ['a_ice', async (g) => (await hin(g, 'ada', FISH)).spot('tub')],
   ['a_invoice', async (g) => (await hin(g, 'mara', FISH)).rede('matthes', 'mt_ice')],
-  ['A', async (g) => { await (await hin(g, 'mara', FISH)).spot('dockets'); await g.raetsel('invoice'); }],
+];
+/** The brass tag: salt melts it out of the ice, and the same salt scours it clean. */
+const M = [
+  ['a_ice', async (g) => {
+    await hin(g, 'ada', FISH);
+    if (!(await leicht(g))) await ohneWirkung(g, () => g.verb('nehmen', 'fh_counter'));
+    await mitBild(g, 'eis', 'ansehen', 'tub');
+  }],
+  ['a_salz', async (g) => {
+    await hin(g, 'ada', FISH);
+    if (await leicht(g)) await g.spot('fh_counter');
+    else {
+      await ohneWirkung(g, () => g.verb('benutzen', 'tub'));
+      await ohneWirkung(g, () => mitBild(g, 'theke', 'ansehen', 'fh_counter'));
+      await g.verb('nehmen', 'fh_counter');
+    }
+    assert((await g.state()).inv.ada.includes('k7-salz'), 'Ada has no salt');
+    await bild(g, 'salz');
+  }],
+  ['a_frei', async (g) => {
+    await hin(g, 'ada', FISH);
+    if (!(await leicht(g))) for (const id of ['fh_cold', 'fh_scale', 'fh_fish']) await ohneWirkung(g, () => g.verb('benutzen', id, 'k7-salz'));
+    await mitBild(g, 'salz-aufs-eis', 'benutzen', 'tub', 'k7-salz');
+    const { ada } = (await g.state()).inv;
+    assert(ada.includes('k7-marke') && ada.includes('k7-salz'), 'the tag or the rest of the salt is missing');
+    await bild(g, 'marke');
+  }],
+  ['a_marke', async (g) => {
+    await hin(g, 'ada', FISH);
+    if (!(await leicht(g))) {
+      for (const id of ['fh_scale', 'fh_counter']) await ohneWirkung(g, () => g.verb('benutzen', id, 'k7-marke'));
+      await ohneWirkung(g, () => mitBild(g, 'marke-gruen', 'benutzen', 'matthes', 'k7-marke'));
+    }
+    await mitBild(g, 'marke-putzen', 'benutzen', 'k7-marke', 'k7-salz');
+    const { ada } = (await g.state()).inv;
+    assert(ada.includes('k7-marke') && !ada.includes('k7-salz'), 'the salt should be used up, the tag should stay');
+    if (g.foto) await mitBild(g, 'marke-blatt', 'ansehen', 'k7-marke');
+  }],
+  ['A', async (g) => {
+    // Once as a conversation, once by tapping the tag and then Matthes.
+    if (g.how === 'tasten') return (await hin(g, 'mara', FISH)).rede('matthes', 'mt_beweis');
+    await mitBild(await hin(g, 'ada', FISH), 'marke-matthes', 'benutzen', 'matthes', 'k7-marke');
+  }],
 ];
 const B = [
   ['b_letter', async (g) => (await g.als('bodo')).verb('ansehen', 'nachweis')],
@@ -134,11 +190,7 @@ const B = [
   ['b_told', async (g) => (await hin(g, 'bodo', OFFICE)).rede('nissen', 'ns_winter')],
   ['b_log', async (g) => (await hin(g, 'bodo', OFFICE)).spot('log78')],
   ['b_memos', async (g) => (await hin(g, 'bodo', OFFICE)).spot('memos')],
-  ['b_memory', async (g) => {
-    await (await hin(g, 'bodo', OFFICE)).verb('reden', 'nissen');
-    await g.act(() => g.page.click('[data-thema="ns_statement"]'));
-    await g.raetsel('memory');
-  }],
+  ['b_memory', async (g) => (await hin(g, 'bodo', OFFICE)).rede('nissen', 'ns_statement')],
   ['b_board', async (g) => { await (await hin(g, 'bodo', OFFICE)).spot('do_desk'); await g.raetsel('archive'); }],
   ['B', async (g) => { await (await hin(g, 'bodo', OFFICE)).spot('do_wheel'); await g.raetsel('years'); }],
 ];
@@ -182,7 +234,7 @@ export const szenarien = {
     g.foto = 'k7-laptop-';
     await g.start('standard');
     await raeume(g);
-    await spiele(g, [...A, ...B]);
+    await spiele(g, [...A, ...M, ...B]);
     await g.geh(OFFICE);
     await g.shot('k7-laptop-k7-dispatch');
     const ids = await g.page.$$eval('.spot:not(.figur)', (l) => l.map((e) => e.dataset.ziel));
@@ -198,7 +250,7 @@ export const szenarien = {
     g.how = 'tasten';
     g.foto = 'k7-1280-';
     await g.start('entspannt');
-    await spiele(g, [...C, ...B, ...A, ...Z]);
+    await spiele(g, [...C, ...B, ...A, ...M, ...Z]);
     await ende(g);
     return `${g.lines} lines skipped`;
   },
@@ -219,8 +271,13 @@ export const szenarien = {
     await g.shot('k7-handy-quer');
     for (const p of await layout(g.page)) g.problems.push(`landscape: ${p}`);
     await spiele(g, A);
+    // The tag on a tall phone.
+    await g.page.setViewportSize({ width: 390, height: 844 });
+    await until('tall portrait', () => g.page.evaluate(() => innerWidth === 390 && innerHeight === 844));
+    for (const p of await layout(g.page)) g.problems.push(`tall portrait: ${p}`);
+    await spiele(g, M);
     await g.page.setViewportSize({ width: 390, height: 664 });
-    await until('portrait again', () => g.page.evaluate(() => innerWidth === 390));
+    await until('portrait again', () => g.page.evaluate(() => innerHeight === 664));
     await spiele(g, Z);
     await ende(g);
     return 'finger only, turned once';
