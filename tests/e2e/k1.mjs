@@ -114,13 +114,26 @@ const B = [
     await (await funk(g)).verb('oeffnen', 'schubladen');
     await g.raetsel('stecker');
   }],
+  ['b_kontakte', async (g) => {
+    if ((await g.state()).mode !== 'standard') return;
+    await (await (await g.als('mara')).geh('hafenplatz')).verb('nehmen', 'fischstand');
+    await (await funk(await g.bring('pinzette', 'ada'))).verb('benutzen', 'pruefmodul', 'pinzette');
+  }],
   ['b_ein', async (g) => (await funk(await g.bring('steckmodul', 'ada'))).verb('benutzen', 'pruefmodul', 'steckmodul')],
   ['b_kalender', async (g) => (await funk(g)).spot('kalender')],
   ['b_signal', async (g) => {
     await (await funk(g)).verb('benutzen', 'pruefmodul');
     await g.raetsel('signal');
   }],
-  ['B2', async (g) => (await funk(await g.bring('leerkassette', 'ada'))).verb('benutzen', 'rekorder', 'leerkassette')],
+  ['b_schutz', async (g) => {
+    if ((await g.state()).mode !== 'standard') return;
+    await (await (await g.als('bodo')).geh('hafenplatz')).verb('nehmen', 'fahrplan');
+    await (await (await g.bring('streifen', 'ada')).als('ada')).verb('benutzen', 'leerkassette', 'streifen');
+  }],
+  ['B2', async (g) => {
+    const band = (await g.state()).mode === 'standard' ? 'leerkassette-zu' : 'leerkassette';
+    await (await funk(await g.bring(band, 'ada'))).verb('benutzen', 'rekorder', band);
+  }],
 ];
 const C = [
   ['c_schild', async (g) => (await (await g.als('bodo')).geh('hafentor')).spot('schild')],
@@ -155,7 +168,7 @@ async function ende(g) {
   assert(await g.page.locator('[data-start="weiter"]').count(), 'Titel bietet kein Weiterspielen an');
 }
 
-export const plan = { nr: 1, wege, loesung, optional: ['a_stempel', 'c_beleg'], ende: 'E' };
+export const plan = { nr: 1, wege, loesung, optional: ['a_stempel', 'c_beleg', 'b_kontakte', 'b_schutz'], ende: 'E' };
 
 export const szenarien = {
   // Standard, jede Zeile gelesen und weitergeklickt, Rätsel gezogen, Türen zu Fuß
@@ -199,7 +212,7 @@ export const szenarien = {
     await g.page.waitForTimeout(600);
     assert((await g.room()) === 'hafenplatz', 'Doppelklick auf die Tür führt gleich wieder zurück');
     const mix = [];
-    for (let i = 0; i < 7; i++) for (const k of [B, C, A]) if (k[i]) mix.push(k[i]);
+    for (let i = 0; i < 9; i++) for (const k of [B, C, A]) if (k[i]) mix.push(k[i]);
     await spiele(g, [...mix, ...FORM, ...D]);
     await ende(g);
     return 'reduzierte Bewegung';

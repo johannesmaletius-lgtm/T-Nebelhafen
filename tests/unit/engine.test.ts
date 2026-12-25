@@ -25,7 +25,7 @@ describe('Aktionen', () => {
 
   it('verweist auf die richtige Figur, wenn Idee und Gegenstand stimmen, nur die Hände nicht', () => {
     const content = { ...chapter1, rules: chapter1.rules.filter((r) => !/_andere$/.test(r.id)) };
-    const p = run(new Player('standard', undefined, new Engine(content)), [...chainP, ...chainB.slice(0, 3)]);
+    const p = run(new Player('standard', undefined, new Engine(content)), [...chainP, ...chainB.slice(0, 4)]);
     p.as('ada').go('funkwerkstatt').as('mara').go('funkwerkstatt').as('ada').verb('geben', 'mara', 'steckmodul');
     p.as('mara').verb('benutzen', 'pruefmodul', 'steckmodul');
     expect(p.last.beats.map((b) => b.text).join(' ')).toContain('Ada');

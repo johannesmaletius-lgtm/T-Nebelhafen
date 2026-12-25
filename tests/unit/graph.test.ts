@@ -18,7 +18,7 @@ describe('Rätselgraph', () => {
 
     it(`${mode}: verschränkte Ketten mit Figurwechsel nach jedem Schritt`, () => {
       const mix = [];
-      for (let i = 0; i < 7; i++) for (const ch of [chainC, chainB, chainA]) if (ch[i]) mix.push(ch[i]!);
+      for (let i = 0; i < 9; i++) for (const ch of [chainC, chainB, chainA]) if (ch[i]) mix.push(ch[i]!);
       expect(finish(new Player(mode), [mix]).last.ended).toBe(true);
     });
 
@@ -67,6 +67,54 @@ describe('Rätselgraph', () => {
       finish(p);
       expect(p.has('E'), `Seed ${seed}`).toBe(true);
     }
+  });
+});
+
+describe('Gegenstände in Kapitel 1', () => {
+  const says = (p: Player) => p.last.beats.map((b) => b.text).join(' ');
+  const bis = (p: Player, letzte: string) => {
+    for (const [flag, tu] of [...chainP, ...chainB]) { if (flag === letzte) return p; tu(p); }
+    return p;
+  };
+
+  it('Der Stecker geht erst hinein, wenn die Pinzette die abgebrochenen Stifte gezogen hat', () => {
+    const p = bis(new Player(), 'b_kontakte');
+    p.as('ada').go('funkwerkstatt').verb('benutzen', 'pruefmodul', 'steckmodul');
+    expect(p.has('b_ein')).toBe(false);
+    expect(says(p)).toMatch(/long and thin/);
+    // Wer die Pinzette hat, aber nicht Ada ist, erfährt, dass die Idee stimmt.
+    p.as('mara').go('hafenplatz').verb('nehmen', 'fischstand').go('funkwerkstatt').verb('benutzen', 'pruefmodul', 'pinzette');
+    expect(says(p)).toContain('Ada');
+    p.verb('geben', 'ada', 'pinzette').as('ada').verb('benutzen', 'pruefmodul', 'pinzette').verb('benutzen', 'pruefmodul', 'steckmodul');
+    expect(p.has('b_ein')).toBe(true);
+    expect(p.owner('pinzette')).toBeUndefined();
+  });
+
+  it('Die geschützte Kassette nimmt erst auf, wenn der Streifen vom Fahrplan die Lücke verdeckt', () => {
+    const p = bis(new Player(), 'b_schutz');
+    p.as('ada').go('funkwerkstatt').verb('benutzen', 'rekorder', 'leerkassette');
+    expect(p.has('B2')).toBe(false);
+    expect(says(p)).toMatch(/gap/);
+    p.as('mara').go('hafenplatz').verb('nehmen', 'fahrplan');
+    expect(says(p)).toContain('Bodo');
+    p.as('bodo').go('hafenplatz').verb('nehmen', 'fahrplan').bring('streifen', 'ada');
+    // Beide Richtungen: Streifen auf Kassette oder Kassette auf Streifen.
+    p.as('ada').verb('benutzen', 'streifen', 'leerkassette');
+    expect(p.owner('leerkassette-zu')).toBe('ada');
+    expect(p.verb('benutzen', 'rekorder', 'leerkassette-zu').has('B2')).toBe(true);
+    expect(p.owner('kassette')).toBe('ada');
+  });
+
+  it('Bodo darf den Streifen auch gleich am Anfang abziehen', () => {
+    const p = new Player().as('bodo').verb('nehmen', 'fahrplan');
+    expect(p.has('p_fahrplan')).toBe(true);
+    expect(finish(p).has('E')).toBe(true);
+  });
+
+  it('Entspannt kommt ohne beide Zwischenschritte aus', () => {
+    const p = finish(new Player('entspannt'));
+    expect(p.has('b_kontakte') || p.has('b_schutz')).toBe(false);
+    expect(p.has('E')).toBe(true);
   });
 });
 
