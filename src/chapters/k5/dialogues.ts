@@ -4,7 +4,7 @@ import { JUERGENS_SIGNS, READY, TIDEMANN_SIGNS } from './panels';
 export const dialogues: Dialogue[] = [
   {
     npc: 'rux',
-    greet: [['rux', 'Good evening. Alwin Rux, night porter. What can I do for you?'], 'There’s a letter in the Personnel Office, and we’d like to know how it got there.', ['rux', 'Then you’ve come to the right window. At night, everything comes in through here.']],
+    greet: [['rux', 'Good evening, Alwin Rux, night porter. What can I do for you?'], 'There’s a letter in the Personnel Office, and we’d like to know how it got there.', ['rux', 'Then you’ve come to the right window. At night, everything comes in through here.']],
     again: [['rux', 'Yes? Is it still about that letter?']],
     topics: [
       { id: 'rx_blau', text: 'Did anyone bring papers for Personnel?', prio: 10, until: 'a_blau',
@@ -51,7 +51,7 @@ export const dialogues: Dialogue[] = [
         lines: [
           ['bodo', 'Good evening, Mrs Jürgens. I understand I’ve resigned.'],
           ['juergens', 'So the letter says. It’s your file, so you may see it.'],
-          ['', 'She turns over the two sheets. On the left P-118, Bodo’s retirement in June. On the right R-118, the resignation.'],
+          ['', 'She turns over the two sheets. On the left is P-118, Bodo’s retirement in June, and on the right R-118, the resignation.'],
           ['bodo', 'P-118 I remember. The other one I’ve never seen before.'],
           ['juergens', 'The signature on R-118 looks like yours. If you say it isn’t, start by comparing the two.'],
           ['juergens', 'And here is a copy of R-118 to take with you. The Records Office next door has your older papers.'],
@@ -111,7 +111,7 @@ export const dialogues: Dialogue[] = [
       { id: 'tm_erst', text: 'Would you check this comparison?', prio: 11, if: { all: [{ has: 'k5-comparison' }, '!c_reg'] },
         lines: ['Would you check this comparison?', ['tidemann', 'Gladly, but first I want it in writing which copy I handed out. Miss Fink can take that from the outgoing register.']] },
       { id: 'tm_ring', text: 'Do you know W-19?', prio: 6, if: 'b_w19',
-        lines: ['Do you know W-19? It’s the lamp request with the coffee ring.', ['tidemann', 'Of course. Mr Klee put his cup down on it in 1987. I sent him a saucer the same afternoon.'], 'Did he use it?', ['tidemann', 'For paper clips.']] },
+        lines: ['Do you know W-19? It’s the lamp request with the coffee ring.', ['tidemann', 'Of course, Mr Klee put his cup down on it in 1987. I sent him a saucer the same afternoon.'], 'Did he use it?', ['tidemann', 'For paper clips.']] },
       { id: 'tm_mara', text: 'What should I do with the parcel?', prio: 5, if: { is: 'mara' },
         lines: [['mara', 'I’ve still got the parcel for the custodian of 41/78. What should I do with it?'], ['tidemann', 'Is it still sealed?'], ['mara', 'Yes.'], ['tidemann', 'Then keep it, and keep it sealed. Once Mr Klee may sign again, it’s his.']] },
       { id: 'tm_heben', text: 'Could you lift the cat off the register?', prio: 9, if: 'c_kopie', until: 'c_kater',
@@ -150,7 +150,7 @@ export const dialogues: Dialogue[] = [
     again: [['mara', 'Still here, and so is the parcel.']],
     topics: [
       { id: 'mf_paket', text: 'Aren’t you curious what’s in the parcel?', prio: 4,
-        lines: ['Aren’t you curious what’s in the parcel?', ['mara', 'Very. But it’s addressed to the custodian of 41/78, and I deliver parcels. I don’t open them.']] },
+        lines: ['Aren’t you curious what’s in the parcel?', ['mara', 'Very, but it’s addressed to the custodian of 41/78. I deliver parcels, I don’t open them.']] },
       { id: 'mf_unterschrift', text: 'Is the signature false, then?', prio: 3, if: 'B',
         lines: ['So is the signature false?', ['mara', 'No, that’s the clever part. It’s real, but it belongs to a different paper.']] },
     ],

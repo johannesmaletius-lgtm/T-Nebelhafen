@@ -40,7 +40,7 @@ export const rooms: Room[] = [
     }),
     thing('hausplan', 'Directory', p(1195, 325, 120, 200), [0.75, 0.83], {
       mara: 'The directory. Personnel is up the stairs, Records is up the paternoster.',
-      bodo: 'The directory. One line has been painted over: Department IV, Navigation Aids. That was us.',
+      bodo: 'The directory, with one line painted over: Department IV, Navigation Aids. That was us.',
       ada: 'Personnel up the stairs, Records up the paternoster. One department has been painted over.',
     }),
     thing('nummern', 'Ticket machine', p(1210, 535, 92, 185), [0.75, 0.83], {
@@ -117,7 +117,7 @@ export const rooms: Room[] = [
     thing('register_offen', 'Open register', p(985, 532, 162, 60), [0.49, 0.89], {
       mara: 'A list of files taken out by the offices upstairs. Copies for anyone else are handed out at the Lost Property Office.',
       bodo: 'The house register, for files that stay in the building. Copies are Miss Tidemann’s business, across the square.',
-      ada: 'Files out, files back in. It says nothing about copies. Those are handed out at the Lost Property Office.',
+      ada: 'Files out, files back in, but nothing about copies. Those are handed out at the Lost Property Office.',
     }, { z: 4 }),
     thing('mappe', 'Case folder 41/78', p(1150, 536, 124, 52), [0.81, 0.88], undefined, { z: 6 }),
     thing('stempel_reg', 'Filing stamp', p(1278, 496, 88, 90), [0.86, 0.88], {

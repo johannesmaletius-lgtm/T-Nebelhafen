@@ -30,7 +30,7 @@ export const TIDEMANN_SIGNS: Line[] = [
   ['tidemann', 'The left one is W-19, the lamp request. That’s the paper I copied for the Harbour Office on the tenth.'],
   ['tidemann', 'The right one is the resignation. The words are different, but the signature and the coffee ring are the same picture.'],
   'Would you sign that?',
-  ['tidemann', 'That these are two papers and one image? Yes. Anything more would be guessing.'],
+  ['tidemann', 'Yes, that these are two papers and one image. Anything more would be guessing.'],
   ['', 'She signs on the first line. The second is for Mrs Jürgens in Personnel.'],
 ];
 export const JUERGENS_SIGNS: Line[] = [
@@ -153,7 +153,7 @@ export const panels: Panel[] = [
     effects: [{ goto: 'registratur', who: 'mara' }, { goto: 'registratur', who: 'bodo' }, { gain: 'k5-comparison', who: 'ada' }],
     lines: [
       ['', 'Ada calls the others over.'],
-      ['ada', 'Look at the ring around the name. Same stain, same torn hole, same corners. It isn’t just the same handwriting, it’s the same image.'],
+      ['ada', 'Same coffee ring, same torn hole, same corners. It isn’t just the same handwriting, it’s the same image.'],
       ['mara', 'So someone copied Bodo’s signature from a lamp request and put it on a resignation.'],
       ['bodo', 'I asked for a light. I never asked to leave anything.'],
       ['bodo', 'And they cut it a little short. That’s where my full stop went.'],

@@ -149,13 +149,13 @@ export const content: Content = {
   },
   intro: [
     ['', 'Town Hall Lobby, twenty-five past three in the morning. Mara, Bodo and Ada have come straight from the Fish Hall.'],
-    ['mara', 'So. We opened one of the forty-one crates, and there was no lamp in it. Just ice.'],
+    ['mara', 'We opened one of the forty-one crates. There was no lamp in it, just ice.'],
     ['ada', 'And on paper those lamps have been “in delivery” since 1978. That’s case 41/78, and it was never closed.'],
     ['bodo', 'I ought to know. When my department was shut down, I was made custodian of that case.'],
-    ['mara', 'That’s who my parcel is for. The custodian of 41/78. So sign for it, Bodo, and we can open it.'],
-    ['bodo', 'I can’t. There’s a letter upstairs that says I’ve resigned as custodian. It has my signature on it, and I never wrote it.'],
+    ['mara', 'My parcel is for the custodian of 41/78. So sign for it, Bodo, and we can open it.'],
+    ['bodo', 'I can’t, because there’s a letter upstairs that says I’ve resigned as custodian. It has my signature on it, and I never wrote it.'],
     ['ada', 'Then let’s find out how your name got there.'],
-    ['bodo', 'Mrs Jürgens in Personnel has the letter. That’s up the stairs. And Mr Rux here sees everything that’s delivered at night.'],
+    ['bodo', 'Mrs Jürgens in Personnel has the letter, up the stairs. And Mr Rux here sees everything that’s delivered at night.'],
   ],
   rooms,
   items: [
@@ -172,7 +172,7 @@ export const content: Content = {
     { id: 'kassette', name: 'Cassette with the radio message', look: {
       mara: 'Ada’s recording from Thursday evening. Somebody at the Harbour Office was already talking about Friday.',
       bodo: 'The radio message from Thursday at 21:10. It’s evidence about the date, not about my letter.',
-      ada: 'The Harbour Office, Thursday, 21:10, sending Friday’s date. That’s for later. First, the letter.',
+      ada: 'The Harbour Office, Thursday, 21:10, sending Friday’s date. That’s for later, the letter comes first.',
     } },
     { id: 'k5-r118', name: 'Copy of the resignation, R-118', look: 'R-118.' },
     { id: 'k5-w19', name: 'Lamp request from 1987, W-19', look: 'W-19.' },
@@ -212,7 +212,7 @@ export const content: Content = {
     // First time in each room: where are we, what do we want here, who can help.
     { id: 'raum_personal', if: { in: 'personalamt' }, lines: [
       ['', 'The Personnel Office. The town keeps a file here on everyone who has ever worked for it.'],
-      ['juergens', 'Good evening. Helene Jürgens, Personnel. If this is about Mr Klee’s resignation, I have it here.'],
+      ['juergens', 'Good evening, Helene Jürgens, Personnel. If this is about Mr Klee’s resignation, I have it here.'],
       ['', 'Two sheets of paper lie face down on her desk.'],
     ] },
     { id: 'raum_records', if: { in: 'registratur' }, lines: [
