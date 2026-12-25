@@ -122,6 +122,10 @@ export class App {
     document.addEventListener('keydown', (e) => this.key(e));
     window.addEventListener('resize', () => this.layout());
     window.visualViewport?.addEventListener('resize', () => this.layout());
+    // Die Seite selbst rollt nie. Schiebt iOS sie trotzdem, läge jede Tippfläche neben ihrem Bild.
+    const home = () => { if (window.scrollX || window.scrollY) window.scrollTo(0, 0); };
+    for (const [on, what] of [[window, 'scroll'], [window, 'resize'], [window, 'pageshow'], [window, 'focusout'], [window.visualViewport, 'resize'], [window.visualViewport, 'scroll']] as const) on?.addEventListener(what, home);
+    home();
     // Die Leiste wächst mit Inventar und Figuren. Die Szene bekommt immer genau den Rest.
     new ResizeObserver(() => this.root.dataset.bereit && this.layout()).observe(this.hud);
 

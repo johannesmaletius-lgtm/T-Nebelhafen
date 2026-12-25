@@ -13,7 +13,7 @@
 | Zehn Kapitel, Englisch | Claude | Alle zehn Kapitel spielbar auf `claude/confident-albattani-hrd09u`. K5 bis K8 neu, das alte Finale ist jetzt K9 und K10. Browserergebnisse stehen unten. |
 | Release | Beide | Kein Release. Seit 24.12. ist das Repo öffentlich, seit 25.12. veröffentlicht `.github/workflows/publish-preview.yml` jeden Push auf `claude/confident-albattani-hrd09u` als Vorschau auf GitHub Pages. |
 
-**Sprache:** Von Jo am 25.12. bestätigt: Das Spiel ist englisch.
+**Entschieden von Jo (25.12.):** Das Spiel wird englisch und hat zehn Kapitel. Die deutsche Fassung von Kapitel 1 bis 5 bleibt auf `claude/quirky-mayer-mpp56s` als Vorlage.
 
 **Bildaufträge für James:** Neue Grafik kommt von James. Der aktuelle Auftrag für Kapitel 5 bis 10 steht in [K5-K10-ART](../../design/handoff/K5-K10-ART.md), ältere Platzhalter in `design/handoff/K2-ART.md` bis `K5-ART.md` (K5-ART meint das alte Finale, heute K9 und K10). Dringend sind die Räume von Kapitel 5 und eine Ganzkörperpose für Rux, Boysen, Schenk und Tidemann.
 

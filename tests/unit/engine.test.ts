@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { chapter1 } from '../../src/content/chapter1';
+import { Engine } from '../../src/core/engine';
 import { SAVE_VERSION, parse, serialize } from '../../src/core/save';
 import { Player, chainA, chainB, chainC, chainP, engine, finish, run } from './helpers';
 
@@ -20,6 +21,21 @@ describe('Aktionen', () => {
     p.as('mara').go('funkwerkstatt').verb('benutzen', 'schubladen');
     expect(p.last.panel).toBeUndefined();
     expect(p.last.beats[0]!.text).toContain('Ada');
+  });
+
+  it('verweist auf die richtige Figur, wenn Idee und Gegenstand stimmen, nur die Hände nicht', () => {
+    const content = { ...chapter1, rules: chapter1.rules.filter((r) => !/_andere$/.test(r.id)) };
+    const p = run(new Player('standard', undefined, new Engine(content)), [...chainP, ...chainB.slice(0, 3)]);
+    p.as('ada').go('funkwerkstatt').as('mara').go('funkwerkstatt').as('ada').verb('geben', 'mara', 'steckmodul');
+    p.as('mara').verb('benutzen', 'pruefmodul', 'steckmodul');
+    expect(p.last.beats.map((b) => b.text).join(' ')).toContain('Ada');
+    expect(p.has('b_ein')).toBe(false);
+    // Sieht Mara etwas an, das nur Ada deuten kann, sagt sie auch das.
+    p.verb('ansehen', 'kalender');
+    expect(p.last.beats.map((b) => b.text).join(' ')).toContain('Ada');
+    // Was niemand kann, verweist auf niemanden.
+    p.verb('benutzen', 'heizung', 'steckmodul').verb('benutzen', 'heizung', 'steckmodul');
+    expect(p.last.beats.map((b) => b.text).join(' ')).not.toMatch(/Ada|Bodo/);
   });
 
   it('übergibt Gegenstände nur bei Nähe', () => {
