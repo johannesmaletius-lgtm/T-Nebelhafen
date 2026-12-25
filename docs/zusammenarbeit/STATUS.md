@@ -1,4 +1,4 @@
-# Status – 24.12.2026
+# Status – 25.12.2026
 | Paket | Zuständig | Stand |
 | --- | --- | --- |
 | R0: Vergleich Thimbleweed Park, Quellen, Mechanik, Retro-Qualität | James | Fertig (siehe Recherche); kein eigener Full Playthrough. |
@@ -13,7 +13,7 @@
 | Zehn Kapitel | Claude (Chat „Level 1 bis 10 Durchlauf“) | In Arbeit auf `claude/confident-albattani-hrd09u`: K5 bis K8 neu, altes K5 wird K9 und K10. |
 | Release | Beide | Privat, keine öffentliche Auslieferung. |
 
-**Offen, Entscheidung von Jo:** Sprache. Hier ist alles deutsch, auf `james/p1-art` englisch.
+**Entschieden von Jo (25.12.):** Das Spiel wird englisch und hat zehn Kapitel. Die deutsche Fassung von Kapitel 1 bis 5 bleibt auf `claude/quirky-mayer-mpp56s` als Vorlage.
 
 **Bildaufträge für James:** Neue Grafik kommt von James. Offene Platzhalter mit Maßen stehen in `design/handoff/K2-ART.md` bis `K5-ART.md`. Dringend sind die Räume von Kapitel 5 und eine Ganzkörperpose für Rux, Boysen, Schenk und Tidemann.
 
