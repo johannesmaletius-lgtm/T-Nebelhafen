@@ -129,7 +129,47 @@ button.fach[aria-pressed='true'] { background:#e4a04c13; border-color:#e4a04c88;
 .themen .gehoert,.themen .ende { color:#a6987e; }
 .seitlich .hud { border-top:0; border-left:1px solid #ab8b5555; }
 .seitlich .hud::after { display:none; }
-.schmal .verben button { min-height:44px; }
+/* Keep the actual large-text preference. The dock has to fit in the
+   viewport even when an inventory or character label is unusually wide. */
+.schmal .hud {
+  width:100%; max-width:100%; min-width:0; gap:6px; padding:6px 10px 8px;
+  grid-template: 'satz' auto 'figuren' auto 'werkzeug' auto 'inventar' auto 'verben' auto / minmax(0,1fr);
+}
+.schmal .hud > *, .seitlich .hud > * { min-width:0; max-width:100%; }
+.schmal .verben { grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 4px; }
+.schmal .verben button { min-height:44px; padding:0 6px; text-align:center; }
+.schmal .inventar {
+  grid-auto-flow:row; grid-template-columns:repeat(6,minmax(0,3.8em)); gap:4px;
+  justify-content:center; width:100%;
+}
+.schmal .figuren { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; }
+.schmal .figuren button {
+  min-width:0; grid-template-columns:minmax(0,2.1em) minmax(0,1fr);
+  column-gap:4px; padding:3px 4px;
+}
+.schmal .figuren img { width:100%; height:2.5em; }
+.schmal .figuren b { overflow-wrap:anywhere; }
+.schmal .werkzeug { grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; }
+.schmal .werkzeug button {
+  min-width:0; min-height:38px; padding:0 2px; text-align:center; line-height:1.13;
+  white-space:normal; overflow-wrap:normal;
+}
+.schmal .themen { grid-row:4 / 6; grid-column:1; }
+
+/* Short landscape phones: reduce spacing, not the text itself. */
+.seitlich .hud {
+  flex:0 0 250px; gap:2px; padding:4px 8px;
+  grid-template-columns:minmax(0,1fr);
+}
+.seitlich .verben { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.seitlich .verben button { min-height:30px; padding:0 4px; line-height:1.05; }
+.seitlich .inventar { display:flex; flex-wrap:wrap; justify-content:center; gap:3px; }
+.seitlich .fach { flex:0 0 35px; width:35px; }
+.seitlich .figuren button { padding:1px 3px; line-height:1.05; }
+.seitlich .figuren img { width:29px; height:32px; }
+.seitlich .werkzeug { grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px 6px; }
+.seitlich .werkzeug button { min-height:30px; min-width:0; line-height:1.08; white-space:normal; }
+
 
 /* Dialogue belongs to the scene, as in the old adventure games.
    Use a restrained shadow/backing for busy rain and bright windows. */
