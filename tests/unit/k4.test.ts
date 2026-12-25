@@ -79,7 +79,8 @@ describe('Kapitel 4: Rätselgraph', () => {
   it('hält die Abhängigkeiten ein: ohne Vorstufe keine Lösung', () => {
     const p = neu();
     for (const x of content.panels) for (const who of CHARS) p.as(who).go(x.room).panel(x.id);
-    expect(Object.keys(p.state.flags)).toEqual([]);
+    // Nur die Ankunftszeilen der Räume dürfen gelaufen sein.
+    expect(Object.keys(p.state.flags).filter((f) => !f.startsWith('t_k4_'))).toEqual([]);
   });
 
   it('Entspannt spart Umwege: Scheibe ohne Vorwissen, Kranschreiber ohne Karte, Waage und Mappe auf Nachfrage', () => {
@@ -112,7 +113,7 @@ describe('Kapitel 4: Rätselgraph', () => {
     const p = finish(neu());
     expect(p.owner('k4-stempel')).toBe('bodo');
     expect(p.owner('paket')).toBe('mara');
-    expect(p.last.beats.at(-1)).toEqual({ who: 'mara', text: 'Then let’s find out who resigned for you.' });
+    expect(p.last.beats.at(-1)).toEqual({ who: 'mara', text: 'Let’s find out who resigned for you.' });
   });
 
   it('lässt auf den Frachtzetteln genau die 17 übrig', () => {

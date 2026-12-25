@@ -39,7 +39,7 @@ export const docs: Record<string, Doc> = {
     title: 'Sign-In Slip', cls: 'plan',
     html: () => `<h3>Cold store, who went in and out</h3><table>
       <tr><td>Thu 19:30</td><td>Cod, 2 crates. H. M.</td></tr><tr><td>Thu 22:55</td><td>41 crates, Harbour Office, in. H. M.</td></tr></table>
-      <p class="fein">If you didn’t sign in, you weren’t in here.</p>`,
+      <p class="fein">Everybody signs in. No exceptions.</p>`,
   },
   kranstreifen: {
     title: 'Crane Strip', cls: 'plan',
