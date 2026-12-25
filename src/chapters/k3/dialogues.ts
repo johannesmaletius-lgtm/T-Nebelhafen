@@ -25,8 +25,8 @@ export const dialogues: Dialogue[] = [
   // ---------------------------------------------------------------- Boysen auf der Brücke
   {
     npc: 'boysen',
-    greet: [['boysen', 'Stop right there! There’s nobody on this ship!'], 'You’re the captain. We can see you.', ['boysen', 'Then look the other way! Officially I’m still out at sea!']],
-    again: [['boysen', 'You again? Come in and shut the door, there’s a draught!']],
+    greet: ['Are you the captain of this ferry?', ['boysen', 'Swantje Boysen, captain of the Henriette for fifteen years! Come in and shut the door, there’s a draught!']],
+    again: [['boysen', 'Back again? What have you found out?']],
     topics: [
       {
         id: 'bs_ankunft', text: 'Why do you say you’re still at sea?', prio: 10, until: 'a_frage',
@@ -138,6 +138,14 @@ export const dialogues: Dialogue[] = [
         lines: ['You know something about Mara’s parcel. Who’s it for?', ['boysen', 'I’ll tell the one who’s delivering it! Mara should ask me herself!']],
       },
       {
+        id: 'bl_pumpe', text: 'How do you get the water out of here?', prio: 9, until: 'z_pumpe', if: { all: ['!z_kran', { mode: 'standard' }] },
+        lines: ['There’s water all over the floor. How do you get it out?', ['boysen', 'With the pump! But the crank sticks every year, and I’ve never moved it with my bare hands either!'], 'So what do you do?', ['boysen', 'I go up on the pier and borrow something long! Tonight I couldn’t, I hadn’t arrived!']],
+      },
+      {
+        id: 'bl_pumpe_kurz', text: 'How do you get the water out of here?', prio: 9, until: 'z_pumpe', if: { all: ['!z_kran', { mode: 'entspannt' }] },
+        lines: ['There’s water all over the floor. How do you get it out?', ['boysen', 'With the pump! The crank’s too short, so I slip the drawbar of the luggage cart over it!'], 'The cart up on the pier?', ['boysen', 'That one! The bar’s hollow, it fits like a glove!']],
+      },
+      {
         id: 'bl_gewusst', text: 'Why did you never report this?', prio: 7, if: 'z_kran',
         lines: [
           'You’ve carried crates with people’s names for fifteen years. Why did you never report it?',
@@ -211,7 +219,7 @@ export const dialogues: Dialogue[] = [
     again: [['ada', 'Hm?']],
     topics: [
       { id: 'ad3_schiff', text: 'How can we find out when the ship was unloaded?', prio: 6, until: 'S',
-        lines: ['The captain won’t say when the ship was unloaded. Can we find out without her?', ['ada', 'The ship recorded it herself. The echo sounder in the wheelhouse and the hatch motor in the lounge both write on paper strips.'], ['ada', 'If both of them show the same moment, I’ll believe it.']] },
+        lines: ['The captain won’t say when the ship was unloaded. Can we find out without her?', ['ada', 'The ship recorded it herself. The echo sounder in the wheelhouse and the hatch motor in the lounge both write on paper strips.'], ['ada', 'One strip could be wrong. If I can read the two together, I’ll believe it.']] },
       { id: 'ad3_leicht', text: 'How does a strip of paper prove cargo?', prio: 6, if: 'S', until: 'D',
         lines: ['How do you know it was cargo, and not people leaving?', ['ada', 'People walk off one by one, so the ship would rise slowly. She rose in five jumps of the same size, and that’s a crane.']] },
       { id: 'ad3_boysen', text: 'What do you think of the captain?', prio: 3, if: 'a_frage',

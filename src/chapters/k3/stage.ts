@@ -37,6 +37,16 @@ export const stage: Stage = {
       // Der Ansagekasten wartet, bis die Ankunft ausgerufen ist.
       if (s.flags.a_tide && !s.flags.A && (calm || Math.floor(time / 300) % 3 < 2)) g.fillStyle(0xff7a4a, 1).fillCircle(1635, 480, 7);
     }
+    if (room === 'k3-laderaum' && !s.flags.z_pumpe && !s.flags.z_kran) {
+      // Wasser auf dem Boden: kurze Lichtstreifen, die über die Abdrücke ziehen.
+      for (let i = 0; i < 34; i++) {
+        const x = 300 + ((i * 317) % 1060);
+        const y = 612 + ((i * 131) % 250);
+        const w = 40 + ((i * 53) % 70);
+        const d = calm ? 0 : Math.sin(time / 900 + i * 1.7) * 14;
+        g.fillStyle(i % 3 ? 0x5f8fb4 : 0xa9cbe0, 0.3).fillRect(Math.round(x + d), y, w, 3);
+      }
+    }
     if (room === 'k3-salon' && s.flags.D && !s.flags.E) {
       const on = calm || Math.floor(time / 420) % 4 < 3;
       g.fillStyle(0x0d2418, 1).fillCircle(1616, 250, 11);

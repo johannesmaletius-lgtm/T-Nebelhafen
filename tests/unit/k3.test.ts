@@ -31,11 +31,14 @@ const chainS: Step[] = [
   ['s_echo', (p) => p.as('ada').go('k3-bruecke').panel('echolot')],
   ['s_luke', (p) => p.as('ada').go('k3-salon').verb('oeffnen', 'schaltkasten')],
   ['s_log', (p) => p.as('ada').go('k3-bruecke').verb('ansehen', 'logbuch')],
-  ['S', (p) => p.bring('k3-echostreifen', 'ada').bring('k3-lukenstreifen', 'ada').as('ada').go('k3-bruecke').panel('streifen')],
+  ['s_doppel', (p) => p.bring('k3-echostreifen', 'ada').bring('k3-lukenstreifen', 'ada').as('ada').verb('benutzen', 'k3-lukenstreifen', 'k3-echostreifen')],
+  ['S', (p) => p.bring('k3-doppelstreifen', 'ada').as('ada').go('k3-bruecke').panel('streifen')],
 ];
 const chainZ: Step[] = [
   ['D', (p) => p.go('k3-bruecke').topic('boysen', 'bs_auf')],
   ['z_da', (p) => p.go('k3-laderaum')],
+  ['z_deichsel', (p) => p.as('ada').go('k3-anleger').verb('nehmen', 'handwagen')],
+  ['z_pumpe', (p) => p.bring('k3-deichsel', 'ada').as('ada').go('k3-laderaum').verb('benutzen', 'pumpe', 'k3-deichsel')],
   ['z_kran', (p) => p.go('k3-laderaum').panel('kran')],
   ['z_block', (p) => p.as('bodo').go('k3-laderaum').panel('block')],
   ['z_absender', (p) => p.as('mara').go('k3-laderaum').topic('kapitaenin', 'bl_paket')],
@@ -63,7 +66,7 @@ describe('Kapitel 3: Rätselgraph', () => {
 
   it.each(modes)('%s: verschränkte Ketten', (mode) => {
     const mix: Step[] = [];
-    for (let i = 0; i < 5; i++) for (const k of [chainS, chainL, chainA]) if (k[i]) mix.push(k[i]!);
+    for (let i = 0; i < 6; i++) for (const k of [chainS, chainL, chainA]) if (k[i]) mix.push(k[i]!);
     expect(finish(neu(mode), [mix]).last.ended).toBe(true);
   });
 
@@ -102,6 +105,41 @@ describe('Kapitel 3: Rätselgraph', () => {
     expect(reden.beats).toEqual(geben.beats);
     expect(geben.beats.at(-1)!.text).toContain('Fish Hall');
     expect(p.owner('paket')).toBe('mara');
+  });
+
+  it('Entspannt liest beide Streifen auch einzeln vom Pult, Standard erst übereinandergelegt', () => {
+    for (const mode of modes) {
+      const p = spiel(neu(mode), chainS.slice(0, 3)).as('ada').go('k3-bruecke').panel('streifen');
+      expect(p.has('S'), mode).toBe(mode === 'entspannt');
+    }
+  });
+
+  it('zeigt die Abdrücke erst, wenn das Wasser weg ist, und nur die Deichsel macht die Pumpe gängig', () => {
+    const p = spiel(neu(), [...chainA, ...chainL, ...chainS, ...chainZ.slice(0, 2)]);
+    const spots = () => engine.hotspots(p.as('ada').go('k3-laderaum').state).map((h) => h.id);
+    expect(spots()).toContain('wasser');
+    expect(spots()).not.toContain('abdruecke');
+    p.verb('benutzen', 'pumpe').panel('kran');
+    expect(p.has('z_pumpe') || p.has('z_kran')).toBe(false);
+    spiel(p, chainZ.slice(2, 4));
+    expect(spots()).toContain('abdruecke');
+    expect(p.owner('k3-deichsel')).toBeUndefined();
+  });
+
+  it('gibt auf kluge, falsche Versuche mit neuen Gegenständen je eine eigene Antwort', () => {
+    for (const item of ['k3-deichsel', 'k3-doppelstreifen']) expect(content.reactions.filter((r) => r.item === item).length, item).toBeGreaterThanOrEqual(3);
+  });
+
+  it('spielt alte Spielstände ohne die neuen Zwischenschritte zu Ende', () => {
+    // Stand von vorher: Streifen gelesen, Abdrücke gelöst, weder Deichsel noch Doppelstreifen.
+    const p = spiel(neu(), [...chainA, ...chainL, ...chainS, ...chainZ.slice(0, 5)]);
+    const alt = structuredClone(p.state);
+    for (const f of ['s_doppel', 'z_deichsel', 'z_pumpe']) delete alt.flags[f];
+    alt.inv.ada = ['kassette', 'k3-echostreifen', 'k3-lukenstreifen'];
+    p.state = parse(content, serialize(content, alt))!;
+    expect(engine.openHints(p.state).length).toBeGreaterThan(0);
+    spiel(p, chainZ.slice(5));
+    expect(p.last.ended).toBe(true);
   });
 
   it('verrät nichts, was späteren Kapiteln gehört', () => {
