@@ -92,10 +92,23 @@ export const chainB: Step[] = [
   ['b_modul', (p) => p.as('ada').go('funkwerkstatt').verb('ansehen', 'pruefmodul')],
   ['b_blatt', (p) => p.as('ada').go('funkwerkstatt').verb('ansehen', 'geraeteblatt')],
   ['B1', (p) => p.as('ada').go('funkwerkstatt').panel('stecker')],
+  ['b_kontakte', (p) => {
+    if (p.state.mode === 'entspannt') return;
+    if (!p.has('b_pinzette')) p.as('mara').go('hafenplatz').verb('nehmen', 'fischstand');
+    p.bring('pinzette', 'ada').as('ada').go('funkwerkstatt').verb('benutzen', 'pruefmodul', 'pinzette');
+  }],
   ['b_ein', (p) => p.bring('steckmodul', 'ada').as('ada').go('funkwerkstatt').verb('benutzen', 'pruefmodul', 'steckmodul')],
   ['b_kalender', (p) => p.as('ada').go('funkwerkstatt').verb('ansehen', 'kalender')],
   ['b_signal', (p) => p.as('ada').go('funkwerkstatt').panel('signal')],
-  ['B2', (p) => p.bring('leerkassette', 'ada').as('ada').go('funkwerkstatt').verb('benutzen', 'rekorder', 'leerkassette')],
+  ['b_schutz', (p) => {
+    if (p.state.mode === 'entspannt') return;
+    if (!p.has('b_streifen')) p.as('bodo').go('hafenplatz').verb('nehmen', 'fahrplan');
+    p.bring('streifen', 'ada').bring('leerkassette', 'ada').as('ada').verb('benutzen', 'leerkassette', 'streifen');
+  }],
+  ['B2', (p) => {
+    const tape = p.owner('leerkassette-zu') ? 'leerkassette-zu' : 'leerkassette';
+    p.bring(tape, 'ada').as('ada').go('funkwerkstatt').verb('benutzen', 'rekorder', tape);
+  }],
 ];
 export const chainC: Step[] = [
   ['c_schild', (p) => p.as('bodo').go('hafentor').verb('ansehen', 'schild')],
@@ -114,10 +127,12 @@ const chainD: Step[] = [
   ['E', (p) => p.go('leuchtturm').panel('buch')],
 ];
 
-const OPTIONAL = new Set(['a_stempel', 'c_beleg']);
+const OPTIONAL = new Set(['a_stempel', 'c_beleg', 'b_kontakte', 'b_schutz']);
+/** In Entspannt entfallen die Zwischenschritte. Wer danach auf Standard wechselt, hat sie schon hinter sich. */
+const VORBEI: Record<string, string> = { b_kontakte: 'b_ein', b_schutz: 'B2' };
 export function run(p: Player, steps: Step[], after?: (p: Player) => void): Player {
   for (const [flag, step] of steps) {
-    if (p.has(flag)) continue;
+    if (p.has(flag) || (VORBEI[flag] && p.has(VORBEI[flag]))) continue;
     step(p);
     if (!p.has(flag) && !(p.state.mode === 'entspannt' && OPTIONAL.has(flag))) throw new Error(`Schritt ${flag} ist stecken geblieben`);
     after?.(p);

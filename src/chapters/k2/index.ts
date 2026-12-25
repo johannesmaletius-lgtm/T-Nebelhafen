@@ -15,5 +15,5 @@ export const chapter: Chapter = {
   docs,
   views,
   voices: { rux: 'klappe' },
-  end: { plate: 'k2-abteilung4', headline: 'Annex 4', struck: true, text: "The ship's confirmation is missing. The ferry is still at the pier." },
+  end: { plate: 'k2-abteilung4', headline: 'Annex 4', struck: true, text: "One paper is still missing from the order that cancels Friday: the ship’s confirmation. The ferry is at the pier." },
 };

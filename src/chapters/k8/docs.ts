@@ -6,6 +6,14 @@ export const NZ4 = stamp(STAMPS.nz4).replace(/aria-label="[^"]*"/, 'aria-label="
 
 const rows = (list: [string, string][]) => `<table>${list.map(([a, b]) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</table>`;
 
+/** What the ink of the register has left on the sheet. */
+const BLOT = `<h3>Changed: Thu 11 Nov, 20:00. T.</h3>
+      ${rows([
+        ['Umbrella, black', 'Collected, Thu 11 Nov, 17:20'],
+        ['Glove, left', 'Handed in, Thu 11 Nov, 18:05'],
+        ['Parcel, custodian of Department IV', '<b>Delivered, Fri 12 Nov, 00:15</b>'],
+      ])}`;
+
 export const docs: Record<string, Doc> = {
   board: {
     title: 'Night desk board',
@@ -13,24 +21,36 @@ export const docs: Record<string, Doc> = {
     html: () => `<h3>Phoned in since midnight</h3>
       ${rows([
         ['Crates on the passenger list', 'Passenger list and cargo tags, both in the tray. Same 41 names, same order.'],
-        ['41 people missing', "Caller had it from his sister. Nobody's family has rung."],
-        ['Henriette in at 22:35', 'Bridge log, written at the quay. Copy in the tray.'],
+        ['41 people missing', "Caller had it from his sister. Nobody’s family has rung."],
+        ['Henriette in at 22:35', "The captain’s log, written at the quay. Copy in the tray."],
         ['Somebody is covering up a loss', 'Would explain the papers. No paper says so.'],
-        ["Harbour Office copied Klee's signature", 'They borrowed the old form on 10 Nov. What happened to it next, nobody saw.'],
+        ["Harbour Office copied Klee’s signature", 'They borrowed the old form on 10 Nov. What happened to it next, nobody saw.'],
         ['Friday sold to Denmark', 'Man at the bus stop. Would like his name in the paper.'],
       ])}
       <p class="fein">Seen it on paper: Verified. Fits, but nobody can show it: Assumption. Somebody said so: Rumour. R. S.</p>`,
   },
   tray: {
-    title: "The night's copies",
+    title: "The night’s copies",
     cls: 'plan',
     html: () => `<h3>For the Gazette, from B. Klee</h3>
       ${rows([
-        ['Bridge log, Henriette', 'Thu 11 Nov, 22:35. Tied up, Pier 2. Freight trip.'],
+        ['Log of the ferry Henriette', 'Thu 11 Nov, 22:35. Tied up, Pier 2. Freight trip.'],
         ['Passenger list', '41 names. Each one also stands on a cargo tag.'],
-        ['Custody, R-118', "Resignation from custody of 41/78. The signature is a reproduction of Mr Klee's approval on an older form, W-19 of 1987. Status: contested."],
+        ['Custody, R-118', "Mr Klee’s resignation from custody of consignment 41/78, the delivery that was never completed. The signature is a copy of the one he gave on an older form, W-19 of 1987. Status: contested."],
       ])}
       <p class="fein">Copies. The originals are where they belong.</p>`,
+  },
+  blatt: {
+    title: 'Blotting paper',
+    cls: 'plan',
+    html: () => `<div style="transform: scaleX(-1)">${BLOT}</div>
+      <p class="fein">Every fresh line in the register was pressed dry with this sheet.</p>`,
+  },
+  blatt_mirror: {
+    title: 'Blotting paper, in the dark window',
+    cls: 'plan',
+    html: () => `${BLOT}
+      <p class="fein">The last line on the sheet is the entry for the parcel. The sheet was taken out on Thursday at 20:00.</p>`,
   },
   slip: {
     title: 'Receiving slip',
@@ -55,7 +75,7 @@ export const docs: Record<string, Doc> = {
       <p class="fein">The question mark is in pencil. It has been gone over several times.</p>`,
   },
   notes: {
-    title: "Ruth's notebook",
+    title: "Ruth’s notebook",
     cls: 'plan',
     html: () => `<h3>What they saw</h3>
       ${rows([
@@ -108,7 +128,7 @@ export const docs: Record<string, Doc> = {
     html: () => `<h3>Forty-one names, no passengers</h3>
       <p class="fein">Nebelhafen Gazette, Friday, 12 November 1993</p>
       <p>The Henriette tied up at 22:35 with forty-one crates, recorded as passengers. Three witnesses describe what each of them saw.</p>
-      <p>Mr Klee's resignation from custody of consignment 41/78 is contested.</p>
+      <p>Mr Klee’s resignation from custody of consignment 41/78 is contested.</p>
       <p>The Harbour Office states that all deliveries have been completed. Asked for a signed receipt, it referred to its records.</p>
       <p class="fein">Closure notice: on hold.</p>`,
   },

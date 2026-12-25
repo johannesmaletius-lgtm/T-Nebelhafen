@@ -105,7 +105,7 @@
 .k3-schreiber .kopf-k3 small { grid-column: 1; grid-row: 2; }
 .k3-schreiber .kopf-k3 b { font-weight: 600; }
 .k3-schreiber .kopf-k3 .rund { grid-row: 1 / 3; }
-.k3-schreiber .spur { height: clamp(56px, 11vh, 92px); overflow: hidden; cursor: grab; touch-action: pan-y; }
+.k3-schreiber .spur { height: clamp(110px, 27vh, 210px); overflow: hidden; cursor: grab; touch-action: pan-y; }
 .k3-schreiber .spur svg { width: 100%; height: 100%; display: block; pointer-events: none; }
 .k3-schreiber .spur path { fill: none; stroke: #1b2230; stroke-width: 2; vector-effect: non-scaling-stroke; }
 .k3-schreiber .spur .raster-k3 { stroke: rgb(27 34 48 / 0.13); stroke-width: 1; }
@@ -113,6 +113,10 @@
 .k3-schreiber .spur .spur-luke { stroke: #97352e; stroke-width: 2.6; }
 .k3-schreiber .fuehrung { position: absolute; left: 210px; right: 0; top: 24px; bottom: -4px; pointer-events: none; }
 .k3-schreiber .lineal { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: var(--licht); box-shadow: 0 0 10px rgb(228 160 76 / 0.8); }
+.k3-schreiber .k3-legende { display: flex; align-items: center; gap: 6px; grid-column: 1 / 4 !important; grid-row: 3 !important; margin-top: 8px; }
+.k3-legende i { width: 18px; height: 4px; border-radius: 2px; }
+.k3-legende .lot { background: #3f9b88; }
+.k3-legende .luke { background: #c4544a; margin-left: 10px; }
 .k3-ablesen { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
 .k3-ablesen .k3-uhr { min-width: 5.2em; text-align: center; font-size: clamp(1.7rem, 3.4vw, 2.5rem); }
 

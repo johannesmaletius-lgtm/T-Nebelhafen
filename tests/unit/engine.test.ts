@@ -25,7 +25,7 @@ describe('Aktionen', () => {
 
   it('verweist auf die richtige Figur, wenn Idee und Gegenstand stimmen, nur die Hände nicht', () => {
     const content = { ...chapter1, rules: chapter1.rules.filter((r) => !/_andere$/.test(r.id)) };
-    const p = run(new Player('standard', undefined, new Engine(content)), [...chainP, ...chainB.slice(0, 3)]);
+    const p = run(new Player('standard', undefined, new Engine(content)), [...chainP, ...chainB.slice(0, 4)]);
     p.as('ada').go('funkwerkstatt').as('mara').go('funkwerkstatt').as('ada').verb('geben', 'mara', 'steckmodul');
     p.as('mara').verb('benutzen', 'pruefmodul', 'steckmodul');
     expect(p.last.beats.map((b) => b.text).join(' ')).toContain('Ada');
@@ -135,6 +135,7 @@ describe('Spielstand', () => {
 
   it('hebt alte Versionen schrittweise an', () => {
     const f = file();
+    f.version = 1;
     f.state.fahne = f.state.flags;
     delete f.state.flags;
     const migrations = { 1: (s: Record<string, unknown>) => ({ ...s, zwischen: s.fahne }), 2: (s: Record<string, unknown>) => ({ ...s, flags: s.zwischen }) };

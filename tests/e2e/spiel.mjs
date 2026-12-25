@@ -239,6 +239,8 @@ export class Spiel {
       return Math.round(Math.max(-r.top, r.bottom - innerHeight - 5));
     });
     if (off > 1) this.problems.push(`Rätsel ${await this.page.getAttribute('.raetsel', 'data-panel')}: Antwort liegt ${off} px außerhalb`);
+    const cut = await this.page.evaluate(() => { const e = document.querySelector('.antwort'); return e.scrollHeight - e.clientHeight; });
+    if (cut > 1) this.problems.push(`Rätsel ${await this.page.getAttribute('.raetsel', 'data-panel')}: Antwort ist um ${cut} px abgeschnitten`);
   }
   async raetsel(id, how) {
     await this.page.waitForSelector(`.raetsel[data-panel="${id}"]`);

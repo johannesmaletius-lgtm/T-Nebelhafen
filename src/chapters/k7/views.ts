@@ -1,6 +1,6 @@
 import type { Builder } from '../../ui/panels';
 import { winterArchive } from '../../puzzles/agency-views';
-import { board, lines, match, overlay, sort, strips, wheel } from '../../puzzles/kit';
+import { board, lines, match, overlay, strips, wheel } from '../../puzzles/kit';
 import '../../puzzles/agency.css';
 import './style.css';
 
@@ -13,14 +13,12 @@ const third = (k: number) => {
 };
 const sheet = (name: string, dash: string, k: number, y: number) =>
   `<rect x="60" y="24" width="520" height="312" fill="none" stroke="currentColor" stroke-width="4"${dash}/><text x="84" y="${y}">${name}</text>${third(k)}`;
-const SAME = '<text x="84" y="170">Consignment 41/78</text><text x="84" y="200">41 crates</text><text x="84" y="230">Delivery: pending</text>';
+const SAME = '<text x="84" y="170">Case 41/78</text><text x="84" y="200">41 crates</text><text x="84" y="230">Delivery: pending</text>';
 
 export const views: Record<string, Builder> = {
   crates: strips({ start: { y1979: 'c4', y1987: 'c23', y1993: 'c9' }, go: 'Compare the crates' }),
-  invoice: sort({ go: 'Stamp the sheet', head: 'Invoice and ice sample' }),
-  memory: sort({ go: 'Read it back to him', head: 'Statement of W. Nissen' }),
   archive: board(winterArchive),
-  years: wheel({ start: { lost: 'y1993', first: 'y1987', open: 'n1' }, go: 'Pin the wheel', note: 'Sources: the quay log, the copy of the first docket, and this year’s delivery.' }),
+  years: wheel({ start: { lost: 'y1993', first: 'y1987', open: 'n1' }, go: 'Pin the wheel', note: 'Sources: the quay log, the copy of the 1979 bill, and this year’s delivery.' }),
   copies: match({
     go: 'Hand the forms to Miss Tidemann',
     cards: {

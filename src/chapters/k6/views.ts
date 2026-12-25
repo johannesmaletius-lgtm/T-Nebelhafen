@@ -1,10 +1,11 @@
-import { clocks, compare, lines, match, order, sort, wheel } from '../../puzzles/kit';
+import { clocks, lines, match, order, wheel } from '../../puzzles/kit';
 import { h } from '../../ui/dom';
 import { reversible, type Builder } from '../../ui/panels';
+import './style.css';
 
 const FACT: Record<'local' | 'manual', { source: string; header: string; seen: string }> = {
-  local: { source: 'LOCAL', header: 'WED', seen: 'Mara reads the slip: “Received Wednesday noon. Header Wednesday.” Bodo reads the bench clock: “Wednesday noon.”' },
-  manual: { source: 'MANUAL', header: 'FRI', seen: 'Mara reads the slip: “Received Wednesday noon. Header Friday.” Bodo reads the bench clock: “Still Wednesday noon.”' },
+  local: { source: 'LOCAL', header: 'WED', seen: 'Mara reads the slip: “Received Wednesday noon, header Wednesday.” Bodo reads the bench clock: “Wednesday noon.”' },
+  manual: { source: 'MANUAL', header: 'FRI', seen: 'Mara reads the slip: “Received Wednesday noon, header Friday.” Bodo reads the bench clock: “Still Wednesday noon.”' },
 };
 
 /** The A/B test: switch one thing, send, compare two slips. The question opens once both slips lie side by side. */
@@ -42,19 +43,15 @@ const abtest: Builder = (c) => {
 };
 
 export const views: Record<string, Builder> = {
-  vergleich: compare({
-    left: 'Receipt tape', right: 'The receiver’s own log', go: 'These are confirmed twice',
-    pairs: { kopf: ['FRI', 'no entry'], text: ['TRANSFER', 'no entry'], tag: ['Thu 11 Nov', 'Thu 11 Nov'], zeit: ['21:10', '21:10'], staerke: ['steady', 'steady'] },
-  }),
   abtest,
   register: wheel({ start: { quelle: 'local', schicht: 'day', kopf: 'thu' }, go: 'Pull the sheet', note: 'Outside: source. Middle: shift. Inside: day in the header.' }),
   folge: order({
     cards: {
-      zettel: { title: 'The cancellation notice goes up', src: 'Notice on the Lost Property Office', text: 'Put up at 23:47.' },
-      faehre: { title: 'The ferry ties up', src: 'Timetable, under the patch', text: 'An hour and twenty-five minutes after the signal.' },
-      toruhr: { title: 'The gate clock stops, the display is overridden', src: 'Schenk’s shift log', text: 'Two minutes before the notice.' },
-      signal: { title: 'The signal comes in, header FRI', src: 'Ada’s receiver', text: 'Received at 21:10.' },
-      eintrag: { title: 'The register books a delivery for tomorrow', src: 'Stamp register', text: 'Forty-five minutes after the ferry.' },
+      zettel: { title: 'The cancellation notice goes up', src: 'Notice on the Lost Property Office', text: '“Tomorrow is cancelled.” Put up at 23:47.' },
+      faehre: { title: 'The ferry ties up', src: 'Ferry timetable', text: 'An hour and twenty-five minutes after the message.' },
+      toruhr: { title: 'The gate clock stops', src: 'Shift log of Schenk, the harbour watchman', text: 'Two minutes before the notice.' },
+      signal: { title: 'The message comes in, dated FRI', src: 'Ada’s receiver', text: 'Received at 21:10.' },
+      eintrag: { title: 'The register books a delivery for tomorrow', src: 'Stamp register, Lost Property Office', text: 'Forty-five minutes after the ferry.' },
     },
     start: ['zettel', 'faehre', 'toruhr', 'signal', 'eintrag'], go: 'That’s how it happened', from: 'Thursday, earliest', to: 'Thursday, latest',
   }),
@@ -68,6 +65,5 @@ export const views: Record<string, Builder> = {
     },
     go: 'Copy the list',
   }),
-  befund: sort({ go: 'Read it to Edda', head: 'What we found' }),
   vermerk: lines({ head: 'Note for the file', sub: 'Case 41/78, by the custodian B. Klee', start: { steht: 'zeit', geaendert: 'uhr', weiter: 'drehen' }, go: 'Sign the note' }),
 };

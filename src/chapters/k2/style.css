@@ -116,19 +116,6 @@
 .overlay .k2-plan button.ziel { border-style: dashed; }
 .k2-vermerke .da { color: #97352e; font-weight: 700; }
 
-/* C2 */
-.k2-lupe { position: relative; width: min(100%, calc((100vh - 250px) * 1.636)); justify-self: center; align-self: center; cursor: crosshair; touch-action: manipulation; }
-.k2-lupe svg { display: block; width: 100%; }
-/* Einfache Klassen: In <use> greifen Regeln mit Vorfahren nicht. */
-.k2-blatt1, .k2-grund { fill: #ded3b8; }
-.k2-blatt2 { fill: #efe6cf; }
-.k2-notiz { font: 700 11px var(--akte); fill: #55534a; }
-.k2-lupe .glas { pointer-events: none; }
-.k2-lupe .glas > circle { fill: rgb(255 255 255 / 0.05); stroke: #bfa15f; stroke-width: 6; }
-.k2-lupe .glas > path { stroke: #5a3a26; stroke-width: 12; stroke-linecap: round; }
-.overlay .k2-lupe button { position: absolute; min-height: 0; padding: 0; border-color: transparent; cursor: crosshair; }
-.overlay .k2-lupe button:hover:not(:disabled) { border-color: transparent; }
-
 /* E */
 .k2-bescheid { display: grid; gap: 18px; }
 .k2-bescheid ol { display: grid; gap: 7px; }
@@ -174,5 +161,4 @@
   .k2-buchsen { gap: 2px 8px; }
   .k2-fassade svg { max-height: 60vh; }
   .k2-plan { max-height: none; }
-  .k2-lupe { width: min(100%, 480px); }
 }

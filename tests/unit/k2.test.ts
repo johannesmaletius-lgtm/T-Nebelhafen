@@ -17,10 +17,22 @@ const A: Step[] = [
   ['A1', (p) => (p.as('mara').go(ZEIT).verb('ansehen', 'tee_warm'), p.last.panel && p.panel('tee'))],
   ['a_datum', (p) => p.as('mara').go(FOYER).topic('rux', 'rx_weg')],
   ['A2', (p) => p.as('mara').go(ZEIT).panel('tresor')],
+  // Der Dampf wirkt, egal wer die Akte gerade hat.
+  ['A3', (p) => p.as(p.owner('k2-akte')!).go(ZEIT).verb('benutzen', 'tee_warm', 'k2-akte')],
 ];
 const B: Step[] = [
   ['b_plan', (p) => p.as('ada').go(FOYER).verb('ansehen', 'vermittlung')],
   ['B1', (p) => p.as('ada').go(FOYER).panel('vermittlung')],
+  ['b_leer', (p) => p.has('b_papier') || p.has('B2') || p.as('ada').go(ZEIT).verb('ansehen', 'fernschreiber')],
+  ['b_rolle', (p) => p.as('ada').go(FOYER).verb('nehmen', 'nummern')],
+  ['b_papier', (p) => {
+    if (p.state.mode === 'entspannt' && !p.has('b_spule')) return p.bring('k2-rolle', 'ada').as('ada').go(ZEIT).verb('benutzen', 'fernschreiber', 'k2-rolle');
+    if (!p.has('b_spule')) {
+      if (!p.has('b_stift')) p.as('ada').go(ZEIT).verb('oeffnen', 'schreibtisch_amt');
+      p.bring('k2-rolle', 'ada').bring('k2-bleistift', 'ada').as('ada').verb('benutzen', 'k2-rolle', 'k2-bleistift');
+    }
+    return p.bring('k2-spule', 'ada').as('ada').go(ZEIT).verb('benutzen', 'fernschreiber', 'k2-spule');
+  }],
   ['B2', (p) => p.as('ada').go(ZEIT).panel('telex')],
 ];
 const C: Step[] = [
@@ -30,13 +42,12 @@ const C: Step[] = [
   // Der Schlüssel darf inzwischen bei jeder Figur sein.
   ['c_offen', (p) => p.as(p.owner('k2-schluessel')!).go(ZEIT).verb('benutzen', 'tuer_vier', 'k2-schluessel')],
   ['c_brief', (p) => p.as('bodo').go(VIER).verb('ansehen', 'korb')],
-  ['c_liste', (p) => p.as('bodo').go(VIER).verb('ansehen', 'kaffeeliste')],
-  ['C2', (p) => p.as('bodo').go(VIER).panel('unterschrift')],
+  ['C2', (p) => p.bring('k2-ruecktritt', 'bodo').as('bodo').go(VIER).verb('benutzen', 'kaffeeliste', 'k2-ruecktritt')],
 ];
 const E: Step[] = [
   ['d_da', (p) => p.go(VIER)],
   ['d_kapsel', (p) => p.verb('oeffnen', 'rohrpost')],
-  ['E', (p) => p.panel('bescheid')],
+  ['E', (p) => p.go(VIER).panel('bescheid')],
 ];
 const ende = (p: Player, order: Step[][] = [A, B, C], after?: (p: Player) => void) => run(p, [...P, ...order.flat(), ...E], after);
 const orders = [[A, B, C], [A, C, B], [B, A, C], [B, C, A], [C, A, B], [C, B, A]];
@@ -45,7 +56,7 @@ describe('Kapitel 2', () => {
   it.each(['standard', 'entspannt'] as const)('%s: alle Reihenfolgen, auch verschränkt, führen zum Ende', (mode) => {
     for (const o of orders) expect(ende(neu(mode), o).last.ended).toBe(true);
     const mix: Step[] = [];
-    for (let i = 0; i < 7; i++) for (const k of [C, B, A]) if (k[i]) mix.push(k[i]!);
+    for (let i = 0; i < 8; i++) for (const k of [C, B, A]) if (k[i]) mix.push(k[i]!);
     expect(ende(neu(mode), [mix]).last.ended).toBe(true);
   });
 
@@ -74,6 +85,54 @@ describe('Kapitel 2', () => {
   it('hat je offener Kette genau einen Hinweis', () => {
     const p = run(neu(), P);
     expect(engine.openHints(p.state).map((x) => x.id)).toEqual(['h_a1', 'h_b1', 'h_c1']);
+  });
+
+  it('Fernschreiber: Rolle allein fällt durch, erst mit Bleistift passt sie', () => {
+    const p = run(run(neu(), P), B.slice(0, 2));
+    p.as('ada').go(FOYER).verb('nehmen', 'nummern');
+    expect(p.owner('k2-rolle')).toBeUndefined();
+    run(p, B.slice(2, 4));
+    p.go(ZEIT).verb('benutzen', 'fernschreiber', 'k2-rolle');
+    expect(p.has('b_papier')).toBe(false);
+    expect(p.last.beats[0]!.text).toContain('spindle');
+    p.verb('oeffnen', 'schreibtisch_amt').verb('benutzen', 'fernschreiber', 'k2-bleistift');
+    expect(p.has('b_papier')).toBe(false);
+    p.verb('benutzen', 'k2-bleistift', 'k2-rolle').verb('benutzen', 'fernschreiber', 'k2-spule');
+    expect(p.has('b_papier')).toBe(true);
+  });
+
+  it('Akte: ohne Dampf bleibt das Blatt kleben, und ohne das Blatt kommt die Rohrpost nicht', () => {
+    const p = run(neu(), [...P, ...A.slice(0, 3), ...B, ...C]);
+    p.as('mara').verb('oeffnen', 'k2-akte');
+    expect(p.has('A3')).toBe(false);
+    expect(p.has('D')).toBe(false);
+    run(p, A);
+    expect(p.owner('k2-verfuegung')).toBe('mara');
+    expect(p.has('D')).toBe(true);
+  });
+
+  it('lädt alte Stände, in denen die Rohrpost schon da war', () => {
+    const p = run(neu(), [...P, ...A.slice(0, 3), ...B, ...C]);
+    const alt = structuredClone(p.state);
+    alt.flags.D = alt.flags.d_da = alt.flags.d_kapsel = alt.flags.t_k2_ankunft = alt.flags.t_k2_zusammen = true;
+    const q = new Player('standard', parse(chapter2, serialize(chapter2, alt))!, engine);
+    expect(ende(q).has('E')).toBe(true);
+  });
+
+  it('migriert einen echten v1-Stand am fertigen Auftrag ohne die neue Dampf- oder Papieraufgabe erneut zu verlangen', () => {
+    const p = run(neu(), [...P, ...A, ...B, ...C, ...E.slice(0, 2)]);
+    const old = JSON.parse(serialize(chapter2, p.state));
+    old.version = 1;
+    for (const f of ['A3', 'b_papier', 'b_leer', 'b_rolle', 'b_stift', 'b_spule', 't_k2_lobby']) delete old.state.flags[f];
+    for (const c of CHARS) old.state.inv[c] = old.state.inv[c].filter((i: string) => i !== 'k2-verfuegung');
+    const resumed = new Player('standard', parse(chapter2, JSON.stringify(old))!, engine);
+    expect([resumed.has('A3'), resumed.has('b_papier'), resumed.has('t_k2_lobby'), resumed.owner('k2-verfuegung')]).toEqual([true, true, true, 'mara']);
+    expect(resumed.state.pos).toEqual(old.state.pos);
+    expect(run(resumed, E.slice(2)).last.ended).toBe(true);
+  });
+
+  it('gibt jedem neuen Gegenstand mindestens drei eigene Antworten auf kluge Versuche', () => {
+    for (const i of ['k2-rolle', 'k2-bleistift', 'k2-spule', 'k2-verfuegung']) expect(chapter2.reactions.filter((x) => x.item === i).length, i).toBeGreaterThanOrEqual(3);
   });
 
   it('verrät nicht, was erst spätere Kapitel auflösen', () => {

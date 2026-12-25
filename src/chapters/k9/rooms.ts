@@ -26,7 +26,7 @@ export const rooms: Room[] = [
     thing('fass', 'Barrel of cuttlefish', [0.757, 0.585, 0.047, 0.085], [0.745, 0.72],
       { mara: 'A barrel of cuttlefish. They’ve squirted ink over everything, the barrel, the stall and Matthes.', bodo: 'Cuttlefish, in their own ink. It has stained the wood black, and nobody has got it out again.', ada: 'Cuttlefish. They squirt ink when they’re upset, and this lot are very upset.' }, { z: 3 }),
     person('matthes', 'Hilke Matthes', [0.792, 0.355, 0.1, 0.145], [0.82, 0.74],
-      { mara: 'Hilke Matthes from the Fish Hall. The forty-one crates went into her cold store last night.', bodo: 'Ms Matthes from the Fish Hall. She runs the store where the forty-one crates went.', ada: 'Hilke Matthes from the Fish Hall. Her cuffs are black, and she’s adding up a bill.' }),
+      { mara: 'Hilke Matthes from the Fish Hall. The forty-one crates went into her cold store last night.', bodo: 'Mrs Matthes from the Fish Hall. She runs the store where the forty-one crates went.', ada: 'Hilke Matthes from the Fish Hall. Her cuffs are black, and she’s adding up a bill.' }),
     thing('leuchtturm_fern', 'Lighthouse', [0.735, 0.11, 0.032, 0.14], [0.7, 0.69],
       { mara: 'The lighthouse. From up there you can see the whole town, and the whole town can see it.', bodo: 'The lighthouse. My old department looked after its lamp for as long as I can remember.', ada: 'The lighthouse, with a transmitter at the top. If the town ever needs one clear signal, it comes from there.' }),
     thing('schalter_aussen', 'Outside counter', [0.19, 0.31, 0.118, 0.15], [0.31, 0.77],

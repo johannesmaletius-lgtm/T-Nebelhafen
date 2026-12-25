@@ -72,7 +72,7 @@ const waage: Builder = (c) => {
     }
     jetzt = next;
     draw();
-    c.say(Object.keys(notiert).length === 1 ? 'Next crate. The beam … isn’t moving.' : 'And another one. The beam stays level, as if nothing had happened.');
+    c.say(Object.keys(notiert).length === 1 ? 'The next crate’s on, with the same weights. The beam … isn’t moving.' : 'And the last one. The beam stays level again.');
   };
   draw();
   return root;
@@ -276,11 +276,11 @@ const kran: Builder = (c) => {
 // ------------------------------------------------------------------ Kiste: Lagen in der Reihenfolge, in der sie übereinanderliegen
 const LAGEN = ['plombe', 'strick', 'quer', 'latte', 'laengs'] as const;
 const LAGE: Record<string, { name: string; svg: string; drueber: string; weg: string }> = {
-  laengs: { name: 'Long band', drueber: 'The wooden batten’s still on top of the long band.', weg: 'The last band. The lid cracks.', svg: '<path d="M60 196 H540 V226 H60Z" class="eisen"/><circle cx="84" cy="211" r="5" class="niet"/><circle cx="516" cy="211" r="5" class="niet"/>' },
-  latte: { name: 'Wooden batten', drueber: 'The batten’s wedged under the cross band.', weg: 'The batten comes away. Something crunches underneath.', svg: '<path d="M338 40 H392 V320 H338Z" class="latte4"/><path d="M350 40 V320 M378 40 V320" class="fuge"/>' },
-  quer: { name: 'Cross band', drueber: 'The rope’s on top of the cross band.', weg: 'The cross band springs open. Rust, but honest rust.', svg: '<path d="M60 112 H540 V142 H60Z" class="eisen hell4"/><circle cx="84" cy="127" r="5" class="niet"/><circle cx="516" cy="127" r="5" class="niet"/>' },
-  strick: { name: 'Rope', drueber: 'The rope’s been sealed. The seal comes first.', weg: 'That used to be a good knot.', svg: '<path d="M208 34 C196 120 218 210 204 326 M60 270 C160 256 330 150 540 78" class="strick4"/><circle cx="206" cy="236" r="17" class="knoten"/>' },
-  plombe: { name: 'Seal', drueber: '', weg: 'Department IV, 1978. I closed it, I’m opening it.', svg: '<path d="M206 240 L188 278" class="draht"/><circle cx="182" cy="292" r="22" class="blei"/><text x="182" y="298" class="nr">IV</text>' },
+  laengs: { name: 'Long band', drueber: 'The wooden batten’s still on top of the long band.', weg: 'That was the last band. Now the lid.', svg: '<path d="M60 196 H540 V226 H60Z" class="eisen"/><circle cx="84" cy="211" r="5" class="niet"/><circle cx="516" cy="211" r="5" class="niet"/>' },
+  latte: { name: 'Wooden batten', drueber: 'The batten’s wedged under the cross band.', weg: 'The batten comes away. Something crunches under the lid.', svg: '<path d="M338 40 H392 V320 H338Z" class="latte4"/><path d="M350 40 V320 M378 40 V320" class="fuge"/>' },
+  quer: { name: 'Cross band', drueber: 'The rope’s on top of the cross band.', weg: 'The cross band’s rusted through. It springs open.', svg: '<path d="M60 112 H540 V142 H60Z" class="eisen hell4"/><circle cx="84" cy="127" r="5" class="niet"/><circle cx="516" cy="127" r="5" class="niet"/>' },
+  strick: { name: 'Rope', drueber: 'The rope’s been sealed. The seal comes first.', weg: 'The rope comes off.', svg: '<path d="M208 34 C196 120 218 210 204 326 M60 270 C160 256 330 150 540 78" class="strick4"/><circle cx="206" cy="236" r="17" class="knoten"/>' },
+  plombe: { name: 'Seal', drueber: '', weg: 'Department IV, 1978. I put this seal on, so I may take it off.', svg: '<path d="M206 240 L188 278" class="draht"/><circle cx="182" cy="292" r="22" class="blei"/><text x="182" y="298" class="nr">IV</text>' },
 };
 const kiste: Builder = (c) => {
   const da = new Set<string>(LAGEN);
@@ -326,7 +326,7 @@ const kiste: Builder = (c) => {
     teil('deckel').setAttribute('tabindex', '-1');
     root.classList.add('offen');
     schau.hidden = false;
-    c.say('That isn’t glass. And it isn’t brass.');
+    c.say('That isn’t a lamp.');
     schau.focus({ preventScroll: true });
   });
   root.append(schau);

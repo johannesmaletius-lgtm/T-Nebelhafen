@@ -215,6 +215,27 @@ def icons():
         d.line(pts, fill=(*col, 255), width=1)
         save(im, "items", name)
 
+    # A hollow iron drawbar, visibly different from the wooden pencil.
+    im, d = blank()
+    d.polygon([(3, 21), (19, 3), (24, 6), (7, 24)], fill=(108, 118, 122), outline=(24, 28, 33))
+    d.line([(5, 20), (20, 4)], fill=(186, 194, 191), width=1)
+    d.line([(8, 22), (22, 7)], fill=(70, 76, 80), width=1)
+    d.ellipse((18, 2, 25, 8), fill=(154, 164, 164), outline=(38, 42, 44))
+    d.ellipse((20, 4, 23, 6), fill=(31, 39, 43))
+    d.ellipse((2, 20, 8, 25), fill=(123, 128, 128), outline=(32, 38, 42))
+    d.point((4, 22), fill=(28, 33, 38))
+    save(im, "items", "k3-deichsel")
+
+    # Two sheets laid on each other: two traces, one common time scale.
+    im, d = blank()
+    d.polygon([(2, 5), (24, 3), (26, 19), (4, 21)], fill=(184, 176, 150), outline=(60, 46, 34))
+    d.polygon([(1, 7), (24, 7), (24, 23), (1, 24)], fill=(232, 222, 198), outline=(58, 46, 36))
+    for x in range(4, 24, 4):
+        d.line((x, 8, x, 22), fill=(205, 194, 167))
+    d.line([(2, 13), (8, 14), (12, 14), (12, 11), (16, 11), (16, 9), (23, 9)], fill=(30, 96, 84))
+    d.line([(2, 20), (10, 20), (11, 16), (15, 16), (16, 20), (23, 20)], fill=(150, 50, 44))
+    save(im, "items", "k3-doppelstreifen")
+
 
 if __name__ == "__main__":
     for f in (tafel, ansage, dalben, tiefe, schaltkasten, platzkarten, umriss, liste_weg, moewe, icons):
