@@ -12,10 +12,10 @@ export const docs: Record<string, Doc> = {
       <p class="fein">Please knock and state the case number.</p>`,
   },
   dockets: {
-    title: 'Storage dockets', cls: 'plan',
-    html: () => `<h3>Fish Hall, annual storage dockets</h3>
+    title: 'Storage bills', cls: 'plan',
+    html: () => `<h3>Fish Hall, yearly storage bills</h3>
       <table>
-        <tr><th scope="col">Year</th><th scope="col">Reference</th><th scope="col">Items</th><th scope="col">Delivery</th></tr>
+        <tr><th scope="col">Year</th><th scope="col">Case</th><th scope="col">Items</th><th scope="col">Delivery</th></tr>
         <tr><td>1979</td><td>41/78</td><td>41 crates</td><td>pending</td></tr>
         <tr><td>1987</td><td>41/78</td><td>41 crates</td><td>pending</td></tr>
         <tr><td>1993</td><td>41/78</td><td>41 crates</td><td>pending</td></tr>
@@ -26,8 +26,13 @@ export const docs: Record<string, Doc> = {
   invoice: {
     title: 'Ice invoice 1993', cls: 'plan',
     html: () => `<h3>H. Matthes, Fish and Ice</h3>
-      <table>${row('Goods', 'Block ice, clear')}${row('Quantity', '41 blocks of 33 kg')}${row('Customer', 'Harbour Office')}${row('Status', 'Paid')}</table>
-      <p class="fein">Purpose: (left blank)</p>`,
+      <table class="k7-tab">${row('Goods', 'Block ice, clear')}${row('Quantity', '41 blocks of 33 kg')}${row('Customer', 'Harbour Office')}${row('Status', 'Paid')}${row('Purpose', '(left blank)')}</table>`,
+  },
+  marke: {
+    title: 'Brass tag', cls: 'plan',
+    html: () => `<h3>Brass tag from crate 17</h3>
+      <table class="k7-tab">${row('Front, stamped', '41/78<br/>Crate 17')}${row('Back, scratched', '29 Dec 1978<br/>EMPTY<br/>W. N.')}</table>
+      <p class="fein">Two nail holes. Found frozen into the ice of 1993.</p>`,
   },
   log78: {
     title: 'Quay log, 29 December 1978', cls: 'plan',
@@ -41,22 +46,22 @@ export const docs: Record<string, Doc> = {
     html: () => `<h3>Memorandum, 29 Dec 1978</h3>
       <p>With reference to entry 2 of today’s quay log: the afternoon of 29 December is cancelled owing to snow, effective from noon.</p>
       <p class="fein">Time of issue: (blank). For the Harbour Office: (stamp only)</p>
-      <h3>Storage docket 1979, copy</h3>
-      <p>Consignment 41/78. 41 crates. Carried forward from 1978. Delivery: pending.</p>
+      <h3>Storage bill 1979, copy</h3>
+      <p>Case 41/78. 41 crates. Carried forward from 1978. Delivery: pending.</p>
       <p class="fein">Clipped behind it: a coffee ring and a drawing of a buoy.</p>`,
   },
   weather: {
     title: 'Weather sheet', cls: 'plan',
     html: () => `<h3>Weather sheet, 29 Dec 1978</h3>
-      <table>${row('Morning', 'Snow, wind north-east 6')}${row('Noon', 'Heavy snow, drifting')}${row('Afternoon', 'Overflow quay under ice, closed to vehicles')}${row('Evening', 'Observer went home')}</table>`,
+      <table class="k7-tab">${row('Morning', 'Snow, wind north-east 6')}${row('Noon', 'Heavy snow, drifting')}${row('Afternoon', 'Overflow quay under ice, closed to vehicles')}${row('Evening', 'Observer went home')}</table>`,
   },
   rulebook: {
     title: 'Dispatch rule book', cls: 'plan',
     html: () => `<h3>Dispatch rules, section 3</h3>
-      <p>Every delivery is written once, in three copies.</p>
+      <p>Every delivery is written down once, in three copies.</p>
       <ol><li>One copy stays with the authority that answers for the delivery.</li><li>One copy stays with the store, beside the goods.</li><li>One copy travels with the ship and remains on board.</li></ol>
-      <p>All copies refer to the same consignment. A ring is printed across the three corners; each copy carries one third.</p>
-      <p><b>A delivery is complete only upon the authorised recipient’s signature.</b></p>`,
+      <p>A ring is printed across the corners of all three. Each copy carries one third of it.</p>
+      <p><b>A delivery is complete only when the authorised recipient has signed.</b></p>`,
   },
   timetable: {
     title: 'Timetable', cls: 'plan',

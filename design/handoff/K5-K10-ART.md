@@ -74,3 +74,7 @@ New objects for the new puzzles in chapters 2 to 8. Until your picture arrives, 
 | `k5-rahmen.png` | Small picture frame with glass | 5 |
 | `k5-streifen.png` | Thin steel strip | 5 |
 | `k5-plaid.png` | Folded lost-property blanket, cold (without steam) | 5 |
+
+## Review of the pictures from 25 December
+
+The three open repairs (council chamber posts, daylight windows, legs of Boysen, Schenk and Miss Tidemann) are listed in [PLAYER-FEEDBACK-1-ART.md](PLAYER-FEEDBACK-1-ART.md). One more detail for `k5-fenster-tag.png`: the Lost Property Office uses the same file in chapter 10, and it must not cut off the flower vases.
