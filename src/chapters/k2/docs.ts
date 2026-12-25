@@ -86,7 +86,7 @@ export const docs: Record<string, Doc> = {
   akte: {
     title: 'Consignment file 41/78',
     cls: 'plan',
-    html: () => `<h3>Consignment 41/78</h3><table><tr><td>Recipient</td><td>Department IV</td></tr><tr><td>Contents</td><td>see ship's papers</td></tr><tr><td>Status</td><td>out for delivery</td></tr><tr><td>Extended</td><td>15 times, each on 29 Dec</td></tr></table>`,
+    html: () => `<h3>Consignment 41/78</h3><table><tr><td>Recipient</td><td>Department IV</td></tr><tr><td>Contents</td><td>see ship's papers</td></tr><tr><td>Status</td><td>out for delivery</td></tr><tr><td>Extended</td><td>15 times, each on 29 Dec</td></tr></table><p class="fein">Last page pasted down.</p>`,
   },
   fernschreiben: {
     title: 'Teleprinter message',
@@ -112,6 +112,16 @@ export const docs: Record<string, Doc> = {
     title: 'Coffee list',
     cls: 'plan',
     html: () => `<h3>Coffee fund 1993, paid</h3><table>${ECHT.map(([m, h]) => `<tr><td>${m}</td><td>${zeichen(h)}</td></tr>`).join('')}</table>`,
+  },
+  verfuegung: {
+    title: 'Directive of 1978',
+    cls: 'plan',
+    html: () => `<h3>Directive</h3><p>Owing to snow, the afternoon of 29 December 1978 is cancelled from 12 noon.</p><p>Losses recorded during this time will not be examined.</p><p class="fein">On file with delivery 41/78.</p>`,
+  },
+  vergleich: {
+    title: 'Coffee list and resignation',
+    cls: 'plan',
+    html: () => `<h3>Coffee list</h3>${ECHT.slice(0, 2).map(([, h]) => zeichen(h)).join('')}<h3>Resignation</h3>${zeichen(FALSCH)}`,
   },
   bescheid: {
     title: 'Cancellation order',
