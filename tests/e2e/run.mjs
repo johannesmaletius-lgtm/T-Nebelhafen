@@ -22,8 +22,10 @@ let failed = 0;
 const eins = async ([name, run, plan]) => {
   const t = Date.now();
   let g;
+  const offen = [];
   const neu = async (viewport, opts, ctx = {}) => {
     const context = await browser.newContext({ viewport, ...ctx });
+    offen.push(context);
     context.setDefaultTimeout(15000);
     return (g = await new Spiel(await context.newPage(), name.replace(':', '-'), plan, opts).open());
   };
@@ -36,6 +38,8 @@ const eins = async ([name, run, plan]) => {
     await g?.shot(`fehler-${name.replace(':', '-')}`).catch(() => {});
   }
   problems.push(...new Set(g?.problems ?? []));
+  // Ein offenes Spiel rechnet weiter und bremst alle folgenden Läufe aus.
+  await Promise.all(offen.map((c) => c.close().catch(() => {})));
   if (problems.length) failed++;
   console.log(`${problems.length ? 'FEHLER' : 'ok    '} ${name} (${((Date.now() - t) / 1000).toFixed(0)} s) ${note}`);
   for (const p of problems) console.log(`       ${p}`);
