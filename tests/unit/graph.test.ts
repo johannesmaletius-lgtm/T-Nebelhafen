@@ -47,7 +47,7 @@ describe('Rätselgraph', () => {
     expect(Object.keys(p.state.flags)).toEqual([]);
     p.verb('benutzen', 'tuer_fundbuero');
     expect(p.state.pos.mara.room).toBe('hafenplatz');
-    expect(p.last.beats.length).toBe(1);
+    expect(p.last.beats.length).toBeGreaterThan(0);
   });
 
   it('lässt aus jedem Zufallszustand mit Übergaben, Fehlern und Moduswechsel das Ende zu', () => {
@@ -66,6 +66,35 @@ describe('Rätselgraph', () => {
       }
       finish(p);
       expect(p.has('E'), `Seed ${seed}`).toBe(true);
+    }
+  });
+});
+
+describe('Prolog: das Paket und die verschlossene Tür', () => {
+  const says = (p: Player) => p.last.beats.map((b) => b.text).join(' ');
+
+  it('Bodo und Ada nehmen das Paket nicht an und sagen, warum', () => {
+    const p = new Player().verb('nehmen', 'paket_bank').verb('geben', 'bodo', 'paket');
+    expect(p.state.inv.mara).toContain('paket');
+    expect(p.last.beats.some((b) => b.who === 'bodo')).toBe(true);
+    for (const [, tu] of chainP) tu(p);
+    p.as('mara').go('funkwerkstatt').verb('geben', 'ada', 'paket');
+    expect(p.state.inv.mara).toContain('paket');
+    expect(p.last.beats.some((b) => b.who === 'ada')).toBe(true);
+  });
+
+  it('die verschlossene Tür nennt immer den nächsten Schritt und führt mit dem Paket selbst weiter', () => {
+    for (const who of ['mara', 'bodo'] as const) {
+      const p = new Player().as(who).verb('benutzen', 'tuer_fundbuero');
+      expect(says(p)).toMatch(/parcel/i);
+      expect(Object.keys(p.state.flags)).toEqual([]);
+      p.as('mara').verb('nehmen', 'paket_bank').as(who).verb('benutzen', 'tuer_fundbuero');
+      expect(p.has('p_fahrplan')).toBe(true);
+      expect(p.has('p_klingelt')).toBe(true);
+      p.verb('benutzen', 'tuer_fundbuero');
+      expect(says(p)).toMatch(/telephone|phone/i);
+      p.verb('benutzen', 'telefon').verb('benutzen', 'tuer_fundbuero');
+      expect(p.state.pos[who].room).toBe('fundbuero');
     }
   });
 });

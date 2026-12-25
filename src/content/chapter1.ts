@@ -1,4 +1,4 @@
-import type { Content } from '../core/types';
+import type { Content, Rule } from '../core/types';
 import { dialogues } from './dialogues';
 import { combine, fallbacks, handover, reactions } from './lines';
 import { panels } from './panels';
@@ -105,6 +105,20 @@ export const chapter1: Content = {
     },
     { id: 'telefon_reden', verb: 'reden', on: 'telefon', if: { all: ['p_klingelt', '!P'] }, lines: ["I'd have to pick up first if I wanted to talk."] },
     { id: 'telefon_tot', verb: 'benutzen', on: 'telefon', lines: ['No dialling tone. Just rain, slightly quieter.'] },
+    // Die verschlossene Tür sagt immer, was noch fehlt. Mit dem Paket in der Tasche führt sie selbst weiter.
+    ...(['benutzen', 'oeffnen'] as const).flatMap((verb): Rule[] => [
+      { id: `tuer_ohne_paket_${verb}`, verb, on: 'tuer_fundbuero', if: { all: ['!p_paket', '!P'] }, lines: [['', 'Locked, though the lights are on inside.'], ['mara', "Then they'll open for something that needs handing in. Like that parcel on the bench. I can't leave it in the rain anyway."]] },
+      {
+        id: `tuer_fahrplan_${verb}`, verb, on: 'tuer_fundbuero', if: { all: ['!p_fahrplan', '!P'] }, doc: 'fahrplan',
+        effects: [{ set: 'p_fahrplan' }],
+        lines: [
+          ['', 'Still locked. The timetable hangs right beside the door. Somebody has pasted a fresh strip of paper over one line.'],
+          ['mara', "The Henriette, 22:35. Now it says 00:35, tomorrow. But she's tied up over there. She's been in for an hour."],
+          ['bodo', 'So the notice says there is no tomorrow, and the timetable has already moved something into it.'],
+        ],
+      },
+      { id: `tuer_telefon_${verb}`, verb, on: 'tuer_fundbuero', if: '!P', lines: [['mara', "Nobody's coming to the door. But the telephone box is ringing, so somebody is awake."]] },
+    ]),
     { id: 'tuer_klingel', verb: 'benutzen', on: 'schalter_aussen', lines: ['It rings. Somebody inside says: “Closed.”'] },
 
     // ---------------------------------------------------------------- A: Paket
@@ -120,6 +134,8 @@ export const chapter1: Content = {
     { id: 'paket_etikett', verb: 'ansehen', on: 'paket', if: 'a_etikett', doc: 'etikett', lines: ['Old Pier 4, crossed out. New destination: Tomorrow. And that oval stamp next to it.'] },
     { id: 'paket_zu', verb: 'oeffnen', on: 'paket', if: { is: 'mara' }, lines: ['The parcel stays closed. Rule number two still applies the second time.'] },
     { id: 'paket_bodo', verb: 'oeffnen', on: 'paket', lines: ["Privacy of the post. That's for Mara or a judge."] },
+    { id: 'paket_an_bodo', verb: 'geben', on: 'bodo', item: 'paket', lines: [['bodo', "Better not. If I carry it, it becomes an official matter, and those wait until tomorrow. There isn't one."], ['mara', "Fine. My round, my parcel. You help me find out where it's going."]] },
+    { id: 'paket_an_ada', verb: 'geben', on: 'ada', item: 'paket', lines: [['ada', "I'd have it open in a minute. That's why you should keep it."], ['mara', 'Good point.']] },
     { id: 'karte_auflegen', verb: 'benutzen', on: 'karte', item: 'adresskarte', panel: 'karte' },
     { id: 'register_ansehen', verb: 'ansehen', on: 'register', panel: 'stempel' },
     { id: 'register_benutzen', verb: 'benutzen', on: 'register', panel: 'stempel' },

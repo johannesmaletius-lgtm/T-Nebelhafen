@@ -17,6 +17,7 @@ import {
   type Outcome,
   type Panel,
   type Room,
+  type Rule,
   type Topic,
   type VerbId,
 } from './types';
@@ -154,12 +155,7 @@ export class Engine {
       return this.say(state, isItem ? "I haven't got that on me." : "I'd have to be closer for that.");
     }
 
-    const rule = this.content.rules.find(
-      (r) =>
-        r.verb === verb &&
-        ((r.on === on && r.item === item) || (isItem && item !== undefined && r.on === item && r.item === on)) &&
-        this.holds(state, r.if),
-    );
+    const rule = this.rule(state, verb, on, item);
     if (rule) {
       const beats = this.lines(state, rule.lines);
       this.apply(state, rule.effects);
@@ -168,11 +164,13 @@ export class Engine {
       return rule.doc ? { ...out, doc: rule.doc } : out;
     }
 
+    const expert = this.expert(state, verb, on, item);
     if (item !== undefined) {
       if (verb === 'geben' && person) {
         move(state, item, on as CharId);
         return this.settle(state, [{ who: me, text: this.content.handover[me] }], [`gib:${item}`]);
       }
+      if (expert) return this.say(state, this.refer(me, expert, true));
       const known = this.content.reactions.find(
         (r) => (r.item === item && r.on === on || (r.item === on && r.on === item)) && (!r.who || r.who === me),
       );
@@ -186,11 +184,44 @@ export class Engine {
 
     if (verb === 'ansehen') {
       const look = isItem ? this.items.get(on)?.look : spot?.look;
-      if (look) return this.say(state, this.look(state, on, look));
+      if (look) {
+        const beats = [this.look(state, on, look), ...(expert ? [this.refer(me, expert, isItem)] : [])];
+        return this.settle(state, beats.map((text) => ({ who: me, text })), []);
+      }
     }
+    if (expert) return this.say(state, this.refer(me, expert, isItem));
     if (verb === 'reden' && (person || spot?.kind === 'person')) return this.greet(state, on);
     if (spot?.exit && (verb === 'benutzen' || verb === 'oeffnen')) return this.leave(state, spot);
     return this.say(state, this.rotate(state, `f:${verb}:${me}`, this.content.fallbacks[verb][me]));
+  }
+
+  private rule(state: GameState, verb: VerbId, on: string, item?: string): Rule | undefined {
+    const both = item !== undefined && this.items.has(on);
+    return this.content.rules.find(
+      (r) => r.verb === verb && ((r.on === on && r.item === item) || (both && r.on === item && r.item === on)) && this.holds(state, r.if),
+    );
+  }
+
+  /** Die Handlung stimmt, nur die Figur nicht: Wer käme damit an derselben Stelle weiter? */
+  private expert(state: GameState, verb: VerbId, on: string, item?: string): CharId | undefined {
+    const me = state.active;
+    return state.unlocked.find((c) => {
+      if (c === me) return false;
+      const as = clone(state);
+      as.active = c;
+      as.pos[c] = { ...state.pos[me] };
+      for (const i of [on, item]) if (i !== undefined && this.items.has(i)) move(as, i, c);
+      const r = this.rule(as, verb, on, item);
+      if (r?.panel) return !state.flags[this.panel(r.panel).done];
+      return !!r?.effects?.some((e) => 'set' in e && !e.set.startsWith('~') && !state.flags[e.set]);
+    });
+  }
+
+  private refer(me: CharId, expert: CharId, item: boolean): string {
+    const name = this.content.actors.find((a) => a.id === expert)?.name ?? expert;
+    if (me === 'bodo') return item ? `That falls to ${name}. I should hand it over.` : `That falls to ${name}. I'd only be in the way.`;
+    if (me === 'ada') return item ? `Right idea, wrong hands. ${name} should have this.` : `${name} should do that. I'd only guess.`;
+    return item ? `Not my job, but ${name} could do it. I should pass this on.` : `Not my job. ${name} knows how.`;
   }
 
   private leave(state: GameState, spot: Hotspot): Outcome {
