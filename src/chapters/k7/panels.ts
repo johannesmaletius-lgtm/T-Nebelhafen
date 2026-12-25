@@ -219,7 +219,7 @@ export const panels: Panel[] = [
       ['bodo', 'Case 41/78 began as a lost delivery in 1978. Since then the forms have only repeated it, and that is how one hides a loss: one keeps it up to date.'],
       ['bodo', 'I initialled forms like these, years ago. I knew the shape of the file better than I knew what was in it.'],
       ['mara', 'You know now.'],
-      ['bodo', 'Then my name goes on the objection. Even if somebody asks what my department did.'],
+      ['bodo', 'Then we object before the auditor closes the case, and my name goes on it. Even if somebody asks what my department did.'],
       ['ada', 'We have enough to ask the right questions. We haven’t got enough to accuse anybody.'],
       ['mara', 'And who do we ask them in front of?'],
       ['tidemann', 'If you want somebody outside this office to hear those questions, I know a person at the Gazette, our newspaper.'],

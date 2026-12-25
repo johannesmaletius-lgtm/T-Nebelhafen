@@ -66,7 +66,7 @@ export const content: Content = {
   ],
 
   items: [
-    { id: 'paket', name: 'Sealed parcel', look: { mara: 'My parcel, for the custodian of Department IV at Old Pier 4. It stays shut until he has signed for it.', bodo: 'Mara’s parcel, addressed to the custodian of my old department. Until the file agrees that I am he, I shall admire the string.', ada: 'Mara’s parcel, sealed. I could guess what’s in it, but a guess isn’t a delivery.' } },
+    { id: 'paket', name: 'Sealed parcel', look: { mara: 'My parcel, for the custodian of Department IV, so for whoever is in charge of its old case. It stays shut until he has signed for it.', bodo: 'Mara’s parcel, addressed to the custodian of my old department. Until the file agrees that I am he, I shall admire the string.', ada: 'Mara’s parcel, sealed. I could guess what’s in it, but a guess isn’t a delivery.' } },
     { id: 'nachweis', name: 'Maintenance Certificate 23-b', look: 'Bodo’s maintenance certificate from Department IV.' },
     { id: 'kassette', name: 'Recorded message', look: { ada: 'My tape. On Thursday at 21:10 the Harbour Office sent a message about a transfer on Friday, and then it cancelled Friday.', alle: 'Ada’s tape. On Thursday at 21:10 the Harbour Office sent a message about Friday, and then it cancelled Friday.' } },
     { id: 'k7-yellow', name: 'Yellow store copy 1993', look: { mara: 'The Fish Hall’s copy of the delivery form: case 41/78, 41 crates, “Delivery: pending”. I signed for it.', bodo: 'The store’s copy of the form. In the corner there is a third of a printed ring.', ada: 'The store’s copy. There’s a third of a ring printed in the corner, so it must line up with something.' } },
@@ -92,7 +92,7 @@ export const content: Content = {
     { id: 'salz_eis', verb: 'benutzen', on: 'tub', item: 'k7-salz', if: '!a_frei', effects: [{ set: 'a_frei' }, { gain: 'k7-marke' }], lines: [
       'The salt goes on the cloudy part. It crackles, and the ice melts into a hole, just as it does on the fish counter.',
       'There it is: a brass tag, green all over. Something is stamped into it, but I can’t read it under all that.',
-      'It took only half of the salt.',
+      'It must have come off inside the crate and frozen in. And I’ve still got half of the salt.',
     ] },
     { id: 'salz_eis_genug', verb: 'benutzen', on: 'tub', item: 'k7-salz', lines: ['The tag is out already. The rest of this ice can melt on its own.'] },
     { id: 'marke_eis', verb: 'benutzen', on: 'tub', item: 'k7-marke', lines: ['It’s spent a long time in there. I’m not putting it back.'] },
@@ -225,8 +225,8 @@ export const content: Content = {
         ['mara', 'So the lamps came in and were lost on the same day, and nobody ever said so.'],
         ['bodo', 'It says “pending” in 1979, in 1987 and in 1993, so nobody ever closed the case. A whole consignment that only exists on paper.'],
         ['ada', 'And because the paper says forty-one crates, somebody has to send forty-one crates every year. Full of ice.'],
-        ['mara', 'I’m still not opening the parcel.'],
-        ['bodo', 'Nobody’s asking you to.'],
+        ['mara', 'And my parcel is addressed to whoever is in charge of all that. I’m still not opening it.'],
+        ['bodo', 'Nobody’s asking you to. First the file has to admit that it is me.'],
         ['tidemann', 'Then write down what you know, Mr Klee, and leave a margin for the rest. The form is in the tray.'],
       ],
     },
