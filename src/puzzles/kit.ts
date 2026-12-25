@@ -26,13 +26,11 @@ export const match = (o: { cards?: Cards; go: string; cls?: string }): Builder =
   const put = (slot: string) => {
     if (!hand && !placed[slot]) return c.say('Pick a piece of evidence first, then its place.');
     remember();
-    const old = placed[slot];
     if (hand) {
       for (const k of Object.keys(placed)) if (placed[k] === hand) delete placed[k];
       placed[slot] = hand;
       hand = '';
     } else delete placed[slot];
-    if (old && placed[slot] === old) delete placed[slot];
     draw(`[data-platz="${slot}"]`);
   };
   const draw = (focus = '') => {
