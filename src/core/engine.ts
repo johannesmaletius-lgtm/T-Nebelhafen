@@ -155,6 +155,10 @@ export class Engine {
       return this.say(state, isItem ? "I haven't got that on me." : "I'd have to be closer for that.");
     }
 
+    // Wer einen Gegenstand und dann eine Person antippt, will ihn geben, auch wenn „Use“ dabeisteht.
+    const used = verb === 'benutzen' && item !== undefined && (person || spot?.kind === 'person') && !this.rule(state, verb, on, item) && !this.expert(state, verb, on, item);
+    if (used) verb = 'geben';
+
     const rule = this.rule(state, verb, on, item);
     if (rule) {
       const beats = this.lines(state, rule.lines);
@@ -166,16 +170,16 @@ export class Engine {
 
     const expert = this.expert(state, verb, on, item);
     if (item !== undefined) {
-      if (verb === 'geben' && person) {
-        move(state, item, on as CharId);
-        return this.settle(state, [{ who: me, text: this.content.handover[me] }], [`gib:${item}`]);
-      }
-      if (expert) return this.say(state, this.refer(me, expert, true));
       const known = this.content.reactions.find(
         (r) => (r.item === item && r.on === on || (r.item === on && r.on === item)) && (!r.who || r.who === me),
       );
       const key = `k:${me}:${[item, on].sort().join('+')}`;
       const first = !state.seen[key];
+      if (verb === 'geben' && person && !(used && known && first)) {
+        move(state, item, on as CharId);
+        return this.settle(state, [{ who: me, text: this.content.handover[me] }], [`gib:${item}`]);
+      }
+      if (expert) return this.say(state, this.refer(me, expert, true));
       state.seen[key] = (state.seen[key] ?? 0) + 1;
       if (known && first) return this.say(state, known.line);
       const list = verb === 'geben' ? this.content.fallbacks.geben[me] : this.content.combine[me];

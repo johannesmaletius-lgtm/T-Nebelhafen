@@ -30,6 +30,8 @@
 }
 #app.gross { --basis: calc(clamp(16px,.7vw + 8px,22px) * 1.2); }
 #app { letter-spacing: .005em; }
+/* Pixelify Sans joins f and i into a sign that reads like a capital A. Set on every element, because each `font:` shorthand resets it. */
+#app, #app * { font-variant-ligatures: none; }
 button, .klein { font-optical-sizing: auto; }
 :focus-visible { outline: 2px solid #ffc37a; outline-offset: 3px; }
 

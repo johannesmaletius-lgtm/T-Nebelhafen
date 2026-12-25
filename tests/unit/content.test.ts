@@ -112,6 +112,44 @@ describe.each(CHAPTERS.map((k) => ({ name: `Kapitel ${k.nr}`, k })))('$name', ({
     expect(missing).toEqual([]);
   });
 
+  it('nimmt an einer Person „Use“ wie „Give“', () => {
+    // Am Telefon tippt man Gegenstand und Person an. Das Spiel nennt das „Use“.
+    const engine = new Engine(c);
+    const wrong: string[] = [];
+    let checked = 0;
+    for (const r of c.rules.filter((x) => x.verb === 'geben' && x.item)) {
+      const s = engine.newGame('standard').state;
+      s.flags = {};
+      s.unlocked = [...CHARS];
+      const meet = (q: Condition | undefined): void => {
+        if (q === undefined) return;
+        if (typeof q === 'string') { if (!q.startsWith('!')) s.flags[q] = true; }
+        else if ('all' in q) q.all.forEach(meet);
+        else if ('any' in q) meet(q.any[0]);
+        else if ('is' in q) s.active = q.is;
+        else if ('mode' in q) s.mode = q.mode;
+        else if ('has' in q) s.inv[q.who && q.who !== 'any' ? q.who : s.active].push(q.has);
+      };
+      const room = c.rooms.find((x) => x.hotspots.some((h) => h.id === r.on));
+      meet(r.if);
+      meet(room?.hotspots.find((h) => h.id === r.on)?.if);
+      if (s.active === r.on) s.active = CHARS.find((x) => x !== r.on)!;
+      for (const w of CHARS) {
+        s.inv[w] = s.inv[w].filter((i) => i !== r.item);
+        if (room) s.pos[w] = { room: room.id, x: 0.5, y: 0.9 };
+      }
+      s.inv[s.active].push(r.item!);
+      const give = engine.dispatch(s, { t: 'verb', verb: 'geben', on: r.on, item: r.item });
+      if (!give.applied.length && !give.beats.length) continue;
+      checked++;
+      if (c.rules.some((x) => x.verb === 'benutzen' && x.on === r.on && x.item === r.item)) continue;
+      const use = engine.dispatch(s, { t: 'verb', verb: 'benutzen', on: r.on, item: r.item });
+      if (JSON.stringify([use.applied, use.beats, use.panel]) !== JSON.stringify([give.applied, give.beats, give.panel])) wrong.push(r.id);
+    }
+    expect(checked).toBe(c.rules.filter((x) => x.verb === 'geben' && x.item).length);
+    expect(wrong).toEqual([]);
+  });
+
   it.each(['standard', 'entspannt'] as const)('%s: aus jedem erreichbaren Zustand ist das Ende erreichbar', (mode) => {
     const { states, stuck } = suche(new Engine(c), mode);
     console.info(`Kapitel ${k.nr}, ${mode}: ${states} Zustände geprüft`);

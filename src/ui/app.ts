@@ -305,7 +305,7 @@ export class App {
     const active = document.activeElement?.getAttribute('data-ziel');
     const list: HTMLElement[] = [];
     const make = (id: string, name: string, kind: string, z: number) => {
-      const el = h('button', { type: 'button', class: `spot ${kind}`, 'data-ziel': id, 'aria-label': name, style: `z-index:${z}` }, h('span', {}, name));
+      const el = h('button', { type: 'button', class: `spot ${kind}`, 'data-ziel': id, 'aria-label': name, 'data-z': String(z), style: `z-index:${z}` }, h('span', {}, name));
       el.addEventListener('click', (e) => {
         e.stopPropagation();
         void this.target(id, e.detail >= 2);
@@ -337,11 +337,27 @@ export class App {
     // Wer herumsteht, verdeckt nie ein kleineres Ziel dahinter.
     for (const c of this.engine.company(s)) list.push(make(c, NAMES[c], 'figur', 6));
     this.spots.replaceChildren(...list);
+    this.stack();
     if (this.hover && !list.some((e) => e.dataset.ziel === this.hover)) this.hover = null;
     if (active) list.find((e) => e.dataset.ziel === active)?.focus({ preventScroll: true });
   }
 
+  /**
+   * Was liegt unter dem Finger oben? Sonst das kleinere Ding hinter einer Figur, bei „Give“ und „Talk“ aber die Figur.
+   * Mit einem Gegenstand in der Hand gewinnt ein Ding nur, wenn der Gegenstand dort etwas bewirkt.
+   */
+  private stack(): void {
+    const { rules, reactions } = this.engine.content;
+    const fits = (id: string) => [...rules, ...reactions].some((r) => r.item === this.item && r.on === id);
+    for (const el of this.spots.children as HTMLCollectionOf<HTMLElement>) {
+      const human = el.classList.contains('figur') || el.classList.contains('person');
+      const wanted = this.item && this.verb !== 'geben' ? (human ? 20 : fits(el.dataset.ziel!) ? 25 : 0) : human && (this.verb === 'geben' || this.verb === 'reden') ? 20 : 0;
+      el.style.zIndex = String(Number(el.dataset.z) + wanted);
+    }
+  }
+
   private drawHud(s: GameState): void {
+    this.stack();
     for (const b of this.verbs.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.verb === this.verb));
     const inv = s.inv[s.active];
     this.bag.replaceChildren(
