@@ -17,39 +17,42 @@ const CAFE = 'k8-cafe';
 const A: Step[] = [
   ['a_board', (p) => p.as('bodo').go(GAZETTE).verb('ansehen', 'board')],
   ['A1', (p) => p.go(GAZETTE).verb('ansehen', 'board').panel('claims')],
+  ['a_jam', (p) => p.bring('kassette', 'ada').as('ada').go(GAZETTE).verb('geben', 'ruth', 'kassette')],
+  ['a_wound', (p) => p.bring('kassette', 'ada').as('ada').go(GAZETTE).verb('benutzen', 'pencils', 'kassette')],
   ['a_tape', (p) => p.bring('kassette', 'ada').as('ada').go(GAZETTE).verb('geben', 'ruth', 'kassette')],
-  ['A', (p) => p.as('ada').go(GAZETTE).topic('ruth', 'ru_explain').panel('message')],
+  ['A', (p) => p.as('ada').go(GAZETTE).topic('ruth', 'ru_a_fri').topic('ruth', 'ru_a_thu')],
 ];
 const B: Step[] = [
   ['b_notes', (p) => p.as('mara').go(GAZETTE).topic('ruth', 'ru_notes')],
+  ['b_copy', (p) => p.as('bodo').go(PLATZ).topic('matthes', 'mt_ask').topic('matthes', 'mt_quote_ready')],
+  ['b_kohle', (p) => !p.has('b_carbon') && p.as('bodo').go(GAZETTE).verb('nehmen', 'basket')],
+  ['b_carbon', (p) => p.bring('k8-kohle', 'bodo').bring('k8-notes', 'bodo').as('bodo').verb('benutzen', 'k8-notes', 'k8-kohle')],
   ['b_matthes', (p) => p.as('bodo').go(PLATZ).topic('matthes', 'mt_quote')],
   ['b_schenk', (p) => p.as('bodo').go(CAFE).topic('schenk', 'sk_leading').topic('schenk', 'sk_open')],
   ['b_boysen', (p) => p.as('bodo').go(PLATZ).topic('boysen', 'by_quote')],
-  ['B', (p) => p.as('bodo').go(GAZETTE).verb('geben', 'ruth', 'k8-notes').panel('quotes')],
+  ['B', (p) => p.bring('k8-notes', 'bodo').as('bodo').go(GAZETTE).verb('geben', 'ruth', 'k8-notes')],
 ];
 const C: Step[] = [
   ['c_call', (p) => p.as('ada').go(PLATZ).topic('quast', 'qu_notice')],
-  ['C1', (p) => p.as('mara').go(AMT).topic('tidemann', 'tm_entry').panel('receipt')],
-  ['C', (p) => p.bring('k8-extract', 'mara').as('mara').go(GAZETTE).verb('geben', 'ruth', 'k8-extract').panel('evidence')],
+  ['C1', (p) => p.as('mara').go(AMT).topic('tidemann', 'tm_entry')],
+  ['c_when', (p) => p.as('mara').go(AMT).topic('tidemann', p.state.mode === 'standard' ? 'tm_midnight' : 'tm_midnight_short')],
+  ['c_blatt', (p) => p.as('mara').go(AMT).verb('nehmen', 'stove')],
+  ['c_mirror', (p) => p.as(p.owner('k8-loeschblatt')!).go(GAZETTE).verb('benutzen', 'window', 'k8-loeschblatt')],
+  ['C', (p) => p.bring('k8-loeschblatt', 'mara').as('mara').go(GAZETTE).verb('geben', 'ruth', 'k8-loeschblatt')],
 ];
 const END: Step[] = [
   ['P', (p) => p.go(GAZETTE).verb('ansehen', 'press').panel('schedule')],
   ['D', (p) => p.as('bodo').go(GAZETTE).verb('ansehen', 'lift').panel('proof')],
   ['s_read', (p) => p.bring('k8-proof', 'bodo').as('bodo').go(PLATZ).verb('geben', 'sommer', 'k8-proof')],
-  ['E', (p) => p.go(PLATZ).topic('sommer', 'so_order').panel('agenda')],
+  ['E', (p) => p.go(PLATZ).topic('sommer', 'so_first_authority')],
 ];
 const ende = (p: Player, order: Step[][] = [A, B, C], after?: (p: Player) => void) => run(p, [...order.flat(), ...END], after);
 
 /** Where each panel is solved, by whom, and what has to have happened before. */
 const PANELS: Record<string, { room: string; who: CharId; before: Step[] }> = {
   claims: { room: GAZETTE, who: 'mara', before: A.slice(0, 1) },
-  message: { room: GAZETTE, who: 'ada', before: A.slice(0, 3) },
-  quotes: { room: GAZETTE, who: 'bodo', before: B.slice(0, 4) },
-  receipt: { room: AMT, who: 'mara', before: C.slice(0, 1) },
-  evidence: { room: GAZETTE, who: 'mara', before: C.slice(0, 2) },
   schedule: { room: GAZETTE, who: 'ada', before: [...A, ...B, ...C] },
   proof: { room: GAZETTE, who: 'bodo', before: [...A, ...B, ...C, END[0]!] },
-  agenda: { room: PLATZ, who: 'mara', before: [...A, ...B, ...C, ...END.slice(0, 3)] },
 };
 
 describe('Kapitel 8', () => {
@@ -60,7 +63,7 @@ describe('Kapitel 8', () => {
 
     it(`${mode}: verschränkt, mit Speichern und Laden nach jedem Schritt`, () => {
       const mix: Step[] = [];
-      for (let i = 0; i < 5; i++) for (const k of [C, A, B]) if (k[i]) mix.push(k[i]!);
+      for (let i = 0; i < 9; i++) for (const k of [C, A, B]) if (k[i]) mix.push(k[i]!);
       const p = ende(neu(mode), [mix], (x) => {
         const back = parse(content, serialize(content, x.state));
         expect(back).toEqual(x.state);
@@ -94,8 +97,7 @@ describe('Kapitel 8', () => {
         p.panel(id, { ...panel.solution, [f.id]: o.id });
         expect(p.last.panel, `${id} ${f.id} ${o.id}`).toBe(id);
         expect(p.last.beats.length).toBeGreaterThan(0);
-        // Beim Ordnen steht ein Schritt dann doppelt da: Das kann die Ansicht gar nicht abschicken.
-        if (id !== 'agenda') expect(p.last.beats[0]!.text, `${id} ${f.id} ${o.id}`).not.toBe((panel.otherwise[0] as readonly string[])[1]);
+        expect(p.last.beats[0]!.text, `${id} ${f.id} ${o.id}`).not.toBe((panel.otherwise[0] as readonly string[])[1]);
         expect(JSON.stringify(p.state.flags)).toBe(flags);
       }
       p.panel(id);
@@ -103,25 +105,114 @@ describe('Kapitel 8', () => {
     }
   });
 
-  it('antwortet auf jede falsche Reihenfolge der Anhörung', () => {
-    const p = run(neu(), PANELS.agenda!.before);
-    const ids = ['authority', 'receipt', 'parcel', 'notice'];
-    for (const a of ids) for (const b of ids) for (const c of ids) for (const d of ids) {
-      if (new Set([a, b, c, d]).size < 4 || [a, b, c, d].join() === ids.join()) continue;
-      p.panel('agenda', { p1: a, p2: b, p3: c, p4: d });
-      expect(p.has('E')).toBe(false);
-      expect(p.last.beats[0]!.who).toBe('sommer');
+  it('nimmt bei Ruths und Ms Sommers Frage nur die richtige Antwort an und erklärt jede andere', () => {
+    for (const [before, who, room, npc, wrong, right, flag] of [
+      [A.slice(0, -1), 'ada', GAZETTE, 'ruth', ['ru_a_fri', 'ru_a_stop'], 'ru_a_thu', 'A'],
+      [[...A, ...B, ...C, ...END.slice(0, 3)], 'mara', PLATZ, 'sommer', ['so_first_parcel', 'so_first_sign', 'so_first_notice'], 'so_first_authority', 'E'],
+    ] as const) {
+      const p = run(neu(), [...before]).as(who).go(room);
+      const seen = new Set<string>();
+      for (const id of wrong) {
+        p.topic(npc, id);
+        expect(p.last.beats.length, id).toBeGreaterThan(1);
+        seen.add(p.last.beats[1]!.text);
+        expect(p.has(flag), id).toBe(false);
+      }
+      expect(seen.size).toBe(wrong.length);
+      expect(p.topic(npc, right).has(flag)).toBe(true);
+    }
+  });
+
+  // ---------------------------------------------------------------- Die drei Gegenstandsrätsel
+  const text = (p: Player) => p.last.beats.map((b) => b.text).join(' ');
+
+  it('spult das Band mit dem Bleistift zurück, und nur damit', () => {
+    const p = run(neu(), A.slice(0, 3)).as('ada').go(GAZETTE);
+    p.verb('geben', 'ruth', 'kassette');
+    expect(text(p)).toMatch(/Wind it back/);
+    const replies = new Set(['desk', 'cup'].map((on) => text(p.verb('benutzen', on, 'kassette'))));
+    p.go(CAFE).verb('benutzen', 'punch', 'kassette');
+    replies.add(text(p));
+    expect(text(p.verb('geben', 'schenk', 'kassette'))).toMatch(/pencil/);
+    expect(replies.size).toBe(3);
+    expect(p.has('a_wound') || p.has('a_tape')).toBe(false);
+    p.go(GAZETTE).verb('benutzen', 'pencils', 'kassette');
+    expect(p.has('a_wound')).toBe(true);
+    expect(p.owner('kassette')).toBe('ada');
+  });
+
+  it('lässt Mrs Matthes erst unterschreiben, wenn Kohlepapier unter der Seite liegt', () => {
+    const p = run(neu(), B.slice(0, 2));
+    expect(p.has('b_matthes')).toBe(false);
+    p.topic('matthes', 'mt_quote');
+    expect(p.has('b_matthes')).toBe(false);
+    p.as('ada').go(GAZETTE).verb('nehmen', 'basket');
+    expect(text(p)).toMatch(/Bodo has the notebook/);
+    run(p, B.slice(2, 3));
+    p.verb('benutzen', 'pencils', 'k8-kohle').verb('geben', 'ruth', 'k8-kohle');
+    expect(text(p)).toMatch(/Under the page/);
+    expect(p.has('b_carbon')).toBe(false);
+    run(p, B.slice(3, 5));
+    expect(p.has('b_matthes')).toBe(true);
+    expect(p.owner('k8-kohle')).toBeUndefined();
+  });
+
+  it('kommt auch zum Ziel, wenn Bodo das Kohlepapier schon vorher eingelegt hat', () => {
+    const p = run(neu(), [B[0]!, B[2]!, B[3]!]).as('bodo').go(PLATZ);
+    expect(engine.topics(p.state, 'matthes').map((t) => t.id)).toContain('mt_quote_ready');
+    expect(p.topic('matthes', 'mt_quote_ready').has('b_matthes')).toBe(true);
+    expect(ende(p).has('E')).toBe(true);
+  });
+
+  it('macht das Löschblatt erst im dunklen Fenster lesbar', () => {
+    const p = run(neu(), C.slice(0, 4));
+    p.as(p.owner('k8-loeschblatt')!).verb('ansehen', 'k8-loeschblatt');
+    expect(p.last.doc).toBe('blatt');
+    p.go(CAFE).verb('benutzen', 'panes', 'k8-loeschblatt');
+    expect(text(p)).toMatch(/fogged up/);
+    p.go(GAZETTE).verb('benutzen', 'desk', 'k8-loeschblatt').verb('geben', 'ruth', 'k8-loeschblatt');
+    expect(text(p)).toMatch(/wrong way round/);
+    expect(p.has('c_mirror') || p.has('C')).toBe(false);
+    p.go(AMT).verb('benutzen', 'lost_window', 'k8-loeschblatt');
+    expect(p.has('c_mirror')).toBe(true);
+    expect(p.last.doc).toBe('blatt_mirror');
+  });
+
+  it('hält die Meldung nicht zurück, solange nur der Eintrag vorliegt', () => {
+    const p = run(neu(), C.slice(0, 2)).as('mara').go(GAZETTE).verb('geben', 'ruth', 'k8-extract').topic('ruth', 'ru_hold');
+    expect(p.has('C')).toBe(false);
+    expect(text(p)).toMatch(/when that line was written/);
+  });
+
+  it('lädt alte Stände aus jedem Abschnitt und lässt sie enden', () => {
+    // So sahen Stände vor dem Umbau aus: gleiche Flags, aber ohne die neuen Zwischenschritte.
+    const alt: [string[], Partial<Record<CharId, string[]>>][] = [
+      [['a_board', 'A1', 'a_tape'], {}],
+      [['a_board', 'A1', 'a_tape', 'A', 'b_notes', 'b_schenk', 'b_matthes'], { bodo: ['nachweis', 'k8-notes'] }],
+      [['b_notes', 'b_schenk', 'b_boysen', 'b_matthes', 'c_call', 'C1'], { bodo: ['nachweis', 'k8-notes'], mara: ['paket', 'k8-extract'] }],
+      [['a_board', 'A1', 'a_tape', 'A', 'b_notes', 'b_schenk', 'b_boysen', 'b_matthes', 'B', 'c_call', 'C1', 'C', 'P', 'D', 's_read'], { bodo: ['nachweis', 'k8-proof'] }],
+    ];
+    for (const [flags, inv] of alt) for (const mode of modes) {
+      const s = neu(mode).state;
+      const old = { ...s, flags: Object.fromEntries(flags.map((f) => [f, true])), inv: { ...s.inv, ...inv } } as GameState;
+      const back = parse(content, serialize(content, old))!;
+      expect(back.flags).toEqual(old.flags);
+      const skip = new Set([...(flags.includes('a_tape') ? ['a_jam', 'a_wound'] : []), ...(flags.includes('b_matthes') ? ['b_copy', 'b_kohle', 'b_carbon'] : []), ...(flags.includes('C') ? ['c_when', 'c_blatt', 'c_mirror'] : [])]);
+      const p = run(new Player(mode, back, engine), [...A, ...B, ...C, ...END].filter(([f]) => !skip.has(f)));
+      expect(p.has('E'), flags.at(-1)).toBe(true);
     }
   });
 
   it('sagt der falschen Figur, wer dran ist', () => {
-    const wer: [string, CharId, RegExp][] = [['message', 'mara', /Ada/], ['quotes', 'ada', /Bodo/], ['receipt', 'ada', /Miss Fink/], ['evidence', 'bodo', /Mara/], ['proof', 'ada', /Bodo/]];
-    for (const [id, who, name] of wer) {
-      const { room, before } = PANELS[id]!;
-      const p = run(neu(), before).as(who).go(room).panel(id);
-      expect(p.has(engine.panels.get(id)!.done), id).toBe(false);
-      expect(p.last.beats.map((b) => b.text).join(' '), id).toMatch(name);
-    }
+    const p = run(neu(), [...A, ...B, ...C, END[0]!]).as('ada').go(GAZETTE).panel('proof');
+    expect(p.has('D')).toBe(false);
+    expect(text(p)).toMatch(/Bodo/);
+    const c = run(neu(), C.slice(0, 5)).bring('k8-loeschblatt', 'bodo').as('bodo').go(GAZETTE).verb('geben', 'ruth', 'k8-loeschblatt');
+    expect(c.has('C')).toBe(false);
+    expect(text(c)).toMatch(/Mara/);
+    expect(engine.topics(c.as('mara').go(GAZETTE).state, 'ruth').map((t) => t.id)).toContain('ru_hold_away');
+    const b = run(neu(), C.slice(0, 1)).as('ada').go(AMT).topic('tidemann', 'tm_entry_who');
+    expect(text(b)).toMatch(/Miss Fink/);
   });
 
   it('druckt erst, wenn alle drei Ketten fertig sind, und nennt jede fehlende', () => {

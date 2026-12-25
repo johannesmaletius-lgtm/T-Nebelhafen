@@ -53,6 +53,8 @@ The new views in `src/puzzles/kit.ts` work and use the existing colours and pape
 | `k8-notes` Ruth’s notebook | 8 | `k2-laufzettel` |
 | `k8-extract` Certified extract | 8 | `k4-quittung` |
 | `k8-proof` Gazette proof sheet | 8 | `k4-frachtliste` |
+| `k8-loeschblatt` Used blotting paper, mirror writing, no readable words | 8 | `k5-weiss` |
+| `k8-kohle` Sheet of carbon paper, blue side showing, one corner curled | 8 | `k5-vordruck` |
 | `k9-quittung` Delivery receipt | 9, 10 | `lieferbeleg` |
 
 Several papers share a picture right now, so a clear difference in shape, colour or folding helps the player most.
