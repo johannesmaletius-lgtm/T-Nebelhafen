@@ -4,16 +4,16 @@
  * typewriter paper for evidence. Brass, rain-blue and worn paper recur
  * throughout the ten chapters. No dashboard tiles or glass UI.
  */
-/* Pixelify Sans draws 2, 5, S and Z almost alike, and numbers are puzzle answers here.
-   Digits and the capital Z therefore come from VT323, scaled to the same height. */
+/* Pixelify Sans draws 2, 5, S and Z almost alike, and also B, C and G. Numbers are puzzle answers here, and “Cod” read like “God”.
+   Digits and capitals therefore come from VT323, scaled to the same height. */
 @font-face {
-  font-family: 'Harbour Digits';
+  font-family: 'Harbour Capitals';
   src: url('@fontsource/vt323/files/vt323-latin-400-normal.woff2') format('woff2');
   font-weight: 400 700; font-display: swap; size-adjust: 122%;
-  unicode-range: U+30-39, U+5A;
+  unicode-range: U+30-39, U+41-5A;
 }
 :root {
-  --pixel: 'Harbour Digits', 'Pixelify Sans Variable', 'Courier New', monospace;
+  --pixel: 'Harbour Capitals', 'Pixelify Sans Variable', 'Courier New', monospace;
   --text: var(--pixel);
   --read: 'Hanken Grotesk Variable', system-ui, sans-serif;
   --harbour-ink: #0c1724;
