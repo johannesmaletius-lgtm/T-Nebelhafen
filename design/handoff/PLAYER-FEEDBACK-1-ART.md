@@ -1,0 +1,56 @@
+# Art order 1 from Jo's first play test (for ChatGPT / James)
+
+**Date:** 25 December. **Do this before everything else in this folder.** Jo played the public build on a phone. What he said about the pictures, in short: the words in the art are still German, the pictures are a little too clear, some things do not look like pixel art at all, and so the backgrounds and the people do not fit together.
+
+ChatGPT makes all pictures. Claude only builds them in. Please deliver on your own branch (`james/...`) under exactly the file names below. A partial delivery is fine: priority 1 can go live on its own.
+
+## Priority 1: no German words in any picture
+
+| File | Painted in now | Please change to |
+| --- | --- | --- |
+| `public/art/rooms/hafenplatz.webp` | "Fundbüro der Gemeinde", "Fahrplan" | "Lost Property Office", "Timetable" |
+| `public/art/rooms/k5-hafenplatz.webp` | same | same |
+| `public/art/rooms/k5-schluss.webp` | same | same |
+| `public/art/props/k5-morgen.png` | same (morning overlay) | same |
+
+This is the first picture of the game and the last one. Keep camera, positions and sizes exactly as they are, because every clickable area is measured on them. Please look through all other plates and props as well, and name any further German word you find.
+
+## Priority 2: one common pixel grid, slightly coarser
+
+![Now and target](reference/pixel-grid.png)
+
+Measured in the current files: the plates have more than 50,000 colours and almost every pixel differs from its neighbour. They are detailed paintings with a pixel look, not pixel art. The characters are drawn on their own, larger grid, and the game then enlarges them by odd factors. That is why they look pasted on.
+
+**Target: a little coarser, not retro.** The right half of the picture shows the coarseness only. It was made by simple shrinking and is not a drawing to copy.
+
+- **Native size of a room plate: 836×470 real pixels.** The game shows each one as 2×2. Deliver the 836×470 original as PNG. The view stays the same.
+- **One colour set per room, about 64 to 96 colours.** Characters share the lamp orange, night blue and shadow colours of the rooms. Keep strong colours strong: Mara's red hat and yellow coat must stay red and yellow.
+- **Hard edges.** No half-transparent edge pixels, no soft brush, no blur. Light falls off in steps or dithering.
+- **Characters on the same grid.** Standing height in native pixels at the front of a room: Mara 196, Bodo 170, Ada 186. At the back about two thirds of that: Mara 131, Bodo 114, Ada 124. Please draw both sizes, so nothing has to be enlarged by odd factors.
+- **Same line weight** for people, props and background: one native pixel, dark blue-brown, not pure black.
+- **Order:** `hafenplatz` with Mara and Bodo first, as a sample. Jo looks at it, then the rest follows in chapter order.
+
+Three plates look unfinished next to the others and need a real drawing: `k5-laterne`, `k5-uhrenboden`, `k5-ratssaal`. Details are in [K5-K10-ART.md](K5-K10-ART.md).
+
+## Priority 3: new objects for the new puzzles
+
+Icon format as before (transparent PNG, same size as `public/art/items/kassette.png`), on the new grid. Until they arrive, the game uses existing icons as stand-ins. Each object must be recognisable at 50 px on a phone.
+
+| File in `public/art/items/` | Object | Chapter |
+| --- | --- | --- |
+| `pinzette.png` | Long steel fish-bone tweezers from the fish stall | 1 |
+| `streifen.png` | Damp strip of paper, freshly pasted, curling at one end, "00:35" | 1 |
+| `leerkassette-zu.png` | The dishwashing cassette with that strip stuck over the gap in its edge | 1 |
+| `k2-rolle.png` | Narrow roll of paper from the ticket machine | 2 |
+| `k3-deichsel.png` | Iron drawbar of a handcart | 3 |
+| `k5-glas.png` | Pane of glass from a picture frame | 5 |
+| `k5-decke.png` | Lost-property blanket, warm (faint steam) | 5 |
+| `k6-haelfte.png` | Torn half of a printed log sheet | 6 |
+| `k7-salz.png`, `k7-marke.png` | Paper bag of coarse salt; small brass tag from the ice | 7 |
+| `k8-loeschblatt.png` | Used blotting paper with mirror-image writing (no readable words) | 8 |
+| `k9-tinte.png` | Small jar of cuttlefish ink | 9 |
+| `k10-schnur.png`, `k10-kloeppel.png` | Parcel string; the NZ 4 stamp hanging on that string as a bell clapper | 10 |
+
+## Please do not change
+
+File names, camera, positions of doors and objects, code, texts, puzzles. If a picture needs something moved, write it in your handoff note and Claude moves the clickable area.
