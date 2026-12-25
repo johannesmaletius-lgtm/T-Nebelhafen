@@ -14,9 +14,9 @@ export const docs: Record<string, Doc> = {
     cls: 'plan',
     html: () => `<h3>Hearing, case 41/78</h3>
       <p>Fri 12 Nov 1993, 08:00. Council Chamber.</p>
-      <p>R-118, resignation of B. Klee: <b>suspended</b>, pending decision.</p>
-      <p>P-118, retirement of B. Klee on 30 June 1993: valid. Limited custody of 41/78 until the case is closed.</p>
-      <p class="fein">Three empty sheets are pinned underneath: Schenk, Matthes, Boysen. “When will it be Friday?”</p>`,
+      <p>Resignation of B. Klee from case 41/78 (R-118): <b>suspended</b>, pending decision.</p>
+      <p>Cancellation of Friday 12 Nov 1993: <b>suspended</b>, pending decision.</p>
+      <p class="fein">B. Klee retired normally on 30 June 1993 (P-118). He keeps custody of case 41/78 until it is closed.</p>`,
   },
   werktafel: {
     title: 'Maintenance plaque',
@@ -26,14 +26,14 @@ export const docs: Record<string, Doc> = {
         <tr><th scope="row">Hour wheel</th><td>12 teeth, two turns a day</td></tr>
         <tr><th scope="row">Day wheel</th><td>one turn a day</td></tr>
       </table>
-      <p>After every turn of the day wheel, one plate drops.</p>
-      <p>Inventory: normal day wheel, retained. Plate FRI: Lost Property, R-11.</p>
+      <p>After one turn of the day wheel the next weekday plate drops.</p>
+      <p>Removed on Thursday: normal day wheel (on the workbench), plate FRI (Lost Property Office, tag R-11), clapper of the hour bell (sent for repair).</p>
       <p class="fein">Oiling: yes. Talking: no.</p>`,
   },
   schild_glocke: {
     title: 'Bell nameplate',
     cls: 'plan',
-    html: () => `<h3>Hour bell</h3><p>Hammer run-up, from trigger to strike:</p><p><b>7 seconds</b></p>`,
+    html: () => `<h3>Hour bell, cast in 1884</h3><p>The arm swings the bell, the clapper strikes it. From trigger to stroke:</p><p><b>7 seconds</b></p>`,
   },
   fahrplan: { title: 'Timetable', cls: 'plan', html: () => fahrplan('<s>Fri 12 Nov</s>', '<s>09:00, departure</s>') },
   fahrplan_frei: { title: 'Timetable', cls: 'plan', html: () => fahrplan('Fri 12 Nov', '09:00, departure') },

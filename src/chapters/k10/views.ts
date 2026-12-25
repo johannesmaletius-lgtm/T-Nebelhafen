@@ -1,7 +1,7 @@
 // Puzzle views of chapter 10. They only collect an answer; the core decides whether it is right.
 import { h, wait } from '../../ui/dom';
 import { reversible, type Builder } from '../../ui/panels';
-import { lines, match } from '../../puzzles/kit';
+import { lines } from '../../puzzles/kit';
 import { calm, run } from '../k9/motion';
 
 type Answer = Record<string, string>;
@@ -112,7 +112,7 @@ const zeit: Builder = (c) => {
     set(0);
     return { id: f.id, row, hit, land, lag, set };
   });
-  const notes = !easy && h('p', { class: 'k5-notiz' }, 'Run-up according to the nameplates: light 4 s, radio 2 s, bell 7 s.');
+  const notes = !easy && h('p', { class: 'k5-notiz' }, 'From trigger to signal, according to the nameplates: light 4 s, radio 2 s, bell 7 s.');
   const root: HTMLElement = h('div', { class: 'k5-zeit' }, h('div', { class: 'k5-kopf' }, h('span', {}, 'earlier'), h('span', { class: 'k5-acht-text' }, 'Eight sharp'), h('span', {}, 'later')),
     ...rows.map((r) => r.row), notes,
     h('button', { type: 'button', class: 'haupt', onclick: () => void probe() }, 'Test run'));
@@ -164,32 +164,12 @@ const aussage: Builder = (c) => {
   return root;
 };
 
-// ------------------------------------------------------------------ Findings, report and notices
-const befund = match({
-  go: 'Enter the findings',
-  cards: {
-    lampen: { src: 'Consignment 41/78', title: '41 navigation-aid lamps', text: 'Received for onward delivery.' },
-    leute: { src: 'Café and bakery', title: '41 people', text: 'Names on a reused list.' },
-    dez78: { src: 'Watch log, week 52', title: 'Fri 29 Dec 1978', text: 'Snow. The afternoon was cancelled.' },
-    nov93: { src: 'Yellow copy', title: 'Thu 11 Nov 1993', text: 'Declared delivered, stamp NZ 4.' },
-    kiste17: { src: 'Recovered from the harbour', title: 'Crate 17 and its recovery note', text: 'Forty more went through the ice.' },
-    liste: { src: 'Harbour Office', title: 'The passenger list', text: 'Typed from cargo tags.' },
-  },
-});
+// ------------------------------------------------------------------ Loss report
 const verlustmeldung = lines({
   head: 'Loss report',
   sub: 'Department IV, late deliveries. One page.',
   start: { zeichen: 'r118', vorfall: 'keiner', sache: 'zugestellt', alt: 'bleiben', heute: 'morgen' },
   go: 'Hand it to Dr Quast',
 });
-const ansage = match({
-  go: 'Pin them up',
-  cards: {
-    licht: { src: 'Lighthouse', title: 'The light stops', text: 'It points at the town and stays there.' },
-    funk: { src: 'Harbour frequency', title: 'One long tone', text: 'On every kitchen radio.' },
-    glocke: { src: 'Town Hall', title: 'The bell strikes eight', text: 'You can feel it in the quay.' },
-    anzeige: { src: 'Harbour Square', title: 'The official display', text: 'Reliable since tomorrow.' },
-  },
-});
 
-export const views: Record<string, Builder> = { tagesrad, zeit, aussage1: aussage, aussage2: aussage, aussage3: aussage, befund, verlustmeldung, ansage };
+export const views: Record<string, Builder> = { tagesrad, zeit, aussage1: aussage, verlustmeldung };
