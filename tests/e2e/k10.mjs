@@ -192,6 +192,12 @@ export const szenarien = {
     const g = await neu(...TELEFON);
     const { page } = g;
     await finger(g);
+    // Ein Mensch zielt nach dem letzten Wegtippen länger als 0,3 s. Schneller meldet der Browser einen Doppeltipp, und den verwirft das Spiel nach einem Raumwechsel mit Absicht.
+    const tippen = g.spot;
+    g.spot = async (...ziel) => {
+      await page.waitForTimeout(350);
+      return tippen.apply(g, ziel);
+    };
     g.how = 'knoepfe';
     g.foto = 'k10-handy-';
     await g.start('standard');

@@ -27,13 +27,15 @@
 | 4 | Texte neu, Zettel aus dem Eis tauen; zusammengeführt | alle grün auf dem Kapitel-Branch |
 | 5 | Texte neu, Leuchttisch, Katze; zusammengeführt | alle grün auf dem Kapitel-Branch |
 | 6 | Texte neu, zerrissenes Protokoll mit Tee lesbar machen und zusammensetzen; zusammengeführt | alle drei grün |
-| 7 | Texte neu, Salz löst die Messingmarke aus dem Eis und putzt sie blank; zusammengeführt | Handy grün auf dem Helfer-Branch, übrige auf GitHub |
+| 7 | Texte neu, Salz löst die Messingmarke aus dem Eis und putzt sie blank; zusammengeführt | alle drei grün |
 | 8 | Texte neu, Bleistift im Band, Kohlepapier, Löschblatt im dunklen Fenster | alle drei grün |
-| 9 | Texte neu, eingetrockneter Stempel mit Tintenfisch-Tinte, Regenschirm öffnet die Kassette; zusammengeführt | Standard grün, übrige auf GitHub |
-| 10 | in Arbeit | |
+| 9 | Texte neu, eingetrockneter Stempel mit Tintenfisch-Tinte, Regenschirm öffnet die Kassette; zusammengeführt | Standard grün, alle grün auf GitHub |
+| 10 | Texte neu, Stempelabdruck vor Zeugen, Stempel an der Schnur als Glockenklöppel; zusammengeführt | Standard, entspannt und Handy grün |
 
 Den zusammengeführten Stand prüft `.github/workflows/release-check.yml` bei jedem Push, ein Job je Kapitel. Das Ergebnis steht unter „Actions“. Alte Spielstände aus Kapitel 2 bis 4 hebt `src/core/save.ts` an (James).
 
 **Rückmeldung von Jo nach dem ersten Spielen am Telefon (25.12., über den Koordinator-Chat):** Verben im Hochformat sitzen zu hoch; Paket in Kapitel 1 zu früh an Bodo; Texte brauchen mehr Zusammenhang; Rätsel sollen vielfältiger werden und Gegenstände kreativer nutzen; Bilder ohne deutsche Wörter, etwas pixeliger, Figuren und Hintergrund aus einem Guss (Auftrag an James).
+
+Der Stand `28c85ae` (Kapitel 1 bis 9 neu) ist auf GitHub in allen zehn Kapiteln grün.
 
 **Noch nicht geprüft:** Spielzeit und Schwierigkeit mit mehreren Menschen, Safari am Rechner, iPad.
