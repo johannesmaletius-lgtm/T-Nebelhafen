@@ -37,9 +37,9 @@ export const docs: Record<string, Doc> = {
   glaskasten: {
     title: 'Notices',
     cls: 'k2-eng',
-    html: () => `<h3>Room changes</h3><p>The Records Office and the Post Room swapped rooms in April. For reasons of cost, the signs will not be changed.</p>
+    html: () => `<h3>Room changes</h3><p>The Records Office and the Post Room swapped rooms in April. The signs and the directory have not been changed.</p>
       <h3>Friday</h3><p>Friday, 12 November will not take place. Please submit any objections on Friday.</p>
-      <h3>Found</h3><p>One key. It fits nothing. Anyone missing a door, please contact the porter.</p>`,
+      <h3>Found</h3><p>One key. Please ask the porter.</p>`,
   },
   hausordnung: {
     title: 'House Rules',
@@ -51,7 +51,7 @@ export const docs: Record<string, Doc> = {
       <li>Seals are removed by the Building Office. It signs last.</li>
       <li>Anyone passing the Cashier pays.</li>
       <li>Anyone passing the Personnel Office is put on file.</li></ol>
-      <p class="fein">Running is prohibited. So is lingering.</p>`,
+      <p class="fein">A routing slip starts at the entrance.</p>`,
   },
   anschluss: {
     title: 'List of lines',
@@ -65,7 +65,7 @@ export const docs: Record<string, Doc> = {
   merkblatt: {
     title: 'Information Sheet 7',
     cls: 'plan',
-    html: () => `<h3>Information Sheet 7: Hot Drinks</h3><ol><li>Tea is poured at 90 degrees.</li><li>In heated offices a cup loses four degrees every five minutes.</li><li>Below 50 degrees, tea is classed as a pending case.</li></ol>`,
+    html: () => `<h3>Information Sheet 7: Hot Drinks</h3><ol><li>Tea is poured at 90 degrees.</li><li>In heated offices a cup loses four degrees every five minutes.</li><li>Below 50 degrees the tea is to be poured away.</li></ol>`,
   },
   kalender_amt: {
     title: 'Desk calendar',
@@ -106,7 +106,7 @@ export const docs: Record<string, Doc> = {
   ruecktritt: {
     title: 'Resignation',
     cls: 'plan',
-    html: () => `<p>To myself, internal mail</p><p>I hereby resign as custodian of the outstanding deliveries of Department IV. Effective at the close of Thursday, 11 November 1993.</p><p>I have no reasons.</p>${zeichen(FALSCH)}`,
+    html: () => `<p>To myself, internal mail</p><p>I hereby resign as head of Department IV and as custodian of its outstanding deliveries. Effective at the close of Thursday, 11 November 1993.</p><p>I raise no objection to any decision concerning the department.</p>${zeichen(FALSCH)}`,
   },
   kaffeeliste: {
     title: 'Coffee list',
