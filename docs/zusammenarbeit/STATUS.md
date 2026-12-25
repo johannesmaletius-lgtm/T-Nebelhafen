@@ -36,6 +36,6 @@ Den zusammengeführten Stand prüft `.github/workflows/release-check.yml` bei je
 
 **Rückmeldung von Jo nach dem ersten Spielen am Telefon (25.12., über den Koordinator-Chat):** Verben im Hochformat sitzen zu hoch; Paket in Kapitel 1 zu früh an Bodo; Texte brauchen mehr Zusammenhang; Rätsel sollen vielfältiger werden und Gegenstände kreativer nutzen; Bilder ohne deutsche Wörter, etwas pixeliger, Figuren und Hintergrund aus einem Guss (Auftrag an James).
 
-Der Stand `28c85ae` (Kapitel 1 bis 9 neu) ist auf GitHub in allen zehn Kapiteln grün.
+Der Stand `821c638` (alle zehn Kapitel neu) ist auf GitHub in allen zehn Kapiteln grün.
 
 **Noch nicht geprüft:** Spielzeit und Schwierigkeit mit mehreren Menschen, Safari am Rechner, iPad.
