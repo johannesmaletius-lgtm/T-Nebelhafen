@@ -41,3 +41,16 @@ The new views in `src/puzzles/kit.ts` work and use the existing colours and pape
 
 | New item | Chapter | Borrowed from |
 | --- | --- | --- |
+| `k5-r118` Copied resignation R-118 | 5 | `k2-ruecktritt` |
+| `k5-w19` Lamp request W-19 | 5 | `lieferbeleg` |
+| `k5-comparison` Comparison sheet | 5 | `k2-laufzettel` |
+| `k6-vermerk` Inspection note | 6 | `k4-quittung` |
+| `k6-protokoll` Override log | 6 | `k4-kranstreifen` |
+| `k6-karte` Loft inventory, copied | 6 | `k4-frachtliste` |
+| `k7-yellow` Yellow store copy | 7 | `k5-gelb` |
+| `k8-notes` Ruth’s notebook | 8 | `k2-laufzettel` |
+| `k8-extract` Certified extract | 8 | `k4-quittung` |
+| `k8-proof` Gazette proof sheet | 8 | `k4-frachtliste` |
+| `k9-quittung` Delivery receipt | 9, 10 | `lieferbeleg` |
+
+Several papers share a picture right now, so a clear difference in shape, colour or folding helps the player most.

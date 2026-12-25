@@ -1,4 +1,5 @@
 # Nebelhafen — current single handoff, 24 Dec
+**Playable state, 25 Dec:** all ten chapters are in English on `claude/confident-albattani-hrd09u`, see [STATUS](../../docs/zusammenarbeit/STATUS.md). The character scenes from CHARACTER-HOOK-PASS are built in.
 **Owner priority:** Entirely English, ten chapters, 45–60 minutes each, more meaningful conversation/document and mechanical puzzles, quality + fast incremental releases. Private development; no publication without instruction. 
 ## Read in order
 0. [Character-first hook and character arc across all ten chapters](../../docs/story/en/CHARACTER-HOOK-PASS.md). New opening, parcel and telephone lines are implemented in K1; all ten English scripts contain updated character scene beats. Preserve mechanics and evidence timing.
@@ -8,6 +9,7 @@
 4. [Ten-chapter editorial and visual review](../../docs/story/en/EDITORIAL-VISUAL-REVIEW.md): suggested P0 story fixes, natural English dialogue examples, interactive evidence changes, art corrections and a prioritised production queue. Compare with current code; not a new competing canon.
 5. [Second review: puzzle agency and creative transfer](../../docs/story/en/SECOND-REVIEW-PUZZLE-AGENCY.md): source review found chapter-local save/journal and hidden role gates, ten new concrete puzzle cards using Jo's Detective Joseph/Wichtler and ten researched adventures; replacement interactions, not extra filler. Includes paper-verified archive/print scheduling constraints.
 6. Art integration:
+   - **[Open art order for chapters 5 to 10](K5-K10-ART.md): rooms, characters, icons and puzzle look that are still stand-ins. New design comes from James, Claude writes code only.**
    - [P1 polish](../p1-polish/README.md): actual baseline tested; new NPC/item/clock props. Do NOT port German text verbatim; use English script and preserve fixes. 
    - [Exact K2/K3 room files](K2-K3-EXACT-ART.md): all 8 actual plate filenames, 5 generated to match current code and 3 visual aliases; new runtime-ready NPCs available; geometry visual estimates.
    - [P2 brass index wheel](P2-J-DREHSCHEIBE.md); [P2 additional four rooms and NPCs](P2-J-ART.md) can be reused in K5/9; [P3 ferry art](P3-J-ART.md).
