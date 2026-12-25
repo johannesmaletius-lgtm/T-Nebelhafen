@@ -4,7 +4,7 @@ import { combine, fallbacks, handover, reactions } from './lines';
 import { panels } from './panels';
 import { rooms } from './rooms';
 
-// Fortschrittsflags: A Gewicht · B Kälte und Kran · C Kiste 17 · D alles passt zusammen · EIS Kiste offen · Q Belege vorgelegt · E Vermerk.
+// Fortschrittsflags: A Gewicht · B Kälte und Kran · C Kiste 17 · D alles passt zusammen · EIS Kiste offen · s_frei Zettel aufgetaut · Q Belege vorgelegt · E Vermerk.
 // Kleinbuchstaben sind Zwischenschritte.
 export const content: Content = {
   id: 'nebelhafen-k4',
@@ -54,7 +54,10 @@ export const content: Content = {
     { id: 'k4-brot', name: 'Herring Roll', look: { mara: 'A herring roll for Dr. Quast in the Harbour Accounts, no onions. Mrs Matthes wants a receipt for it.', bodo: 'A herring roll for Dr. Quast. Mara is to deliver it and bring back a receipt.', ada: 'A herring roll for Dr. Quast in the Harbour Accounts. No onions, so he’s considerate.' } },
     { id: 'k4-quittung', name: 'Receipt', look: { alle: '“One herring roll was received.” Signed H. Quast, with a loop on the Q. Mrs Matthes will swap it for her folder.' } },
     { id: 'k4-mappe', name: 'Folder of Freight Slips', look: { mara: 'The yellow freight slips for the crates, thin enough to see through. I need a table and a strong light.', alle: 'The yellow freight slips for the crates, thin as onion skin. Mara wants to hold them up to a strong light.' } },
-    { id: 'k4-eisblock', name: 'Block of Ice with Freight Slip', look: { alle: 'It’s dripping.' } },
+    { id: 'k4-eisblock', name: 'Piece of Ice with Freight Slip', look: { alle: 'The old slip from crate 17, frozen into a piece of ice.' } },
+    { id: 'k4-sieb', name: 'Draining Tray', look: { alle: 'Mrs Matthes’ tray for wet fish. It’s full of holes, so whatever’s in it doesn’t lie in its own water.' } },
+    { id: 'k4-eisschale', name: 'Ice in the Draining Tray', look: { alle: 'The ice with the slip, in the draining tray. The water can run off now, so all it needs is warmth and a place where it may drip.' } },
+    { id: 'k4-slip', name: 'Freight Slip from 1978', look: { alle: 'The slip from crate 17: “Entered by: H. Quast, trainee.”' } },
     { id: 'k4-stempel', name: 'NZ 4 Stamp', look: { alle: 'Oval, double border, NZ 4: the stamp on Mara’s parcel. It belongs to the custodian of the old files.' } },
   ],
 
@@ -100,6 +103,10 @@ export const content: Content = {
     { id: 'waage_look', verb: 'ansehen', on: 'waage', lines: ['Pointer’s broken, beam’s fine. With the brass weights you could check whether those crates are what they say.'] },
 
     // ---------------------------------------------------------------- B: Kälte und Kran
+    {
+      id: 'aggregat_warm', verb: 'ansehen', on: 'aggregat', if: { all: ['EIS', '!s_frei'] },
+      lines: ['The cooling unit’s set to defrost, so it’s blowing warm air out of its grille. The meltwater runs across the floor and down the drain.'],
+    },
     {
       id: 'aggregat_ada', verb: 'ansehen', on: 'aggregat', if: { is: 'ada' }, effects: [{ set: 'b_takt' }],
       lines: [
@@ -222,10 +229,37 @@ export const content: Content = {
     { id: 'kiste_offen', verb: 'ansehen', on: 'kiste17', lines: ['An old crate, an old slip and new ice. One of those three doesn’t belong.'] },
 
     // ---------------------------------------------------------------- Quast
-    { id: 'eisblock_lesen', verb: 'ansehen', on: 'k4-eisblock', doc: 'eiszettel', lines: ['“Entered by: H. Quast, trainee.” The slip’s from 1978. The ice round it isn’t.'] },
-    { id: 'eisblock_oeffnen', verb: 'oeffnen', on: 'k4-eisblock', lines: ['It’s doing that by itself.'] },
+    { id: 'eisblock_lesen', verb: 'ansehen', on: 'k4-eisblock', lines: ['I can read “41/78, crate 17” through the ice, but not the name at the bottom. It has to thaw, and the slip mustn’t lie in the water.'] },
+    { id: 'eisblock_oeffnen', verb: 'oeffnen', on: 'k4-eisblock', lines: ['If I smash the ice, I’ll tear the slip as well. It has to thaw.'] },
+    { id: 'sieb_frueh', verb: 'nehmen', on: 'sieb', if: '!EIS', lines: [['matthes', 'That’s my draining tray, and there’s fish in it. What do you want it for?'], 'Nothing, at the moment.'] },
     {
-      id: 'foto_nachher', verb: 'ansehen', on: 'foto', if: 'EIS', doc: 'foto',
+      id: 'sieb_nehmen', verb: 'nehmen', on: 'sieb', if: { has: 'k4-eisblock' }, effects: [{ set: 's_sieb' }, { gain: 'k4-sieb' }],
+      lines: ['Can we borrow your draining tray? The slip mustn’t lie in water while it thaws.', ['matthes', 'It works for my fish, so it’ll work for paper. Here.']],
+    },
+    { id: 'sieb_andere', verb: 'nehmen', on: 'sieb', lines: ['That tray could help with the slip. Whoever’s carrying the ice should take it.'] },
+    {
+      id: 'sieb_eis', verb: 'benutzen', on: 'k4-eisblock', item: 'k4-sieb', effects: [{ set: 's_schale' }, { lose: 'k4-sieb' }, { lose: 'k4-eisblock' }, { gain: 'k4-eisschale' }],
+      lines: ['That fits. The water runs out through the holes, so the slip stays out of the wet.', 'Now it needs something warm, in a place where it’s allowed to drip.'],
+    },
+    {
+      id: 'eis_auftauen', verb: 'benutzen', on: 'aggregat', item: 'k4-eisschale', doc: 'eiszettel',
+      effects: [{ set: 's_frei' }, { lose: 'k4-eisschale' }, { gain: 'k4-slip' }],
+      lines: [
+        ['', 'The tray goes in front of the grille. The warm air melts the ice, the water runs through the holes and away to the drain.'],
+        'So a cooling unit can thaw things, too. The slip’s come free, and the writing hasn’t run.',
+        '“Entered by: H. Quast, trainee.” It was him, fifteen years ago. Now we’ve got something to put on his desk.',
+      ],
+    },
+    { id: 'eis_ohne_sieb', verb: 'benutzen', on: 'aggregat', item: 'k4-eisblock', lines: ['The warm air from the grille would melt it. But like this the slip would end up lying in a puddle, and the pencil would run.'] },
+    { id: 'eis_lampe', verb: 'benutzen', on: 'lampe', item: 'k4-eisblock', lines: ['The lamp’s warm enough to thaw it. But the slip would lie in the meltwater on the table, and then the writing’s gone.'] },
+    { id: 'eis_tisch', verb: 'benutzen', on: 'packtisch', item: 'k4-eisblock', lines: ['The lamp’s warm enough to thaw it. But the slip would lie in the meltwater on the table, and then the writing’s gone.'] },
+    { id: 'schale_lampe', verb: 'benutzen', on: 'lampe', item: 'k4-eisschale', lines: ['Warm enough, but the water would run through the tray onto the order book and the lamp’s mains lead. It needs a place with a drain.'] },
+    { id: 'schale_tisch', verb: 'benutzen', on: 'packtisch', item: 'k4-eisschale', lines: ['Warm enough, but the water would run through the tray onto the order book and the lamp’s mains lead. It needs a place with a drain.'] },
+    { id: 'schale_oeffnen', verb: 'oeffnen', on: 'k4-eisschale', lines: ['The ice is still solid. It needs something warm.'] },
+    { id: 'schale_lesen', verb: 'ansehen', on: 'k4-eisschale', lines: ['The water can run off through the holes now. It needs warmth, and a place where it’s allowed to drip.'] },
+    { id: 'slip_lesen', verb: 'ansehen', on: 'k4-slip', doc: 'eiszettel', lines: ['The slip from crate 17, dry and legible: “Entered by: H. Quast, trainee.”'] },
+    {
+      id: 'foto_nachher', verb: 'ansehen', on: 'foto', if: 's_frei', doc: 'foto',
       lines: ['The young man is Quast, and those are the forty-one crates in 1978. “All here,” it says, and the files have said “in delivery” ever since.'],
     },
     { id: 'foto_ada', verb: 'ansehen', on: 'foto', if: { is: 'ada' }, doc: 'foto', lines: ['An old photo: a young man in the snow, with lots of crates and our crane behind him. It’s dated 29 December 1978.'] },
@@ -233,7 +267,7 @@ export const content: Content = {
     { id: 'foto_mara', verb: 'ansehen', on: 'foto', doc: 'foto', lines: ['A young man in the snow in front of a lot of crates, December 1978. It’s Dr. Quast, and it’s the only picture in his office.'] },
     { id: 'foto_nehmen', verb: 'nehmen', on: 'foto', lines: [['quast', 'It is requested that the photograph be left where it is.']] },
     {
-      id: 'gib_gewicht', verb: 'geben', on: 'quast', item: 'k4-protokoll', if: { all: ['EIS', '!q_gewicht'] }, effects: [{ set: 'q_gewicht' }],
+      id: 'gib_gewicht', verb: 'geben', on: 'quast', item: 'k4-protokoll', if: { all: [{ any: ['s_frei', 'q_ankunft'] }, '!q_gewicht'] }, effects: [{ set: 'q_gewicht' }],
       lines: [
         ['quast', 'Three crates, thirty-three kilos each. In all those years, that was never noticed.'],
         ['bodo', 'Because nobody ever weighed them.'],
@@ -241,7 +275,7 @@ export const content: Content = {
       ],
     },
     {
-      id: 'gib_kran', verb: 'geben', on: 'quast', item: 'k4-kranstreifen', if: { all: ['EIS', '!q_kran'] }, effects: [{ set: 'q_kran' }],
+      id: 'gib_kran', verb: 'geben', on: 'quast', item: 'k4-kranstreifen', if: { all: [{ any: ['s_frei', 'q_ankunft'] }, '!q_kran'] }, effects: [{ set: 'q_kran' }],
       lines: [
         ['quast', 'Card 1, at 24:50. The crate was supposed to be dropped into the harbour.'],
         ['ada', 'But you left it hanging there.'],
@@ -249,17 +283,19 @@ export const content: Content = {
       ],
     },
     {
-      id: 'gib_eis', verb: 'geben', on: 'quast', item: 'k4-eisblock', if: { all: ['EIS', '!q_eis'] }, effects: [{ set: 'q_eis' }],
+      id: 'gib_eis', verb: 'geben', on: 'quast', item: 'k4-slip', if: '!q_eis', effects: [{ set: 'q_eis' }],
       lines: [
-        ['', 'The block of ice is standing on the desk pad. Quast puts a sheet of blotting paper under it. Then a second one.'],
-        ['quast', 'The handwriting was neater in those days.'],
-        ['mara', 'That’s your name.'],
-        ['quast', 'A name has been entered. Yes.'],
+        ['', 'The slip from crate 17 is lying on the desk, dry and legible. Quast reads it for a long time.'],
+        ['quast', 'It was the third day at work. The handwriting was still neat.'],
+        ['mara', 'It says “Entered by: H. Quast”. That’s you.'],
+        ['quast', 'That is the name on it. Yes.'],
       ],
     },
     { id: 'gib_gewicht2', verb: 'geben', on: 'quast', item: 'k4-protokoll', if: 'q_gewicht', lines: [['quast', 'The weights have already been noted. The other evidence, please.']] },
     { id: 'gib_kran2', verb: 'geben', on: 'quast', item: 'k4-kranstreifen', if: 'q_kran', lines: [['quast', 'The crane strip has already been noted. The other evidence, please.']] },
-    { id: 'gib_eis2', verb: 'geben', on: 'quast', item: 'k4-eisblock', if: 'q_eis', lines: [['quast', 'There’ll be none of it left before long. Please. There’s no rush.']] },
+    { id: 'gib_eis2', verb: 'geben', on: 'quast', item: 'k4-slip', lines: [['quast', 'The freight slip has already been noted. The other evidence, please.']] },
+    { id: 'gib_eis_frueh', verb: 'geben', on: 'quast', item: 'k4-eisblock', lines: [['quast', 'A piece of ice with paper in it. What cannot be read cannot be commented on.'], 'Then we’ll thaw it first, and come back when we can read the name.'] },
+    { id: 'gib_schale_frueh', verb: 'geben', on: 'quast', item: 'k4-eisschale', lines: [['quast', 'That is dripping on the desk. What cannot be read cannot be commented on.'], 'Then we’ll thaw it first, and come back when we can read the name.'] },
     { id: 'gib_gewicht_frueh', verb: 'geben', on: 'quast', item: 'k4-protokoll', lines: [['quast', 'Three equal weights. And what is concluded from that?'], 'Nothing yet. We’ll come back when we know what’s in the crates.'] },
     { id: 'gib_kran_frueh', verb: 'geben', on: 'quast', item: 'k4-kranstreifen', lines: [['quast', 'A crane trip at 24:50. That will be cleared up.'], 'It will, as soon as we’ve got that crate down. I’ll keep the strip until then.'] },
     {
@@ -324,7 +360,12 @@ export const content: Content = {
       ],
     },
     {
-      id: 'q_ankunft', if: { all: ['EIS', { in: 'k4-kontor' }] }, effects: [{ set: 'q_ankunft' }, { goto: 'k4-kontor', who: 'all' }],
+      // Entspannt: Matthes denkt mit, die Schale muss man nicht selbst entdecken.
+      id: 'k4_sieb', if: { all: ['EIS', '!s_sieb', '!q_eis', { mode: 'entspannt' }, { in: 'k4-fischhalle' }] }, effects: [{ set: 's_sieb' }, { gain: 'k4-sieb', who: 'mara' }],
+      lines: [['matthes', 'Take my draining tray for that. It’s got holes in it, so nothing lies in its own water.']],
+    },
+    {
+      id: 'q_ankunft', if: { all: ['s_frei', { in: 'k4-kontor' }] }, effects: [{ set: 'q_ankunft' }, { goto: 'k4-kontor', who: 'all' }],
       lines: [
         ['quast', 'Crate 17 has been opened. One could hear it from here.'],
         ['bodo', 'It has, Dr. Quast. We’ve brought you three pieces of evidence, and we’d like to know what you say to them.'],
@@ -356,8 +397,9 @@ export const content: Content = {
     { id: 'z_d1', text: 'Persuade Mrs Matthes to open the roof hatch', if: 'D', until: 'd_luke' },
     { id: 'z_d2', text: 'Ada: use the crane to bring crate 17 into the hall', if: 'd_luke', until: 'd_kran' },
     { id: 'z_d3', text: 'Bodo: open crate 17', if: 'd_kran', until: 'EIS' },
-    { id: 'z_q0', text: 'Take the evidence to Dr. Quast in the Harbour Accounts', if: 'EIS', until: 'q_ankunft' },
-    { id: 'z_q1', text: 'Give Dr. Quast all three pieces of evidence: weights, crane strip, block of ice', if: 'q_ankunft', until: 'Q' },
+    { id: 'z_frei', text: 'Thaw the slip from crate 17 without letting it lie in water, and read the name on it', if: 'EIS', until: 's_frei' },
+    { id: 'z_q0', text: 'Take the evidence to Dr. Quast in the Harbour Accounts', if: 's_frei', until: 'q_ankunft' },
+    { id: 'z_q1', text: 'Give Dr. Quast all three pieces of evidence: weights, crane strip, freight slip', if: 'q_ankunft', until: 'Q' },
     { id: 'z_q2', text: 'Fill in the names on the handling note in the typewriter', if: 'Q', until: 'E' },
   ],
 
@@ -370,7 +412,9 @@ export const content: Content = {
     { id: 'i_streifen', flag: 'b_streifen', text: 'Last crane trip 24:50 with card 1: rope up 5, right 3, jib out 2, rope down 1. Never set down.' },
     { id: 'i_c', flag: 'c_zettel', text: 'Forty of the forty-one crates have been replaced since 1978. Only number 17 hasn’t.' },
     { id: 'i_platz', flag: 'c_platz', text: 'Space 17 in the cold store is empty, and the floor’s still wet.' },
-    { id: 'i_eis', flag: 'EIS', text: 'Crates 8 and 17 have ice in them. Crate 17 also holds the freight slip of 29 Dec 1978, entered by H. Quast.' },
+    { id: 'i_eis', flag: 'EIS', text: 'Crates 8 and 17 have ice in them, not lamps. It’s this year’s ice, sold to the Harbour Office by Mrs Matthes.' },
+    { id: 'i_stift', flag: 'EIS', text: 'The slip in the ice is written in indelible pencil. It mustn’t lie in water, or the writing runs.' },
+    { id: 'i_frei', flag: 's_frei', text: 'The freight slip from crate 17, 29 Dec 1978: “Status: in delivery. Entered by: H. Quast, trainee.”' },
     { id: 'i_e', flag: 'E', text: 'Quast has signed for the ice and for crate 17. What became of the lamps in 1978 is still open. So is who resigned in Bodo’s name.' },
   ],
 
@@ -380,11 +424,12 @@ export const content: Content = {
     { id: 'h_b1', question: 'When was somebody in the cold store?', if: '!b_scheibe', until: 'b_scheibe', stages: ['The needle wrote everything down. Including what nobody signed in.', 'Rule out the spikes the unit makes itself, and the visits on the sign-in slip. One’s left over.', 'With Ada, look at the cooling unit and the sign-in slip. On the temperature recorder, mark 24:50 for the door and 26:00 for the rise.'] },
     { id: 'h_b2', question: 'What did the crane do?', if: '!b_streifen', until: 'b_streifen', stages: ['In the Crane Office, a roll of paper records every trip.', 'A driver card opens its flap. The cards are kept in the Harbour Accounts.', 'With Ada, take driver card 2 from the card cabinet in the Harbour Accounts and use it with the crane recorder. If the flap’s already open a crack, “Open” is enough.'] },
     { id: 'h_c1', question: 'How do we get the old freight slips?', if: '!c_mappe', until: 'c_mappe', stages: ['Mrs Matthes keeps everything and gives nothing away.', 'At this time of night she needs somebody to make a delivery. Mara makes deliveries.', 'With Mara, ask Mrs Matthes about the freight slips. If she gives you a roll, give it to Dr. Quast and take her the receipt.'] },
-    { id: 'h_c2', question: 'Which crate is the oldest?', if: 'c_mappe', until: 'C', stages: ['The paper’s so thin that you can see through it.', 'Only stack the slips from consignment 41/78. Which number was never replaced? Then see where it’s kept.', 'Use the folder at the packing table, stack all seven slips marked 41/78 and choose 17. Then look at the crate racks in the cold store.'] },
+    { id: 'h_c2', question: 'Which crate is the oldest?', if: 'c_mappe', until: 'C', stages: ['The paper’s so thin that you can see through it.', 'Only stack the slips from consignment 41/78. Which number was never replaced? Then see where it’s kept.', 'Use the folder at the packing table, stack all three slips marked 41/78 and choose 17. Then look at the crate racks in the cold store.'] },
     { id: 'h_d1', question: 'How do we get crate 17 in here?', if: 'D', until: 'd_luke', stages: ['The crane can only get into the hall through the roof.', 'Mrs Matthes wants a reason. She doesn’t joke about money or weights.', 'Give Mrs Matthes the weighing record.'] },
     { id: 'h_d2', question: 'How do you drive the crane?', if: 'd_luke', until: 'd_kran', stages: ['Try the levers. You can’t break anything.', 'The crane strip describes the way out. The way back is the other way round, and the lamp post is in between.', 'Rope up once, jib in twice, turn left three times, then rope down five times.'] },
     { id: 'h_d3', question: 'How does the crate open?', if: 'd_kran', until: 'EIS', stages: ['Force won’t do it. Looking will.', 'Always undo whatever’s right on top.', 'With Bodo: seal, rope, cross band, wooden batten, long band. Then the lid.'] },
-    { id: 'h_q1', question: 'What do we tell Dr. Quast?', if: 'EIS', until: 'Q', stages: ['He won’t contradict you. He only wants it done properly.', 'Each of the three of you has a piece of evidence.', 'Give him the weighing record, the crane strip and the block of ice. The order doesn’t matter.'] },
+    { id: 'h_eis', question: 'How do we get the slip out of the ice?', if: 'EIS', until: 's_frei', stages: ['Two things matter: the ice has to melt, and the water has to get away from the paper.', 'Look at how Mrs Matthes keeps her fish from lying in water. And in the cold store, something’s blowing warm air tonight.', 'Take the draining tray from the fish counter and use it with the piece of ice. Then use both with the cooling unit in the cold store.'] },
+    { id: 'h_q1', question: 'What do we tell Dr. Quast?', if: 's_frei', until: 'Q', stages: ['He won’t contradict you. He only wants it done properly.', 'Each of the three of you has a piece of evidence.', 'Give him the weighing record, the crane strip and the freight slip from 1978. The order doesn’t matter.'] },
     { id: 'h_q2', question: 'What’s missing from the handling note?', if: 'Q', until: 'E', stages: ['Three sentences, and there isn’t a person in any of them.', 'There’s a piece of evidence for each sentence, with a name or a number on it. You can use the same stamp more than once.', 'Stamp “H. Quast” three times.'] },
   ],
 };

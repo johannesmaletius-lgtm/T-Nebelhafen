@@ -1,16 +1,11 @@
 import type { Doc } from '../../ui/docs';
 
-/** Zettel der Mappe: Jahre, Liefernummer, ersetzte Kisten. Zusammen decken die sieben von 41/78 alles außer der 17 ab. */
+/** Zettel der Mappe: Jahre, Liefernummer, ersetzte Kisten. Zusammen decken die drei von 41/78 alles außer der 17 ab. */
 export const ZETTEL: { id: string; jahre: string; lieferung: string; ersetzt: number[] }[] = [
-  { id: 'z79', jahre: '1979–80', lieferung: '41/78', ersetzt: [2, 9, 14, 21, 28, 33, 40] },
+  { id: 'z79', jahre: '1979–83', lieferung: '41/78', ersetzt: [1, 2, 6, 9, 11, 14, 19, 21, 25, 28, 30, 33, 37, 40] },
   { id: 'z83f', jahre: '1983', lieferung: '17/83', ersetzt: [5, 12, 17, 24, 31, 38] },
-  { id: 'z81', jahre: '1981–82', lieferung: '41/78', ersetzt: [1, 6, 11, 19, 25, 30, 37] },
-  { id: 'z85', jahre: '1985–86', lieferung: '41/78', ersetzt: [3, 8, 14, 22, 27, 34, 39] },
-  { id: 'z83', jahre: '1983–84', lieferung: '41/78', ersetzt: [4, 10, 16, 20, 26, 32, 41] },
-  { id: 'z87f', jahre: '1987', lieferung: '41/87', ersetzt: [3, 10, 17, 18, 29, 36] },
-  { id: 'z87', jahre: '1987–88', lieferung: '41/78', ersetzt: [5, 12, 18, 23, 29, 35, 2] },
-  { id: 'z91', jahre: '1991–92', lieferung: '41/78', ersetzt: [7, 15, 21, 31, 38, 24, 9] },
-  { id: 'z89', jahre: '1989–90', lieferung: '41/78', ersetzt: [13, 36, 6, 28, 16, 33, 40] },
+  { id: 'z84', jahre: '1984–88', lieferung: '41/78', ersetzt: [2, 3, 4, 8, 10, 14, 16, 20, 22, 26, 27, 32, 34, 39, 41] },
+  { id: 'z89', jahre: '1989–92', lieferung: '41/78', ersetzt: [5, 7, 12, 13, 15, 18, 23, 24, 28, 29, 31, 35, 36, 38, 40] },
 ];
 export const LISTE: Record<string, number> = { k8: 18, k23: 41, k35: 27 };
 
@@ -54,8 +49,8 @@ export const docs: Record<string, Doc> = {
       <p class="fein">Point 3 added on 2 January 1979.</p>`,
   },
   eiszettel: {
-    title: 'Freight Slip in the Ice', cls: 'plan k4-eis',
-    html: () => `<h3>Consignment 41/78</h3><p>Crate 17<br/>1 navigation-aid lamp</p><p>29 Dec 1978, 11:55<br/>Status: in delivery</p><p class="hand">Entered by: H. Quast, trainee</p><p class="fein">Written in indelible pencil. The letters are turning blue at the edges.</p>`,
+    title: 'Freight Slip from 1978', cls: 'plan k4-eis',
+    html: () => `<h3>Consignment 41/78</h3><p>Crate 17<br/>1 navigation-aid lamp</p><p>29 Dec 1978, 11:55<br/>Status: in delivery</p><p class="hand">Entered by: H. Quast, trainee</p><p class="fein">Written in indelible pencil. Still dry, and every word is legible.</p>`,
   },
   foto: {
     title: 'Snow Photo', cls: 'k4-foto',

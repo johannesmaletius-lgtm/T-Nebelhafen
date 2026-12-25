@@ -141,18 +141,18 @@ export const dialogues: Dialogue[] = [
         lines: ['Was the herring roll all right?', ['quast', 'It was eaten with gratitude. Please tell Mrs Matthes.']],
       },
       {
-        id: 'qu_gewicht', text: 'Present the weighing record', prio: 10, until: 'q_gewicht', if: { all: ['EIS', { has: 'k4-protokoll' }] }, effects: [{ set: 'q_gewicht' }],
+        id: 'qu_gewicht', text: 'Present the weighing record', prio: 10, until: 'q_gewicht', if: { all: [{ any: ['s_frei', 'q_ankunft'] }, { has: 'k4-protokoll' }] }, effects: [{ set: 'q_gewicht' }],
         lines: [['quast', 'Three crates, thirty-three kilos each. In all those years, that was never noticed.'], ['bodo', 'Because nobody ever weighed them.'], ['quast', 'No. Every November it was expected that somebody would.']],
       },
       {
-        id: 'qu_kran', text: 'Present the crane strip', prio: 10, until: 'q_kran', if: { all: ['EIS', { has: 'k4-kranstreifen' }] }, effects: [{ set: 'q_kran' }],
+        id: 'qu_kran', text: 'Present the crane strip', prio: 10, until: 'q_kran', if: { all: [{ any: ['s_frei', 'q_ankunft'] }, { has: 'k4-kranstreifen' }] }, effects: [{ set: 'q_kran' }],
         lines: [['quast', 'Card 1, at 24:50. The crate was supposed to be dropped into the harbour.'], ['ada', 'But you left it hanging there.'], ['quast', 'It was looked at for a while. Then tea was made instead.']],
       },
       {
-        id: 'qu_eis', text: 'Put the block of ice on the desk', prio: 10, until: 'q_eis', if: { all: ['EIS', { has: 'k4-eisblock' }] }, effects: [{ set: 'q_eis' }],
+        id: 'qu_eis', text: 'Present the freight slip from 1978', prio: 10, until: 'q_eis', if: { has: 'k4-slip' }, effects: [{ set: 'q_eis' }],
         lines: [
-          ['', 'The block of ice is standing on the desk pad. Quast puts a sheet of blotting paper under it. Then a second one.'],
-          ['quast', 'The handwriting was neater in those days.'], ['mara', 'That’s your name.'], ['quast', 'A name has been entered. Yes.'],
+          ['', 'The slip from crate 17 is lying on the desk, dry and legible. Quast reads it for a long time.'],
+          ['quast', 'It was the third day at work. The handwriting was still neat.'], ['mara', 'It says “Entered by: H. Quast”. That’s you.'], ['quast', 'That is the name on it. Yes.'],
         ],
       },
       {
@@ -176,7 +176,7 @@ export const dialogues: Dialogue[] = [
     topics: [
       { id: 'ma4_paket', text: 'Can’t you just give Bodo the parcel?', prio: 5, lines: ['The parcel’s for Bodo, and he’s standing here. Can’t you just give it to him?', ['mara', 'It’s for the custodian of case 41/78, and on paper he’s resigned. If he signs now, anybody can say it was never delivered.']] },
       { id: 'ma4_kisten', text: 'What do you make of the crates?', prio: 4, until: 'EIS', lines: ['What do you make of the crates?', ['mara', 'They’ve got old numbers on new wood, and the same delivery comes every November. I’d ask Mrs Matthes for older papers.']] },
-      { id: 'ma4_eis', text: 'So it’s ice.', prio: 6, if: 'EIS', lines: ['So there’s ice in there. No lamps.', ['mara', 'And somebody’s written “forty-one lamps” every year. I’d like to hear what he says when we put that on his desk.']] },
+      { id: 'ma4_eis', text: 'So it’s ice.', prio: 6, if: 'EIS', lines: ['So there’s ice in there. No lamps.', ['mara', 'And somebody’s written “forty-one lamps” every year. The slip in the ice should tell us who.']] },
     ],
   },
   {
@@ -186,6 +186,7 @@ export const dialogues: Dialogue[] = [
     topics: [
       { id: 'bo4_78', text: 'Were you there in 1978?', prio: 5, until: 'EIS', lines: ['Were you there when the lamps came?', ['bodo', 'I was. I checked all forty-one crates for Department IV and put my seal on them, on 27 December 1978.'], ['bodo', 'After that the files said “in delivery”, and I believed the files. I never went to look.']] },
       { id: 'bo4_siegel', text: 'Can’t we just break one open?', prio: 4, until: 'EIS', lines: ['Can’t we just break one of the crates open?', ['bodo', 'These have this year’s Harbour Office seal, and only the person who put it on may break it. If one still had my own seal from 1978, I could open that.']] },
+      { id: 'bo4_stift', text: 'What’s indelible pencil?', prio: 5, if: 'EIS', until: 's_frei', lines: ['What’s the matter with indelible pencil?', ['bodo', 'It can’t be rubbed out, so offices used it for everything. But if it lies in water, it turns violet and runs.']] },
       { id: 'bo4_quast', text: 'How well do you know Quast?', prio: 6, lines: ['How well do you know Quast?', ['bodo', 'We had offices next to each other for twelve years. He was always polite, and I’ve only just noticed that he never says “I”.']] },
     ],
   },
@@ -196,7 +197,7 @@ export const dialogues: Dialogue[] = [
     topics: [
       { id: 'ad4_kalt', text: 'Why would you keep lamps cold?', prio: 5, until: 'EIS', lines: ['Why would you keep lamps cold?', ['ada', 'You wouldn’t, they’d rust. Whatever’s in those crates has to stay cold, and I’d start with the temperature recorder in there.']] },
       { id: 'ad4_kran', text: 'Can you drive the crane?', prio: 6, until: 'd_kran', lines: ['Can you drive the crane?', ['ada', 'I’ve never driven one. But it’s three levers, and its recorder shows how it moved last time.']] },
-      { id: 'ad4_eis', text: 'Can we save the ice?', prio: 6, if: 'EIS', lines: ['Can we save the ice?', ['ada', 'No, the cold store’s defrosting and the key’s gone. But the weighing record and the crane strip won’t melt.']] },
+      { id: 'ad4_eis', text: 'How do we get the slip out of the ice?', prio: 6, if: 'EIS', until: 's_frei', lines: ['How do we get the slip out of the ice?', ['ada', 'Warm it up, but let the water run off. Mrs Matthes’ fish lies on ice all day, and it isn’t swimming.']] },
     ],
   },
 ];

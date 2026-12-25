@@ -46,10 +46,16 @@ const schluss: Step[] = [
   ['d_luke', (p) => p.bring('k4-protokoll', 'bodo').as('bodo').go(HALLE).verb('geben', 'matthes', 'k4-protokoll')],
   ['d_kran', (p) => p.as('ada').go(KRAN).panel('k4-kran')],
   ['EIS', (p) => p.as('bodo').go(HALLE).panel('k4-kiste')],
+  ['s_sieb', (p) => p.as(p.owner('k4-eisblock')!).go(HALLE).verb('nehmen', 'sieb')],
+  ['s_schale', (p) => {
+    const wer = p.owner('k4-eisblock')!;
+    return p.bring('k4-sieb', wer).as(wer).verb('benutzen', 'k4-eisblock', 'k4-sieb');
+  }],
+  ['s_frei', (p) => p.as(p.owner('k4-eisschale')!).go(KUEHL).verb('benutzen', 'aggregat', 'k4-eisschale')],
   ['q_ankunft', (p) => p.go(KONTOR)],
   ['q_gewicht', (p) => p.bring('k4-protokoll', 'bodo').as('bodo').go(KONTOR).verb('geben', 'quast', 'k4-protokoll')],
   ['q_kran', (p) => p.bring('k4-kranstreifen', 'ada').as('ada').go(KONTOR).topic('quast', 'qu_kran')],
-  ['q_eis', (p) => p.bring('k4-eisblock', 'mara').as('mara').go(KONTOR).verb('geben', 'quast', 'k4-eisblock')],
+  ['q_eis', (p) => p.bring('k4-slip', 'mara').as('mara').go(KONTOR).verb('geben', 'quast', 'k4-slip')],
   ['E', (p) => p.go(KONTOR).panel('k4-vermerk')],
 ];
 const finish = (p: Player, order: Step[][] = [chainA, chainB, chainC], after?: (p: Player) => void) => run(p, [...order.flat(), ...schluss], after);
@@ -91,13 +97,53 @@ describe('Kapitel 4: Rätselgraph', () => {
     expect(neu('standard').as('ada').go(KUEHL).verb('ansehen', 'schreiber_temp').last.panel).toBeUndefined();
   });
 
+  it('taut den Zettel nur in der Schale und nur dort, wo es warm ist und ablaufen darf', () => {
+    const p = run(neu(), [chainA, chainB, chainC].flat());
+    p.go(HALLE).verb('nehmen', 'sieb');
+    expect(p.has('s_sieb')).toBe(false);
+    run(p, schluss.slice(0, 4));
+    expect(p.has('EIS')).toBe(true);
+    // Kluge, aber falsche Versuche: eigene Antwort, nichts geht verloren.
+    p.as('mara').go(HALLE).verb('benutzen', 'lampe', 'k4-eisblock');
+    expect(p.last.beats[0]!.text).toMatch(/meltwater/);
+    p.go(KUEHL).verb('benutzen', 'aggregat', 'k4-eisblock');
+    expect(p.last.beats[0]!.text).toMatch(/puddle/);
+    p.go(KONTOR).verb('geben', 'quast', 'k4-eisblock');
+    expect([p.has('q_ankunft'), p.has('q_eis')]).toEqual([false, false]);
+    p.as('bodo').go(HALLE).verb('nehmen', 'sieb');
+    expect(p.has('s_sieb')).toBe(false);
+    p.as('mara').go(HALLE).verb('nehmen', 'sieb').verb('benutzen', 'k4-sieb', 'k4-eisblock');
+    expect(p.owner('k4-eisschale')).toBe('mara');
+    p.verb('benutzen', 'packtisch', 'k4-eisschale');
+    expect(p.has('s_frei')).toBe(false);
+    p.go(KUEHL).verb('benutzen', 'aggregat', 'k4-eisschale');
+    expect([p.has('s_frei'), p.owner('k4-slip'), p.last.doc]).toEqual([true, 'mara', 'eiszettel']);
+  });
+
+  it('Entspannt gibt Matthes die Schale von selbst', () => {
+    const p = run(neu('entspannt'), [...[chainA, chainB, chainC].flat(), ...schluss.slice(0, 4)]);
+    expect(p.owner('k4-sieb')).toBe('mara');
+  });
+
+  it('lässt Spielstände von vor dem Eisrätsel zu Ende spielen', () => {
+    const alt = (weg: string[]) => {
+      const p = run(neu(), [...[chainA, chainB, chainC].flat(), ...schluss.slice(0, 4)]);
+      const s = structuredClone(p.state);
+      for (const f of weg) s.flags[f] = true;
+      return new Player('standard', parse(content, serialize(content, s))!, engine);
+    };
+    for (const weg of [[], ['q_ankunft', 't_q_ankunft'], ['q_ankunft', 't_q_ankunft', 'q_eis'], ['q_ankunft', 't_q_ankunft', 'q_gewicht', 'q_kran']]) {
+      expect(finish(alt(weg)).has('E')).toBe(true);
+    }
+  });
+
   it('nimmt die drei Belege in jeder Reihenfolge an', () => {
-    const [g, k, e] = [schluss[5]!, schluss[6]!, schluss[7]!];
+    const [g, k, e] = [schluss[8]!, schluss[9]!, schluss[10]!];
     for (const o of [[g, k, e], [g, e, k], [k, g, e], [k, e, g], [e, g, k], [e, k, g]]) {
       const p = run(neu(), [chainA, chainB, chainC].flat());
-      run(p, [...schluss.slice(0, 5), ...o]);
+      run(p, [...schluss.slice(0, 8), ...o]);
       expect(p.has('Q')).toBe(true);
-      expect(run(p, [schluss[8]!]).last.ended).toBe(true);
+      expect(run(p, [schluss[11]!]).last.ended).toBe(true);
     }
   });
 

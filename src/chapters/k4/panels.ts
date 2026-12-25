@@ -150,9 +150,10 @@ export const panels: Panel[] = [
       ['mara', 'People haul these about every year, and somebody writes a tidy sentence about it. I want to know who.'],
       ['ada', 'We’ve only seen inside two of them. Let’s not write down the rest, like he did.'],
       ['', 'There’s a slip of paper frozen into the ice from crate 17. It’s much older than the ice.'],
-      ['mara', '“Consignment 41/78, crate 17. Status: in delivery. Entered by: H. Quast, trainee.”'],
-      ['mara', 'Quast. He’s next door, drinking tea.'],
-      ['ada', 'Then let’s take it to him before it melts.'],
+      ['mara', '“Consignment 41/78, crate 17. Entered by …” The ice is too cloudy there. That’s the name we need.'],
+      ['bodo', 'It’s written in indelible pencil. That lasts for ever as long as it’s dry, but in water it runs.'],
+      ['', 'Hilke Matthes saws off the corner with the slip in it and gives it to Mara.'],
+      ['ada', 'So it has to thaw, but the slip mustn’t lie in the water.'],
     ],
   },
   {

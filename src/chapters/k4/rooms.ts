@@ -24,6 +24,8 @@ export const rooms: Room[] = [
         look: { mara: 'Hilke Matthes, who runs the Fish Hall. She rents the space for the crates to the Harbour Office, so she’ll know when they came.', bodo: 'Mrs Matthes, the fishmonger. Her paperwork was always complete, and it always smelled of fish.', ada: 'Hilke Matthes. It’s her hall and her cold store, so she’s the one to ask about the crates.' } },
       { id: 'theke', name: 'Fish counter', rect: [0.147, 0.48, 0.3, 0.21], at: [0.27, 0.8],
         look: { mara: 'The fish counter: cod, plaice and herring on crushed ice. The ice comes in sawn blocks, she crushes it herself.', bodo: 'Cod, plaice and herring, neatly sorted on ice. Everything here is what it says on the label, unlike the crates.', ada: 'Fish on crushed ice. Here, cold makes sense.' } },
+      { id: 'sieb', name: 'Draining tray', rect: [0.36, 0.472, 0.08, 0.055], at: [0.4, 0.8], z: 2, if: '!s_sieb',
+        look: 'A tray with holes in it, at the end of the fish counter. The ice melts, the water runs out underneath, and the fish stays dry.' },
       { id: 'fische', name: 'Hanging fish', rect: [0.155, 0.3, 0.065, 0.145], at: [0.2, 0.8], z: 1,
         look: { mara: 'Fish hung up to dry. Nothing to do with the crates.', bodo: 'Dried cod. It keeps for years without any ice at all.', ada: 'Fish, drying. It needs air, not cold.' } },
       { id: 'zum_kuehlraum', name: 'To the Cold Store', kind: 'ausgang', rect: [0.63, 0.335, 0.105, 0.21], at: [0.66, 0.79],
