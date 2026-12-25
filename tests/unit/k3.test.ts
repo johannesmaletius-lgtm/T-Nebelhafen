@@ -109,6 +109,22 @@ describe('Kapitel 3: Rätselgraph', () => {
     expect(text).not.toMatch(/\bice\b|Quast|\bpink\b|carbon cop|navigation-aid lamp|melt/i);
   });
 
+  it('hält jede Sprechblase kurz genug fürs Telefon: höchstens zwei Sätze, selten drei kurze, und 190 Zeichen', () => {
+    const texte: string[] = [];
+    const sammeln = (x: unknown, key = ''): void => {
+      if (typeof x === 'string') {
+        if (/\s/.test(x) && !['text', 'title', 'intro', 'question', 'name'].includes(key)) texte.push(x);
+      } else if (Array.isArray(x)) for (const y of x) sammeln(y, key);
+      else if (x && typeof x === 'object') for (const [k, y] of Object.entries(x)) if (k !== 'stages') sammeln(y, k);
+    };
+    sammeln([content.intro, content.rooms, content.items, content.rules, content.dialogues, content.panels, content.triggers, content.reactions, content.fallbacks, content.combine, content.handover]);
+    expect(texte.length).toBeGreaterThan(300);
+    const saetze = (t: string) => t.startsWith('The Henriette. Arrived.') ? 1 : t.split(/[.!?…][”’]?\s+(?=[“‘A-Z0-9])/).length;
+    expect(texte.filter((t) => saetze(t) > 3 || t.length > 190)).toEqual([]);
+    // Drei Sätze nur, wenn einer davon ein kurzer Ruf oder ein Zitat ist.
+    expect(texte.filter((t) => saetze(t) === 3 && t.length > 120)).toEqual([]);
+  });
+
   it('antwortet auf jede falsche Eingabe mit einem Denkanstoß', () => {
     const p = spiel(neu(), chainA.slice(0, 3));
     p.bring('k3-tidenkalender', 'bodo').as('bodo').go('k3-anleger');

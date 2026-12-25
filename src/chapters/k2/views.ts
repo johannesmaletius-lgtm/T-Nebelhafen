@@ -1,7 +1,7 @@
 // Rätselansichten von Kapitel 2. Sie sammeln nur eine Antwort; ob sie stimmt, entscheidet der Kern.
 import { reversible, type Builder } from '../../ui/panels';
 import { h } from '../../ui/dom';
-import { ECHT, FALSCH, docs, schrift } from './docs';
+import { docs } from './docs';
 import { GESCHOSS, HELL, STOCK, ZIMMER } from './zimmer';
 
 type Answer = Record<string, string>;
@@ -283,40 +283,6 @@ const dienstweg: Builder = (c) => {
       h('button', { type: 'button', 'data-weg': 'neu', onclick: () => { if (!fertig) { weg = ['pforte']; zeig(); c.say(''); } } }, 'Start again'))));
 };
 
-// ------------------------------------------------------------------ C2: Lupe über den Unterschriften
-const unterschrift: Builder = (c) => {
-  const [W, H] = [540, 330];
-  const echte = ECHT.map(([m, hand], i) => `<g transform="translate(${20 + (i % 2) * 265} ${18 + Math.floor(i / 2) * 84})"><text class="k2-notiz" x="0" y="8">${m}</text><g transform="translate(10 6)">${schrift(hand)}</g></g>`).join('');
-  // Rücktritt: Schrift im Maßstab 1,5 ab (100, 210).
-  const szene = `<rect class="k2-blatt1" x="6" y="4" width="528" height="180"/><rect class="k2-blatt2" x="60" y="196" width="420" height="128"/><text class="k2-notiz" x="72" y="213">Resignation</text>${echte}<g transform="translate(100 210) scale(1.5)">${schrift(FALSCH)}</g>`;
-  const root = h('div', { class: 'k2-lupe' });
-  root.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="At the top four authentic signatures, each with a full stop at the end. Below them the resignation, without a full stop."><defs><clipPath id="k2-glas"><circle r="52"/></clipPath><g id="k2-szene">${szene}</g></defs><use href="#k2-szene"/><g class="glas"><g clip-path="url(#k2-glas)"><rect class="k2-grund" x="-60" y="-60" width="120" height="120"/><use href="#k2-szene"/></g><circle r="52"/><path d="M38 38l30 30"/></g></svg>`;
-  const glas = root.querySelector<SVGGElement>('.glas')!;
-  const innen = glas.querySelector('use')!;
-  const zu = (x: number, y: number) => {
-    glas.setAttribute('transform', `translate(${x} ${y})`);
-    innen.setAttribute('transform', `scale(2.1) translate(${-x} ${-y})`);
-  };
-  root.addEventListener('pointermove', (e) => {
-    const r = root.getBoundingClientRect();
-    zu(((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H);
-  });
-  // Lage der vier Stellen auf dem Rücktritt, in Bildkoordinaten.
-  const stellen: Record<string, [number, number, number, number]> = { anfang: [122, 216, 62, 76], mitte: [284, 214, 62, 78], schwung: [184, 294, 206, 26], schluss: [410, 236, 54, 58] };
-  root.addEventListener('click', (e) => {
-    if ((e.target as Element).closest('button')) return;
-    const y = e.clientY - root.getBoundingClientRect().top;
-    c.say(y / root.clientHeight < 0.57 ? "The four at the top are authentic. It's the resignation below that has to give itself away." : 'All five of them agree on this bit.');
-  });
-  for (const o of c.panel.fields[0]!.options) {
-    const [x, y, w, hh] = stellen[o.id]!;
-    root.append(h('button', { type: 'button', 'data-stelle': o.id, 'aria-label': o.label, onfocus: () => zu(x + w / 2, y + hh / 2), onclick: () => c.submit({ stelle: o.id }),
-      style: `left:${(x / W) * 100}%;top:${(y / H) * 100}%;width:${(w / W) * 100}%;height:${(hh / H) * 100}%` }));
-  }
-  zu(420, 90);
-  return root;
-};
-
 // ------------------------------------------------------------------ E: Halbe Siegel
 const MOTIV: Record<string, string> = {
   flocke: '<circle r="44"/><circle r="38"/><path d="M0-30V30M-26-15L26 15M-26 15L26-15M-6-26L0-20L6-26M-6 26L0 20L6 26M-26-7L-18-10L-20-18M26-7L18-10L20-18M-26 7L-18 10L-20 18M26 7L18 10L20 18"/>',
@@ -366,4 +332,4 @@ const bescheid: Builder = (c) => {
   return root;
 };
 
-export const views: Record<string, Builder> = { empfaenger, tee, tresor, vermittlung, telex, dienstweg, unterschrift, bescheid };
+export const views: Record<string, Builder> = { empfaenger, tee, tresor, vermittlung, telex, dienstweg, bescheid };
