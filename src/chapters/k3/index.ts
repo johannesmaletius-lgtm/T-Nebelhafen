@@ -15,5 +15,5 @@ export const chapter: Chapter = {
   docs,
   views,
   voices: { boysen: 'kapitaenin', ansage: 'lautsprecher' },
-  end: { plate: 'k3-laderaum', headline: 'Freight', text: 'There’s still a light on in the Fish Hall.' },
+  end: { plate: 'k3-laderaum', headline: 'Freight', text: 'Nobody is missing. But the forty-one crates are in the Fish Hall.' },
 };

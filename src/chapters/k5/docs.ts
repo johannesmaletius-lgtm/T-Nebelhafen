@@ -21,15 +21,15 @@ export const docs: Record<string, Doc> = {
     html: () => `<h3>Official rota</h3>
       <p>Thursday, 11 November 1993, is continued until further notice.</p>
       <table>${row('24:20', '<s>Night porter relieved</s>')}${row('26:30', '<s>Night porter relieved</s>')}${row('27:25', 'Night porter: Rux')}${row('Friday', '—')}</table>
-      <p class="fein">Clocks showing something else are to be disregarded politely.</p>`,
+      <p class="fein">The harbour clocks were stopped on Thursday night. Until they run again, this sheet decides what day it is.</p>`,
   },
   p118: {
     title: 'P-118, retirement',
     cls: 'plan',
     html: () => `<h3>Case P-118</h3>
       <table>${row('Name', 'Klee, Bodo')}${row('Department', 'IV, Navigation Aids')}${row('Staff number', '118')}</table>
-      <p>Normal retirement from full service on <b>30 June 1993</b>.</p>
-      <p>Limited custody of the old Department IV consignment <b>41/78</b> continues until that case is closed.</p>
+      <p>Retires from full service on <b>30 June 1993</b>.</p>
+      <p>Remains custodian of one old case, consignment <b>41/78</b>, until that case is closed.</p>
       <p class="hand"><i>Bodo Klee.</i></p>`,
   },
   r118: {
@@ -37,7 +37,7 @@ export const docs: Record<string, Doc> = {
     cls: 'plan',
     html: () => `<h3>Case R-118</h3>
       <table>${row('Name', 'Klee, Bodo')}${row('Department', 'IV, Navigation Aids')}${row('Staff number', '118')}</table>
-      <p>Resignation from outstanding-file custody, effective <b>at the close of Thu 11 Nov 1993</b>.</p>
+      <p>I resign as custodian of the outstanding case 41/78, effective <b>at the close of Thu 11 Nov 1993</b>.</p>
       <p>Signed B. Klee (copy). Completed.</p>
       <p class="hand"><i>Bodo Klee</i></p>
       <p class="fein">There is a brown ring around the signature. Along the lower edge, half cut off, a line of older print: “…ept. IV · 87 · Form W…”</p>`,
@@ -48,7 +48,7 @@ export const docs: Record<string, Doc> = {
     html: () => `<h3>How to use the index wheel</h3>
       <p>Set case type, year and department. The mark at the top counts.</p>
       <table>${row('P', 'Pension')}${row('R', 'Resignation')}${row('W', 'Maintenance')}${row('IV', 'Navigation Aids, dissolved')}</table>
-      <p class="fein">Please do not spin it for pleasure. We can hear it upstairs.</p>`,
+      <p class="fein">Example: W, 90, II is a repair in 1990, Harbour Dues.</p>`,
   },
   w19: {
     title: 'W-19, lamp request',
@@ -63,18 +63,18 @@ export const docs: Record<string, Doc> = {
     title: 'Notice board: minutes',
     cls: 'plan',
     html: () => `<h3>Minutes, 28 April 1993</h3>
-      <p>Item 3. Department IV is dissolved. Item 4. Consignment 41/78 is still outstanding. Custody is assigned to Mr Klee, as he is the only one who looked up.</p>
+      <p>Item 3. Department IV is dissolved. Item 4. Consignment 41/78 is still outstanding. Mr Klee becomes its custodian until it is closed.</p>
       <h3>Minutes, 30 June 1993</h3>
-      <p>Item 1. Mr Klee retires. Item 2. His custody of 41/78 remains. Item 3. There is cake.</p>
+      <p>Item 1. Mr Klee retires. Item 2. He remains custodian of 41/78.</p>
       <p class="fein">Pinned underneath, blank: “Autumn 1993, to be completed.”</p>`,
   },
   mappe: {
     title: 'Case folder 41/78',
     cls: 'plan',
     html: () => `<h3>Consignment 41/78</h3>
-      <p>Entered in the winter of 1978. Status: <b>in delivery</b>.</p>
-      <p>Handling note, tonight, 26:30: seen at the Fish Hall, one crate opened with permission, ice.</p>
-      <p><b>Final receipt</b> may be signed by the named custodian only. For the name, see the minutes. The appointment ends when the case is closed, or when the custodian himself gives it up.</p>`,
+      <p>Forty-one lamps for navigation aids, sent in the winter of 1978. Status: <b>in delivery</b>, for fifteen years.</p>
+      <p>Note from tonight: crates seen at the Fish Hall. One was opened with permission. It contained ice.</p>
+      <p><b>Final receipt</b> may be signed by the custodian only. For his name, see the council minutes. His appointment ends when the case is closed, or when the custodian himself gives it up.</p>`,
   },
   vergleich: {
     title: 'Comparison sheet',

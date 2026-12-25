@@ -7,7 +7,7 @@ const wege = {
   'k4-kranhaus': { '*': 'aus_kranhaus' },
   'k4-kuehlraum': { '*': 'aus_kuehlraum' },
 };
-const RICHTIG = ['z79', 'z81', 'z83', 'z85', 'z87', 'z89', 'z91'];
+const RICHTIG = ['z79', 'z84', 'z89'];
 const mal = async (g, sel, n) => {
   for (let i = 0; i < n; i++) await g.page.click(sel);
 };
@@ -74,7 +74,7 @@ const loesung = {
     if (standard) {
       await g.falsch(() => page.click('[data-nummer="17"]'));
       await page.click('[data-zettel="z83f"]');
-    } else assert((await page.locator('[data-zettel]').count()) === 7, 'Entspannt zeigt fremde Zettel');
+    } else assert((await page.locator('[data-zettel]').count()) === 3, 'Entspannt zeigt fremde Zettel');
     assert((await page.locator('.k4-licht .hell').count()) === 1, 'Es bleibt nicht genau eine Nummer hell');
     await bild(g, 'k4-zettel-licht');
     await page.click('[data-nummer="17"]');
@@ -188,13 +188,25 @@ const D = [
     await (await in_(g, 'bodo', 'k4-fischhalle')).verb('oeffnen', 'kiste17');
     await g.raetsel('k4-kiste');
   }],
+  // Der Zettel muss auftauen, ohne im Wasser zu liegen: Abtropfschale und Abluft der Kühlung
+  ['s_sieb', async (g) => (await in_(await g.bring('k4-eisblock', 'mara'), 'mara', 'k4-fischhalle')).verb('nehmen', 'sieb')],
+  ['s_schale', async (g) => {
+    await (await g.bring('k4-sieb', 'mara')).als('mara');
+    await g.verb('benutzen', 'lampe', 'k4-eisblock');
+    assert(!(await g.has('s_frei')), 'Zettel taut ohne Schale');
+    await g.verb('benutzen', 'k4-eisblock', 'k4-sieb');
+  }],
+  ['s_frei', async (g) => {
+    await (await in_(g, 'mara', 'k4-kuehlraum')).verb('benutzen', 'aggregat', 'k4-eisschale');
+    await bild(g, 'k4-zettel-frei');
+  }],
 ];
 const beleg = (flag, wer, item, thema) => [flag, async (g) => {
   await in_(g, wer, 'k4-kontor');
   if (g.reden) await g.rede('quast', thema);
   else await (await g.bring(item, wer)).verb('geben', 'quast', item);
 }];
-const Q = [beleg('q_gewicht', 'bodo', 'k4-protokoll', 'qu_gewicht'), beleg('q_kran', 'ada', 'k4-kranstreifen', 'qu_kran'), beleg('q_eis', 'mara', 'k4-eisblock', 'qu_eis')];
+const Q = [beleg('q_gewicht', 'bodo', 'k4-protokoll', 'qu_gewicht'), beleg('q_kran', 'ada', 'k4-kranstreifen', 'qu_kran'), beleg('q_eis', 'mara', 'k4-slip', 'qu_eis')];
 const E = [['E', async (g) => {
   await g.geh('k4-kontor');
   if (g.reden) await g.rede('quast', 'qu_vermerk').catch((e) => { throw e; });
@@ -229,9 +241,9 @@ export const szenarien = {
     await raeume(g);
     await spiele(g, [...A, ...B, ...C]);
     await g.shot('k4-alle-ketten');
-    await spiele(g, D);
+    await spiele(g, D.slice(0, 3));
     await g.shot('k4-kiste-offen');
-    await spiele(g, [...Q, ...E]);
+    await spiele(g, [...D.slice(3), ...Q, ...E]);
     await ende(g);
     assert(g.lines > 110, `nur ${g.lines} Zeilen gesehen`);
     return `${g.lines} Zeilen`;
@@ -330,7 +342,7 @@ async function fenster(neu, big) {
     await page.keyboard.press('Escape');
   }
   const ziele = Object.entries({
-    'k4-fischhalle': ['zum_kontor', 'zum_kran', 'packtisch', 'lampe', 'band', 'luke', 'waage', 'matthes', 'theke', 'fische', 'zum_kuehlraum', 'pfuetze'],
+    'k4-fischhalle': ['zum_kontor', 'zum_kran', 'packtisch', 'lampe', 'band', 'luke', 'waage', 'matthes', 'theke', 'sieb', 'fische', 'zum_kuehlraum', 'pfuetze'],
     'k4-kuehlraum': ['aus_kuehlraum', 'entnahme', 'regal', 'schreiber_temp', 'thermometer', 'aggregat', 'fischkisten', 'eiszapfen', 'abfluss', 'tischkiste'],
     'k4-kranhaus': ['aus_kranhaus', 'anweisung', 'hafenblick', 'haken', 'hebel', 'sitz', 'kranschreiber', 'urlaub'],
     'k4-kontor': ['aus_kontor', 'fenster_kontor', 'akten', 'foto', 'quast', 'tee_quast', 'schreibmaschine', 'schreibtisch', 'kartenkasten', 'mantel_quast', 'uhr_kontor'],
