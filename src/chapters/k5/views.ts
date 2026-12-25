@@ -1,4 +1,4 @@
-import { compare, lines, match, order, overlay, sort, strips, wheel } from '../../puzzles/kit';
+import { compare, lines, match, order, overlay, wheel } from '../../puzzles/kit';
 import type { Builder } from '../../ui/panels';
 import { h } from '../../ui/dom';
 import { REGISTER } from './docs';
@@ -31,7 +31,6 @@ export const views: Record<string, Builder> = {
     },
     go: 'These are identical',
   }),
-  p5_testimony: sort({ head: 'Statement of A. Rux, night porter', go: 'Read it back to him' }),
   p5_index: wheel({ start: { typ: 'p', jahr: 'j93', abt: 'ii' }, go: 'Open the drawer', note: 'Guide: P Pension, R Resignation, W Maintenance.' }),
   p5_light: overlay({
     base: W19,
@@ -43,6 +42,5 @@ export const views: Record<string, Builder> = {
   }),
   p5_register: beside(REGISTER, lines({ head: 'Extract', sub: 'Tap a line to change it.', start: { datum: 'n11', papier: 'r118', was: 'orig', an: 'pers', zweck: 'rueck' }, go: 'Show Miss Tidemann' })),
   p5_order: order({ cards: MINUTES, start: ['juni', 'kopie', 'winter', 'r118', 'april'], go: 'Pin it up', from: 'Oldest', to: 'Latest' }),
-  p5_sign: strips({ start: { wer: 'hafen', grund: 'stempel', bis: 'juni' }, go: 'That’s the rule' }),
   p5_bundle: match({ cards: CARDS, go: 'Hand it in' }),
 };

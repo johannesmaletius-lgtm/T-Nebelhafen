@@ -1,7 +1,6 @@
 import type { Line, Panel } from '../../core/types';
 
 const YES_NO = [{ id: 'yes', label: 'identical' }, { id: 'no', label: 'different' }];
-const SEEN = [{ id: 'seen', label: 'Seen' }, { id: 'not', label: 'Not seen' }];
 const opts = (o: Record<string, string>) => Object.entries(o).map(([id, label]) => ({ id, label }));
 
 export const CARDS = {
@@ -23,8 +22,6 @@ export const MINUTES = {
 } as const;
 const minutes = Object.entries(MINUTES).map(([id, c]) => ({ id, label: c.title }));
 
-const statement = (id: string, label: string) => ({ id, label, options: SEEN });
-
 /** Everything the objection rests on. */
 export const READY = { all: ['a_papers', 'a_zeuge', 'C', 'd_tide', 'd_juer'] };
 
@@ -33,7 +30,7 @@ export const TIDEMANN_SIGNS: Line[] = [
   ['tidemann', 'The left one is W-19, the lamp request. That’s the paper I copied for the Harbour Office on the tenth.'],
   ['tidemann', 'The right one is the resignation. The words are different, but the signature and the coffee ring are the same picture.'],
   'Would you sign that?',
-  ['tidemann', 'That these are two papers and one image? Yes. Anything more would be guessing.'],
+  ['tidemann', 'Yes, that these are two papers and one image. Anything more would be guessing.'],
   ['', 'She signs on the first line. The second is for Mrs Jürgens in Personnel.'],
 ];
 export const JUERGENS_SIGNS: Line[] = [
@@ -90,40 +87,6 @@ export const panels: Panel[] = [
       ['juergens', 'Then you’ll find that paper in the Records Office. Try the index wheel.'],
     ],
   },
-  {
-    id: 'p5_testimony',
-    title: 'What Mr Rux saw',
-    intro: 'Five sentences, two stamps. Stamp only what he saw with his own eyes as “Seen”.',
-    room: 'k2-foyer',
-    if: { all: ['a_blau', { is: 'bodo' }] },
-    denied: [
-      { if: '!a_blau', lines: ['First somebody ought to ask him what happened.'] },
-      { if: { any: [{ is: 'mara' }, { is: 'ada' }] }, lines: ['Bodo should take this down. He won’t add anything.'] },
-    ],
-    fields: [
-      statement('s1', 'One delivery for Personnel came in after 23:00 on Wednesday.'),
-      statement('s2', 'It was a blue folder.'),
-      statement('s3', 'There was a resignation inside.'),
-      statement('s4', 'Mr Klee had signed it.'),
-      statement('s5', 'It was an internal request.'),
-    ],
-    solution: { s1: 'seen', s2: 'seen', s3: 'not', s4: 'not', s5: 'not' },
-    wrong: [
-      { when: { s1: 'not' }, lines: [['rux', 'But I did. One delivery, and I had just opened the biscuits.']] },
-      { when: { s2: 'not' }, lines: [['rux', 'It was blue. I’ll stand by blue.']] },
-      { when: { s3: 'seen' }, lines: [['rux', 'It was closed. I open doors. Folders are a different grade.']] },
-      { when: { s4: 'seen' }, lines: [['rux', 'I saw the folder. Nobody signed it on my counter.']] },
-      { when: { s5: 'seen' }, lines: [['rux', 'Blue usually means internal. “Usually” isn’t something I saw.']] },
-    ],
-    otherwise: [['bodo', 'One sentence at a time. Did he see it, or did he conclude it?']],
-    done: 'a_zeuge',
-    lines: [
-      ['rux', 'Folder seen. Contents not seen. Signature not seen. That’s a very short statement.'],
-      ['bodo', 'It’s an excellent one. Your name, the time, and nothing else, please.'],
-      ['rux', 'People usually want me to have seen more.'],
-      ['bodo', 'I know. Thank you for not obliging them.'],
-    ],
-  },
   // ---------------------------------------------------------------- Ada
   {
     id: 'p5_index',
@@ -169,6 +132,7 @@ export const panels: Panel[] = [
     if: { all: ['b_l1', 'b_l2', { is: 'ada' }] },
     denied: [
       { if: { all: ['b_l1', 'b_l2'] }, lines: ['Both sheets are on the lamp. Ada has the best eye for lining them up.'] },
+      { if: '!b_glas', lines: ['The shade tips right over, so the lamp can shine upwards. But a sheet would lie on the hot bulb: it needs something flat and clear in between.'] },
       { if: 'b_l1', lines: ['W-19, the lamp request, is on the lamp. Now it needs the copy of the resignation on top.'] },
       { if: 'b_l2', lines: ['The copy of the resignation is on the lamp. We still need the older paper it was made from.'] },
       { if: '!b_l1', lines: ['With light from below, we could compare two papers here. We need the resignation, and the paper its signature came from.'] },
@@ -189,7 +153,7 @@ export const panels: Panel[] = [
     effects: [{ goto: 'registratur', who: 'mara' }, { goto: 'registratur', who: 'bodo' }, { gain: 'k5-comparison', who: 'ada' }],
     lines: [
       ['', 'Ada calls the others over.'],
-      ['ada', 'Look at the ring around the name. Same stain, same torn hole, same corners. It isn’t just the same handwriting, it’s the same image.'],
+      ['ada', 'Same coffee ring, same torn hole, same corners. It isn’t just the same handwriting, it’s the same image.'],
       ['mara', 'So someone copied Bodo’s signature from a lamp request and put it on a resignation.'],
       ['bodo', 'I asked for a light. I never asked to leave anything.'],
       ['bodo', 'And they cut it a little short. That’s where my full stop went.'],
@@ -202,9 +166,10 @@ export const panels: Panel[] = [
     title: 'Extract from the register',
     intro: 'Mara has written down what they suspect. Change each line until it says only what’s in the register.',
     room: 'fundbuero',
-    if: { all: ['c_kopie', { is: 'mara' }] },
+    if: { all: ['c_kater', { is: 'mara' }] },
     denied: [
       { if: '!c_kopie', lines: [['tidemann', 'You may read that. But tell me first what you’re looking for.']] },
+      { if: '!c_kater', lines: ['The cat is asleep on it, and Miss Tidemann won’t have him lifted. He’ll only move for a warmer place.'] },
       { if: { any: [{ is: 'bodo' }, { is: 'ada' }] }, lines: ['Mara should write this. She writes receipts for a living, and Miss Tidemann asked for her.'] },
     ],
     fields: [
@@ -265,41 +230,6 @@ export const panels: Panel[] = [
       ['juergens', 'If the resignation is false, he’s still the custodian. But what a custodian may sign, you’d have to look up.'],
       ['mara', 'Where?'],
       ['juergens', 'In the case folder, 41/78. It’s on the desk in the Records Office.'],
-    ],
-  },
-  {
-    id: 'p5_sign',
-    title: 'Who may sign for 41/78?',
-    intro: 'Three strips, one sentence. The case folder says how a custodian is named and what ends it. The minutes say who.',
-    room: 'registratur',
-    if: { all: ['c_zeit', { is: 'mara' }] },
-    denied: [
-      { if: '!c_zeit', lines: ['“For the name, see the minutes.” They’re on the notice board in Personnel, and they stop in June.'] },
-      { if: { any: [{ is: 'bodo' }, { is: 'ada' }] }, lines: ['Mara needs a recipient who can sign. Let her work this out.'] },
-    ],
-    fields: [
-      { id: 'wer', label: 'May sign', options: opts({ hafen: 'Harbour Office', boysen: 'Captain Boysen', bodo: 'Bodo Klee', tide: 'Miss Tidemann' }) },
-      { id: 'grund', label: 'Because of', options: opts({ stempel: 'the NZ 4 stamp', notiz: 'the handling note', april: 'the April minutes', brauch: 'long habit' }) },
-      { id: 'bis', label: 'Until', options: opts({ juni: '30 June', rente: 'he retires', zu: 'the case is closed', dienst: 'office hours end' }) },
-    ],
-    solution: { wer: 'bodo', grund: 'april', bis: 'zu' },
-    wrong: [
-      { when: { wer: 'hafen' }, lines: [['mara', 'They’d like to. The folder wants a named person, and an office hasn’t got a name.']] },
-      { when: { wer: 'boysen' }, lines: [['mara', 'She brings it. If the one who brings it signs for it, I’m out of a job.']] },
-      { when: { wer: 'tide' }, lines: [['mara', 'She’d do it properly. But nobody named her.']] },
-      { when: { grund: 'stempel' }, lines: [['mara', 'A stamp says that something was stamped. It doesn’t name anybody.']] },
-      { when: { grund: 'notiz' }, lines: [['mara', 'The handling note says what was seen tonight. It doesn’t appoint anyone.']] },
-      { when: { grund: 'brauch' }, lines: [['mara', 'That’s how the crates got here. It’s not how you become a custodian.']] },
-      { when: { bis: 'juni' }, lines: [['mara', 'On 30 June he stopped working. Item 2 of the minutes: the custody remains.']] },
-      { when: { bis: 'rente' }, lines: [['mara', 'He has retired. There was cake. The custody stayed.']] },
-      { when: { bis: 'dienst' }, lines: [['mara', 'Then it would have ended every day at five.']] },
-    ],
-    otherwise: [['mara', 'A person, a reason, an end. One of them doesn’t match the folder.']],
-    done: 'C',
-    lines: [
-      ['mara', 'Bodo Klee. By the April minutes. Until the case is closed, or he gives it up himself.'],
-      ['mara', 'So there’s exactly one sheet of paper between my parcel and a signature. R-118.'],
-      ['mara', 'Best address I’ve had all night, and he isn’t allowed to open the door yet.'],
     ],
   },
   // ---------------------------------------------------------------- Together
