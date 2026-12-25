@@ -1,4 +1,7 @@
 # Chapter 1 — The Missing Day
+
+> **Update after Jo's first play test (25 Dec).** The wording in `src/content/` now replaces the wording below: every line answers the one before it, and every find says what it means. Facts, times and names are unchanged. Two item steps are new in chain B: the broken pins are pulled out of the test module with the **fish-bone tweezers** from the fish stall, and the **pasted strip from the timetable** covers the snapped-off record tab of the cassette. Relaxed mode skips both.
+
 **Canonical English story/puzzle script.** Underlying 8 puzzle chain A1/A2, B1/B2, C1/C2, D, E unchanged; extend four deductions inside chains for 45–60-minute target. Based on actual Claude prototype d2c292b and James's tested P1 polish, not a fresh retelling. UI shows English descriptions; clue and options are exact. 11 November is Thursday, 12 November is Friday in 1993.
 
 ## 1. Opening

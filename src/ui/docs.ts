@@ -53,7 +53,20 @@ export const docs: Record<string, Doc> = {
         <tr class="wichtig"><td>Thu 11 Nov</td><td><s>22:35</s> <span class="streifen">00:35</span></td></tr>
         <tr><td><s>Fri 12 Nov</s></td><td><s>22:35</s></td></tr>
       </table>
-      <p>The paper strip has only just been stuck on.</p>`,
+      <p>The paper strip is fresh. The glue is still wet.</p>`,
+  },
+  fahrplan_frei: {
+    title: 'Timetable',
+    cls: 'plan',
+    html: () => `<h3>Ferry “Henriette”</h3>
+      <table>
+        <tr><th scope="col">Day</th><th scope="col">Arrival</th></tr>
+        <tr><td>Tue 9 Nov</td><td>22:35</td></tr>
+        <tr><td>Wed 10 Nov</td><td>22:35</td></tr>
+        <tr class="wichtig"><td>Thu 11 Nov</td><td>22:35</td></tr>
+        <tr><td><s>Fri 12 Nov</s></td><td><s>22:35</s></td></tr>
+      </table>
+      <p>A damp patch shows where the strip was stuck.</p>`,
   },
   etikett: {
     title: 'Parcel label',
@@ -65,14 +78,14 @@ export const docs: Record<string, Doc> = {
     cls: 'plan',
     html: () => `<h3>Test module, sheet 2</h3>
       <svg viewBox="0 0 300 120" role="img" aria-label="Sketch: socket with a crescent-shaped notch"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="20" y="24" width="96" height="66"/><path d="M116 57h60"/><rect x="176" y="22" width="70" height="70"/></g><path d="M222 38a20 20 0 1 0 0 38 26 26 0 0 1 0-38z" fill="currentColor"/><text x="68" y="62" text-anchor="middle" font-size="15" fill="currentColor">Test circuit</text></svg>
-      <p><u>Only close the test circuit with a plug that has a crescent-shaped notch.</u></p><p>Number of contacts: see module.</p>`,
+      <p><u>Only close the test circuit with a plug that has a crescent-shaped notch.</u></p><p>Number of pins: see module.</p>`,
   },
   kalender: { title: 'Signal Codebook', cls: 'plan kalender', html: calendar },
   schild: {
     title: 'Access notice',
     cls: 'plan',
     html: () => `<h3>Maintenance Gate</h3><p>Maintenance access requires</p>
-      <ol><li>a valid certificate from the department responsible for navigation aids</li><li>documented evidence of a time discrepancy</li></ol>
+      <ol><li>a valid maintenance certificate from the department responsible for navigation aids</li><li>documented proof of a time discrepancy (official times that do not agree)</li></ol>
       <p class="fein">Anyone who has read this notice is deemed to have been instructed.</p>`,
   },
 };
