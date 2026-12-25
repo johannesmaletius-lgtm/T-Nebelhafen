@@ -49,8 +49,10 @@ export async function fenster(neu, big, wege) {
       for (const id of ziele) await g.point(id).catch((e) => g.problems.push(`${w}×${h} ${ort}: ${e.message}`));
     }
     // Zurück, damit der nächste Durchgang wieder vorn beginnt. Im Gespräch bleibt das Bild stehen.
-    await page.click('[data-tool="wege"]');
-    await g.act(() => page.click('[data-ort="k5-ratssaal"]'));
+    if ((await g.room()) !== 'k5-ratssaal') {
+      await page.click('[data-tool="wege"]');
+      await g.act(() => page.click('[data-ort="k5-ratssaal"]'));
+    }
     const rect = () => page.evaluate(() => JSON.stringify(document.querySelector('.scene').getBoundingClientRect()));
     const before = await rect();
     await g.verb('reden', 'rux');
