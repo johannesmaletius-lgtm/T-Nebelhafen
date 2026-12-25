@@ -27,7 +27,7 @@
 | 4 | Texte neu, Zettel aus dem Eis tauen; zusammengeführt | alle grün auf dem Kapitel-Branch |
 | 5 | Texte neu, Leuchttisch, Katze; zusammengeführt | alle grün auf dem Kapitel-Branch |
 | 6 | Texte neu, zerrissenes Protokoll mit Tee lesbar machen und zusammensetzen; zusammengeführt | alle drei grün |
-| 7 | in Arbeit | |
+| 7 | Texte neu, Salz löst die Messingmarke aus dem Eis und putzt sie blank; zusammengeführt | Handy grün auf dem Helfer-Branch, übrige auf GitHub |
 | 8 | Texte neu, Bleistift im Band, Kohlepapier, Löschblatt im dunklen Fenster | alle drei grün |
 | 9 | Texte neu, eingetrockneter Stempel mit Tintenfisch-Tinte, Regenschirm öffnet die Kassette; zusammengeführt | Standard grün, übrige auf GitHub |
 | 10 | in Arbeit | |

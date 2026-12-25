@@ -61,7 +61,7 @@ export const panels: Panel[] = [
     solution: { weiss: 'mappe', gelb: 'kisten', rosa: 'fahrt' },
     wrong: [
       { when: { weiss: 'wusste' }, lines: [['bodo', 'Mr Rux was at his desk. He can’t have seen what the Harbour Office knew.']] },
-      { when: { gelb: 'wusste' }, lines: [['bodo', 'Ms Matthes saw crates. She can’t have seen what the Harbour Office knew.']] },
+      { when: { gelb: 'wusste' }, lines: [['bodo', 'Mrs Matthes saw crates. She can’t have seen what the Harbour Office knew.']] },
       { when: { rosa: 'wusste' }, lines: [['bodo', 'The captain may well think so, and loudly. But she didn’t see it.']] },
       { when: { weiss: 'mappe' }, lines: [['bodo', 'The porter’s sentence is right. The other two have each other’s.']] },
       { when: { gelb: 'kisten' }, lines: [['bodo', 'The store is right. But who saw the folder arrive, and who saw the ship arrive?']] },
