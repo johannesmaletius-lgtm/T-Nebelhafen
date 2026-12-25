@@ -15,7 +15,7 @@
 
 **Entschieden von Jo (25.12.):** Das Spiel wird englisch und hat zehn Kapitel. Die deutsche Fassung von Kapitel 1 bis 5 bleibt auf `claude/quirky-mayer-mpp56s` als Vorlage.
 
-**Bildaufträge für James:** Neue Grafik kommt von James. Der aktuelle Auftrag für Kapitel 5 bis 10 steht in [K5-K10-ART](../../design/handoff/K5-K10-ART.md), ältere Platzhalter in `design/handoff/K2-ART.md` bis `K5-ART.md` (K5-ART meint das alte Finale, heute K9 und K10). Dringend sind die Räume von Kapitel 5 und eine Ganzkörperpose für Rux, Boysen, Schenk und Tidemann.
+**Bildaufträge für James:** Neue Grafik kommt von James. Der aktuelle Auftrag für Kapitel 5 bis 10 steht in [K5-K10-ART](../../design/handoff/K5-K10-ART.md), ältere Platzhalter in `design/handoff/K2-ART.md` bis `K5-ART.md` (K5-ART meint das alte Finale, heute K9 und K10). Am 25.12. geliefert: englische Hafenschilder, Ratssaal, Uhrenboden und Laternenraum neu. Dringend sind jetzt die drei Reparaturen am Anfang von [PLAYER-FEEDBACK-1-ART](../../design/handoff/PLAYER-FEEDBACK-1-ART.md).
 
 **Runde „Texte und Rätsel“ (ab 25.12.)** nach [AUFGABEN](AUFGABEN.md):
 
@@ -26,9 +26,10 @@
 | 3 | Texte neu, Deichsel an der Pumpe, zwei Streifen übereinander; zusammengeführt | alle grün auf dem Kapitel-Branch |
 | 4 | Texte neu, Zettel aus dem Eis tauen; zusammengeführt | alle grün auf dem Kapitel-Branch |
 | 5 | Texte neu, Leuchttisch, Katze; zusammengeführt | alle grün auf dem Kapitel-Branch |
-| 6, 7 | in Arbeit | |
+| 6 | Texte neu, zerrissenes Protokoll mit Tee lesbar machen und zusammensetzen; zusammengeführt | alle drei grün |
+| 7 | in Arbeit | |
 | 8 | Texte neu, Bleistift im Band, Kohlepapier, Löschblatt im dunklen Fenster | alle drei grün |
-| 9 | Texte neu, eingetrockneter Stempel mit Tintenfisch-Tinte, Regenschirm öffnet die Kassette; zusammengeführt | Handy grün auf dem Helfer-Branch |
+| 9 | Texte neu, eingetrockneter Stempel mit Tintenfisch-Tinte, Regenschirm öffnet die Kassette; zusammengeführt | Standard grün, übrige auf GitHub |
 | 10 | in Arbeit | |
 
 Den zusammengeführten Stand prüft `.github/workflows/release-check.yml` bei jedem Push, ein Job je Kapitel. Das Ergebnis steht unter „Actions“. Alte Spielstände aus Kapitel 2 bis 4 hebt `src/core/save.ts` an (James).
