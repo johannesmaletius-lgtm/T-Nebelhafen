@@ -209,20 +209,14 @@ const echolot: Builder = (c) => {
       haupt('Print the strip', () => c.submit({ bereich: bereiche[b]!.id, staerke: v < 4 ? 'leise' : v > 6 ? 'laut' : 'klar' }))));
 };
 
-// ------------------------------------------------------------------ Drei Streifen: schieben und ablesen
+// ------------------------------------------------------------------ Beide Streifen in einem Bild: an die Uhrzeit schieben und ablesen
 const SPUR: Record<string, { name: string; bild: () => string }> = {
-  // x in Schritten zu 5 Minuten, 0 = Ruck
-  maschine: { name: 'Engine', bild: () => {
-    let d = 'M-720 40';
-    for (let i = -180; i < 0; i++) d += `L${i * 4} ${40 + (i % 2 ? 1 : -1) * (9 + wuerfel(i + 200) * 5)}`;
-    return `${d}${RUCK}L16 40H900`;
+  // x in Schritten zu 5 Minuten, 0 = Ruck. Oben hebt sich das Schiff, unten läuft der Lukenmotor.
+  beide: { name: 'Both strips', bild: () => {
+    let lot = `M-900 13L0 40${RUCK}L16 41L180 46`;
+    for (let i = 0; i < 5; i++) lot += `V${46 - (i + 1) * 6}h20`;
+    return `<path d="${lot}v-2.5L900 32" class="spur-lot"/><path transform="translate(0 52)" d="M-900 58H0${RUCK.replaceAll('40', '58')}L16 58H120V22H156V58H372V22H408V58H900" class="spur-luke"/>`;
   } },
-  lot: { name: 'Echo sounder', bild: () => {
-    let d = `M-900 13L0 40${RUCK}L16 41L180 46`;
-    for (let i = 0; i < 5; i++) d += `V${46 - (i + 1) * 6}h20`;
-    return `${d}v-2.5L900 32`;
-  } },
-  luke: { name: 'Hatch motor', bild: () => `M-900 58H0${RUCK.replaceAll('40', '58')}L16 58H120V22H156V58H372V22H408V58H900` },
 };
 const RUCK = 'L2 40L4 12L7 70L10 18L13 56L16 40';
 const streifen: Builder = (c) => {
@@ -239,7 +233,7 @@ const streifen: Builder = (c) => {
   const remember = reversible(c, () => ({ lage: { ...lage }, lineal }), (old) => { Object.assign(lage, old.lage); lineal = old.lineal; redraw.forEach((f) => f()); legen(0)(); });
   const zeilen = Object.entries(SPUR).map(([id, s]) => {
     const g = h('div', { class: 'spur papier', 'data-spur': id });
-    g.innerHTML = `<svg viewBox="0 0 720 80" preserveAspectRatio="none" aria-hidden="true"><g><path d="${Array.from({ length: 40 }, (_, i) => `M${(i - 14) * S} 0V80`).join('')}" class="raster-k3"/><path d="${s.bild()}" class="spur-${id}"/></g></svg>`;
+    g.innerHTML = `<svg viewBox="0 0 720 130" preserveAspectRatio="none" aria-hidden="true"><g><path d="${Array.from({ length: 40 }, (_, i) => `M${(i - 14) * S} 0V130`).join('')}" class="raster-k3"/>${s.bild()}</g></svg>`;
     const inner = g.querySelector('g')!;
     const stand = h('small', { 'aria-live': 'polite' });
     const show = () => {
@@ -257,7 +251,7 @@ const streifen: Builder = (c) => {
     });
     for (const ev of ['pointerup', 'pointercancel']) g.addEventListener(ev, () => { ab = null; });
     show();
-    return h('div', { class: 'zeile-k3' }, h('div', { class: 'kopf-k3' }, h('b', {}, s.name), stand, knopf('‹', `${s.name} to the left`, schieb(-1)), knopf('›', `${s.name} to the right`, schieb(1))), g);
+    return h('div', { class: 'zeile-k3' }, h('div', { class: 'kopf-k3' }, h('b', {}, s.name), stand, h('small', { class: 'k3-legende' }, h('i', { class: 'lot' }), 'ship', h('i', { class: 'luke' }), 'hatch motor'), knopf('‹', `${s.name} to the left`, schieb(-1)), knopf('›', `${s.name} to the right`, schieb(1))), g);
   });
   const legen = (d: number) => () => {
     if (d) remember();
@@ -271,7 +265,7 @@ const streifen: Builder = (c) => {
     haupt('Read off', () => {
       const v = Object.values(lage);
       const m = ACHSE.von + lineal * 5;
-      c.submit({ lage: v.every((x) => x === 0) ? 'passt' : v.every((x) => x === v[0]) ? 'gleich' : 'schief', zeit: m === ACHSE.leichter ? '2250' : m === ACHSE.ruck ? '2235' : m < ACHSE.leichter ? 'frueh' : 'spaet' });
+      c.submit({ lage: v.every((x) => x === 0) ? 'passt' : 'schief', zeit: m === ACHSE.leichter ? '2250' : m === ACHSE.ruck ? '2235' : m < ACHSE.leichter ? 'frueh' : 'spaet' });
     })));
   return root;
 };

@@ -1,7 +1,7 @@
 // Versionierter Spielstand. Kaputte oder fremde Daten ergeben null, nie einen Absturz.
 import { CHARS, type CharId, type Content, type GameState } from './types';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 const FORMAT = 'nebelhafen-save';
 
 export interface SaveFile {
@@ -12,8 +12,52 @@ export interface SaveFile {
 }
 type Raw = Record<string, unknown>;
 /** Schlüssel n hebt Version n auf n + 1. */
-export type Migrations = Record<number, (state: Raw) => Raw>;
-export const MIGRATIONS: Migrations = {};
+export type Migrations = Record<number, (state: Raw, content: Content) => Raw>;
+export const MIGRATIONS: Migrations = {
+  1: (state, content) => {
+    if (!isRaw(state.flags) || !isRaw(state.inv) || !isRaw(state.pos)) return state;
+    const flags = { ...state.flags };
+    const oldInv = state.inv;
+    const inv = Object.fromEntries(CHARS.map((c) => [c, Array.isArray(oldInv[c]) ? [...oldInv[c] as unknown[]] : []])) as Record<CharId, unknown[]>;
+    const owner = (item: string) => CHARS.find((c) => inv[c].includes(item));
+
+    if (content.id === 'nebelhafen-k2') {
+      // The old teleprinter was solved without paper; preserve that achievement.
+      if (flags.B2 === true) flags.b_papier = true;
+      // The old final order already contained the 1978 directive. Do not send
+      // players who have reached that desk back through the new steam puzzle.
+      if (flags.D === true || flags.d_kapsel === true || flags.E === true) {
+        flags.A3 = true;
+        if (!owner('k2-verfuegung')) inv[owner('k2-akte') ?? 'mara'].push('k2-verfuegung');
+      }
+      // The new foyer arrival moves the whole team. A save already inside the
+      // building must retain its individual team positions on future visits.
+      if (Array.isArray(state.discovered) && state.discovered.includes('k2-foyer')) flags.t_k2_lobby = true;
+    }
+
+    if (content.id === 'nebelhafen-k3') {
+      // The old two-strip puzzle already established the sequence, and the
+      // previous crane puzzle could be completed before the pump was added.
+      if (flags.S === true) {
+        flags.s_doppel = true;
+        const who = owner('k3-echostreifen') ?? owner('k3-lukenstreifen') ?? 'ada';
+        for (const c of CHARS) inv[c] = inv[c].filter((i) => i !== 'k3-echostreifen' && i !== 'k3-lukenstreifen');
+        if (!owner('k3-doppelstreifen')) inv[who].push('k3-doppelstreifen');
+      }
+      if (flags.z_kran === true) flags.z_pumpe = true;
+    }
+
+    if (content.id === 'nebelhafen-k4' && flags.q_eis === true) {
+      // In v1 Quast could read the name through the ice and acknowledge the
+      // evidence directly. The new tray puzzle must not invalidate his reply.
+      flags.s_frei = true;
+      const who = owner('k4-eisblock') ?? 'mara';
+      if (owner('k4-eisblock')) inv[who] = inv[who].filter((i) => i !== 'k4-eisblock');
+      if (!owner('k4-slip')) inv[who].push('k4-slip');
+    }
+    return { ...state, inv, flags };
+  },
+};
 
 export function serialize(content: Content, state: GameState): string {
   const file: SaveFile = { format: FORMAT, version: SAVE_VERSION, content: content.id, state };
@@ -34,7 +78,7 @@ export function parse(content: Content, text: string | null, migrations = MIGRAT
   for (let v = file.version; v < target; v++) {
     const step = migrations[v];
     if (!step) return null;
-    raw = step(raw);
+    raw = step(raw, content);
   }
   return clean(content, raw);
 }

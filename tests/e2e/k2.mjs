@@ -86,12 +86,6 @@ const loesung = {
     if (g.foto) await g.shot(`${g.vorn}k2-dienstweg-fast`);
     await geh('vier');
   },
-  async unterschrift(g) {
-    await g.falsch(() => g.page.click('.k2-lupe [data-stelle="anfang"]'));
-    await g.page.hover('.k2-lupe [data-stelle="schluss"]');
-    if (g.foto) await g.shot(`${g.vorn}k2-lupe`);
-    await g.page.click('.k2-lupe [data-stelle="schluss"]');
-  },
   async bescheid(g) {
     await g.falsch(() => g.page.click('.k2-bescheid .haupt'));
     const ziel = ['verfuegung', 'akte', 'ruecktritt', 'leer'];
@@ -125,12 +119,27 @@ const A = [
     await (await als(g, 'mara', ZEIT)).verb('benutzen', 'tresor');
     await g.raetsel('tresor', g.how);
   }],
+  ['A3', async (g) => (await als(g, 'mara', ZEIT)).verb('benutzen', 'tee_warm', 'k2-akte')],
 ];
 const B = [
   ['b_plan', async (g) => (await als(g, 'ada', FOYER)).spot('vermittlung')],
   ['B1', async (g) => {
     await (await als(g, 'ada', FOYER)).verb('benutzen', 'vermittlung');
     await g.raetsel('vermittlung');
+  }],
+  ['b_leer', async (g) => (await als(g, 'ada', ZEIT)).spot('fernschreiber')],
+  ['b_rolle', async (g) => (await als(g, 'ada', FOYER)).verb('nehmen', 'nummern')],
+  ['b_papier', async (g) => {
+    await als(g, 'ada', ZEIT);
+    if ((await g.state()).mode === 'standard') {
+      await g.verb('benutzen', 'fernschreiber', 'k2-rolle');
+      assert(!(await g.has('b_papier')), 'Rolle hält ohne Bleistift');
+      await g.verb('oeffnen', 'schreibtisch_amt');
+      // Im Inventar kombinieren: erst das eine antippen, dann das andere.
+      await g.page.click('[data-item="k2-rolle"]');
+      await g.act(() => g.page.click('[data-item="k2-bleistift"]'));
+      await g.verb('benutzen', 'fernschreiber', 'k2-spule');
+    } else await g.verb('benutzen', 'fernschreiber', 'k2-rolle');
   }],
   ['B2', async (g) => {
     await (await als(g, 'ada', ZEIT)).verb('benutzen', 'fernschreiber');
@@ -146,11 +155,7 @@ const C = [
   }],
   ['c_offen', async (g) => (await als(g, 'bodo', ZEIT)).verb('benutzen', 'tuer_vier', 'k2-schluessel')],
   ['c_brief', async (g) => (await als(g, 'bodo', VIER)).spot('korb')],
-  ['c_liste', async (g) => (await als(g, 'bodo', VIER)).spot('kaffeeliste')],
-  ['C2', async (g) => {
-    await (await als(g, 'bodo', VIER)).verb('benutzen', 'kaffeeliste', 'k2-ruecktritt');
-    await g.raetsel('unterschrift');
-  }],
+  ['C2', async (g) => (await als(g, 'bodo', VIER)).verb('benutzen', 'kaffeeliste', 'k2-ruecktritt')],
 ];
 const E = [
   ['d_da', async (g) => g.geh(VIER)],
@@ -204,7 +209,7 @@ export const szenarien = {
     await g.start('standard');
     await spiele(g, P);
     const mix = [];
-    for (let i = 0; i < 7; i++) for (const k of [B, C, A]) if (k[i]) mix.push(k[i]);
+    for (let i = 0; i < 8; i++) for (const k of [B, C, A]) if (k[i]) mix.push(k[i]);
     await spiele(g, [...mix, ...E]);
     await ende(g);
     return 'reduzierte Bewegung';

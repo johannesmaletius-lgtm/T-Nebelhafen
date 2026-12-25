@@ -36,8 +36,8 @@ export const mark = (pf: number) => `${Math.floor(pf / 100)}.${String(pf % 100).
 // ---------------------------------------------------------------- Schreiberstreifen, 5 Minuten je Schritt
 export const ACHSE = { von: 22 * 60 + 15, schritte: 13, ruck: 22 * 60 + 35, leichter: 22 * 60 + 50 };
 export const VERSATZ: Record<Mode, Record<string, number>> = {
-  standard: { maschine: 3, lot: -2, luke: 5 },
-  entspannt: { maschine: 0, lot: 0, luke: 0 },
+  standard: { beide: 3 },
+  entspannt: { beide: 0 },
 };
 
 // ---------------------------------------------------------------- 41 Abdrücke. Dasselbe Raster malt tools/art_k3.py auf den Boden.

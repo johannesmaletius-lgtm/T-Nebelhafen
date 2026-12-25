@@ -1,7 +1,7 @@
 // Rätselansichten von Kapitel 2. Sie sammeln nur eine Antwort; ob sie stimmt, entscheidet der Kern.
 import { reversible, type Builder } from '../../ui/panels';
 import { h } from '../../ui/dom';
-import { ECHT, FALSCH, docs, schrift } from './docs';
+import { docs } from './docs';
 import { GESCHOSS, HELL, STOCK, ZIMMER } from './zimmer';
 
 type Answer = Record<string, string>;
@@ -50,7 +50,7 @@ const tee: Builder = (c) => {
     h('div', { class: 'k2-tasse', html: `<svg viewBox="0 0 200 200" role="img" aria-label="Full cup of tea. The thermometer reads 70 degrees."><g class="dampf"><path d="M66 62c-9-12 9-18 0-32"/><path d="M92 60c-9-12 9-18 0-32"/></g><path class="glas" d="M126 12h12v86h-12z"/><path class="saeule" d="M130 40h4v58h-4z"/><path class="skala" d="M138 24h8M138 40h12M138 56h8M138 72h8"/><text x="154" y="46">70°</text><path class="porzellan" d="M34 84H150L140 158H46Z"/><path class="porzellan henkel" d="M147 98c32-6 32 44-5 42"/><path class="tee" d="M38 88H146L144 100H40Z"/><ellipse class="porzellan" cx="92" cy="170" rx="80" ry="11"/></svg>` }),
     h('div', { class: 'k2-stellen', 'data-feld': 'zeit' }, uhr,
       h('div', { class: 'k2-drehen' }, knopf('rund', 'Five minutes back', () => dreh(-1), '−'), zeit, knopf('rund', 'Five minutes forward', () => dreh(1), '+')),
-      h('button', { type: 'button', class: 'haupt', onclick: () => c.submit({ zeit: zeiten[i]! }) }, "That's when it was")),
+      h('button', { type: 'button', class: 'haupt', onclick: () => c.submit({ zeit: zeiten[i]! }) }, "That’s when it was")),
     h('div', { class: 'papier plan k2-blatt', html: docs.merkblatt!.html() }));
 };
 
@@ -243,8 +243,8 @@ const dienstweg: Builder = (c) => {
     const da = weg[weg.length - 1]!;
     if (s === da) return;
     const f = flur(da, s);
-    if (!f) return c.say(`There's no corridor from here to: ${STELLEN[s]!.name}.`);
-    if (begangen().includes(f)) return c.say("The slip has already been down this corridor. There's no provision for twice.");
+    if (!f) return c.say(`There’s no corridor from here to: ${STELLEN[s]!.name}.`);
+    if (begangen().includes(f)) return c.say("The slip has already been down this corridor. There’s no provision for twice.");
     const neu = [...weg, s];
     const v = vermerke(neu);
     // Jede Stelle prüft sofort. Was sie ablehnt, geht einen Schritt zurück.
@@ -281,40 +281,6 @@ const dienstweg: Builder = (c) => {
     h('p', { class: 'klein' }, 'No corridor twice. Number before record, seal last. Avoid Cashier and Personnel Office.'),
     h('div', { class: 'reihe' }, h('button', { type: 'button', 'data-weg': 'zurueck', onclick: () => { if (!fertig && weg.length > 1) { weg = weg.slice(0, -1); zeig(); c.say(''); } } }, 'One step back'),
       h('button', { type: 'button', 'data-weg': 'neu', onclick: () => { if (!fertig) { weg = ['pforte']; zeig(); c.say(''); } } }, 'Start again'))));
-};
-
-// ------------------------------------------------------------------ C2: Lupe über den Unterschriften
-const unterschrift: Builder = (c) => {
-  const [W, H] = [540, 330];
-  const echte = ECHT.map(([m, hand], i) => `<g transform="translate(${20 + (i % 2) * 265} ${18 + Math.floor(i / 2) * 84})"><text class="k2-notiz" x="0" y="8">${m}</text><g transform="translate(10 6)">${schrift(hand)}</g></g>`).join('');
-  // Rücktritt: Schrift im Maßstab 1,5 ab (100, 210).
-  const szene = `<rect class="k2-blatt1" x="6" y="4" width="528" height="180"/><rect class="k2-blatt2" x="60" y="196" width="420" height="128"/><text class="k2-notiz" x="72" y="213">Resignation</text>${echte}<g transform="translate(100 210) scale(1.5)">${schrift(FALSCH)}</g>`;
-  const root = h('div', { class: 'k2-lupe' });
-  root.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="At the top four authentic signatures, each with a full stop at the end. Below them the resignation, without a full stop."><defs><clipPath id="k2-glas"><circle r="52"/></clipPath><g id="k2-szene">${szene}</g></defs><use href="#k2-szene"/><g class="glas"><g clip-path="url(#k2-glas)"><rect class="k2-grund" x="-60" y="-60" width="120" height="120"/><use href="#k2-szene"/></g><circle r="52"/><path d="M38 38l30 30"/></g></svg>`;
-  const glas = root.querySelector<SVGGElement>('.glas')!;
-  const innen = glas.querySelector('use')!;
-  const zu = (x: number, y: number) => {
-    glas.setAttribute('transform', `translate(${x} ${y})`);
-    innen.setAttribute('transform', `scale(2.1) translate(${-x} ${-y})`);
-  };
-  root.addEventListener('pointermove', (e) => {
-    const r = root.getBoundingClientRect();
-    zu(((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H);
-  });
-  // Lage der vier Stellen auf dem Rücktritt, in Bildkoordinaten.
-  const stellen: Record<string, [number, number, number, number]> = { anfang: [122, 216, 62, 76], mitte: [284, 214, 62, 78], schwung: [184, 294, 206, 26], schluss: [410, 236, 54, 58] };
-  root.addEventListener('click', (e) => {
-    if ((e.target as Element).closest('button')) return;
-    const y = e.clientY - root.getBoundingClientRect().top;
-    c.say(y / root.clientHeight < 0.57 ? "The four at the top are authentic. It's the resignation below that has to give itself away." : 'All five of them agree on this bit.');
-  });
-  for (const o of c.panel.fields[0]!.options) {
-    const [x, y, w, hh] = stellen[o.id]!;
-    root.append(h('button', { type: 'button', 'data-stelle': o.id, 'aria-label': o.label, onfocus: () => zu(x + w / 2, y + hh / 2), onclick: () => c.submit({ stelle: o.id }),
-      style: `left:${(x / W) * 100}%;top:${(y / H) * 100}%;width:${(w / W) * 100}%;height:${(hh / H) * 100}%` }));
-  }
-  zu(420, 90);
-  return root;
 };
 
 // ------------------------------------------------------------------ E: Halbe Siegel
@@ -358,7 +324,7 @@ const bescheid: Builder = (c) => {
       return h('li', {},
         h('div', { class: 'papier k2-rand' }, h('p', {}, h('b', {}, `${i + 1}  ${z.kopf}`), h('span', {}, z.text)), h('span', { class: 'rot', html: halb(z.motiv, 'l') })),
         h('button', { type: 'button', class: `${p.motiv ? 'papier' : 'leer'} k2-anlage${hand === i ? ' gewaehlt' : ''}`, 'data-platz': i, 'data-papier': liegt[i], 'aria-pressed': String(hand === i),
-          'aria-label': `Place ${i + 1}: ${p.kopf}${p.motiv ? `, half seal: ${{ flocke: 'snowflake', kiste: 'crate', boje: 'beacon' }[p.motiv]}` : ''}. Next to seal: ${{ flocke: 'snowflake', kiste: 'crate', boje: 'beacon', rad: "ship's wheel" }[z.motiv]}`, onclick: () => tausch(i) },
+          'aria-label': `Place ${i + 1}: ${p.kopf}${p.motiv ? `, half seal: ${{ flocke: 'snowflake', kiste: 'crate', boje: 'beacon' }[p.motiv]}` : ''}. Next to seal: ${{ flocke: 'snowflake', kiste: 'crate', boje: 'beacon', rad: "ship’s wheel" }[z.motiv]}`, onclick: () => tausch(i) },
           h('span', { class: 'rot', html: p.motiv ? halb(p.motiv, 'r') : '' }), h('span', {}, h('b', {}, p.kopf), h('small', {}, p.text))));
     })),
     h('div', { class: 'reihe' }, h('button', { type: 'button', class: 'haupt', onclick: () => c.submit(Object.fromEntries(ZEILEN.map((z, i) => [z.id, liegt[i]!]))) }, 'Attach annexes')));
@@ -366,4 +332,4 @@ const bescheid: Builder = (c) => {
   return root;
 };
 
-export const views: Record<string, Builder> = { empfaenger, tee, tresor, vermittlung, telex, dienstweg, unterschrift, bescheid };
+export const views: Record<string, Builder> = { empfaenger, tee, tresor, vermittlung, telex, dienstweg, bescheid };

@@ -15,5 +15,5 @@ export const chapter: Chapter = {
   views,
   // On the telephone Miss Tidemann speaks from the receiver.
   voices: { tidemann: 'telefon' },
-  end: { plate: 'personalamt', headline: 'Contested', text: 'R-118 is on hold. Thursday isn’t. Next: The Clock That Tells the Truth.' },
+  end: { plate: 'personalamt', headline: 'Contested', text: 'Bodo’s resignation is on hold. Next: who decides what day it is?' },
 };

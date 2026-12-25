@@ -135,6 +135,7 @@ describe('Spielstand', () => {
 
   it('hebt alte Versionen schrittweise an', () => {
     const f = file();
+    f.version = 1;
     f.state.fahne = f.state.flags;
     delete f.state.flags;
     const migrations = { 1: (s: Record<string, unknown>) => ({ ...s, zwischen: s.fahne }), 2: (s: Record<string, unknown>) => ({ ...s, flags: s.zwischen }) };

@@ -77,15 +77,13 @@ const loesung = {
     if ((await modus(g)) === 'standard') {
       await g.falsch(() => g.page.click('.k3-ablesen .haupt'));
       if (how === 'ziehen') {
-        // Maschine 3 Schritte nach links ziehen
-        const b = await g.page.locator('[data-spur="maschine"]').boundingBox();
+        // Drei Schritte nach links ziehen
+        const b = await g.page.locator('[data-spur="beide"]').boundingBox();
         await g.page.mouse.move(b.x + b.width * 0.7, b.y + b.height / 2);
         await g.page.mouse.down();
         await g.page.mouse.move(b.x + b.width * 0.45, b.y + b.height / 2, { steps: 4 });
         await g.page.mouse.up();
-      } else await klick(g, '[aria-label="Engine to the left"]', 3);
-      await klick(g, '[aria-label="Echo sounder to the right"]', 2);
-      await klick(g, '[aria-label="Hatch motor to the left"]', 5);
+      } else await klick(g, '[aria-label="Both strips to the left"]', 3);
     }
     await klick(g, '[aria-label="Ruler later"]', 6);
     if (g.foto) await g.shot(`${g.vorn}raetsel-streifen-gelegt`);
@@ -166,6 +164,10 @@ const S = [
   }],
   ['s_luke', async (g) => (await in_(g, 'ada', 'k3-salon')).verb('oeffnen', 'schaltkasten')],
   ['s_log', async (g) => (await in_(g, 'ada', 'k3-bruecke')).spot('logbuch')],
+  ['s_doppel', async (g) => {
+    if ((await modus(g)) === 'entspannt') return;
+    await (await g.als('ada')).verb('benutzen', 'k3-lukenstreifen', 'k3-echostreifen');
+  }],
   ['S', async (g) => {
     await (await in_(g, 'ada', 'k3-bruecke')).spot('schreiberpult');
     await g.raetsel('streifen', g.how);
@@ -174,7 +176,17 @@ const S = [
 const Z = [
   ['D', async (g) => (await g.geh('k3-bruecke')).rede('boysen', 'bs_auf')],
   ['z_da', async (g) => g.geh('k3-laderaum')],
-  ['z_kran', async (g) => (await g.spot('abdruecke'), g.raetsel('kran'))],
+  ['z_deichsel', async (g) => {
+    // Erst probieren: Die Kurbel klemmt, und man erfährt, was fehlt.
+    await (await in_(g, 'ada', 'k3-laderaum')).verb('benutzen', 'pumpe');
+    assert(!(await g.has('z_pumpe')), 'Pumpe läuft ohne Hebel');
+    await (await in_(g, 'ada', 'k3-anleger')).verb('nehmen', 'handwagen');
+  }],
+  ['z_pumpe', async (g) => (await in_(g, 'ada', 'k3-laderaum')).verb('benutzen', 'pumpe', 'k3-deichsel')],
+  ['z_kran', async (g) => {
+    await (await g.geh('k3-laderaum')).spot('abdruecke');
+    await g.raetsel('kran');
+  }],
   ['z_block', async (g) => {
     await (await in_(g, 'bodo', 'k3-laderaum')).spot('block');
     await g.raetsel('block', g.how);
@@ -189,7 +201,7 @@ async function ende(g) {
   assert(await g.page.locator('[data-start="weiter"]').count(), 'Titel bietet kein Weiterspielen an');
 }
 
-export const plan = { nr: 3, wege, loesung, ende: 'E' };
+export const plan = { nr: 3, wege, loesung, optional: ['s_doppel'], ende: 'E' };
 
 export const szenarien = {
   // Standard, jede Zeile gelesen, gezogen und schraffiert, Türen zu Fuß
@@ -219,7 +231,7 @@ export const szenarien = {
     g.how = 'tasten';
     await g.start('standard');
     const mix = [];
-    for (let i = 0; i < 5; i++) for (const k of [L, S, A]) if (k[i]) mix.push(k[i]);
+    for (let i = 0; i < 6; i++) for (const k of [L, S, A]) if (k[i]) mix.push(k[i]);
     await spiele(g, [...mix, ...Z]);
     await ende(g);
     return 'reduzierte Bewegung';
@@ -273,7 +285,7 @@ export const szenarien = {
     await g.als('bodo');
     await g.spot('dalben');
     assert(!(await page.locator('.raetsel').count()), 'Dalben geht zu früh auf');
-    await spiele(g, [...A.slice(0, 3), ...L.slice(0, 1), ...S.slice(0, 3)]);
+    await spiele(g, [...A.slice(0, 3), ...L.slice(0, 1), ...S.slice(0, 4)]);
 
     await (await in_(g, 'bodo', 'k3-anleger')).spot('dalben');
     await page.focus('.k3-regler input');
@@ -291,14 +303,12 @@ export const szenarien = {
     assert(await g.has('l_namen'), 'Seekarte per Tastatur');
 
     await (await in_(g, 'ada', 'k3-bruecke')).spot('schreiberpult');
-    await enter('[aria-label="Engine to the left"]', 3);
-    await enter('[aria-label="Echo sounder to the right"]', 2);
-    await enter('[aria-label="Hatch motor to the left"]', 5);
+    await enter('[aria-label="Both strips to the left"]', 3);
     await enter('[aria-label="Ruler later"]', 6);
     await g.act(() => enter('.k3-ablesen .haupt'));
     assert(await g.has('S'), 'Streifen per Tastatur');
 
-    await spiele(g, [...A, ...L, ...Z.slice(0, 2)]);
+    await spiele(g, [...A, ...L, ...Z.slice(0, 4)]);
     await g.spot('abdruecke');
     for (const f of ['0,0', '0,4', '2,1', '4,0']) await enter(`[data-feld="${f}"]`);
     await page.keyboard.press('d');
@@ -405,7 +415,7 @@ async function fensterRaetsel(neu, big) {
       await g.point(ziel).catch((e) => g.problems.push(`${w}×${h}: ${e.message}`));
     }
   });
-  await spiele(g, Z.slice(2, 4));
+  await spiele(g, Z.slice(2, 6));
   assert(n === 8, `nur ${n} Rätsel gemessen`);
   return `${sizes.length} Größen, 8 Rätsel, Laderaum${big ? ', große Schrift' : ''}`;
 }

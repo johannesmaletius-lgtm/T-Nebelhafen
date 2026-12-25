@@ -1,4 +1,4 @@
-// Kapitel 8 im Browser: acht Rätsel mit je einer falschen Antwort, beide Modi, drei Reihenfolgen, Telefon.
+// Kapitel 8 im Browser: drei Rätsel mit Ansicht, drei mit Gegenständen, je ein falscher Versuch, beide Modi, drei Reihenfolgen, Telefon.
 import { TELEFON, assert, finger, layout, spiele, until } from './spiel.mjs';
 
 const G = 'k8-gazette', P = 'k5-hafenplatz', F = 'k5-fundbuero', C = 'k8-cafe';
@@ -11,14 +11,6 @@ const wege = {
 
 const los = (g) => g.page.click('.raetsel .kit .haupt');
 const wert = (g, sel) => g.page.getAttribute(sel, 'data-wert');
-const legen = async (g, ziel) => {
-  for (const [platz, karte] of Object.entries(ziel)) {
-    if ((await wert(g, `[data-platz="${platz}"]`)) === karte) continue;
-    await g.page.click(`[data-karte="${karte}"]`);
-    await g.page.click(`[data-platz="${platz}"]`);
-    assert((await wert(g, `[data-platz="${platz}"]`)) === karte, `${karte} liegt nicht auf ${platz}`);
-  }
-};
 const drehe = async (g, attr, knopf, ziel) => {
   for (const [feld, soll] of Object.entries(ziel)) {
     for (let i = 0; (await wert(g, `[${attr}="${feld}"]`)) !== soll; i++) {
@@ -52,37 +44,6 @@ const loesung = {
       await g.falsch(() => los(g));
       await setze('cover', 'assumption');
     }
-    await los(g);
-  },
-  async message(g) {
-    if (g.fehler) await g.falsch(() => los(g));
-    await drehe(g, 'data-streifen', (f) => `[data-zug="${f}+"]`, { received: 'thu', header: 'fri', means: 'ahead' });
-    if (g.foto) await g.shot(`${g.vorn}raetsel-message-richtig`);
-    await los(g);
-  },
-  async quotes(g) {
-    if (g.fehler) {
-      await legen(g, { schenk: 'never', boysen: 'freight', matthes: 'opened' });
-      await g.falsch(() => los(g));
-    }
-    await legen(g, { schenk: 'gangway', boysen: 'freight', matthes: 'opened' });
-    await los(g);
-  },
-  async receipt(g) {
-    const an = (d) => g.page.getAttribute(`[data-detail="${d}"]`, 'aria-pressed');
-    for (const d of ['mark', 'to']) if ((await an(d)) !== 'true') await g.page.click(`[data-detail="${d}"]`);
-    if (g.fehler) await g.falsch(() => los(g));
-    await g.page.click('[data-detail="sign"]');
-    if (g.foto) await g.shot(`${g.vorn}raetsel-receipt-richtig`);
-    await los(g);
-  },
-  async evidence(g) {
-    if (g.fehler) {
-      await legen(g, { record: 'entry', against: 'names', asked: 'phone' });
-      await g.falsch(() => los(g));
-      if (g.foto) await g.shot(`${g.vorn}raetsel-evidence-falsch`);
-    }
-    await legen(g, { record: 'entry', against: 'parcel', asked: 'phone' });
     await los(g);
   },
   async schedule(g) {
@@ -122,23 +83,17 @@ const loesung = {
     if (g.foto) await g.shot(`${g.vorn}raetsel-proof-richtig`);
     await los(g);
   },
-  async agenda(g) {
-    if (g.fehler) await g.falsch(() => los(g));
-    const soll = ['authority', 'receipt', 'parcel', 'notice'];
-    const reihe = () => g.page.$$eval('.kit-line li', (l) => l.map((e) => e.dataset.id));
-    for (let i = 0; i < 4; i++) for (let k = (await reihe()).indexOf(soll[i]); k > i; k--) await g.page.click(`[data-id="${soll[i]}"] [data-zug="-1"]`);
-    assert((await reihe()).join() === soll.join(), 'Tagesordnung lässt sich nicht ordnen');
-    await los(g);
-  },
 };
 
 // ---------------------------------------------------------------- Wege durch das Kapitel
 const hin = async (g, who, room) => (await g.als(who)).geh(room);
-/** Ein Thema wählen, das ein Rätsel öffnet. */
-const thema = async (g, npc, id, panel) => {
-  await g.verb('reden', npc);
-  await g.act(() => g.page.click(`[data-thema="${id}"]`));
-  await g.raetsel(panel);
+/** Ein falscher Versuch bekommt eine Antwort und ändert keinen Fortschritt. */
+const nichts = async (g, tun) => {
+  const vorher = await g.state();
+  await tun();
+  const jetzt = await g.state();
+  assert(JSON.stringify(jetzt.flags) === JSON.stringify(vorher.flags), 'Falscher Versuch hat Fortschritt gemacht');
+  assert(JSON.stringify(jetzt.inv) === JSON.stringify(vorher.inv), 'Falscher Versuch hat Gegenstände bewegt');
 };
 const A = [
   ['a_board', async (g) => (await hin(g, 'mara', G)).spot('board')],
@@ -146,14 +101,22 @@ const A = [
     await (await hin(g, 'mara', G)).spot('board');
     await g.raetsel('claims');
   }],
-  ['a_tape', async (g) => {
+  ['a_jam', async (g) => {
     await hin(g, 'ada', G);
     await g.verb('ansehen', 'kassette');
     await g.verb('geben', 'ruth', 'kassette');
-    await g.page.waitForSelector('.raetsel[data-panel="message"]');
-    await g.page.keyboard.press('Escape');
   }],
-  ['A', async (g) => thema(await hin(g, 'ada', G), 'ruth', 'ru_explain', 'message')],
+  ['a_wound', async (g) => {
+    await hin(g, 'ada', G);
+    if (g.fehler) await nichts(g, () => g.verb('benutzen', 'cup', 'kassette'));
+    await g.verb('benutzen', 'pencils', 'kassette');
+  }],
+  ['a_tape', async (g) => (await hin(g, 'ada', G)).verb('geben', 'ruth', 'kassette')],
+  ['A', async (g) => {
+    await hin(g, 'ada', G);
+    if (g.fehler) await nichts(g, () => g.rede('ruth', 'ru_a_fri'));
+    await g.rede('ruth', 'ru_a_thu');
+  }],
 ];
 const B = [
   ['b_notes', async (g) => (await hin(g, 'mara', G)).rede('ruth', 'ru_notes')],
@@ -163,24 +126,36 @@ const B = [
     await g.rede('schenk', 'sk_open');
   }],
   ['b_boysen', async (g) => (await hin(g, 'bodo', P)).rede('boysen', 'by_quote')],
+  ['b_copy', async (g) => (await hin(g, 'bodo', P)).rede('matthes', 'mt_ask')],
+  ['b_kohle', async (g) => (await hin(g, 'bodo', G)).verb('nehmen', 'basket')],
+  ['b_carbon', async (g) => {
+    await hin(g, 'bodo', G);
+    if (g.fehler) await nichts(g, () => g.verb('benutzen', 'window', 'k8-kohle'));
+    await g.verb('benutzen', 'k8-notes', 'k8-kohle');
+    if (g.foto) await g.shot(`${g.vorn}kohlepapier`);
+  }],
   ['b_matthes', async (g) => (await hin(g, 'bodo', P)).rede('matthes', 'mt_quote')],
   ['B', async (g) => {
     await hin(g, 'bodo', G);
     await g.verb('ansehen', 'k8-notes');
     await g.verb('geben', 'ruth', 'k8-notes');
-    await g.raetsel('quotes');
   }],
 ];
 const K = [
   ['c_call', async (g) => (await hin(g, 'mara', P)).rede('quast', 'qu_notice')],
-  ['C1', async (g) => {
-    await (await hin(g, 'mara', F)).spot('register');
-    await g.raetsel('receipt');
+  ['C1', async (g) => (await hin(g, 'mara', F)).rede('tidemann', 'tm_entry')],
+  ['c_when', async (g) => (await hin(g, 'mara', F)).rede('tidemann', (await g.state()).mode === 'standard' ? 'tm_midnight' : 'tm_midnight_short')],
+  ['c_blatt', async (g) => (await hin(g, 'mara', F)).verb('nehmen', 'stove')],
+  ['c_mirror', async (g) => {
+    await hin(g, 'mara', g.fehler ? G : F);
+    if (g.fehler) await nichts(g, () => g.verb('geben', 'ruth', 'k8-loeschblatt'));
+    await g.verb('ansehen', 'k8-loeschblatt');
+    await g.verb('benutzen', g.fehler ? 'window' : 'lost_window', 'k8-loeschblatt');
   }],
   ['C', async (g) => {
     await hin(g, 'mara', G);
     await g.verb('ansehen', 'k8-extract');
-    await thema(g, 'ruth', 'ru_hold', 'evidence');
+    await g.verb('geben', 'ruth', 'k8-loeschblatt');
   }],
 ];
 const S = [
@@ -197,7 +172,12 @@ const S = [
     await g.spot('folder');
     await g.verb('geben', 'sommer', 'k8-proof');
   }],
-  ['E', async (g) => thema(g, 'sommer', 'so_order', 'agenda')],
+  ['E', async (g) => {
+    if (g.fehler) await nichts(g, () => g.rede('sommer', 'so_first_parcel'));
+    // Die Antwort beendet das Kapitel: Danach liegt der Schluss über dem Gespräch.
+    await g.verb('reden', 'sommer');
+    await g.act(() => g.page.click('[data-thema="so_first_authority"]'));
+  }],
 ];
 
 /** Jedes Ziel des Raums liegt frei, nichts in der Leiste ist abgeschnitten. */
@@ -251,7 +231,7 @@ export const szenarien = {
     await g.start('standard');
     for (const p of await layout(g.page)) g.problems.push(`Handy: ${p}`);
     const mix = [];
-    for (let i = 0; i < 5; i++) for (const k of [B, K, A]) if (k[i]) mix.push(k[i]);
+    for (let i = 0; i < 9; i++) for (const k of [B, K, A]) if (k[i]) mix.push(k[i]);
     await spiele(g, [...mix, ...S]);
     await ende(g);
     return 'nur Finger';

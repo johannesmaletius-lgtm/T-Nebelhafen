@@ -2,45 +2,45 @@ import type { Content } from '../../core/types';
 
 export const fallbacks: Content['fallbacks'] = {
   ansehen: {
-    mara: ['Nothing on it that needs delivering.'],
-    bodo: ['In order. I say that with some affection.'],
-    ada: ['No current, no signal, no reason.'],
+    mara: ['Nothing on it about Bodo or the parcel.'],
+    bodo: ['That’s in order, and it has nothing to do with my letter.'],
+    ada: ['Nothing unusual about that one.'],
   },
   nehmen: {
-    mara: ['No delivery note, no lifting.', 'My bag is big. It has limits.', 'That lives here.'],
-    bodo: ['I retired with a clear conscience. I should like to keep it.', 'Not without a removal slip.', 'It has stood there correctly for years.'],
-    ada: ['I have three of those. None of them work either.', 'Screwed down. Properly, too.', 'I would only have to bring it back.'],
+    mara: ['I’m carrying a parcel already. That can stay where it is.', 'We don’t need that to find out who signed the letter.', 'It belongs here, and it wouldn’t help us.'],
+    bodo: ['That belongs to the office. I shouldn’t take it without a good reason.', 'I can’t think what we’d need it for tonight.', 'Better leave it. We’re here to clear my name, after all.'],
+    ada: ['It’s fixed in place, and we don’t need it.', 'I can’t use that for comparing papers.', 'Leave it. It’d only be one more thing to carry back.'],
   },
   benutzen: {
-    mara: ['I can see it. I can’t see what for.', 'That won’t get anyone’s signature.', 'No. I’m working.'],
-    bodo: ['I was never trained on this one.', 'That isn’t its intended purpose.', 'I would need the instructions. And an afternoon.'],
-    ada: ['I could. It wouldn’t tell us anything.', 'Does nothing. Reliably.', 'Already in use. As furniture.'],
+    mara: ['I don’t see how that gets us closer to the letter.', 'That won’t tell us who copied Bodo’s name.', 'Not like that. Something’s still missing.'],
+    bodo: ['I’m not sure what that would do for us.', 'That isn’t what it’s for. Though tonight that may not be an argument.', 'It doesn’t help with the letter, I’m afraid.'],
+    ada: ['I could, but it wouldn’t show us anything new.', 'Works fine. It just doesn’t help us with the letter.', 'Not on its own. Perhaps with something else.'],
   },
   reden: {
-    mara: ['No answer. I get that at a lot of doors.', 'Quiet. I like it.'],
-    bodo: ['It has no comment on the matter.', 'No objection, then.'],
-    ada: ['No signal.', 'I do talk to equipment. Only to mine.'],
+    mara: ['It won’t answer. Rux, Mrs Jürgens and Miss Tidemann will.'],
+    bodo: ['I’d better ask somebody who can answer.'],
+    ada: ['It can’t talk. The people here can.'],
   },
   oeffnen: {
-    mara: ['Shut. Like most things at this hour.', 'It isn’t addressed to me.'],
-    bodo: ['Closed. Somebody did their job.', 'That isn’t meant to be opened.'],
-    ada: ['No screws, no hinge, no point.', 'Shut. Fine by me.'],
+    mara: ['It doesn’t open, and nothing we need is in there.', 'Shut. We need Bodo’s papers, not this.'],
+    bodo: ['That isn’t ours to open, and my papers aren’t in there.', 'It’s closed, and I think it may stay closed.'],
+    ada: ['It doesn’t open.', 'Nothing in there that would help us.'],
   },
   geben: {
-    mara: ['Refused. It happens.', 'I won’t get a signature for that here.'],
-    bodo: ['That isn’t accepted at this counter.', 'Wrong recipient. I’ll hold on to it.'],
-    ada: ['Nobody wants it. I understand that.', 'Wrong fit. I’ll keep it.'],
+    mara: ['No, they’ve got no use for that.', 'Wrong person for this one.'],
+    bodo: ['I don’t think that’s what they need from us.', 'That would only confuse matters. I’ll keep it.'],
+    ada: ['They can’t do anything with it. I’ll hold on to it.', 'Wrong person. I’ll keep it for now.'],
   },
 };
 
 export const combine: Content['combine'] = {
-  mara: ['Those two don’t belong on the same van.', 'No. Worth a try, though.', 'That helps nobody.'],
-  bodo: ['There is no form for that combination. That tells us something.', 'Two correct things, wrongly joined.', 'I don’t believe those have met.'],
-  ada: ['Wrong connection.', 'That wouldn’t even blow a fuse.', 'Doesn’t fit. I’m not going to force it.'],
+  mara: ['Those two don’t do anything for each other.', 'No. But something has to fit.', 'That doesn’t work. Let’s think about what each one is made of.'],
+  bodo: ['Those two don’t belong together, I’m afraid.', 'No, that leads nowhere. It was worth a try.', 'That doesn’t help us with the letter.'],
+  ada: ['Those don’t fit together.', 'No. Think about what each of them is actually good at.', 'That does nothing. Next idea.'],
 };
 
 export const handover: Content['handover'] = {
-  mara: 'Here. No signature needed, for once.',
-  bodo: 'For your attention. Please mind the corners.',
-  ada: 'Here. Hold it by the edges.',
+  mara: 'Here, you take this one.',
+  bodo: 'For you. Please mind the corners.',
+  ada: 'Here. You’ll need it more than I do.',
 };
