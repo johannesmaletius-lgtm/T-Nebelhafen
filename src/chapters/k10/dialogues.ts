@@ -10,7 +10,7 @@ export const dialogues: Dialogue[] = [
   // ---------------------------------------------------------------- Council Chamber
   {
     npc: 'quast',
-    greet: [['quast', 'Three statements have been prepared.'], ['sommer', 'One at a time, please.']],
+    greet: [['quast', 'The statements are in front of me, all three of them.'], ['sommer', 'One at a time, please.']],
     again: [['quast', 'Please.']],
     topics: [
       { id: 'qu_eins', text: 'Your first statement, please.', prio: 10, until: 'F1', panel: 'aussage1', lines: [['quast', 'On the cancellation of Friday, the following can be stated.']] },
@@ -18,7 +18,7 @@ export const dialogues: Dialogue[] = [
         lines: [
           'When was the NZ 4 stamp last used? It marks a late delivery as complete.',
           ['quast', 'In April. The department it belonged to was closed then, and the stamp was put away.'],
-          ['sommer', 'There’s an entry from Thursday night in the stamp register, and it’s marked NZ 4.'],
+          ['sommer', 'The order that kept the clock on Thursday is stamped NZ 4. So is last night’s entry in the stamp register.'],
           ['quast', 'There may be similar stamps. It cannot be established which one was used.'],
           ['sommer', 'Can it be established, Mr Klee?'],
           ['bodo', 'No two stamps leave quite the same mark. I’ll have a good look at ours.'],
@@ -90,7 +90,7 @@ export const dialogues: Dialogue[] = [
       { id: 'ss_stempel', text: 'How can we show which stamp it was?', prio: 10, if: { all: ['f_zwei', '!F2'] },
         lines: [
           'How can we show which stamp it was?',
-          ['sommer', 'Make a mark with yours, here, where everybody can see it. Then compare it with Thursday’s entry.'],
+          ['sommer', 'Make a mark with it here, where everybody can see it. But first look at last night’s entry, so that we can compare them.'],
           ['tidemann', 'The stamp register is on my counter in the Lost Property Office. Please don’t wake the cat.'],
         ] },
       { id: 'ss_wie', text: 'How does this hearing work?', prio: 9, until: 'F3',
@@ -208,7 +208,7 @@ export const dialogues: Dialogue[] = [
           ASKED,
           ['schenk', 'Not by the bell, it doesn’t carry up here. And I’ve switched the radio off.'],
           ['schenk', 'But I haven’t taken my eyes off this light all night. If it does anything unusual, I’ll notice.'],
-          ['mara', 'Then watch the light at eight. When it stands still, it’s Friday.'],
+          ['mara', 'Then watch the light at eight. When it stops turning, it’s Friday.'],
         ] },
       { id: 'sk_uhr', text: 'Is your clock going again?', prio: 5, until: 'E',
         lines: ['Is your clock at the gate going again?', ['schenk', 'It’s waiting for a sign. I’ve told it there’ll be one.'], 'How do you know?', ['schenk', 'Ada brought tools.']] },
@@ -227,7 +227,7 @@ export const dialogues: Dialogue[] = [
     again: [['mara', 'Go on.']],
     topics: [
       { id: 'ma_leer', text: 'What are you carrying now?', prio: 6, until: 'N',
-        lines: ['What are you carrying now?', ['mara', 'One receipt, and a question for three people who don’t look at clocks.'], ['mara', 'I want to know how each of them would notice that it’s Friday. Then nobody can say it never arrived.']] },
+        lines: ['What are you carrying now?', ['mara', 'One receipt, and a question for the people outside.'], ['mara', 'I want to know how each of them would notice that it’s Friday. Then nobody can say it never arrived.']] },
       { id: 'ma_quast', text: 'What do you make of Dr Quast?', prio: 4, until: 'E',
         lines: ['What do you make of Dr Quast?', ['mara', 'I once kept a wrongly delivered pie for two days, because I didn’t know how to say it.'], ['mara', 'He managed fifteen years. I don’t know whether to be angry with him or tired for him.']] },
       { id: 'ma_ende', text: 'And tomorrow?', prio: 9, if: 'E',

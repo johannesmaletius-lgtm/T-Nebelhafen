@@ -88,11 +88,11 @@ export const content: Content = {
   intro: [
     ['', 'The council chamber, ten past seven in the morning. The Harbour Office has cancelled Friday, so officially it’s still Thursday.'],
     ['sommer', 'I’m the state inspector, and this is the hearing in case 41/78. In 1978 forty-one harbour lamps vanished, and nobody reported it.'],
-    ['sommer', 'Mr Klee is in charge of that case. Dr Quast runs the Harbour Office, and he cancelled Friday so that nobody would look into it.'],
+    ['sommer', 'Bodo Klee is in charge of that case. Dr Quast runs the Harbour Office, and he cancelled Friday so that nobody would look into it.'],
     ['quast', 'Three statements have been prepared.'],
     ['sommer', 'Then we’ll check them, Mr Klee. When the case is closed, there’s no reason left to cancel Friday.'],
-    ['ada', 'I’ll get the Town Hall clock ready for it. Somebody tampered with it, or it would have been Friday hours ago.'],
-    ['mara', 'And I’ll ask the people outside how they’d notice. I’m a courier, and for once my bag is empty.'],
+    ['ada', 'I repair radios, so a clock can’t be that hard. Somebody tampered with the one up here, or it would have been Friday hours ago.'],
+    ['mara', 'I’m the courier, and my bus ticket to my sister’s says Friday. I’ll ask the people outside how they’d notice that it’s Friday.'],
     ['bodo', 'Then I’ll stay with the paperwork. Somebody has to enjoy it.'],
   ],
   rooms,
@@ -131,19 +131,19 @@ export const content: Content = {
     { id: 'fahrplan_frei', verb: 'ansehen', on: 'fahrplan', if: 'E', doc: 'fahrplan_frei', lines: ['The ferry sails on Friday at nine. Somebody has rubbed out the line through it.'] },
     { id: 'fahrplan_lesen', verb: 'ansehen', on: 'fahrplan', doc: 'fahrplan', lines: ['The ferry was meant to sail on Friday at nine. It’s still crossed out.'] },
     { id: 'uhr_e', verb: 'ansehen', on: 'uhr_platz', if: 'E', lines: ['Eight o’clock on Friday. Just the one time, for everybody.'] },
-    { id: 'uhr_a', verb: 'ansehen', on: 'uhr_platz', if: 'A', lines: ['One minute to eight. Officially it’s still Thursday, and the clock is waiting for Ada.'] },
+    { id: 'uhr_a', verb: 'ansehen', on: 'uhr_platz', if: 'A', lines: ['One minute to eight. Officially it’s still Thursday, and the clock is waiting for the signal.'] },
     { id: 'uhr_frueh', verb: 'ansehen', on: 'uhr_platz', lines: ['The hands say ten past seven. The Town Hall calls it Thursday, 31:10.'] },
     { id: 'telefon_heben', verb: 'benutzen', on: 'telefon', lines: ['A dialling tone, and nobody on the line. For the first time tonight, that’s good news.'] },
     { id: 'aussen_klingel', verb: 'benutzen', on: 'schalter_aussen', if: '!E', lines: ['It rings. Inside, a cat jumps down from a chair and climbs up again.'] },
     { id: 'moewe_nehmen', verb: 'nehmen', on: 'moewe', lines: ['The seagull looks at my hand, then at the ferry. She already has plans.'] },
     { id: 'fisch_nehmen', verb: 'nehmen', on: 'fischstand', lines: [['matthes', 'That’s for sale, not for picking up. And not before it’s Friday.']] },
     { id: 'aushang_e', verb: 'ansehen', on: 'aushang', if: 'E', lines: ['There’s a new notice on top. “Friday will take place after all. Opening hours as usual.”'] },
-    { id: 'aushang_lesen', verb: 'ansehen', on: 'aushang', doc: 'antraege', lines: ['The cancellation of Friday and Bodo’s resignation, both suspended. They count again if this hearing goes wrong.'] },
+    { id: 'aushang_lesen', verb: 'ansehen', on: 'aushang', doc: 'antraege', lines: ['Friday is cancelled and B. Klee has resigned from the case, but both notices are suspended. If this hearing goes wrong, they count again.'] },
 
     // ---------------------------------------------------------------- the hearing
     { id: 'quittung_lesen', verb: 'ansehen', on: 'k9-quittung', doc: 'quittung', lines: ['One parcel, one recipient, one real signature. That’s how a delivery is done.'] },
     { id: 'saaluhr_e', verb: 'ansehen', on: 'saaluhr', if: 'E', lines: ['FRI 12. I could look at it all day, now that there is one.'] },
-    { id: 'saaluhr_a', verb: 'ansehen', on: 'saaluhr', if: 'A', lines: ['One minute to eight, and the plate still says THU 11. It’s only waiting for Ada’s signal.'] },
+    { id: 'saaluhr_a', verb: 'ansehen', on: 'saaluhr', if: 'A', lines: ['One minute to eight, and the plate still says THU 11. It’s only waiting for the signal.'] },
     { id: 'saaluhr_frueh', verb: 'ansehen', on: 'saaluhr', lines: ['Ten past seven in the morning, but the plate says THU 11. It follows the big clock in the loft above.'] },
     // Does last night's entry come from this stamp? Bodo shows it in front of everybody.
     { id: 'register_luecke', verb: 'ansehen', on: 'register', if: all('f_zwei', '!F2'), effects: [{ set: 'f_eintrag' }, { set: '~f_register' }], lines: REGISTER },
@@ -211,7 +211,7 @@ export const content: Content = {
     { id: 'pult_ansehen', verb: 'ansehen', on: 'pult', if: '!a_zeit', panel: 'zeit' },
     { id: 'pult_benutzen', verb: 'benutzen', on: 'pult', panel: 'zeit' },
     { id: 'pult_oeffnen', verb: 'oeffnen', on: 'pult', panel: 'zeit' },
-    { id: 'pult_fertig', verb: 'ansehen', on: 'pult', lines: ['The trigger desk, set to four, two and seven seconds. Ada’s remote key sets off all three.'] },
+    { id: 'pult_fertig', verb: 'ansehen', on: 'pult', lines: ['The trigger desk, set to four, two and seven seconds. The remote key sets off all three.'] },
 
     // ---------------------------------------------------------------- the bell without a clapper
     { id: 'schild_neu', verb: 'ansehen', on: 'schild_glocke', if: '!a_glocke', doc: 'schild_glocke', effects: [{ set: 'a_glocke' }],
@@ -231,20 +231,22 @@ export const content: Content = {
       { id: `schnur_${verb}`, verb, on: 'schnur', if: all(BODO, NO_CLAPPER, '!b_schnur'), effects: [{ set: 'b_schnur' }, { gain: 'k10-schnur', who: 'bodo' }],
         lines: ['I’ll take a good length of the string. Now something can swing on it.'] },
       { id: `schnur_${verb}_andere`, verb, on: 'schnur', if: all(NO_CLAPPER, '!b_schnur'), lines: ['String is what the bell needs, but Bodo ties the better knots. He should fetch it himself.'] },
-      { id: `schnur_${verb}_genug`, verb, on: 'schnur', if: 'b_schnur', lines: ['Bodo has cut off a length of string already. One is enough.'] },
+      { id: `schnur_${verb}_genug`, verb, on: 'schnur', if: 'b_schnur', lines: ['One length of string is cut off already, and that’s enough.'] },
       { id: `schnur_${verb}_wozu`, verb, on: 'schnur', lines: ['It’s good string. But at the moment there’s nothing to tie up.'] },
     ]),
     // The stamp may go once the hearing is finished with it.
     { id: 'stempel_schnur', verb: 'benutzen', on: 'schnur', item: 'k5-stempel', if: all(BODO, NO_CLAPPER, 'V', '!b_schnur'), effects: [{ set: 'b_schnur' }, { set: 'b_kloeppel' }, { lose: 'k5-stempel' }, { gain: 'k10-kloeppel', who: 'bodo' }], lines: TIED },
-    { id: 'stempel_schnur_frueh', verb: 'benutzen', on: 'schnur', item: 'k5-stempel', if: all(NO_CLAPPER, '!V'), lines: ['It would swing nicely on that string. But the hearing still needs the stamp, until the loss report is stamped.'] },
+    { id: 'stempel_schnur_frueh', verb: 'benutzen', on: 'schnur', item: 'k5-stempel', if: all(NO_CLAPPER, '!V'), lines: ['It would swing nicely on that string. But the hearing still needs the stamp until the case is closed.'] },
+    { id: 'stempel_schnur_da', verb: 'benutzen', on: 'schnur', item: 'k5-stempel', if: 'b_schnur', lines: ['One length of string is cut off already. It only has to be tied to the stamp.'] },
+    { id: 'stempel_schnur_wozu', verb: 'benutzen', on: 'schnur', item: 'k5-stempel', lines: ['A stamp on a string would swing nicely. But at the moment there’s nothing that needs it.'] },
     { id: 'binden', verb: 'benutzen', on: 'k5-stempel', item: 'k10-schnur', if: all(BODO, 'V'), effects: [{ set: 'b_kloeppel' }, { lose: 'k5-stempel' }, { lose: 'k10-schnur' }, { gain: 'k10-kloeppel', who: 'bodo' }], lines: TIED },
-    { id: 'binden_frueh', verb: 'benutzen', on: 'k5-stempel', item: 'k10-schnur', if: '!V', lines: ['Heavy enough, and it would swing. But the hearing still needs the stamp, until the loss report is stamped.'] },
+    { id: 'binden_frueh', verb: 'benutzen', on: 'k5-stempel', item: 'k10-schnur', if: '!V', lines: ['Heavy enough, and it would swing. But the hearing still needs the stamp until the case is closed.'] },
     { id: 'binden_andere', verb: 'benutzen', on: 'k5-stempel', item: 'k10-schnur', lines: ['It’s Bodo’s stamp, and he ties the better knots. He should do it.'] },
     // Relaxed: with both things in his bag Bodo ties and hangs them in one go.
     ...(['k5-stempel', 'k10-schnur'] as const).map((item): Rule => (
       { id: `haengen_kurz_${item}`, verb: 'benutzen', on: 'glocke_rathaus', item, if: all(BODO, EASY, 'V', '!A', { has: 'k5-stempel' }, { has: 'k10-schnur' }), effects: [{ set: 'b_kloeppel' }, { set: 'a_kloeppel' }, { lose: 'k5-stempel' }, { lose: 'k10-schnur' }], lines: [...TIED, ...HUNG] })),
     { id: 'schnur_glocke', verb: 'benutzen', on: 'glocke_rathaus', item: 'k10-schnur', lines: ['The string holds on the hook, but it weighs nothing. Something heavy has to hang at the end of it.'] },
-    { id: 'stempel_glocke_frueh', verb: 'benutzen', on: 'glocke_rathaus', item: 'k5-stempel', if: all('!V', '!A'), effects: [{ set: 'a_glocke' }], lines: ['There’s only an empty hook in there. The stamp is heavy enough to strike the bell, but the hearing still needs it.'] },
+    { id: 'stempel_glocke_frueh', verb: 'benutzen', on: 'glocke_rathaus', item: 'k5-stempel', if: all('!V', '!A'), effects: [{ set: 'a_glocke' }], lines: ['There’s only an empty hook in there. The stamp is heavy enough to strike the bell, but the hearing needs it until the case is closed.'] },
     { id: 'stempel_glocke', verb: 'benutzen', on: 'glocke_rathaus', item: 'k5-stempel', if: '!A', effects: [{ set: 'a_glocke' }], lines: ['There’s only an empty hook in there. The stamp is heavy enough to strike the bell, but it has to hang on something.'] },
     { id: 'haengen', verb: 'benutzen', on: 'glocke_rathaus', item: 'k10-kloeppel', if: BODO, effects: [{ set: 'a_kloeppel' }, { lose: 'k10-kloeppel' }], lines: HUNG },
     { id: 'haengen_andere', verb: 'benutzen', on: 'glocke_rathaus', item: 'k10-kloeppel', lines: ['Bodo tied it, so he should hang it up. I’d only get the knot wrong.'] },
@@ -276,7 +278,7 @@ export const content: Content = {
   triggers: [
     { id: 'erst_platz', if: all({ in: 'k5-hafenplatz' }, '!N', '!E'), lines: [
       ['', 'Harbour Square, just before sunrise. Matthes is setting up her fish stall, and Captain Boysen is waiting beside her ferry.'],
-      'They both need it to be Friday. But nobody out here can see the clock in the council chamber.',
+      'They both need it to be Friday. Somebody should ask them how they’d notice.',
     ] },
     { id: 'erst_fundbuero', if: all({ in: 'fundbuero' }, '!a_blech', '!E'), lines: [
       ['', 'The Lost Property Office. Miss Tidemann is at the hearing, so the cat has taken over her chair.'],
@@ -298,7 +300,7 @@ export const content: Content = {
     ] },
     { id: 'uhr_bereit', if: all('a_rad', 'a_blech', 'a_zeit', 'a_kloeppel', '!A'), effects: [{ set: 'A' }], lines: [
       ['', 'Wheel, plate, bell and signal are ready. One minute to eight.'],
-      'As far as the clock is concerned, it can be Friday. Ada only has to give the signal in the council chamber.',
+      'As far as the clock is concerned, it can be Friday. The signal comes from the council chamber, with the remote key.',
     ] },
   ],
 
