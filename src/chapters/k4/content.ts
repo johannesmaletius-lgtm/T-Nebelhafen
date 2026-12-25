@@ -197,7 +197,7 @@ export const content: Content = {
     {
       id: 'regal_platz', verb: 'ansehen', on: 'regal', if: { all: ['c_zettel', '!c_platz'] }, effects: [{ set: 'c_platz' }],
       lines: [
-        ['', 'Every space in the racks has a number, and every space has its crate. Sixteen. Eighteen.'],
+        ['', 'The racks have a numbered space for every crate. Here’s number 16, and here’s number 18.'],
         'Space 17 is empty. There’s frost all round it and a wet patch in the middle, so the crate was here until a short time ago.',
       ],
     },

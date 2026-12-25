@@ -61,7 +61,7 @@ export const panels: Panel[] = [
     lines: [
       ['ada', 'At 24:50 the door was open for four minutes, and nobody signed in. So somebody was in here secretly.'],
       ['ada', 'And since 26:00 it’s been defrosting. Somebody switched that on by hand.'],
-      ['ada', 'Lamps wouldn’t mind. So whatever’s in the crates is supposed to melt.'],
+      ['ada', 'Nobody needs to defrost lamps. So whatever’s in those crates, somebody wants it to melt.'],
     ],
   },
   {
@@ -146,9 +146,9 @@ export const panels: Panel[] = [
       ['ada', 'From underneath. The nails in the base are new.'],
       ['bodo', 'The files were always in order. “Forty-one lamps, in delivery,” every single year.'],
       ['ada', 'Don’t defend the sentence, Bodo. Look at what’s inside.'],
-      ['', 'Mara lets the lid down. Not gently.'],
+      ['', 'Mara slams her hand down on the edge of the crate.'],
       ['mara', 'People haul these about every year, and somebody writes a tidy sentence about it. I want to know who.'],
-      ['ada', 'We’ve only seen inside two of them. Let’s not write down the rest, like he did.'],
+      ['ada', 'Careful. We’ve only seen inside two of them, so let’s not claim to know about the rest, the way those files do.'],
       ['', 'There’s a slip of paper frozen into the ice from crate 17. It’s much older than the ice.'],
       ['mara', '“Consignment 41/78, crate 17. Entered by …” The ice is too cloudy there. That’s the name we need.'],
       ['bodo', 'It’s written in indelible pencil. That lasts for ever as long as it’s dry, but in water it runs.'],
