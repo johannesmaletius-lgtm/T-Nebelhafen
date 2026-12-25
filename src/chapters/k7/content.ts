@@ -23,6 +23,10 @@ const EIS: Line[] = [
   'If we wait, it’ll come out at about noon. I need something that gets rid of the ice faster.',
 ];
 
+/** Tapping an item and then a person means “use”. For a person that is the same as giving. */
+const handOver = (people: string[], rules: Rule[]): Rule[] =>
+  rules.flatMap((r) => (r.verb === 'geben' && people.includes(r.on) ? [r, { ...r, id: `${r.id}_use`, verb: 'benutzen' as const }] : [r]));
+
 export const content: Content = {
   id: 'nebelhafen-k7',
   end: 'E',
@@ -70,7 +74,7 @@ export const content: Content = {
     { id: 'k7-marke', name: 'Brass tag', look: 'A brass tag from the ice in crate 17.' },
   ],
 
-  rules: [
+  rules: handOver(['matthes', 'nissen', 'tidemann', 'boysen'], [
     // ---------------------------------------------------------------- Fish Hall
     ...opens('dockets', 'crates', { if: '!a_crate' }, ['ansehen', 'benutzen']),
     { id: 'dockets_asked', verb: 'oeffnen', on: 'dockets', if: '!a_dockets', lines: ['Those are Mrs Matthes’ books. I’ll ask her before I read them.'] },
@@ -124,6 +128,14 @@ export const content: Content = {
     { id: 'marke_nissen', verb: 'geben', on: 'nissen', item: 'k7-marke', if: { all: ['a_marke', 'b_told'] }, effects: [{ set: '~initialen' }], lines: INITIALEN },
     { id: 'marke_nissen_frueh', verb: 'geben', on: 'nissen', item: 'k7-marke', if: 'a_marke', lines: [['nissen', 'Where did you get that? First ask me about the winter of 1978, and then I’ll tell you whose writing it is.']] },
 
+    // Once the tag is clean, nobody calls it green any more.
+    { id: 'marke_log', verb: 'benutzen', on: 'log78', item: 'k7-marke', if: { all: ['a_marke', 'b_log'] }, effects: [{ set: '~marke_log' }], lines: ['The log says: “One crate recovered, label 17, empty.” And here is the label, with the same date on it.'] },
+    { id: 'marke_boysen', verb: 'geben', on: 'boysen', item: 'k7-marke', if: 'a_marke', lines: [['boysen', 'Seventeen. I’ve carried that crate every November, and nobody ever told me it was the old one.']] },
+    ...['fh_counter', 'fh_scale', 'lp_stove', 'do_coats', 'p_cart', 'log78'].flatMap((on) => (['benutzen', 'geben'] as const).flatMap((verb): Rule[] => [
+      { id: `marke_klar_${verb}_${on}`, verb, on, item: 'k7-marke', if: { all: ['a_marke', '!A'] }, lines: ['The tag is clean, and I can read it. Now Mrs Matthes should see it.'] },
+      { id: `marke_fertig_${verb}_${on}`, verb, on, item: 'k7-marke', if: 'a_marke', lines: ['The tag is clean, and we know what it says. That’s all I need from it.'] },
+    ])),
+
     // ---------------------------------------------------------------- Bodo's letterhead and the bolted door
     { id: 'letter_bodo', verb: 'ansehen', on: 'nachweis', if: { is: 'bodo' }, doc: 'letterhead', effects: [{ set: 'b_letter' }], lines: ['My maintenance certificate, on the letterhead of my old department. Nobody ever reads the small print at the bottom.', '“Records before 1980: Dispatch Office, Pier 2. Harbour Inspector W. Nissen.” So he is the man to ask, and one has to knock.'] },
     { id: 'letter_other', verb: 'ansehen', on: 'nachweis', doc: 'letterhead', effects: [{ set: 'b_letter' }], lines: ['The small print names an Inspector Nissen at the Dispatch Office on Pier 2, for all records before 1980.', 'Bodo should knock there. It’s his old department.'] },
@@ -148,7 +160,7 @@ export const content: Content = {
     // ---------------------------------------------------------------- Dispatch Office
     { id: 'log_early', verb: 'ansehen', on: 'log78', if: '!b_told', lines: ['A blue folder with “Quay log 1978” on it. It’s Nissen’s desk, so I should talk to him first.'] },
     { id: 'log_open_early', verb: 'oeffnen', on: 'log78', if: '!b_told', lines: [['nissen', 'Ask first, then read.']] },
-    ...(['ansehen', 'oeffnen', 'benutzen'] as const).map((verb): Rule => ({ id: `log_${verb}`, verb, on: 'log78', if: 'b_told', doc: 'log78', effects: [{ set: 'b_log' }], lines: ['Three entries for 29 December. The crates came in, they never reached Department IV, and one crate was recovered empty.', 'Next to the first two it says “Read: W. Nissen”. Only the third one says “Seen”.'] })),
+    ...(['ansehen', 'oeffnen', 'benutzen'] as const).map((verb): Rule => ({ id: `log_${verb}`, verb, on: 'log78', if: 'b_told', doc: 'log78', effects: [{ set: 'b_log' }], lines: ['Three entries for 29 December. The crates came in, they never reached Department IV, and one crate was recovered empty.', 'Next to the first two it says “Read: W. Nissen”, and only the third one says “Seen”.'] })),
     { id: 'memos_early', verb: 'ansehen', on: 'memos', if: '!b_told', lines: ['A brown folder with the office post. It’s Nissen’s desk, so I should talk to him first.'] },
     { id: 'memos_open_early', verb: 'oeffnen', on: 'memos', if: '!b_told', lines: [['nissen', 'Ask first, then read.']] },
     ...(['ansehen', 'oeffnen', 'benutzen'] as const).map((verb): Rule => ({ id: `memos_${verb}`, verb, on: 'memos', if: 'b_told', doc: 'memos', effects: [{ set: 'b_memos' }], lines: ['Two papers. A memorandum cancels the afternoon of 29 December, and it mentions the failed delivery, so it was written after that.', 'The other one is a storage bill from 1979. The case was simply carried forward into the next year.'] })),
@@ -187,7 +199,7 @@ export const content: Content = {
     { id: 'parcel_ada', verb: 'oeffnen', on: 'paket', lines: ['It’s sealed, and I’m not the one who changes that.'] },
     { id: 'parcel_to_bodo', verb: 'geben', on: 'bodo', item: 'paket', lines: [['bodo', 'I may not accept it, not while the file says that I have resigned.'], ['mara', 'I know. I was only checking whether you’d weaken.']] },
     { id: 'parcel_to_ada', verb: 'geben', on: 'ada', item: 'paket', lines: [['ada', 'That’s not my name on it.'], ['mara', 'No. It’s still mine to carry.']] },
-  ],
+  ]),
 
   triggers: [
     {
@@ -211,7 +223,7 @@ export const content: Content = {
       lines: [
         ['', 'All three are back at the Lost Property Office. Miss Tidemann has cleared everything off the counter.'],
         ['mara', 'So the lamps came in and were lost on the same day, and nobody ever said so.'],
-        ['bodo', 'The office never closed the delivery. Look: “pending”, in 1979, 1987 and 1993. A whole consignment that only exists on paper.'],
+        ['bodo', 'It says “pending” in 1979, in 1987 and in 1993, so nobody ever closed the case. A whole consignment that only exists on paper.'],
         ['ada', 'And because the paper says forty-one crates, somebody has to send forty-one crates every year. Full of ice.'],
         ['mara', 'I’m still not opening the parcel.'],
         ['bodo', 'Nobody’s asking you to.'],
@@ -282,14 +294,14 @@ export const content: Content = {
 
   reactions: [
     // The salt: clever ideas that don't work, each with a reason that points on.
-    { item: 'k7-salz', on: 'fh_scale', line: 'Salt on the scale? Mrs Matthes does that herself, with a wet rag. That’s why the pan shines.' },
+    { item: 'k7-salz', on: 'fh_scale', line: 'Mrs Matthes does that herself, with a wet rag and a bit of salt. That’s why the pan shines.' },
     { item: 'k7-salz', on: 'fh_cold', line: 'The Cold Store is full of ice, forty-one crates of it. I haven’t got that much salt.' },
     { item: 'k7-salz', on: 'fh_fish', line: 'They’re dry and salted already. That’s why they keep so long.' },
     { item: 'k7-salz', on: 'p_gangway', line: 'It’s only wet, not frozen. Salt helps against ice, not against rain.' },
     { item: 'k7-salz', on: 'cat', line: 'He sniffs at it and turns round. There’s no fish on it any more.' },
     { item: 'k7-salz', on: 'lp_stove', line: 'It would only crackle. The thing I want to melt is down at the Fish Hall.' },
     { item: 'k7-salz', on: 'do_shutter', line: 'The shutter isn’t frozen, it’s bent. Salt won’t help.' },
-    { item: 'k7-salz', on: 'nissen', line: '“Not in the tea,” he says. “We scattered that on the quay in 1978. There was more ice than salt.”' },
+    { item: 'k7-salz', on: 'nissen', line: '“Not in the tea,” he says. “We scattered that on the quay in 1978, but there was more ice than salt.”' },
     { item: 'k7-salz', on: 'boysen', line: '“Good and coarse,” she says. “My deckhands scrub the ship’s brass with that.”' },
     { item: 'k7-salz', on: 'tidemann', line: '“Please keep it away from the paper,” says Miss Tidemann. “It draws the damp.”' },
     // The green tag
@@ -300,10 +312,10 @@ export const content: Content = {
     { item: 'k7-marke', on: 'p_cart', line: 'I could scrape it along the wheel, but then the letters would go as well. It has to be rougher than cloth and softer than iron.' },
     { item: 'k7-marke', on: 'cat', line: 'He pushes it with one paw. It’s not a mouse, so it’s not his department.' },
     { item: 'k7-marke', on: 'p_stack', line: 'These crates have paper labels. A brass tag means an old crate, and an important one.' },
-    { item: 'k7-marke', on: 'log78', line: 'The log says one crate was recovered, “label 17, empty”. That’s this one.' },
+    { item: 'k7-marke', on: 'log78', line: 'Perhaps the tag is mentioned in there. But first I’d have to be able to read what’s on it.' },
     { item: 'k7-marke', on: 'boysen', line: '“From one of my crates?” she asks. “If that were on my ship, a deckhand would be scrubbing it with salt.”' },
     { item: 'k7-marke', on: 'tidemann', line: '“Found, in the ice, in a crate,” says Miss Tidemann. “I have a form for two of those three.”' },
-    { item: 'k7-marke', on: 'nissen', line: 'He holds it up to his lamp. “I can’t read that,” he says. “It’s all green. Clean it, and then show me again.”' },
+    { item: 'k7-marke', on: 'nissen', line: 'He holds it up to his lamp. “I can’t read that, it’s all green,” he says. “Clean it, and then show me again.”' },
     // What everybody carries from the start
     { item: 'paket', on: 'matthes', line: '“It isn’t fish,” she says. “I’d know by now.”' },
     { item: 'paket', on: 'nissen', line: '“A parcel for the custodian,” he says behind the shutter. “Then keep it shut until he’s allowed to be one.”' },
@@ -322,7 +334,7 @@ export const content: Content = {
     { item: 'kassette', on: 'p_sign', line: 'The display counts Thursday, the tape talks about Friday. And both come from the same office.' },
     { item: 'k7-yellow', on: 'boysen', line: '“That’s the store’s copy,” she says. “Mine don’t leave the ship because somebody shows me a yellow one.”' },
     { item: 'k7-yellow', on: 'matthes', line: '“Back already?” she asks. “You haven’t even lost it yet.”' },
-    { item: 'k7-yellow', on: 'nissen', line: '“The store’s copy,” he says. “Lay it on the office’s copy, at Miss Tidemann’s. The corners used to match.”' },
+    { item: 'k7-yellow', on: 'nissen', line: '“The store’s copy,” he says. “Lay it on the office’s copy at Miss Tidemann’s, the corners used to match.”' },
     { item: 'k7-yellow', on: 'dockets', line: 'It says the same as the bills. I want to compare it with the office’s copy, and that’s at Miss Tidemann’s.' },
   ],
 };

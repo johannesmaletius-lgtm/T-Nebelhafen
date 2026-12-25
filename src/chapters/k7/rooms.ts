@@ -77,7 +77,7 @@ export const rooms: Room[] = [
     door('p_fish', 'Quay to the Fish Hall', [0.935, 0.83, 0.065, 0.15], [0.955, 0.91], 'k4-fischhalle', [0.9, 0.83],
       'To the Fish Hall. Along the quay, and then you follow your nose.'),
     person('boysen', 'Swantje Boysen', [0.775, 0.5, 0.11, 0.14], [0.755, 0.8],
-      { mara: 'Captain Boysen from the ferry. She wears a coat and a scarf and treats the rain as a passenger.', bodo: 'Captain Boysen. Her ferry has brought the crates of case 41/78 every November.', ada: 'Captain Boysen. She’s been standing by that cart for an hour, so she’s keeping an eye on something. Possibly us.' }),
+      { mara: 'Captain Boysen from the ferry. She wears a coat and a scarf and treats the rain as a passenger.', bodo: 'Captain Boysen. Her ferry has brought the crates of case 41/78 every November.', ada: 'Captain Boysen. She’s been standing by that cart for an hour, so she’s keeping an eye on something, possibly us.' }),
     thing('p_ferry', 'The ferry “Henriette”', [0.43, 0.34, 0.21, 0.25], [0.56, 0.71],
       { mara: 'The ferry “Henriette”. She carried forty-one crates tonight and not one passenger.', bodo: 'The ferry. She has carried the crates of 41/78 every November since 1979, and she cannot have known.', ada: 'The ferry. The deck pump is still running, that’s meltwater from the crates.' }),
     thing('p_gangway', 'Gangway', [0.648, 0.4, 0.105, 0.255], [0.69, 0.705],
@@ -90,6 +90,6 @@ export const rooms: Room[] = [
     thing('p_sign', 'Official time display', [0.855, 0.19, 0.1, 0.09], [0.86, 0.87],
       'The official time: Thursday, 29:05. By my watch it’s five past five on Friday morning.'),
     thing('p_tower', 'Lighthouse', [0.765, 0.095, 0.075, 0.115], [0.75, 0.75],
-      { mara: 'The lighthouse at Old Pier 4. That’s the address on my parcel.', bodo: 'The lighthouse. That lamp was ordered, it arrived and it was installed. It does happen.', ada: 'The lighthouse. One lamp in this harbour did get delivered, and it works perfectly.' }),
+      { mara: 'The lighthouse at Old Pier 4. That’s the address on my parcel.', bodo: 'The lighthouse. That lamp was ordered, it arrived and it was installed, so it does happen.', ada: 'The lighthouse. One lamp in this harbour did get delivered, and it works perfectly.' }),
   ], true),
 ];

@@ -58,7 +58,7 @@ export const panels: Panel[] = [
     otherwise: ['The records don’t support that yet.'],
     done: 'b_board',
     lines: [
-      'The lamps came in that morning and were lost in the afternoon. Then the afternoon was cancelled, and in 1979 the case was simply copied into the new year.',
+      'The lamps came in that morning and were lost in the afternoon. Then the afternoon was cancelled, and in 1979 the case was copied into the new year.',
       ['nissen', 'And which came first, the empty crate or the memorandum?'],
       'Nobody wrote it down, so it stays open.',
       ['nissen', 'Good. I’d have signed that.'],

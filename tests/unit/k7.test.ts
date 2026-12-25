@@ -15,16 +15,19 @@ const FISH = 'k4-fischhalle', OFFICE = 'k7-dispatch', LOST = 'k5-fundbuero', PIE
 const chainA: Step[] = [
   ['a_dockets', (p) => p.as('mara').go(FISH).topic('matthes', 'mt_dockets')],
   ['a_crate', (p) => p.as('mara').go(FISH).verb('ansehen', 'dockets').panel('crates')],
-  ['a_ice', (p) => p.as('ada').go(FISH).verb('ansehen', 'tub')],
   ['a_invoice', (p) => p.as('mara').go(FISH).topic('matthes', 'mt_ice')],
-  ['A', (p) => p.as('ada').go(FISH).verb('ansehen', 'dockets').panel('invoice')],
+  ['a_ice', (p) => p.as('ada').go(FISH).verb('ansehen', 'tub')],
+  ['a_salz', (p) => p.as('ada').go(FISH).verb('nehmen', 'fh_counter')],
+  ['a_frei', (p) => p.bring('k7-salz', 'ada').as('ada').go(FISH).verb('benutzen', 'tub', 'k7-salz')],
+  ['a_marke', (p) => p.bring('k7-salz', 'ada').bring('k7-marke', 'ada').as('ada').verb('benutzen', 'k7-marke', 'k7-salz')],
+  ['A', (p) => p.as('mara').go(FISH).topic('matthes', 'mt_beweis')],
 ];
 const chainB: Step[] = [
   ['b_letter', (p) => p.bring('nachweis', 'bodo').as('bodo').verb('ansehen', 'nachweis')],
   ['b_open', (p) => p.as('bodo').go(PIER).verb('benutzen', 'p_office')],
   ['b_told', (p) => p.as('bodo').go(OFFICE).topic('nissen', 'ns_winter')],
   ['b_log', (p) => p.as('ada').go(OFFICE).verb('ansehen', 'log78')],
-  ['b_memory', (p) => p.as('bodo').go(OFFICE).topic('nissen', 'ns_statement').panel('memory')],
+  ['b_memory', (p) => p.as('bodo').go(OFFICE).topic('nissen', 'ns_statement')],
   ['b_memos', (p) => p.as('mara').go(OFFICE).verb('ansehen', 'memos')],
   ['b_board', (p) => p.as('bodo').go(OFFICE).verb('benutzen', 'do_desk').panel('archive')],
   ['B', (p) => p.as('ada').go(OFFICE).verb('ansehen', 'do_wheel').panel('years')],
@@ -114,8 +117,8 @@ describe('Kapitel 7', () => {
   it('gibt auf jede falsche Antwort eine Rückmeldung und keinen Fortschritt', () => {
     const p = neu();
     const before: Record<string, Step[]> = {
-      crates: chainA.slice(0, 1), invoice: chainA.slice(0, 4), copies: chainC.slice(0, 1), mark: chainC.slice(0, 3),
-      memory: chainB.slice(0, 4), archive: chainB.slice(0, 6), years: chainB.slice(0, 7), finding: [...chainA, ...chainB, ...chainC, ending[0]!],
+      crates: chainA.slice(0, 1), copies: chainC.slice(0, 1), mark: chainC.slice(0, 3),
+      archive: chainB.slice(0, 6), years: chainB.slice(0, 7), finding: [...chainA, ...chainB, ...chainC, ending[0]!],
     };
     for (const [id, steps] of Object.entries(before)) {
       run(p, steps);
@@ -152,12 +155,195 @@ describe('Kapitel 7', () => {
     expect(content.panels.find((x) => x.id === 'archive')!.if).toEqual({ all: ['b_memory', 'b_log', 'b_memos'] });
   });
 
+  // ---------------------------------------------------------------- the brass tag
+  /** Everything that counts as progress: flags without the cosmetic ones, and who carries what. */
+  const stand = (p: Player) => JSON.stringify([Object.keys(p.state.flags).filter((f) => !f.startsWith('~')).sort(), p.state.inv]);
+  const worte = (p: Player) => p.last.beats.map((b) => b.text).join(' ');
+  const bis = (flag: string, mode: Mode = 'standard') => run(neu(mode), chainA.slice(0, chainA.findIndex(([f]) => f === flag) + 1));
+
+  it('zeigt die beiden Eigenschaften des Salzes, bevor man es braucht', () => {
+    const p = neu().as('mara').go(FISH).verb('ansehen', 'fh_counter');
+    expect(worte(p)).toMatch(/salt.*melted into holes/);
+    p.verb('ansehen', 'fh_scale');
+    expect(worte(p)).toMatch(/shines.*rag.*salt/);
+  });
+
+  it('gibt das Salz erst nach dem Blick aufs Eis, nur an Ada und nur einmal', () => {
+    const p = neu();
+    for (const c of CHARS) {
+      const vor = stand(p.as(c).go(FISH));
+      expect(worte(p.verb('nehmen', 'fh_counter')), c).toContain('tell me what for');
+      expect(stand(p)).toBe(vor);
+    }
+    run(p, [chainA.find(([f]) => f === 'a_ice')!]);
+    for (const c of ['mara', 'bodo'] as const) {
+      expect(worte(p.as(c).go(FISH).verb('nehmen', 'fh_counter')), c).toContain('Ada');
+      expect(p.owner('k7-salz')).toBeUndefined();
+    }
+    p.as('ada').verb('nehmen', 'fh_counter');
+    expect(p.owner('k7-salz')).toBe('ada');
+    const vor = stand(p);
+    expect(worte(p.verb('nehmen', 'fh_counter'))).toContain('enough salt');
+    expect(stand(p)).toBe(vor);
+  });
+
+  it('entspannt reicht Ada der Blick auf die Theke, standard muss sie zugreifen', () => {
+    for (const mode of modes) {
+      const p = bis('a_ice', mode).as('ada').go(FISH).verb('ansehen', 'fh_counter');
+      expect(p.has('a_salz'), mode).toBe(mode === 'entspannt');
+      expect(p.owner('k7-salz'), mode).toBe(mode === 'entspannt' ? 'ada' : undefined);
+    }
+    const frueh = neu('entspannt').as('ada').go(FISH).verb('ansehen', 'fh_counter');
+    expect(frueh.has('a_salz')).toBe(false);
+  });
+
+  it('holt die Marke nur mit Salz aus dem Eis, für jede Figur', () => {
+    const p = bis('a_salz').as('ada').go(FISH);
+    let vor = stand(p);
+    for (const verb of ['benutzen', 'nehmen', 'ansehen', 'oeffnen'] as const) p.verb(verb, 'tub');
+    for (const item of ['kassette']) p.verb('benutzen', 'tub', item);
+    expect(stand(p)).toBe(vor);
+    for (const c of CHARS) {
+      const q = new Player('standard', structuredClone(p.state), engine).bring('k7-salz', c).as(c).go(FISH).verb('benutzen', 'tub', 'k7-salz');
+      expect(q.has('a_frei'), c).toBe(true);
+      expect([q.owner('k7-marke'), q.owner('k7-salz')], c).toEqual([c, c]);
+      vor = stand(q);
+      expect(worte(q.verb('benutzen', 'tub', 'k7-salz'))).toContain('out already');
+      expect(stand(q)).toBe(vor);
+    }
+  });
+
+  it('putzt die Marke in beide Richtungen, aber nur aus einer Hand', () => {
+    for (const [on, item] of [['k7-marke', 'k7-salz'], ['k7-salz', 'k7-marke']] as const) {
+      const p = bis('a_frei').as('ada').verb('benutzen', on, item);
+      expect(p.has('a_marke'), `${item} auf ${on}`).toBe(true);
+      expect(p.last.doc).toBe('marke');
+      expect([p.owner('k7-marke'), p.owner('k7-salz')]).toEqual(['ada', undefined]);
+    }
+    const p = bis('a_frei').bring('k7-salz', 'mara').as('mara');
+    const vor = stand(p);
+    p.verb('benutzen', 'k7-marke', 'k7-salz').as('ada').verb('benutzen', 'k7-marke', 'k7-salz').verb('benutzen', 'k7-marke');
+    expect(stand(p)).toBe(vor);
+    p.bring('k7-marke', 'mara').as('mara').verb('benutzen', 'k7-marke', 'k7-salz');
+    expect(p.has('a_marke')).toBe(true);
+  });
+
+  it('hat für jeden neuen Gegenstand mindestens drei eigene Antworten auf falsche Versuche', () => {
+    for (const [item, flag] of [['k7-salz', 'a_salz'], ['k7-marke', 'a_frei']] as const) {
+      const own = content.reactions.filter((x) => x.item === item);
+      expect(own.length, item).toBeGreaterThanOrEqual(3);
+      expect(new Set(own.map((x) => x.line)).size).toBe(own.length);
+      for (const { on, line } of own) {
+        // The Dispatch Office only opens for Bodo, everything else is open from the start.
+        const p = run(bis(flag), chainB.slice(0, 2));
+        const room = content.rooms.find((x) => x.hotspots.some((h) => h.id === on))!;
+        p.as('ada').go(room.id);
+        const vor = stand(p);
+        // Tapping an item and then a person is “use” on the phone, so both verbs must answer.
+        const person = room.hotspots.find((h) => h.id === on)!.kind === 'person';
+        for (const verb of person ? (['geben', 'benutzen'] as const) : (['benutzen'] as const)) {
+          const q = new Player('standard', structuredClone(p.state), engine).verb(verb, on, item);
+          expect(worte(q), `${verb} ${item} auf ${on}`).toBe(line);
+          expect(stand(q), `${verb} ${item} auf ${on}`).toBe(vor);
+        }
+      }
+    }
+  });
+
+  it('nennt die saubere Marke nirgends mehr grün oder unlesbar', () => {
+    for (const flag of ['a_marke', 'A']) {
+      for (const room of content.rooms) {
+        const p = run(bis(flag), chainB.slice(0, 2)).as('ada').go(room.id);
+        for (const h of room.hotspots.filter((x) => !x.exit)) {
+          for (const verb of ['benutzen', 'geben'] as const) {
+            p.verb(verb, h.id, 'k7-marke');
+            expect(worte(p), `${flag} ${verb} ${h.id}`).not.toMatch(/green|can’t read|be able to read|Clean it|scrubbing/i);
+          }
+        }
+      }
+    }
+    expect(worte(bis('a_marke').as('ada').verb('ansehen', 'k7-marke'))).toContain('W. N.');
+  });
+
+  it('nimmt die Marke als Gespräch und als Gabe an, aber erst nach der Rechnung', () => {
+    const ohne = chainA.filter(([f]) => f !== 'a_invoice' && f !== 'A');
+    const p = run(neu(), ohne).as('ada').go(FISH);
+    const vor = stand(p);
+    p.verb('geben', 'matthes', 'k7-marke');
+    expect(worte(p)).toContain('Who bought it?');
+    expect(stand(p)).toBe(vor);
+    expect(engine.topics(p.state, 'matthes').map((x) => x.id)).not.toContain('mt_beweis');
+    run(p, chainA.filter(([f]) => f === 'a_invoice'));
+    const noch = () => new Player('standard', structuredClone(p.state), engine);
+    const wege = [noch().as('bodo').go(FISH).topic('matthes', 'mt_beweis'), noch().as('ada').verb('geben', 'matthes', 'k7-marke'), noch().as('ada').verb('benutzen', 'matthes', 'k7-marke')];
+    for (const q of wege) {
+      expect(q.has('A')).toBe(true);
+      expect(q.owner('k7-marke')).toBe('ada');
+      // The facts of the former invoice puzzle: supplied, paid, purpose unknown, no lamps.
+      for (const fact of ['delivered it', 'Harbour Office paid', 'doesn’t prove that you knew', 'doesn’t tell us where the lamps are']) expect(worte(q)).toContain(fact);
+    }
+  });
+
+  it('erkennt Nissen seine Marke, ohne dass seine Kette davon abhängt', () => {
+    const p = run(bis('a_marke'), chainB.slice(0, 2)).as('ada').go(OFFICE).verb('geben', 'nissen', 'k7-marke');
+    expect(worte(p)).toContain('First ask me');
+    run(p, chainB.slice(0, 3)).as('ada').go(OFFICE);
+    const vor = stand(p);
+    expect(worte(p.verb('geben', 'nissen', 'k7-marke'))).toContain('W. N., that’s me');
+    expect(worte(p.topic('nissen', 'ns_marke'))).toContain('W. N., that’s me');
+    expect(stand(p)).toBe(vor);
+    const ohne = run(neu(), chainB);
+    expect(ohne.has('B')).toBe(true);
+    expect(ohne.has('a_ice')).toBe(false);
+  });
+
+  it('trennt bei Nissen Gesehenes, Gelesenes und Unbekanntes', () => {
+    const p = run(neu(), chainB.slice(0, 3)).as('bodo').go(OFFICE);
+    expect(engine.topics(p.state, 'nissen').map((x) => x.id)).not.toContain('ns_statement');
+    run(p, chainB.slice(0, 5));
+    expect(p.has('b_memory')).toBe(true);
+    const q = run(neu(), chainB.slice(0, 4)).as('bodo').go(OFFICE).topic('nissen', 'ns_statement');
+    for (const fact of ['the ice on the quay, and crate 17', 'It was empty', 'only read about them', 'what became of the other forty', 'don’t know whether the lamps ever turned up']) expect(worte(q)).toContain(fact);
+  });
+
+  describe('alte Spielstände', () => {
+    const alt = (flags: string[], mode: Mode = 'standard') => {
+      const p = neu(mode);
+      for (const f of flags) p.state.flags[f] = true;
+      const back = parse(content, serialize(content, p.state));
+      expect(back).not.toBeNull();
+      p.state = back!;
+      return p;
+    };
+    const vorher = ['a_dockets', 'a_crate', 'a_ice', 'a_invoice'];
+    for (const mode of modes) {
+      it(`${mode}: vor dem früheren Rechnungsrätsel geht es mit dem Salz weiter`, () => {
+        const p = alt(vorher, mode);
+        expect(content.goals.filter((x) => engine.holds(p.state, x.if) && !engine.holds(p.state, x.until)).map((x) => x.id)).toContain('g_a6');
+        expect(finish(p).last.ended).toBe(true);
+      });
+      it(`${mode}: nach der früheren Kette bei Matthes taucht das Salz nicht mehr auf`, () => {
+        const p = alt([...vorher, 'A'], mode);
+        for (const c of CHARS) p.as(c).go(FISH).verb('nehmen', 'fh_counter').verb('ansehen', 'fh_counter').verb('ansehen', 'tub').verb('benutzen', 'tub');
+        expect(p.owner('k7-salz')).toBeUndefined();
+        const offen = (l: { id: string; if?: unknown; until?: unknown }[]) => l.filter((x) => engine.holds(p.state, x.if as never) && !engine.holds(p.state, x.until as never)).map((x) => x.id);
+        expect(offen(content.goals).filter((x) => x.startsWith('g_a'))).toEqual([]);
+        expect(offen(content.hints).filter((x) => x.startsWith('h_a'))).toEqual([]);
+        expect(run(p, [...chainB, ...chainC, ...ending]).last.ended).toBe(true);
+      });
+      it(`${mode}: mit und ohne Nissens Aussage führt der Weg zum Ende`, () => {
+        expect(finish(alt(['b_letter', 'b_open', 'b_told', 'b_log'], mode)).last.ended).toBe(true);
+        expect(finish(alt(['b_letter', 'b_open', 'b_told', 'b_log', 'b_memory', 'b_memos'], mode)).last.ended).toBe(true);
+      });
+    }
+  });
+
   it('lässt aus jedem Zufallszustand mit Übergaben, Fehlern und Moduswechsel das Ende zu', () => {
     for (let seed = 1; seed <= 40; seed++) {
       const r = rng(seed);
       const pick = <T,>(l: readonly T[]) => l[Math.floor(r() * l.length)]!;
       const p = neu(pick(modes));
-      if (seed % 2) run(p, all().slice(0, Math.floor(r() * 21)));
+      if (seed % 2) run(p, all().slice(0, Math.floor(r() * 24)));
       let flags = 0;
       for (let i = 0; i < 220; i++) {
         p.act(random(p.state, pick, r));

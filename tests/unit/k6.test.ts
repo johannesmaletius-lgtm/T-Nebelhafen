@@ -278,6 +278,17 @@ describe('Kapitel 6', () => {
     });
   });
 
+  it('nimmt an Rux’ Schalter Benutzen wie Geben an, denn am Handy tippt man Gegenstand und Person an', () => {
+    for (const flag of ['c_zettel', 'c_schein']) {
+      const vor = run(neu(), [...start, ...kC.slice(0, kC.findIndex(([f]) => f === flag))]);
+      const item = flag === 'c_zettel' ? 'k6-vermerk' : 'nachweis';
+      vor.bring(item, 'bodo').as('bodo').go('k2-foyer');
+      const wege = (['geben', 'benutzen'] as const).map((verb) => new Player('standard', structuredClone(vor.state), engine).verb(verb, 'rux', item));
+      expect(wege.map((p) => p.has(flag)), flag).toEqual([true, true]);
+      expect(wege[1]!.last.beats).toEqual(wege[0]!.last.beats);
+    }
+  });
+
   describe('alte Spielstände', () => {
     const alt = (p: Player, flags: string[], weg: string[] = []) => {
       const raw = JSON.parse(serialize(content, p.state));

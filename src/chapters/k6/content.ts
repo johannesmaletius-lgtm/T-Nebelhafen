@@ -38,6 +38,10 @@ const TEE: Line[] = [
   '“21:10, date in the header set by hand: FRI.” The pen was dry, so nobody could see what it had written.',
 ];
 
+/** Tapping an item and then a person means “use”. For a person that is the same as giving. */
+const handOver = (people: string[], rules: Rule[]): Rule[] =>
+  rules.flatMap((r) => (r.verb === 'geben' && people.includes(r.on) ? [r, { ...r, id: `${r.id}_use`, verb: 'benutzen' as const }] : [r]));
+
 export const content: Content = {
   id: 'nebelhafen-k6',
   end: 'E',
@@ -83,7 +87,7 @@ export const content: Content = {
     { id: 'k6-karte', name: 'Loft inventory, copied', look: 'Three parts, three tags.' },
   ],
 
-  rules: [
+  rules: handOver(['rux'], [
     // ---------------------------------------------------------------- Radio Workshop
     {
       id: 'karte_bodo', verb: 'ansehen', on: 'wandkarte', if: only('bodo', '!p_adresse'), doc: 'wandkarte',
@@ -201,7 +205,7 @@ export const content: Content = {
     // ---------------------------------------------------------------- Parcel
     { id: 'paket_auf', verb: 'oeffnen', on: 'paket', if: { is: 'mara' }, lines: ['No. It isn’t addressed to me, and I’m not that curious. I’m quite curious.'] },
     { id: 'paket_auf_andere', verb: 'oeffnen', on: 'paket', lines: ['The parcel stays shut until it has arrived.'] },
-  ],
+  ]),
 
   triggers: [
     {
