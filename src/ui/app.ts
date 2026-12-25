@@ -197,19 +197,22 @@ export class App {
     this.stage.inert = true;
     const saved = this.load(AUTO);
     const first = CHAPTERS[0]!;
-    const c = saved?.chapter ?? first;
-    this.show(h('section', { class: 'titel', 'aria-label': 'Title' },
-      h('div', { class: 'titelbild', 'aria-hidden': 'true', style: `background-image:url(${art(`rooms/${c.cover}.webp`)})` }),
-      h('div', { class: 'raster', 'aria-hidden': 'true' }),
-      h('p', { class: 'klein oben' }, c.date),
-      h('h1', {}, 'Nebelhafen'),
-      h('p', { class: 'unter' }, 'Tomorrow is cancelled.'),
-      h('div', { class: 'start' },
-        saved && h('button', { type: 'button', class: 'haupt', 'data-start': 'weiter', onclick: () => void this.begin(resume(saved.state), saved.chapter, saved.casebook) }, 'Continue'),
-        h('button', { type: 'button', class: saved ? '' : 'haupt', 'data-start': 'standard', onclick: () => this.fresh(first, 'standard') }, 'New game', h('small', {}, 'Standard')),
-        h('button', { type: 'button', 'data-start': 'entspannt', onclick: () => this.fresh(first, 'entspannt') }, 'New game', h('small', {}, 'Relaxed: shorter puzzles')),
-        CHAPTERS.length > 1 && h('button', { type: 'button', 'data-start': 'kapitel', onclick: () => this.chapters() }, 'Chapters', h('small', {}, `${CHAPTERS.length} playable`))),
-      h('p', { class: 'klein unten' }, `Chapter ${c.nr}: ${c.title}`)), 'voll');
+    this.show(h('section', { class: 'titel front-title', 'aria-label': 'Title' },
+      // Always return to the opening harbour. A saved chapter must not spoil its later location.
+      h('div', { class: 'titelbild', 'aria-hidden': 'true', style: `background-image:url(${art(`rooms/${first.cover}.webp`)})` }),
+      h('div', { class: 'title-vignette', 'aria-hidden': 'true' }),
+      h('div', { class: 'title-rain', 'aria-hidden': 'true' }),
+      h('div', { class: 'title-content' },
+        h('p', { class: 'title-dateline' }, 'Harbour Square · 23:47', h('small', {}, first.date)),
+        h('h1', {}, 'Nebelhafen'),
+        h('p', { class: 'unter' }, 'Tomorrow is cancelled.'),
+        h('p', { class: 'title-hook' }, "The clocks are still running. The town notice says there won't be a Friday."),
+        h('nav', { class: 'start', 'aria-label': 'Start menu' },
+          saved && h('button', { type: 'button', class: 'haupt', 'data-start': 'weiter', onclick: () => void this.begin(resume(saved.state), saved.chapter, saved.casebook) }, 'Continue', h('small', {}, `Chapter ${saved.chapter.nr}: ${saved.chapter.title}`)),
+          h('button', { type: 'button', class: saved ? '' : 'haupt', 'data-start': 'standard', onclick: () => this.fresh(first, 'standard') }, 'New game', h('small', {}, 'Standard')),
+          h('button', { type: 'button', 'data-start': 'entspannt', onclick: () => this.fresh(first, 'entspannt') }, 'New game', h('small', {}, 'Relaxed: shorter puzzles')),
+          CHAPTERS.length > 1 && h('button', { type: 'button', 'data-start': 'kapitel', onclick: () => this.chapters() }, 'Chapters', h('small', {}, `${CHAPTERS.length} playable`)))),
+      h('p', { class: 'title-edition' }, 'An adventure in ten chapters')), 'voll');
   }
 
   /** Beginnt ein Kapitel von vorn. Fragt nach, wenn dabei ein Stand verloren geht. */
@@ -224,7 +227,8 @@ export class App {
       h('header', {}, h('h2', {}, 'Chapters'), h('p', { class: 'klein' }, 'Chapter preview. Contains story spoilers. For the connected story, choose New game.'),
         h('button', { type: 'button', class: 'zu', 'data-nein': '', onclick: () => this.title() }, 'Back')),
       h('ol', {}, ...CHAPTERS.map((c) => h('li', { 'data-kapitel': c.nr },
-        h('img', { src: art(`rooms/${c.cover}.webp`), alt: '' }), h('b', {}, `${c.nr}. ${c.title}`),
+        h('img', { src: art(`rooms/${c.cover}.webp`), alt: '' }),
+        h('div', { class: 'chapter-entry' }, h('small', {}, `Chapter ${String(c.nr).padStart(2, '0')}`), h('b', {}, c.title), h('small', {}, c.date)),
         h('div', { class: 'reihe' }, ...(['standard', 'entspannt'] as const).map((m) =>
           h('button', { type: 'button', 'data-modus': m, onclick: () => this.fresh(c, m, true) }, m === 'standard' ? 'Standard' : 'Relaxed'))))))), 'voll');
   }
@@ -781,7 +785,7 @@ export class App {
         const who = s.unlocked.filter((c) => s.pos[c].room === r.id).map((c) => NAMES[c]).join(', ');
         return h('button', { type: 'button', 'data-ort': r.id, disabled: !known || here, onclick: () => { this.close(true); this.endTalk(); void this.run({ t: 'travel', to: r.id }); } },
           known ? h('img', { src: art(`rooms/${r.plate}.webp`), alt: '' }) : h('span', { class: 'unbekannt', 'aria-hidden': 'true' }),
-          h('b', {}, known ? r.name : 'Unknown'), h('small', {}, known ? who : 'Not discovered yet'));
+          h('b', {}, known ? r.name : 'Unknown'), h('small', {}, known ? (here ? 'You are here' : who || 'Visited') : 'Not discovered yet'));
       }))));
   }
 
