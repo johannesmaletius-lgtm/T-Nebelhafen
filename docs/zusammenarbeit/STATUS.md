@@ -21,14 +21,15 @@
 
 | Kapitel | Stand | Browserläufe |
 | --- | --- | --- |
-| 1 | Paket-Fehler und Verben im Hochformat behoben, zusammengeführt | Koordinator |
+| 1 | Texte neu, Pinzette und Überspielschutz, Paket-Fehler und Verben im Hochformat behoben; zusammengeführt | alle grün auf dem Koordinator-Branch |
 | 2 | Texte neu, Papierrolle auf Bleistift, Teedampf; zusammengeführt | alle grün auf dem Kapitel-Branch |
 | 3 | Texte neu, Deichsel an der Pumpe, zwei Streifen übereinander; zusammengeführt | alle grün auf dem Kapitel-Branch |
 | 4 | Texte neu, Zettel aus dem Eis tauen; zusammengeführt | alle grün auf dem Kapitel-Branch |
 | 5 | Texte neu, Leuchttisch, Katze; zusammengeführt | alle grün auf dem Kapitel-Branch |
 | 6, 7 | in Arbeit | |
 | 8 | Texte neu, Bleistift im Band, Kohlepapier, Löschblatt im dunklen Fenster | alle drei grün |
-| 9, 10 | in Arbeit | |
+| 9 | Texte neu, eingetrockneter Stempel mit Tintenfisch-Tinte, Regenschirm öffnet die Kassette; zusammengeführt | Handy grün auf dem Helfer-Branch |
+| 10 | in Arbeit | |
 
 Den zusammengeführten Stand prüft `.github/workflows/release-check.yml` bei jedem Push, ein Job je Kapitel. Das Ergebnis steht unter „Actions“. Alte Spielstände aus Kapitel 2 bis 4 hebt `src/core/save.ts` an (James).
 
