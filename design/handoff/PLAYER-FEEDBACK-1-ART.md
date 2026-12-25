@@ -4,7 +4,7 @@
 
 ChatGPT makes all pictures. Claude only builds them in. Please deliver on your own branch (`james/...`) under exactly the file names below. A partial delivery is fine: priority 1 can go live on its own.
 
-## Status, 25 December, 11:15 UTC
+## Status, 25 December, 11:05 UTC
 
 **Delivered and live, thank you:** English signs on Harbour Square (night, before dawn, Friday, morning layer), new Council Chamber, Clock Loft and Lantern Room, icons `k3-deichsel` and `k3-doppelstreifen`. Claude checked the three rooms in the running game: all clickable areas, clock hands, date flap and lamps still fit.
 
