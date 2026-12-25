@@ -34,17 +34,28 @@ Three plates look unfinished next to the others and need a real drawing: `k5-lat
 
 ## Priority 3: new objects for the new puzzles
 
-Icon format as before (transparent PNG, same size as `public/art/items/kassette.png`), on the new grid. Until they arrive, the game uses existing icons as stand-ins. Each object must be recognisable at 50 px on a phone.
+Icon format as before (transparent PNG, same size as `public/art/items/kassette.png`), on the new grid. Until they arrive, the game uses existing icons as stand-ins. Each object must be recognisable at 50 px on a phone. Pairs that belong together (roll and spool, tray and tray with ice, cold and warm blanket) should look like the same object in two states.
 
 | File in `public/art/items/` | Object | Chapter |
 | --- | --- | --- |
 | `pinzette.png` | Long steel fish-bone tweezers from the fish stall | 1 |
 | `streifen.png` | Damp strip of paper, freshly pasted, curling at one end, "00:35" | 1 |
 | `leerkassette-zu.png` | The dishwashing cassette with that strip stuck over the gap in its edge | 1 |
-| `k2-rolle.png` | Narrow roll of paper from the ticket machine | 2 |
-| `k3-deichsel.png` | Iron drawbar of a handcart | 3 |
-| `k5-glas.png` | Pane of glass from a picture frame | 5 |
-| `k5-decke.png` | Lost-property blanket, warm (faint steam) | 5 |
+| `k2-rolle.png` | Narrow roll of paper from the ticket dispenser, with a hole through the middle | 2 |
+| `k2-bleistift.png` | Hexagonal office pencil, straight and new | 2 |
+| `k2-spule.png` | The same roll of paper sitting on the same pencil like on an axle | 2 |
+| `k2-verfuegung.png` | Old directive, one sheet, edges wavy from steam, half a seal on the margin | 2 |
+| `k3-deichsel.png` | Iron drawbar of the luggage cart: a hollow tube as long as an arm, with a grip | 3 |
+| `k3-doppelstreifen.png` | Two recorder strips laid on top of each other, both curves showing | 3 |
+| `k4-sieb.png` | Flat metal draining tray for wet fish, full of holes | 4 |
+| `k4-eisschale.png` | The same tray with a block of ice in it, a paper slip frozen inside | 4 |
+| `k4-slip.png` | Wet freight slip from 1978, handwritten entry (no readable words) | 4 |
+| `k5-rahmen.png` | Brass picture frame seen from the back, glass still in it, held by four bent pins | 5 |
+| `k5-streifen.png` | Flat, thin, stiff strip of steel from a file binder | 5 |
+| `k5-glas.png` | The pane of glass from that frame, with one bright reflection | 5 |
+| `k5-plaid.png` | Folded wool blanket from the armchair, cold | 5 |
+| `k5-decke.png` | The same blanket, warm (faint steam) | 5 |
+| `k5-r118.png`, `k5-w19.png`, `k5-comparison.png` | Thin copy of a resignation letter; lamp request form W-19; both laid over each other | 5 |
 | `k6-haelfte.png` | Torn half of a printed log sheet | 6 |
 | `k7-salz.png`, `k7-marke.png` | Paper bag of coarse salt; small brass tag from the ice | 7 |
 | `k8-loeschblatt.png` | Used blotting paper with mirror-image writing (no readable words) | 8 |
