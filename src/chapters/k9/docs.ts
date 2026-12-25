@@ -25,10 +25,10 @@ export const docs: Record<string, Doc> = {
     title: 'Notice',
     cls: 'plan',
     html: () => `<h3>Notice R-118</h3>
-      <p>Resignation of Mr Bodo Klee from outstanding-file custody, effective</p>
+      <p>Resignation of Mr Bodo Klee as custodian of case 41/78, effective</p>
       <p><b>at the close of Thursday 11 November 1993</b></p>
-      <p class="fein">Signed B. Klee (copy). Contested on 11 Nov 1993, H. Jürgens.</p>
-      <p>Beside it, P-118: normal retirement 30 June 1993. Custody of consignment 41/78 continues until the case is closed.</p>
+      <p class="fein">Signed B. Klee (copy). Contested on 11 Nov 1993, H. Jürgens, Personnel Office.</p>
+      <p>Pinned beside it, P-118: B. Klee retired normally on 30 June 1993. He keeps custody of case 41/78 until it is closed.</p>
       <p class="fein">Forms for objections are kept by the porter.</p>`,
   },
   merkblatt: {

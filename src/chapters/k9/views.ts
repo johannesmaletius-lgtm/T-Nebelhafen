@@ -1,7 +1,7 @@
 // Puzzle views of chapter 9. They only collect an answer; the core decides whether it is right.
 import { h } from '../../ui/dom';
 import { label, reversible, type Builder } from '../../ui/panels';
-import { lines, match } from '../../puzzles/kit';
+import { match } from '../../puzzles/kit';
 import { BLAETTER } from './docs';
 import { calm } from './motion';
 
@@ -154,7 +154,7 @@ const blaetter: Builder = (c) => {
     sheet);
 };
 
-// ------------------------------------------------------------------ B1 and the end: evidence and places
+// ------------------------------------------------------------------ B1: what each witness saw
 const abschnitte = match({
   go: 'Write it down',
   cards: {
@@ -164,21 +164,5 @@ const abschnitte = match({
     wusste: { src: 'Our own suspicion', title: 'The Harbour Office knew all along.', text: 'The lamps were gone, and somebody knew.' },
   },
 });
-const etikett = lines({
-  head: 'Exhibit 1',
-  sub: 'One tape, 60 minutes. Handed in by Ada.',
-  start: { sender: 'unbekannt', empfang: 'frei', inhalt: 'musik', zeigt: 'nichts' },
-  go: 'Enter it',
-});
-const belege = match({
-  go: 'Hand it over',
-  cards: {
-    band: { src: 'Ada’s receiver', title: 'Tape, Exhibit 1', text: 'Harbour Office. Received Thu 11 Nov, 21:10. Header: Friday, transfer.' },
-    stempel: { src: 'Department IV, closed in April', title: 'Stamp NZ 4', text: 'Oval, double rim. Kept in the Harbour Office since then.' },
-    rosa: { src: 'Ship’s copies, 1979 to 1993', title: 'Fifteen pink copies', text: '“Delivery: tomorrow.” Received by: blank, fifteen times.' },
-    eingang: { src: 'Incoming tray, Town Hall', title: 'Objection, received', text: 'Three signatures. Custody of 41/78 stands until it is decided.' },
-    geruecht: { src: 'Told at the café', title: '“Forty-one missing people”', text: 'Somebody’s cousin heard it from the bakery.' },
-  },
-});
 
-export const views: Record<string, Builder> = { durchschlag, abschnitte, schieber, blaetter, etikett, belege };
+export const views: Record<string, Builder> = { durchschlag, abschnitte, schieber, blaetter };
