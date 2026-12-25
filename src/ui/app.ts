@@ -711,7 +711,11 @@ export class App {
       reply.classList.remove('neu');
       void reply.offsetWidth;
       reply.classList.add('neu');
+      // Die Antwort klebt unten am Rand. Was gerade gedrückt wurde, soll sie nicht verdecken.
+      const hidden = pressed?.isConnected ? pressed.getBoundingClientRect().bottom - reply.getBoundingClientRect().top : 0;
+      if (hidden > 0) this.overlay.scrollBy(0, hidden + 8);
     };
+    let pressed: Element | null = null;
     let solved = false;
     let undo: (() => boolean) | undefined;
     const body = this.chapter.views[id]!({
@@ -757,7 +761,10 @@ export class App {
       } }, '⟳ Reset puzzle'),
       h('span', { class: 'klein' }, 'Only this puzzle resets. Your evidence and chapter progress stay saved.'));
     this.show(this.sheet(p.title, p.intro, 'raetsel', body, reply, controls));
-    this.overlay.querySelector<HTMLElement>('.raetsel')!.dataset.panel = id;
+    const sheet = this.overlay.querySelector<HTMLElement>('.raetsel')!;
+    sheet.dataset.panel = id;
+    // Safari gibt angetippten Knöpfen keinen Fokus, deshalb selbst merken.
+    sheet.addEventListener('click', (e) => { pressed = (e.target as Element).closest('button'); }, true);
   }
 
   private journal(): void {
