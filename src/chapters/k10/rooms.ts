@@ -43,7 +43,7 @@ export const rooms: Room[] = [
     thing('fischstand', 'Fish stall', [0.765, 0.5, 0.09, 0.09], [0.8, 0.725],
       { mara: 'Matthes’ fish stall. The chalk is ready, but the price board stays blank until it’s Friday.', bodo: 'The fish stall. It opens on Friday, and we are working on that.', ada: 'The fish stall. Next to the scales there’s a small radio, tuned to the harbour frequency.' }),
     person('matthes', 'Hilke Matthes', [0.792, 0.355, 0.1, 0.145], [0.82, 0.74],
-      { mara: 'Hilke Matthes from the Fish Hall. She’s sharpening a knife without looking, because she’s listening to the radio.', bodo: 'Ms Matthes from the Fish Hall. Half her week’s money comes in on a Friday.', ada: 'Hilke Matthes from the Fish Hall. She keeps one ear on her radio.' }),
+      { mara: 'Hilke Matthes from the Fish Hall. She’s sharpening a knife without looking, because she’s listening to the radio.', bodo: 'Mrs Matthes from the Fish Hall. Half her week’s money comes in on a Friday.', ada: 'Hilke Matthes from the Fish Hall. She keeps one ear on her radio.' }),
     thing('leuchtturm_fern', 'Lighthouse', [0.735, 0.11, 0.032, 0.14], [0.7, 0.69],
       { mara: 'The lighthouse. It’s half an hour up and ten minutes down, I’ve timed it.', bodo: 'The lighthouse. My old department looked after its lamp.', ada: 'The lighthouse. The transmitter is up there, and so is the desk that sets off light, radio and bell.' }),
     thing('schalter_aussen', 'Outside counter', [0.19, 0.31, 0.118, 0.15], [0.31, 0.77],

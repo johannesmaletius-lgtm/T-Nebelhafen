@@ -1,5 +1,5 @@
-// Kapitel 10 im Browser: Sitzung, Uhr, Bescheide und Schluss, beide Modi, mehrere Reihenfolgen, Fenstergrößen.
-import { ansichten, fenster, hin, legen, leicht, senden, zeilen } from './finale.mjs';
+// Kapitel 10 im Browser: Sitzung, Uhr, Glocke, Bescheide und Schluss, beide Modi, mehrere Reihenfolgen, Fenstergrößen.
+import { ansichten, fenster, hin, senden, zeilen } from './finale.mjs';
 import { TELEFON, assert, finger, layout, spiele, until } from './spiel.mjs';
 
 const wege = {
@@ -44,26 +44,12 @@ const loesung = {
     await g.page.click('.k5-zeit > .haupt');
   },
   aussage1: einspruch('s2', 'kassette', ['s1', 'kassette']),
-  aussage2: einspruch('s3', 'stempel', ['s3', 'quittung']),
-  aussage3: einspruch('s3', 'rosa'),
-  async befund(g) {
-    await legen(g, { was: 'leute', wann: 'dez78', womit: 'kiste17' });
-    await g.falsch(() => senden(g));
-    await legen(g, { was: 'lampen' });
-    await senden(g);
-  },
   async verlustmeldung(g) {
     await g.falsch(() => senden(g));
     await zeilen(g, { zeichen: 'v4178', vorfall: 'dez78', sache: 'verloren', alt: 'zurueck', heute: 'don11' });
     await g.falsch(() => senden(g));
     if (g.foto) await g.shot(`${g.vorn}raetsel-verlustmeldung-fast`);
     await zeilen(g, { heute: 'fre12' });
-    await senden(g);
-  },
-  async ansage(g) {
-    await legen(g, { schenk: 'licht', matthes: 'glocke', boysen: 'funk' });
-    await g.falsch(() => senden(g));
-    await legen(g, { matthes: 'funk', boysen: 'glocke' });
     await senden(g);
   },
 };
@@ -74,11 +60,22 @@ const fragt = (npc, topic, panel) => async (g) => {
   await g.act(() => g.page.click(`[data-thema="${topic}"]`));
   await g.raetsel(panel);
 };
+const frage = (npc, topic) => async (g) => (await g.geh('k5-ratssaal')).rede(npc, topic);
 const F = [
   ['F1', fragt('quast', 'qu_eins', 'aussage1')],
-  ['F2', fragt('quast', 'qu_zwei', 'aussage2')],
-  ['F3', fragt('quast', 'qu_drei', 'aussage3')],
-  ['F4', fragt('sommer_saal', 'ss_befund', 'befund')],
+  ['f_zwei', frage('quast', 'qu_zwei')],
+  // Ohne den Blick ins Register fehlt der Vergleich.
+  ['f_eintrag', async (g) => {
+    await (await hin(g, 'bodo', 'k5-ratssaal')).verb('benutzen', 'ratstisch', 'k5-stempel');
+    assert(!(await g.state()).flags.F2, 'Der Stempel gilt ohne Vergleich');
+    await (await g.geh('fundbuero')).spot('register');
+  }],
+  ['F2', async (g) => {
+    await (await hin(g, 'bodo', 'k5-ratssaal')).verb('benutzen', 'ratstisch', 'k5-stempel');
+    if (g.foto) await g.shot(`${g.vorn}stempel-gezeigt`);
+  }],
+  ['F3', frage('quast', 'qu_drei')],
+  ['F4', frage('sommer_saal', 'ss_befund')],
   ['G', async (g) => (await g.geh('k5-ratssaal')).rede('quast', 'qu_lampen')],
   ['L', async (g) => {
     await (await hin(g, 'bodo', 'k5-ratssaal')).verb('benutzen', 'ratstisch');
@@ -101,10 +98,31 @@ const A = [
 const N = [
   ['n_matthes', async (g) => (await hin(g, 'mara', 'k5-hafenplatz')).rede('matthes', 'mt_signal')],
   ['n_boysen', async (g) => (await hin(g, 'mara', 'k5-hafenplatz')).rede('boysen', 'by_signal')],
-  ['n_schenk', async (g) => (await hin(g, 'mara', 'k5-laterne')).rede('schenk', 'sk_signal')],
-  ['N', async (g) => {
-    await (await hin(g, 'mara', 'k5-ratssaal')).spot('aushang');
-    await g.raetsel('ansage');
+  // Die dritte Antwort setzt auch N.
+  ['N', async (g) => (await hin(g, 'mara', 'k5-laterne')).rede('schenk', 'sk_signal')],
+];
+// Der Klöppel: Schnur holen, an den Stempel binden, in die Glocke hängen. Vorher ein Versuch mit der Schnur allein.
+const K = [
+  ['b_schnur', async (g) => {
+    await (await hin(g, 'bodo', 'fundbuero')).verb('nehmen', 'schnur');
+    if (g.foto) await g.shot(`${g.vorn}schnur`);
+  }],
+  ['a_kloeppel', async (g) => {
+    await (await hin(g, 'bodo', 'k5-uhrenboden'));
+    if (!(await g.state()).inv.bodo.includes('k10-kloeppel')) {
+      if ((await g.state()).mode === 'standard') {
+        await g.verb('benutzen', 'glocke_rathaus', 'k10-schnur');
+        assert(!(await g.state()).flags.a_kloeppel, 'Die Schnur allein reicht schon');
+        await g.verb('benutzen', 'k5-stempel', 'k10-schnur');
+        assert((await g.state()).inv.bodo.includes('k10-kloeppel'), 'Stempel und Schnur sind nicht verbunden');
+        if (g.foto) await g.shot(`${g.vorn}kloeppel-gebunden`);
+      } else {
+        await g.verb('benutzen', 'glocke_rathaus', 'k10-schnur');
+        return;
+      }
+    }
+    await g.verb('benutzen', 'glocke_rathaus', 'k10-kloeppel');
+    if (g.foto) await g.shot(`${g.vorn}glocke`);
   }],
 ];
 const R = [
@@ -142,7 +160,7 @@ export const szenarien = {
     await g.shot('k10-laptop-laterne');
     await spiele(g, N.slice(0, 1));
     await g.shot('k10-laptop-platz');
-    await spiele(g, [...N, ...R.slice(0, 2)]);
+    await spiele(g, [...N, ...K, ...R.slice(0, 2)]);
     await g.shot('k10-laptop-fundbuero');
     await spiele(g, [...R, ...E]);
     await ende(g);
@@ -154,7 +172,7 @@ export const szenarien = {
     const g = await neu({ width: 1280, height: 720 }, { neuLaden: true, wege: 'karte' });
     g.how = 'tasten';
     await g.start('entspannt');
-    await spiele(g, [...A, ...N, ...F, ...R, ...E]);
+    await spiele(g, [...A, ...N, ...F, ...K, ...R, ...E]);
     await ende(g);
     return `${g.lines} Texte übersprungen`;
   },
@@ -164,8 +182,8 @@ export const szenarien = {
     g.how = 'knoepfe';
     await g.start('standard');
     const mix = [];
-    for (let i = 0; i < 7; i++) for (const k of [A, N, F]) if (k[i]) mix.push(k[i]);
-    await spiele(g, [...mix, ...R, ...E]);
+    for (let i = 0; i < F.length; i++) for (const k of [A, N, F]) if (k[i]) mix.push(k[i]);
+    await spiele(g, [...mix, ...K, ...R, ...E]);
     await ende(g);
     return 'reduzierte Bewegung';
   },
@@ -192,13 +210,13 @@ export const szenarien = {
     for (const p of await layout(page)) g.problems.push(`Quer: ${p}`);
     await spiele(g, A);
     await page.setViewportSize({ width: 390, height: 664 });
-    await spiele(g, [...N, ...R, ...E]);
+    await spiele(g, [...N, ...K, ...R, ...E]);
     await ende(g);
     return 'nur Finger, einmal gedreht';
   },
   fenster: (neu) => fenster(neu, false, wege),
   fenster_gross: (neu) => fenster(neu, true, wege),
   // Jede Rätselansicht bei jeder Größe
-  ansichten: (neu) => ansichten(neu, false, [...A, ...N, ...F, ...R, ...E], 'k10'),
-  ansichten_gross: (neu) => ansichten(neu, true, [...A, ...N, ...F, ...R, ...E], 'k10'),
+  ansichten: (neu) => ansichten(neu, false, [...A, ...N, ...F, ...K, ...R, ...E], 'k10'),
+  ansichten_gross: (neu) => ansichten(neu, true, [...A, ...N, ...F, ...K, ...R, ...E], 'k10'),
 };
