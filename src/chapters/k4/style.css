@@ -1,0 +1,148 @@
+.k4-bild svg { display: block; width: 100%; height: auto; overflow: visible; }
+.k4-bild text, .k4-kiste text { font-family: var(--akte); text-anchor: middle; fill: currentColor; }
+.overlay .raetsel [class^='k4-'] button[aria-pressed='true'] { border-color: var(--licht); }
+.overlay .raetsel [class^='k4-'] button:not(.papier):not(.papier *)[aria-pressed='true'] { color: var(--licht); background: rgb(228 160 76 / 0.12); }
+.raetsel .holz { fill: #7a5636; stroke: #2a1c14; stroke-width: 2.5; }
+.raetsel .fuge { fill: none; stroke: #3a271b; stroke-width: 2; }
+.raetsel .nr { fill: var(--creme); font-weight: 700; font-size: 16px; text-anchor: middle; }
+
+/* Waage */
+.k4-waage { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px 34px; align-items: center; }
+.k4-waage .k4-bild { grid-row: 1 / 4; }
+.k4-waage svg { max-height: 44vh; }
+.k4-waage .fuss { fill: #3a4650; }
+.k4-waage .balken, .k4-waage .zunge { fill: #bfa15f; }
+.k4-waage .marke { stroke: var(--leise); stroke-width: 4; fill: none; }
+.k4-waage .marke.gut { stroke: var(--licht); filter: drop-shadow(0 0 6px rgb(228 160 76 / 0.9)); }
+.k4-waage .kette { fill: none; stroke: #8d8a7c; stroke-width: 2; }
+.k4-waage .teller { fill: #bfa15f; }
+.k4-waage .stein { fill: #59646e; stroke: #11161d; stroke-width: 2; }
+.k4-waage .stein + text { font-size: 13px; font-weight: 700; fill: var(--creme); }
+.k4-steine { display: flex; flex-wrap: wrap; gap: 8px; }
+.k4-protokoll { padding: 14px 20px; }
+.k4-protokoll td, .k4-protokoll th { white-space: nowrap; padding-right: 10px !important; }
+.k4-protokoll .jetzt td { font-weight: 700; }
+.k4-waage > .haupt, .k4-scheibe .haupt, .k4-vermerk > .haupt { justify-self: start; }
+
+/* Temperaturscheibe */
+.k4-scheibe { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px 38px; align-items: center; }
+.k4-rund svg { max-height: min(56vh, 460px); touch-action: none; cursor: grab; }
+.k4-rund .blatt4 { fill: var(--papier); }
+.k4-rund .ring, .k4-rund .strahl { fill: none; stroke: rgb(27 34 48 / 0.24); stroke-width: 1; }
+.k4-rund text { fill: var(--tinte) !important; font-size: 14px; font-weight: 700; }
+.k4-rund .linie { fill: none; stroke: #97352e; stroke-width: 2.4; stroke-linejoin: round; }
+.k4-rund .nabe { fill: #2a3440; }
+.k4-rund .nadel { stroke: var(--tinte); stroke-width: 1.6; }
+.k4-rund .spitze { fill: var(--licht); }
+.k4-rund .fahne { stroke: #7a4710; stroke-width: 5; opacity: 0.75; }
+.k4-seite { display: grid; gap: 18px; }
+.k4-lauf { display: flex; align-items: center; gap: 8px; }
+.k4-zeit { flex: 1; min-width: 4.6em; text-align: center; font: 600 1.7em / 1 var(--weich); font-variation-settings: 'SOFT' 100; white-space: nowrap; }
+.k4-marken { display: grid; gap: 8px; }
+.overlay .k4-marken button { min-height: 58px; text-align: left; padding: 8px 16px; }
+.k4-marken small { display: block; }
+
+/* Frachtzettel */
+.k4-zettel { display: grid; grid-template-columns: 1fr 1.25fr; gap: 26px; align-items: center; }
+.k4-stapel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.overlay .k4-stapel button { display: grid; gap: 2px; padding: 12px 8px; background-color: #e3c564; border: 0; text-align: left; font-size: 0.95em; }
+.overlay .k4-stapel button:hover:not(:disabled) { color: var(--tinte); background-color: #ecd37d; }
+.k4-stapel i { font-style: normal; font-size: 0.8em; color: #5c4a1a; }
+.overlay .k4-stapel button[aria-pressed='true'] { outline: 3px solid var(--licht); outline-offset: 2px; }
+.k4-licht { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; padding: 18px; border-radius: 3px; background: radial-gradient(circle at 50% 45%, #fff3cf, #e8b65c 58%, #8d5a22); }
+.overlay .k4-licht button { min-height: 38px; padding: 0; border: 0; border-radius: 2px; font-family: var(--akte); font-weight: 700; color: #3b2a0e; background: rgb(255 244 208 / calc(0.62 - var(--blatt) * 0.03)); }
+.overlay .k4-licht button.dicht { color: #a48c55; background: #2b2114; }
+.overlay .k4-licht button:hover:not(:disabled) { outline: 2px solid #3b2a0e; color: #3b2a0e; }
+.overlay .k4-licht button.dicht:hover { color: #e3c564; }
+
+/* Kran */
+.k4-kran { display: grid; gap: 12px; }
+.k4-blick { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.k4-kran svg { max-height: 40vh; background: linear-gradient(#0c1828, #14283a); border-radius: 3px; }
+.k4-kran .kopf4 { font-size: 12px; fill: var(--leise); text-anchor: start; }
+.k4-kran .turm { fill: #3a4650; stroke: #11161d; stroke-width: 2; }
+.k4-kran .arm { fill: #59646e; stroke: #59646e; stroke-width: 5; }
+.k4-kran .seil4 { stroke: #c9c2ae; stroke-width: 2; }
+.k4-kran .dach { fill: #553534; }
+.k4-kran .kai { fill: #5a5f63; }
+.k4-kran .nass { fill: #244b50; }
+.k4-kran .mast { fill: #c9c2ae; }
+.k4-kran .licht4 { fill: var(--licht); filter: drop-shadow(0 0 8px rgb(228 160 76 / 0.9)); }
+.k4-kran .klappe { stroke: #bfa15f; stroke-width: 4; }
+.k4-kran .ziel4 { fill: none; stroke: var(--licht); stroke-width: 3; }
+.k4-kran .o-wasser { fill: #3f7f8a; }
+.k4-kran .o-dach { fill: #8d5553; }
+.k4-kran .o-kai { fill: #8a9094; }
+.k4-kran .o-mast { fill: var(--creme); }
+.k4-stand { color: var(--leise); }
+.k4-pult { display: flex; justify-content: center; gap: clamp(26px, 8vw, 96px); }
+.k4-hebel { display: grid; justify-items: center; gap: 4px; min-width: 60px; }
+.k4-hebel .griff { width: 8px; height: 26px; border-radius: 4px; background: linear-gradient(#bfa15f 45%, #3a4650 45%); }
+.k4-hebel b { min-height: 1.4em; font-weight: 400; font-size: 0.86em; color: var(--leise); }
+
+/* Kiste */
+.k4-kiste { display: grid; justify-items: center; gap: 14px; }
+.k4-kiste svg { width: min(100%, 86vh); max-height: 54vh; display: block; }
+.k4-kiste .rand4 { fill: #3a271b; }
+.k4-kiste [data-teil] { cursor: pointer; transition: opacity 0.45s, transform 0.45s; }
+.k4-kiste [data-teil]:hover { filter: brightness(1.22); }
+.k4-kiste [data-teil].weg { opacity: 0; transform: translateY(-26px); pointer-events: none; }
+.k4-kiste .eisen { fill: #59646e; stroke: #11161d; stroke-width: 2; }
+.k4-kiste .hell4 { fill: #74808a; }
+.k4-kiste .niet { fill: #232b33; }
+.k4-kiste .latte4 { fill: #a37a4c; stroke: #2a1c14; stroke-width: 2.5; }
+.k4-kiste .strick4 { fill: none; stroke: #cbb482; stroke-width: 11; stroke-linecap: round; }
+.k4-kiste .knoten { fill: #b39a66; stroke: #5b4a28; stroke-width: 3; }
+.k4-kiste .draht { stroke: #c9c2ae; stroke-width: 4; }
+.k4-kiste .blei { fill: #9aa4ab; stroke: #353e46; stroke-width: 3; }
+.k4-kiste .gross4 { font-size: 40px; fill: #2a1c14; }
+.k4-kiste .riss { fill: none; stroke: rgb(255 255 255 / 0.55); stroke-width: 2; }
+.k4-kiste .drin { fill: #e3dcc0; opacity: 0.72; }
+.k4-kiste .schrift4 { stroke: #4b3f86; stroke-width: 3; opacity: 0.7; }
+.k4-kiste .glanz { stroke: #fff; stroke-width: 5; stroke-linecap: round; }
+.k4-kiste.offen svg { filter: drop-shadow(0 0 34px rgb(143 196 214 / 0.55)); transition: filter 0.8s; }
+
+/* Vermerk */
+.k4-vermerk { display: grid; gap: 18px; }
+.k4-blatt { padding: 20px 28px 12px; }
+.k4-blatt .kopf { font-size: 0.86em; color: #55534a; }
+.overlay .satz4 { display: block; width: 100%; padding: 12px 4px; border: 0; border-top: 1px solid rgb(27 34 48 / 0.2); border-radius: 0; text-align: left; font-size: 1.08em; }
+.satz4 small { display: block; margin-top: 3px; }
+.satz4 i { font-style: normal; color: #6d6a5e; border-bottom: 2px dotted currentColor; }
+.satz4 .rot { display: inline-block; padding: 0 8px; border: 2px solid currentColor; border-radius: 3px; transform: rotate(-1.5deg); }
+.k4-namen { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Schriftstücke */
+.dokument .k4-foto { padding: 16px 16px 20px; background-color: #f1efe7; }
+.k4-foto svg { width: 100%; display: block; }
+.dokument .k4-eis { background: linear-gradient(135deg, #e6f1f0, #b9d3d8); box-shadow: 0 0 60px rgb(143 196 214 / 0.35); }
+.k4-eis .hand { color: #443a8a; font-weight: 700; }
+
+@media (max-width: 760px), (max-height: 480px) {
+  .k4-stapel { gap: 7px; }
+  .overlay .k4-licht button { min-height: 30px; }
+}
+@media (max-width: 760px) {
+  .k4-waage, .k4-scheibe, .k4-zettel { grid-template-columns: minmax(0, 1fr); }
+  .raetsel[data-panel='k4-scheibe'] h2 { font-size: 1.7rem; }
+  .k4-lauf { gap: 5px; }
+  .k4-zeit { min-width: 0; font-size: 1.4em; }
+  .k4-waage .k4-bild { grid-row: auto; }
+  .k4-waage svg { max-height: 26vh; }
+  .k4-rund svg { max-height: 36vh; }
+  .k4-blick { gap: 8px; }
+  .k4-licht { padding: 10px; }
+  .k4-blatt { padding: 16px 16px 8px; }
+}
+/* Flaches Telefon: enger setzen, Rückmeldung bleibt beim Rollen sichtbar */
+@media (max-height: 480px) {
+  .raetsel[data-panel^='k4-'] .antwort { position: sticky; bottom: 0; z-index: 2; min-height: 0; padding: 6px 0; background: rgb(8 13 22 / 0.94); }
+  .raetsel[data-panel^='k4-'] .antwort:empty { padding: 0; }
+  .k4-steine { gap: 5px; }
+  .overlay .k4-steine button { padding: 0 8px; }
+  .k4-protokoll { padding: 6px 16px; }
+  .k4-kran svg { max-height: 34vh; }
+  .overlay .k4-stapel button { padding: 5px 8px; }
+  .overlay .satz4 { padding: 5px 4px; }
+  .k4-blatt { padding: 10px 20px 4px; }
+}

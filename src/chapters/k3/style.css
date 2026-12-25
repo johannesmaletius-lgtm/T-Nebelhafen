@@ -1,0 +1,158 @@
+/* Kapitel 3. Nur Klassen mit k3-. */
+.k3-uhr { font: 640 clamp(2rem, 5vw, 3.4rem) / 1 var(--weich); font-variation-settings: 'SOFT' 100; letter-spacing: -0.03em; white-space: nowrap; }
+.blatt input[type='range'] { appearance: none; -webkit-appearance: none; width: 100%; min-width: 0; height: 40px; margin: 0; background: none; cursor: pointer; }
+.blatt input[type='range']::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: var(--linie-stark); }
+.blatt input[type='range']::-moz-range-track { height: 3px; border-radius: 2px; background: var(--linie-stark); }
+.blatt input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -12px; border-radius: 50%; background: var(--licht); border: 0; }
+.blatt input[type='range']::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: var(--licht); border: 0; }
+.k3-liste { width: min(620px, 92vw) !important; font-size: 1em !important; }
+.k3-liste td { padding-right: 12px !important; vertical-align: top; }
+
+.k3-dalben { display: grid; grid-template-columns: 1fr 1.15fr; gap: 34px; align-items: center; }
+.k3-kai { width: 100%; max-height: 52vh; border-radius: 3px; display: block; }
+.k3-kai .himmel { fill: #132540; }
+.k3-kai .rumpf { fill: #cfd2cf; }
+.k3-kai .leiste { fill: #b04a36; }
+.k3-kai .licht { fill: var(--licht); }
+.k3-kai .wasser { fill: #1d4650; opacity: 0.94; }
+.k3-kai .see path { fill: none; stroke: #6d9a9c; stroke-width: 3; }
+.k3-kai .pfahl { fill: #5f4833; }
+.k3-kai .maser { stroke: #46331f; stroke-width: 2; }
+.k3-kai .strich { fill: #c25a43; stroke: #ece2cc; stroke-width: 3; }
+.k3-kai .zeiger { fill: var(--licht); }
+.k3-tide { display: grid; gap: 12px; justify-items: start; }
+.k3-tide svg { width: 100%; display: block; }
+.k3-tide .kurve { fill: none; stroke: var(--creme); stroke-width: 3; }
+.k3-tide .null { stroke: var(--linie); stroke-width: 2; }
+.k3-tide .punkt { fill: var(--licht); }
+.k3-tide text { fill: var(--leise); font: 15px var(--text); text-anchor: middle; }
+.k3-regler { display: grid; grid-template-columns: 40px 1fr 40px; gap: 12px; align-items: center; width: 100%; }
+
+.k3-ansage { display: grid; gap: 20px; }
+.k3-band { display: flex; flex-wrap: wrap; gap: 6px; min-height: 96px; align-content: center; padding: 14px 16px; border-block: 1px solid var(--linie-stark); }
+.k3-band li { font: 560 1.55em / 1.3 var(--weich); font-variation-settings: 'SOFT' 100; }
+.k3-band .leer { width: 0.55em; border-bottom: 3px solid var(--licht); }
+.k3-tasten { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.4em, 1fr)); gap: 8px; }
+.overlay .k3-tasten button { min-height: 46px; padding: 0 6px; background: rgb(236 226 204 / 0.05); }
+.overlay .k3-tasten button:active { background: var(--licht); color: var(--nacht); }
+
+.k3-seekarte { display: grid; grid-template-columns: 1.35fr 1fr; gap: 24px; align-items: start; }
+.k3-links { display: grid; gap: 14px; justify-items: start; }
+.k3-see { width: 100%; position: relative; aspect-ratio: 800 / 520; background: #cfd4c2; border-radius: 2px; box-shadow: 0 18px 50px rgb(0 0 0 / 0.5); overflow: hidden; }
+.k3-see .grund, .k3-see .grund svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.k3-see .land { fill: #b9a77a; }
+.k3-see .tiefe { fill: none; stroke: #8fa6a2; stroke-width: 3; }
+.k3-see .netz { stroke: rgb(27 34 48 / 0.16); stroke-width: 2; }
+.overlay .k3-see .zeichen { position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; width: 23%; min-height: 0; padding: 3px 0; border-color: transparent; color: var(--tinte); font: 700 clamp(10px, 0.76em, 14px) / 1.2 var(--akte); }
+.k3-see .zeichen svg { width: clamp(34px, 5vw, 58px); display: block; }
+.k3-see .welle { fill: none; stroke: #41525a; stroke-width: 2.5; }
+.k3-see .zeichen b { padding: 0 4px; white-space: nowrap; }
+.overlay .k3-see .zeichen.frei { border-color: rgb(27 34 48 / 0.5); border-style: dashed; }
+.overlay .k3-see .zeichen:hover { color: var(--tinte); border-color: var(--tinte); }
+.k3-see .zeichen i { position: absolute; right: 8%; top: 0; font-style: normal; min-width: 1.9em; padding: 2px 3px; border-radius: 1em; background: #97352e; color: #fff; }
+.k3-neben { display: grid; gap: 14px; justify-items: start; }
+.k3-karten { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.overlay .k3-karten button { border: 0; padding: 0 8px; min-height: 38px; font-size: 0.94em; }
+.overlay .k3-karten .gewaehlt { outline: 3px solid var(--licht); }
+.k3-auszug { padding: 8px 14px; font-size: 0.8em; line-height: 1.25; width: 100%; }
+.k3-auszug h3, .k3-auszug .fein { display: none; }
+.k3-auszug td, .k3-auszug th { padding: 3px 10px 3px 0 !important; }
+.k3-auszug td:first-child { white-space: nowrap; }
+.k3-bon:empty { display: none; }
+
+.k3-kasse { display: grid; grid-template-columns: 1.2fr 1fr; gap: 34px; align-items: start; }
+.k3-kasse .maschine { display: grid; gap: 18px; justify-items: start; }
+.k3-fenster { width: 100%; display: flex; align-items: baseline; justify-content: flex-end; gap: 12px; padding: 14px 20px; background: #05080d; border-radius: 3px; }
+.k3-summe { font: 640 clamp(2.6rem, 8vw, 4.6rem) / 1 var(--weich); font-variation-settings: 'SOFT' 100; letter-spacing: -0.03em; }
+.k3-summe.stimmt { color: var(--licht); }
+.k3-tarife { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; width: 100%; }
+.overlay .k3-tarife button { min-height: 54px; padding: 0; font: 640 1.5em var(--weich); }
+.overlay .k3-tarife [aria-pressed='true'] { background: var(--papier); color: var(--tinte); }
+.k3-anzahl { display: flex; align-items: center; gap: 10px; }
+.k3-anzahl .rund:first-child, .k3-anzahl .rund:last-child { font-size: 0.86em; }
+.k3-zahl { min-width: 2em; text-align: center; font: 640 2.2em / 1 var(--weich); }
+.k3-streifen-neben { display: grid; gap: 14px; }
+.k3-beleg { padding: 20px 24px; transform: rotate(1.4deg); display: grid; gap: 6px; }
+.k3-beleg .fleck { font-size: 1.3em; opacity: 0.4; filter: blur(1.6px); }
+.k3-beleg .gross { font-size: 1.45em; font-weight: 700; }
+.k3-bon { padding: 10px 24px; min-height: 40px; list-style: none !important; }
+.k3-bon li { display: flex; justify-content: space-between; margin: 0 !important; padding: 3px 0; }
+.k3-bon li:not(:first-child) { opacity: 0.55; }
+
+.k3-echolot { display: grid; gap: 18px; }
+.k3-schirm { position: relative; height: min(38vh, 300px); background: #04150f; border-radius: 4px; overflow: hidden; box-shadow: inset 0 0 60px rgb(0 0 0 / 0.7); }
+.k3-schirm svg { width: 100%; height: 100%; display: block; }
+.k3-schirm path { fill: none; vector-effect: non-scaling-stroke; }
+.k3-schirm .gitter { stroke: rgb(110 236 170 / 0.13); }
+.k3-schirm .schnee { stroke: rgb(110 236 170 / 0.5); stroke-width: 2; }
+.k3-schirm .echo { stroke: #7df0b4; filter: drop-shadow(0 0 6px #3fd08a); }
+.k3-schirm .geist { opacity: 0.4; stroke-width: 5; }
+.k3-schirm span { position: absolute; right: 10px; font-size: 0.86em; color: #7df0b4; }
+.k3-schirm .oben { top: 6px; }
+.k3-schirm .unten { bottom: 6px; }
+.k3-pult { display: grid; grid-template-columns: auto 1fr auto; gap: 30px; align-items: center; }
+.k3-dreh { display: flex; align-items: center; gap: 12px; }
+.k3-dreh .wert { min-width: 3.4em; text-align: center; font-weight: 600; }
+
+.k3-schreiber { display: grid; gap: 18px; }
+.k3-schreiber .tisch { position: relative; display: grid; gap: 10px; }
+.k3-schreiber .achse { position: relative; margin-left: 210px; height: 44px; }
+.k3-schreiber .achse svg { position: absolute; bottom: 0; width: 100%; height: 22px; stroke: var(--leise); }
+.k3-schreiber .achse path { vector-effect: non-scaling-stroke; }
+.k3-schreiber .achse span { position: absolute; top: 0; transform: translateX(-50%); font-size: 0.86em; }
+.k3-schreiber .zeile-k3 { display: grid; grid-template-columns: 198px 1fr; gap: 12px; align-items: center; }
+.k3-schreiber .kopf-k3 { display: grid; grid-template-columns: 1fr 40px 40px; gap: 0 6px; align-items: center; }
+.k3-schreiber .kopf-k3 small { grid-column: 1; grid-row: 2; }
+.k3-schreiber .kopf-k3 b { font-weight: 600; }
+.k3-schreiber .kopf-k3 .rund { grid-row: 1 / 3; }
+.k3-schreiber .spur { height: clamp(56px, 11vh, 92px); overflow: hidden; cursor: grab; touch-action: pan-y; }
+.k3-schreiber .spur svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+.k3-schreiber .spur path { fill: none; stroke: #1b2230; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.k3-schreiber .spur .raster-k3 { stroke: rgb(27 34 48 / 0.13); stroke-width: 1; }
+.k3-schreiber .spur .spur-lot { stroke: #1e6054; stroke-width: 2.6; }
+.k3-schreiber .spur .spur-luke { stroke: #97352e; stroke-width: 2.6; }
+.k3-schreiber .fuehrung { position: absolute; left: 210px; right: 0; top: 24px; bottom: -4px; pointer-events: none; }
+.k3-schreiber .lineal { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: var(--licht); box-shadow: 0 0 10px rgb(228 160 76 / 0.8); }
+.k3-ablesen { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.k3-ablesen .k3-uhr { min-width: 5.2em; text-align: center; font-size: clamp(1.7rem, 3.4vw, 2.5rem); }
+
+.k3-kran { display: grid; grid-template-columns: minmax(0, 1.5fr) 1fr; gap: 34px; align-items: center; }
+.k3-boden { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; padding: 14px; background: #1a242c; border-radius: 4px; touch-action: manipulation; }
+.overlay .k3-boden button { position: relative; aspect-ratio: 1.2; min-height: 0; padding: 0; border: 2px solid rgb(158 178 190 / 0.35); border-radius: 2px; background: radial-gradient(ellipse at 40% 35%, #42606e, #25353f 72%); }
+.k3-boden .stuetze { background: repeating-linear-gradient(135deg, #2a2320 0 4px, #1a242c 4px 9px); opacity: 0.55; }
+.overlay .k3-boden .geist { border-color: var(--licht); background: rgb(228 160 76 / 0.4); }
+.overlay .k3-boden .nein { border-color: #c4544a; background: rgb(196 84 74 / 0.3); }
+.overlay .k3-boden .liegt { border-color: rgb(10 17 28 / 0.5); background: var(--licht); }
+.overlay .k3-boden .n1 { background: #bfa15f; }
+.overlay .k3-boden .n2 { background: #d8b88a; }
+.overlay .k3-boden .n3 { background: #a97a45; }
+.overlay .k3-boden .n4 { background: #ece2cc; }
+.k3-boden .karre::after { content: ''; position: absolute; left: 32%; right: 32%; top: 22%; bottom: -70%; border-inline: 3px dashed var(--creme); pointer-events: none; z-index: 2; opacity: 0.85; }
+.k3-kran-neben { display: grid; gap: 14px; justify-items: start; }
+.k3-rahmen svg { width: 130px; fill: none; stroke: #bfa15f; stroke-width: 5; display: block; }
+
+.k3-block { display: grid; gap: 16px; justify-items: center; }
+.k3-blatt { position: relative; width: min(560px, 100%); padding: 24px 30px 22px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+.k3-blatt canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.k3-blatt .kopf { position: relative; font-weight: 700; margin-bottom: 8px; pointer-events: none; }
+.overlay .papier.k3-blatt button { position: relative; display: block; width: 100%; min-height: clamp(38px, 6.4vh, 50px); padding: 0 6px; border: 0; border-top: 1px solid rgb(27 34 48 / 0.25); border-radius: 0; text-align: left; font-size: 1.16em; cursor: crosshair; background: none; }
+/* Die Rillen bleiben hell, das Graphit bleibt daneben. */
+.k3-blatt button span { color: #f4ecd6; opacity: 0.16; text-shadow: 0 1px 0 rgb(27 34 48 / 0.35); font-weight: 700; transition: opacity 0.3s; }
+.overlay .papier.k3-blatt .lesbar { cursor: pointer; }
+.k3-blatt .lesbar span { opacity: 1; text-shadow: 0 0 3px #1b2230, 0 0 2px #1b2230; }
+
+@media (max-width: 760px) {
+  .k3-dalben, .k3-seekarte, .k3-kasse, .k3-kran { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .k3-kai { max-height: 34vh; }
+  .k3-tide text { font-size: 24px; }
+  .k3-pult { grid-template-columns: 1fr; gap: 12px; }
+  .k3-schreiber, .k3-schreiber .tisch, .k3-schreiber .zeile-k3 { grid-template-columns: minmax(0, 1fr); }
+  .k3-schreiber .zeile-k3 { gap: 4px; }
+  .k3-schreiber .achse { margin-left: 0; }
+  .k3-schreiber .fuehrung { left: 0; }
+  .k3-schreiber .kopf-k3 { position: relative; z-index: 1; }
+  .k3-tasten { grid-template-columns: repeat(3, 1fr); }
+  .overlay .k3-tasten button { font-size: 0.92em; }
+  .k3-boden { padding: 6px; gap: 3px; }
+  .k3-blatt { padding: 16px; }
+}

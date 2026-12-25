@@ -1,0 +1,175 @@
+{
+  "base": "d2c292beaabb83ad308781fe3730834681398a53",
+  "assets": [
+    {
+      "path": "design/p1-polish/items/adresskarte.png",
+      "bytes": 10234,
+      "sha256": "a023e9d46897e4ddca49202cf04003703a2b1c16090dfbed7c34be7bb4307c6b",
+      "gitBlob": "4eb16f8dc40aeab84d768a8a1211975ae6135149",
+      "width": 80,
+      "height": 80,
+      "alpha": true,
+      "alphaZero": 2469
+    },
+    {
+      "path": "design/p1-polish/items/kassette.png",
+      "bytes": 8560,
+      "sha256": "24666eefa980db626253b8f41ba37335f9bb81af28d1fb59666f75a6654ad1d2",
+      "gitBlob": "d5a258cdce2791787bea32cffa0d5d0aaa48757d",
+      "width": 80,
+      "height": 80,
+      "alpha": true,
+      "alphaZero": 2940
+    },
+    {
+      "path": "design/p1-polish/items/leerkassette.png",
+      "bytes": 7613,
+      "sha256": "5fed138976f8f58fce7ad8d9b6f6d86b6471e74ca188e6b212c3108c435cf41e",
+      "gitBlob": "fd23ad2943b94169d1fae76b0df691dbbb66d67b",
+      "width": 80,
+      "height": 80,
+      "alpha": true,
+      "alphaZero": 3107
+    },
+    {
+      "path": "design/p1-polish/items/lieferbeleg.png",
+      "bytes": 9614,
+      "sha256": "1606ca6542a0188eb3255f10aa6a5f8869c216167d0a054a70445b14afeb715d",
+      "gitBlob": "a99e9d8f1fd75a0aeb9a3455f3cf83dc58d31221",
+      "width": 80,
+      "height": 80,
+      "alpha": true,
+      "alphaZero": 2846
+    },
+    {
+      "path": "design/p1-polish/items/nachweis.png",
+      "bytes": 11107,
+      "sha256": "4f0b29792e29c972f01a17898549a54a0041bb60f79c76ca1528081fdaf164ad",
+      "gitBlob": "2515ebd03be61a8b8c00ce5afb6d9f95661ae919",
+      "width": 80,
+      "height": 80,
+      "alpha": true,
+      "alphaZero": 1880
+    },
+    {
+      "path": "design/p1-polish/items/paket.png",
+      "bytes": 9711,
+      "sha256": "090d665432ca489de1c0b15dad81d4b29a3ae06f39ab353021e6aaac499ede77",
+      "gitBlob": "3d79691e4c04d04b223762faa20d0c90f6b32e8a",
+      "width": 80,
+      "height": 80,
+      "alpha": true,
+      "alphaZero": 2934
+    },
+    {
+      "path": "design/p1-polish/items/steckmodul.png",
+      "bytes": 9271,
+      "sha256": "43ef66779b433a11bfdbd967d5bf106f87f08602f078ae6e40f2f39c3546f843",
+      "gitBlob": "524f0cb44378c2c92fb505b6376bb5bd804e060c",
+      "width": 80,
+      "height": 80,
+      "alpha": true,
+      "alphaZero": 3058
+    },
+    {
+      "path": "design/p1-polish/props/dutt.png",
+      "bytes": 15151,
+      "sha256": "dcbb6a9e7e254aa3494567aaf73fa879f85b7a75d4ccf8ee93aea831347eed9e",
+      "gitBlob": "f831b390b2aedef16409dc77ca61385c9c0c230b",
+      "width": 84,
+      "height": 92,
+      "alpha": true,
+      "alphaZero": 2607
+    },
+    {
+      "path": "design/p1-polish/props/kater.png",
+      "bytes": 13301,
+      "sha256": "8855bc2cc6712720d1a249ee4627fcf77ffc83334939805ddfef6f213d6c7f35",
+      "gitBlob": "d43a0c853ecbf942b35c050810d3a00880a2bd46",
+      "width": 106,
+      "height": 60,
+      "alpha": true,
+      "alphaZero": 1502
+    },
+    {
+      "path": "design/p1-polish/props/paket.png",
+      "bytes": 17318,
+      "sha256": "58453d44b8eac834593c1f78638f4b89033919bb5241579f55da58c1ab3f57d3",
+      "gitBlob": "dc675208f0b61455caa535c757587a54330b03e6",
+      "width": 99,
+      "height": 80,
+      "alpha": true,
+      "alphaZero": 1412
+    },
+    {
+      "path": "design/p1-polish/props/schenk.png",
+      "bytes": 25775,
+      "sha256": "2617fbe63e5665d36c88d9ec66e823a8fef8d4f007da1866ae4bd6487c473b20",
+      "gitBlob": "3508d3ea66ef4e08b6555bf90df9c2152b6386d4",
+      "width": 128,
+      "height": 124,
+      "alpha": true,
+      "alphaZero": 5821
+    },
+    {
+      "path": "design/p1-polish/props/uhr-platz.svg",
+      "bytes": 6998,
+      "sha256": "9af8456535436c9a0a6ce169c38395e537bc22b4f107ffa371571c6da03e44fb",
+      "gitBlob": "68057650538842c17ce235f430caadab70af52f6"
+    },
+    {
+      "path": "design/p1-polish/props/uhr-tor.svg",
+      "bytes": 6931,
+      "sha256": "82c3ec4ddf35ba478b9f7bba5930113e8f5fd0fd2cc4ed0e671aedc4e828214a",
+      "gitBlob": "dfdcbbbda2931ee4f6c3362d717d9b433f0b4735"
+    },
+    {
+      "path": "design/p1-polish/props/uhr-turm-band.svg",
+      "bytes": 5081,
+      "sha256": "6e38d0d96cf0d966e4d444db0f27184f13155308d4279b0aafc3b70d277278ed",
+      "gitBlob": "d9b7b31ad4cb6255b8271b60343a994332b09295"
+    },
+    {
+      "path": "design/p1-polish/props/uhr-turm-plan.svg",
+      "bytes": 5137,
+      "sha256": "9ed0a1a7fd8d9fe54ac219ef20dc4337d7474631eb901b681de15e51a111d89e",
+      "gitBlob": "53d5b792d4d32a971e3215c61074bee571ad45bf"
+    },
+    {
+      "path": "design/p1-polish/props/uhr-turm-register.svg",
+      "bytes": 5081,
+      "sha256": "a51fdb71e5c491df7ff2d80937b0286062bbf6355c814d1f63d86347f6734fcb",
+      "gitBlob": "8bc153e5a02290a1dff49a9a2c3072ca86909a7a"
+    },
+    {
+      "path": "design/p1-polish/props/zettel.png",
+      "bytes": 3112,
+      "sha256": "1005e809add99f8d74b49c2feaecc65ea9b35ee37277b752b8caf4eb66b33880",
+      "gitBlob": "f52cef43897172e411b6081359c93a292a4c1554",
+      "width": 38,
+      "height": 35,
+      "alpha": true,
+      "alphaZero": 335
+    },
+    {
+      "path": "design/p1-polish/sources/items-atlas.webp",
+      "bytes": 1025448,
+      "sha256": "6bae2435266ef8f18330f7a2ff3f0e579d1a8ef31484823bbee82a7f8c298cf8",
+      "gitBlob": "5cf1dac8c8f75aa52eb27ae8bc82bd3acc62460e",
+      "width": 1536,
+      "height": 1024,
+      "alpha": true,
+      "alphaZero": 926348
+    },
+    {
+      "path": "design/p1-polish/sources/npcs-atlas.webp",
+      "bytes": 762398,
+      "sha256": "ec0fca1348f84dd403920bcf579f800bf83c319f7726717f9901aee052561a59",
+      "gitBlob": "5a3433a9ac36753d4503a5ec100bfb8690f1f9c0",
+      "width": 2172,
+      "height": 724,
+      "alpha": true,
+      "alphaZero": 998145
+    }
+  ]
+}

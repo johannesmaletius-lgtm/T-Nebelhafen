@@ -1,0 +1,68 @@
+{
+  "assets": [
+    {
+      "path": "design/rooms/kai2.webp",
+      "bytes": 581808,
+      "sha256": "a99752263bb94d0a72036ddd00f6d0d1385f8df6547cb57035cb78633e45eaae",
+      "gitBlob": "7481d8aaee22a079554d6f6a8aa257ce70514eb7",
+      "width": 1672,
+      "height": 941,
+      "alpha": false
+    },
+    {
+      "path": "design/rooms/henriette-fahrgastraum.webp",
+      "bytes": 569526,
+      "sha256": "79c28bde8ec347d04de0b6961135c1e960bfc56c8fcd177d89d435af359a2801",
+      "gitBlob": "51a92a3c47c4081f905a10823bd65b1eb8dec7c2",
+      "width": 1672,
+      "height": 941,
+      "alpha": false
+    },
+    {
+      "path": "design/rooms/henriette-bruecke.webp",
+      "bytes": 548562,
+      "sha256": "522f913f3f505e9b616f116a693c4c39dc7b3f8a52702c8c9ab7a01db05160da",
+      "gitBlob": "a7bb55e6f591c26a6ec3286650f44a194b64599b",
+      "width": 1672,
+      "height": 941,
+      "alpha": false
+    },
+    {
+      "path": "design/rooms/anlegerbuero.webp",
+      "bytes": 570126,
+      "sha256": "d126a63d82bdcbe0fd5a36d42b46047b0fcffb497456d72e6113b50b80325ac6",
+      "gitBlob": "c4099c58b71e65202dfd629fe0a21de6006cbf3f",
+      "width": 1672,
+      "height": 941,
+      "alpha": false
+    },
+    {
+      "path": "design/p3-props/ferry-npcs.webp",
+      "bytes": 1003712,
+      "sha256": "71548c0c6349773cc9582944ffd39b2b272a36e3d74e62fa4e9226f004b81ebf",
+      "gitBlob": "7239838b2daf886ace836a5eeb6268ca95fc88f5",
+      "width": 2172,
+      "height": 724,
+      "alpha": true
+    },
+    {
+      "path": "design/p3-props/moeller.png",
+      "bytes": 29582,
+      "sha256": "46315797ddafa51eb8f3ba87fdaecf015178e13e26b17d2e299e84481fd7d574",
+      "gitBlob": "fd2de3f4c6e040aa0fb8265876efd2edb46cd1a8",
+      "width": 145,
+      "height": 121,
+      "alpha": true
+    },
+    {
+      "path": "design/p3-props/enna.png",
+      "bytes": 50166,
+      "sha256": "73424eb2d60f0139b460624ed80604ce80be3e936b438072fe39c70a2fb6f921",
+      "gitBlob": "2da51af7096933b997c97e29afb6b0454a3c4a76",
+      "width": 190,
+      "height": 174,
+      "alpha": true
+    }
+  ],
+  "geometry": "provisional, see P3-J-ART.md"
+}
