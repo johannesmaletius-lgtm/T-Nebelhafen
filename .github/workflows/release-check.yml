@@ -1,0 +1,27 @@
+name: Nebelhafen focused chapter release validation
+on:
+  push:
+    branches:
+      - james/nebelhafen-release-check-art
+permissions:
+  contents: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: ["k4:standard", "k4:entspannt", "k5:standard", "k5:entspannt", "k9:standard", "k10:standard"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e -- "${{ matrix.scenario }}"
