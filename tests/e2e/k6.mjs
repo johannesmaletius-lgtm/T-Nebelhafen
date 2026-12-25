@@ -1,5 +1,5 @@
 // Kapitel 6 im Browser: alle Rätsel mit je einer falschen Antwort, das zerrissene Protokoll in zwei Reihenfolgen, beide Modi, Telefon.
-import { TELEFON, assert, finger, layout, spiele } from './spiel.mjs';
+import { TELEFON, assert, finger, layout, spiele, until } from './spiel.mjs';
 
 const wege = {
   funkwerkstatt: { 'k6-flat': 'treppe_hoch', 'k6-relay': 'weg_relais', '*': 'aus_funk' },
@@ -90,6 +90,20 @@ const hin = async (g, who, room) => {
 const bild = async (g, name) => {
   if (g.foto) await g.shot(`${g.vorn}${name}`);
 };
+/** Wie g.verb, macht aber mit g.foto ein Bild, solange die erste Blase oder das Schriftstück zu sehen ist. */
+const mitBild = async (g, name, verb, id, item) => {
+  if (!g.foto) return g.verb(verb, id, item);
+  if (verb !== 'benutzen' || !item) await g.page.click(`[data-verb="${verb}"]`);
+  if (item) await g.page.click(`[data-item="${item}"]`);
+  const spot = await g.page.locator(`.spot[data-ziel="${id}"]`).count();
+  const wo = spot ? await g.point(id) : null;
+  await g.act(async () => {
+    await (wo ? g.page.mouse.click(...wo) : g.page.click(`[data-item="${id}"]`));
+    await g.page.waitForSelector('.bubble.an, .dokument');
+    await g.page.waitForTimeout(300);
+    await bild(g, name);
+  });
+};
 /** Ein kluger Fehlversuch: Es kommt eine Antwort, aber kein Fortschritt und kein Verlust. */
 const ohneWirkung = async (g, tun) => {
   const was = async () => {
@@ -128,28 +142,27 @@ const B = [
     if (g.lesen) for (const id of ['papierstapel', 'kranbild', 'thermos']) await g.spot(id);
     // Entspannt genügt Ansehen, sonst muss man zugreifen.
     if (await leicht(g)) await g.spot('papierstapel');
-    else await g.verb('nehmen', 'papierstapel');
+    else await mitBild(g, 'stapel', 'nehmen', 'papierstapel');
     assert((await g.state()).inv.bodo.includes('k6-haelfte'), 'Die Hälfte liegt nicht im Inventar');
     await bild(g, 'haelfte');
   }],
   ['b_tee', async (g) => {
     await hin(g, 'bodo', 'k6-relay');
     if (!(await leicht(g))) {
-      await ohneWirkung(g, () => g.verb('benutzen', 'thermos', 'k6-haelfte'));
-      if (g.lesen) for (const id of ['fenster_r', 'wahlkasten', 'heizung', 'schreiber']) await ohneWirkung(g, () => g.verb('benutzen', id, 'k6-haelfte'));
+      await ohneWirkung(g, () => mitBild(g, 'kanne-zu', 'benutzen', 'thermos', 'k6-haelfte'));
+      if (g.lesen) for (const id of ['fenster_r', 'wahlkasten', 'schreiber']) await ohneWirkung(g, () => g.verb('benutzen', id, 'k6-haelfte'));
       await g.verb('oeffnen', 'thermos');
       assert(await g.has('b_kanne'), 'Die Kanne ist nicht offen');
     }
-    await g.verb('benutzen', 'thermos', 'k6-haelfte');
-    if (g.lesen) await g.verb('ansehen', 'k6-haelfte');
+    await mitBild(g, 'tee', 'benutzen', 'thermos', 'k6-haelfte');
+    if (g.foto) await mitBild(g, 'oben', 'ansehen', 'k6-haelfte');
   }],
   ['b_ganz', async (g) => {
     await g.als('bodo');
-    await g.verb('benutzen', 'k6-protokoll', 'k6-haelfte');
+    await mitBild(g, 'zusammen', 'benutzen', 'k6-protokoll', 'k6-haelfte');
     const inv = (await g.state()).inv.bodo;
     assert(inv.includes('k6-protokoll') && !inv.includes('k6-haelfte'), 'Die Hälften sind nicht ein Blatt');
-    await bild(g, 'ganz');
-    if (g.lesen) await g.verb('ansehen', 'k6-protokoll');
+    if (g.foto) await mitBild(g, 'ganz', 'ansehen', 'k6-protokoll');
   }],
   ['B', async (g) => {
     await (await hin(g, 'mara', 'k6-relay')).spot('schreiber');
@@ -254,6 +267,10 @@ export const szenarien = {
     g.foto = 'k6-handy-';
     await g.start('standard');
     for (const p of await layout(page)) g.problems.push(`Handy: ${p}`);
+    // Das zerrissene Blatt im hohen Fenster, der Rest im kleinen mit Adressleiste.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await until('hohes Fenster', () => page.evaluate(() => innerHeight === 844));
+    for (const p of await layout(page)) g.problems.push(`Hoch: ${p}`);
     await spiele(g, [...P, ...B]);
     await page.setViewportSize({ width: 844, height: 390 });
     await page.waitForTimeout(200);

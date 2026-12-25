@@ -2,7 +2,7 @@ import type { Dialogue, Line } from '../../core/types';
 
 /** Handing over a paper and talking about it lead to the same scene. */
 export const VERMERK: Line[] = [
-  ['rux', '“I request that the display be looked at, with hands in pockets.” That’s Mrs Böhm’s writing.'],
+  ['rux', 'The display is to be looked at, and “hands stay in pockets”. That’s Mrs Böhm’s writing.'],
   ['rux', 'She once told me off for breathing near the pendulum.'],
   ['rux', '“Only valid together with a maintenance certificate.” She thinks of everything.'],
 ];

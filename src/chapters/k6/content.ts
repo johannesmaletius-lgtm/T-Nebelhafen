@@ -196,7 +196,7 @@ export const content: Content = {
     { id: 'bank_finger', verb: 'benutzen', on: 'werkbank', lines: HANDS },
     { id: 'bank_nehmen', verb: 'nehmen', on: 'werkbank', lines: ['The old wheel was “retained”, not thrown away. It stays here until somebody is allowed to put it back.'] },
     { id: 'glocke_finger', verb: 'benutzen', on: 'glocke_rathaus', lines: ['One stroke, and the whole town is awake and asking what day it is. We haven’t got an answer they’d accept yet.'] },
-    { id: 'inventar_kopie', verb: 'ansehen', on: 'k6-karte', doc: 'karte', lines: ['Mara’s copy: the 24-hour wheel was kept, the 32-hour wheel is in, and Friday is at the Lost Property Office, R-11. We’ll need that one day.'] },
+    { id: 'inventar_kopie', verb: 'ansehen', on: 'k6-karte', doc: 'karte', lines: ['The copied list: the 24-hour wheel was kept, the 32-hour wheel is in, and Friday is at the Lost Property Office, R-11. We’ll need that one day.'] },
 
     // ---------------------------------------------------------------- Parcel
     { id: 'paket_auf', verb: 'oeffnen', on: 'paket', if: { is: 'mara' }, lines: ['No. It isn’t addressed to me, and I’m not that curious. I’m quite curious.'] },

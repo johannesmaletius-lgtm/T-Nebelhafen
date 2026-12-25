@@ -238,9 +238,9 @@ describe('Kapitel 6', () => {
 
     it('antwortet auf kluge Fehlversuche einzeln und ohne Fortschritt', () => {
       const orte: Record<string, string[]> = {
-        'k6-relay': ['fenster_r', 'wahlkasten', 'heizung', 'schreiber', 'schrank_r', 'kranbild'],
+        'k6-relay': ['fenster_r', 'wahlkasten', 'schreiber', 'schrank_r', 'kranbild'],
         'k6-flat': ['fenster_w', 'handbuch', 'stempel_edda', 'edda'],
-        funkwerkstatt: ['fenster_funk'],
+        funkwerkstatt: ['fenster_funk', 'heizung'],
         'k2-foyer': ['rux'],
       };
       const p = oben();
@@ -248,13 +248,13 @@ describe('Kapitel 6', () => {
       const seen = new Set<string>();
       let n = 0;
       for (const [room, ziele] of Object.entries(orte)) for (const on of ziele) {
-        if (!engine.content.rooms.find((r) => r.id === room)!.hotspots.some((h) => h.id === on)) continue;
-        p.as('bodo').go(room).verb(on === 'edda' || on === 'rux' ? 'geben' : 'benutzen', on, 'k6-haelfte');
+        expect(engine.hotspots(p.as('bodo').go(room).state).map((h) => h.id)).toContain(on);
+        p.verb(on === 'edda' || on === 'rux' ? 'geben' : 'benutzen', on, 'k6-haelfte');
         seen.add(text(p));
         n++;
         expect(p.owner('k6-haelfte'), on).toBe('bodo');
       }
-      expect(n).toBeGreaterThanOrEqual(10);
+      expect(n).toBe(12);
       expect(seen.size).toBe(n);
       expect(JSON.stringify(Object.keys(p.state.flags).filter((f) => f.startsWith('b_')))).toBe(flags);
     });
