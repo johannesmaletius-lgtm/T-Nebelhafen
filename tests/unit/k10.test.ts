@@ -137,7 +137,7 @@ describe('Kapitel 10', () => {
   it('gibt den letzten Satz Bodo oder Mara', () => {
     const last = ende(neu()).last.beats.at(-1)!;
     expect(['bodo', 'mara']).toContain(last.who);
-    expect(last.text).toBe('Not from me, you don’t.');
+    expect(last.text).toBe('Promise.');
   });
 
   it('lässt aus jedem Zufallszustand mit Übergaben, Fehlern und Moduswechsel das Ende zu', () => {

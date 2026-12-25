@@ -201,6 +201,8 @@ export const panels: Panel[] = [
       ['mara', 'Five times eight with the crane, one with the cart. Forty-one.'],
       ['bodo', 'Barrel, Greta. Beacon, Jens. Buoy, Ingo. The passengers were crates. There aren’t forty-one missing people.'],
       ['boysen', 'CONFIRMED! Oh, that feels good!'],
+      ['mara', 'I was wrong about the people.'],
+      ['boysen', 'You asked! That’s better than putting their names in another book!'],
       ['mara', 'And where did the ladies and gentlemen get off?'],
       ['boysen', 'They took the storage slip with them. They forgot the pad!'],
     ],

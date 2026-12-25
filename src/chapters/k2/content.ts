@@ -182,6 +182,17 @@ export const chapter2: Content = {
   ],
 
   triggers: [
+    {
+      id: 'k2_bote', if: { all: ['P', { in: 'k2-foyer' }, { with: 'mara' }, { with: 'bodo' }] },
+      lines: [
+        ['rux', 'Mr Klee. And your messenger. The queue is over there.'],
+        ['bodo', 'Mara, would you take the parcel upstairs, and on the way …'],
+        ['mara', "I carry parcels, not people's errands."],
+        ['bodo', "Quite right. I'm out of practice at asking."],
+        ['rux', 'The register makes no distinction.'],
+        ['mara', 'I do.'],
+      ],
+    },
     { id: 'k2_drin', if: { all: ['P', { in: 'k2-rathausplatz' }] }, effects: [{ discover: 'k2-foyer' }], lines: [['', "Something clicks behind the main door. So quietly you'd sooner guess it than hear it."]] },
     { id: 'k2_oben', if: { in: 'k2-zeitstelle' }, lines: [['', 'Room 22. The lamp is on, the tea is steaming. Nobody here.']] },
     {

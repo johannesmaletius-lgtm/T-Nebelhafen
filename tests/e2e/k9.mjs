@@ -177,7 +177,7 @@ export const szenarien = {
     g.how = 'knoepfe';
     g.foto = 'k9-handy-';
     await g.start('standard');
-    await until('Bedienhinweis', () => page.evaluate(() => document.querySelector('.toast.an')?.textContent.match(/Lange drücken|hold/i)));
+    await until('Bedienhinweis', () => page.evaluate(() => document.querySelector('.toast.an')?.textContent.includes('Long press')));
     const scene = await page.locator('.scene').boundingBox();
     assert(scene.width === 390 && scene.height >= 300, `Szene hochkant nur ${scene.width}×${scene.height}`);
     for (const p of await layout(page)) g.problems.push(`Handy: ${p}`);

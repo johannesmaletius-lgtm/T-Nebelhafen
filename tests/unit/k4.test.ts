@@ -112,7 +112,7 @@ describe('Kapitel 4: Rätselgraph', () => {
     const p = finish(neu());
     expect(p.owner('k4-stempel')).toBe('bodo');
     expect(p.owner('paket')).toBe('mara');
-    expect(p.last.beats.at(-1)).toEqual({ who: 'mara', text: 'Then let’s find out who resigned for you. I’ll hold on to your parcel.' });
+    expect(p.last.beats.at(-1)).toEqual({ who: 'mara', text: 'Then let’s find out who resigned for you.' });
   });
 
   it('lässt auf den Frachtzetteln genau die 17 übrig', () => {

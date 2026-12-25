@@ -183,6 +183,8 @@ export const content: Content = {
         ['bodo', 'Pink copies. Fifteen years’ worth.'],
         ['tidemann', 'The ship’s copy. Nobody ever asked the ship.'],
         ['bodo', 'One for every year. The captain kept them all.'],
+        ['bodo', 'Three copies, normally.'],
+        ['tidemann', 'Somebody kept the right one.'],
         ['bodo', 'I’ll have to go through these in peace.'],
       ],
     },
@@ -201,6 +203,13 @@ export const content: Content = {
   ],
 
   triggers: [
+    {
+      id: 'zoegern', if: { all: ['b_amt', '!b_satz', { in: 'k5-ratssaal' }, { with: 'mara' }, { with: 'bodo' }] },
+      lines: [
+        ['', 'Bodo holds the forms above the table and doesn’t put them down. Mara lays the sealed parcel next to him, within reach. She keeps one hand on it.'],
+        ['mara', 'I’m here when you’re ready.'],
+      ],
+    },
     {
       id: 'dreifach', if: { all: ['b_weiss', 'b_gelb', 'b_rosa'] }, effects: [{ set: 'b_drei' }, { gain: 'k5-widerspruch', who: 'bodo' }],
       lines: [['bodo', 'White, yellow, pink. Authority, store, ship. The objection is complete.'], ['bodo', 'It only needs a stamp. And as it happens, I have one.']],

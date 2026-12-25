@@ -290,6 +290,9 @@ export const panels: Panel[] = [
     done: 'd_finding',
     lines: [
       ['bodo', '41/78 began as a lost delivery in 1978. The repeated forms never prove that the lamps arrived. They show how a loss can be hidden by keeping it up to date.'],
+      ['bodo', 'I initialled summaries like these, years ago. I knew the shape of the file better than I knew what was in it.'],
+      ['mara', 'You know now.'],
+      ['bodo', 'Then my name goes on the objection. Even if somebody asks about my department.'],
       ['ada', 'We have enough to ask the right questions. Not enough to make accusations.'],
       ['mara', 'And who do we ask them in front of?'],
       ['tidemann', 'If you want someone outside this office to hear those questions, I know somebody at the Gazette.'],

@@ -16,6 +16,9 @@ export const ZUSTELLUNG: Line[] = [
   ['mara', 'And the full stop.'],
   ['bodo', 'Naturally.'],
   ['mara', 'Delivered. Fri 12 Nov, 06:40. Actual time.'],
+  ['mara', 'I’ve been trying to get this out of my hands all night.'],
+  ['bodo', 'You could have left it on that bench.'],
+  ['mara', 'No. I couldn’t.'],
   ['bodo', 'Then I may open it now.'],
 ];
 

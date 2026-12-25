@@ -228,7 +228,7 @@ export const panels: Panel[] = [
     lines: [
       ['sommer', '21:10. NZ 4. Fifteen empty lines. And a custodian who may be asked about it.'],
       ['ada', 'White, yellow, pink. Three copies.'],
-      ['mara', 'You said there should be three copies, on the square. Right at the start.'],
+      ['mara', '“Three copies, normally.” You’ve been saying that all night.'],
       ['bodo', 'I wish I had meant it as a joke.'],
       ['bodo', 'The copies were there all those years. Somebody just had to put them together.'],
       ['sommer', 'Bring those originals to the hearing. We can now ask what happened to the delivery itself.'],
