@@ -1,5 +1,5 @@
 // Kapitel 9 im Browser: alle Rätsel, beide Modi, mehrere Reihenfolgen, Bedienung der Ansichten, Fenstergrößen.
-import { ansichten, fenster, hin, legen, leicht, senden, zeilen } from './finale.mjs';
+import { ansichten, fenster, hin, legen, leicht, senden } from './finale.mjs';
 import { TELEFON, assert, finger, layout, spiele, until } from './spiel.mjs';
 
 const wege = {
@@ -53,18 +53,6 @@ const loesung = {
     await legen(g, { weiss: 'mappe', gelb: 'kisten', rosa: 'fahrt' });
     await senden(g);
   },
-  async etikett(g) {
-    await zeilen(g, { sender: 'hafenamt', empfang: 'don2110', inhalt: 'uebernahme', zeigt: 'quast' });
-    await g.falsch(() => senden(g));
-    await zeilen(g, { zeigt: 'vorher' });
-    await senden(g);
-  },
-  async belege(g) {
-    await legen(g, { wann: 'band', womit: 'stempel', wer: 'geruecht', darf: 'eingang' });
-    await g.falsch(() => senden(g));
-    await legen(g, { wer: 'rosa' });
-    await senden(g);
-  },
 };
 
 // ---------------------------------------------------------------- Wege durch das Kapitel
@@ -89,6 +77,19 @@ const B = [
   ['b_weiss', async (g) => (await hin(g, 'bodo', 'k5-ratssaal')).verb('geben', 'rux', 'k5-weiss')],
   ['b_gelb', async (g) => (await hin(g, 'bodo', 'k5-hafenplatz')).verb('geben', 'matthes', 'k5-gelb')],
   ['b_rosa', async (g) => (await hin(g, 'bodo', 'k5-hafenplatz')).rede('boysen', 'by_schreiben')],
+  // Relaxed mode notices the dry stamp by itself.
+  ['b_trocken', async (g) => (await leicht(g)) || (await g.als('bodo')).verb('benutzen', 'k5-widerspruch', 'k5-stempel')],
+  ['b_glas', async (g) => {
+    await hin(g, 'bodo', 'k5-hafenplatz');
+    // Three ways to the ink: ask, reach into the barrel, dip the stamp.
+    if (g.how === 'tasten') return g.rede('matthes', 'mt_tinte');
+    return g.how === 'knoepfe' ? g.verb('nehmen', 'fass') : g.verb('benutzen', 'fass', 'k5-stempel');
+  }],
+  ['b_tinte', async (g) => {
+    await g.als('bodo');
+    if (g.foto) await g.shot(`${g.vorn}tinte`);
+    return g.verb('benutzen', 'k5-stempel', 'k9-tinte');
+  }],
   ['b_stempel', async (g) => (await leicht(g)) || (await g.als('bodo')).verb('benutzen', 'k5-widerspruch', 'k5-stempel')],
   ['B', async (g) => (await hin(g, 'bodo', 'k5-ratssaal')).verb('benutzen', 'eingang', 'k5-widerspruch')],
 ];
@@ -100,11 +101,14 @@ const M = [
   }],
 ];
 const T = [
-  ['T', async (g) => {
-    await (await hin(g, 'ada', 'fundbuero')).verb('reden', 'tidemann');
-    await g.act(() => g.page.click('[data-thema="tm_band"]'));
-    await g.raetsel('etikett');
+  ['t_frage', async (g) => (await hin(g, 'ada', 'fundbuero')).rede('tidemann', 'tm_band')],
+  ['t_schutz', async (g) => {
+    await hin(g, 'ada', 'fundbuero');
+    if (g.foto) await g.shot(`${g.vorn}schirme`);
+    return g.verb('benutzen', 'schirme', 'kassette');
   }],
+  // Relaxed mode registers the tape with the umbrella step.
+  ['T', async (g) => (await leicht(g)) || (await hin(g, 'ada', 'fundbuero')).verb('geben', 'tidemann', 'kassette')],
 ];
 const P = [
   ['M2', async (g) => {
@@ -121,8 +125,8 @@ const P = [
 const Z = [
   ['Z', async (g) => {
     await (await g.geh('k5-ratssaal')).verb('reden', 'sommer_saal');
+    // No rede() here: the closing screen covers the list of topics.
     await g.act(() => g.page.click('[data-thema="ss_belege"]'));
-    await g.raetsel('belege');
   }],
 ];
 async function ende(g) {
@@ -130,7 +134,7 @@ async function ende(g) {
   if (g.foto) await g.shot(`${g.vorn}schluss`);
 }
 
-export const plan = { nr: 9, wege, loesung, optional: ['b_theorie', 'b_stempel'], ende: 'Z' };
+export const plan = { nr: 9, wege, loesung, optional: ['b_theorie'], ende: 'Z' };
 
 export const szenarien = {
   // Standard, jede Zeile gelesen und weitergeklickt, Türen zu Fuß, erst Bodo, dann Mara, dann Ada
@@ -164,7 +168,7 @@ export const szenarien = {
     g.how = 'knoepfe';
     await g.start('standard');
     const mix = [];
-    for (let i = 0; i < 11; i++) for (const k of [T, M, B]) if (k[i]) mix.push(k[i]);
+    for (let i = 0; i < B.length; i++) for (const k of [T, M, B]) if (k[i]) mix.push(k[i]);
     await spiele(g, [...mix, ...P, ...Z]);
     await ende(g);
     return 'reduzierte Bewegung';
