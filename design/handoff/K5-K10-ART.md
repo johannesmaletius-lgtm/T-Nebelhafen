@@ -75,10 +75,6 @@ New objects for the new puzzles in chapters 2 to 8. Until your picture arrives, 
 | `k5-streifen.png` | Thin steel strip | 5 |
 | `k5-plaid.png` | Folded lost-property blanket, cold (without steam) | 5 |
 
-## Review of your seven pictures from 25 December (`d82e290`)
+## Review of the pictures from 25 December
 
-Checked in the running game, chapters 9 and 10: clock hands, date flap, nameplates and status lights all sit where they should, and the harbour signs are English now. Thank you. Three things in the council chamber (chapter 10) do not match the new plate yet:
-
-1. `props/k5-fenster-tag.png` is the morning view that the game lays over both windows. It is coarse and flat next to the new wall, and it cuts off the lower edge of the flower vases. Please redraw it in the new style, same size and position, with the vases left free. The Lost Property Office uses the same file in chapter 10.
-2. `rooms/k5-ratssaal.webp` still has two plain brown posts, left at about x 200 and right at about x 1345 (plate pixels). They look like leftovers from the old plate. Please remove them or turn them into real wooden posts.
-3. Miss Tidemann in the chamber (`props/k5-tidemann-saal.png`), Schenk in the lantern room (`props/k5-schenk.png`) and Boysen on the quay (`props/k5-boysen.png`) have a finished upper body, but plain shapes below the waist. They need a full figure.
+The three open repairs (council chamber posts, daylight windows, legs of Boysen, Schenk and Miss Tidemann) are listed in [PLAYER-FEEDBACK-1-ART.md](PLAYER-FEEDBACK-1-ART.md). One more detail for `k5-fenster-tag.png`: the Lost Property Office uses the same file in chapter 10, and it must not cut off the flower vases.
