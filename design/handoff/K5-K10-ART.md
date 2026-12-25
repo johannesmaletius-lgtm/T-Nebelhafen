@@ -58,3 +58,19 @@ The new views in `src/puzzles/kit.ts` work and use the existing colours and pape
 | `k9-quittung` Delivery receipt | 9, 10 | `lieferbeleg` |
 
 Several papers share a picture right now, so a clear difference in shape, colour or folding helps the player most.
+
+## Icons of the second round that are still copies (25 December)
+
+New objects for the new puzzles in chapters 2 to 8. Until your picture arrives, each file is a copy of another icon. Same format as the other icons, recognisable at 50 px. The objects already listed in [PLAYER-FEEDBACK-1-ART](PLAYER-FEEDBACK-1-ART.md) are not repeated here.
+
+| File in `public/art/items/` | Object | Chapter |
+| --- | --- | --- |
+| `k2-bleistift.png` | Long six-sided pencil | 2 |
+| `k2-spule.png` | The narrow paper roll sitting on the pencil | 2 |
+| `k2-verfuegung.png` | Typed order of 1978, corners wavy from steam | 2 |
+| `k4-sieb.png` | Empty metal drip tray with a grid | 4 |
+| `k4-eisschale.png` | The same tray with a melting block of ice and a slip of paper in it | 4 |
+| `k4-slip.png` | Dry freight slip from 1978, creased | 4 |
+| `k5-rahmen.png` | Small picture frame with glass | 5 |
+| `k5-streifen.png` | Thin steel strip | 5 |
+| `k5-plaid.png` | Folded lost-property blanket, cold (without steam) | 5 |
