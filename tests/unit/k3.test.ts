@@ -100,13 +100,13 @@ describe('Kapitel 3: Rätselgraph', () => {
     const reden = p.as('mara').topic('bodo', 'bo3_uebergabe').last;
     expect(geben.ended && reden.ended).toBe(true);
     expect(reden.beats).toEqual(geben.beats);
-    expect(geben.beats.at(-1)!.text).toContain('Fischhalle');
+    expect(geben.beats.at(-1)!.text).toContain('Fish Hall');
     expect(p.owner('paket')).toBe('mara');
   });
 
   it('verrät nichts, was späteren Kapiteln gehört', () => {
     const text = JSON.stringify(content);
-    expect(text).not.toMatch(/\bEis\b|Quast|[Rr]osa|Durchschl|Seezeichenlampe|schmilz/);
+    expect(text).not.toMatch(/\bice\b|Quast|\bpink\b|carbon cop|navigation-aid lamp|melt/i);
   });
 
   it('antwortet auf jede falsche Eingabe mit einem Denkanstoß', () => {
@@ -114,9 +114,9 @@ describe('Kapitel 3: Rätselgraph', () => {
     p.bring('k3-tidenkalender', 'bodo').as('bodo').go('k3-anleger');
     p.panel('dalben', { zeit: '1825' });
     expect(p.last.panel).toBe('dalben');
-    expect(p.last.beats[0]!.text).toContain('losgefahren');
+    expect(p.last.beats[0]!.text).toContain('left Süderholm');
     p.panel('dalben', { zeit: '0035' });
-    expect(p.last.beats[0]!.text).toContain('Streifen');
+    expect(p.last.beats[0]!.text).toContain('strip');
   });
 
   it('lässt aus jedem Zufallszustand mit Übergaben, Fehlern und Moduswechsel das Ende zu', () => {
@@ -174,15 +174,37 @@ describe('Kapitel 3: die Rechnungen hinter den Rätseln', () => {
   });
 
   it('Ansage: der Satz geht in beiden Modi mit den vorhandenen Tasten', () => {
-    const lang = 'Die Henriette|ist um|zwei|und|zwanzig|Uhr|fünf|und|dreißig|angekommen'.split('|');
-    const kurz = 'Die Henriette|ist um|zweiundzwanzig|Uhr|fünfunddreißig|angekommen'.split('|');
-    expect(lang.every((w) => WORTE.standard.includes(w)) && kurz.every((w) => WORTE.entspannt.includes(w))).toBe(true);
-    expect([deute(lang), deute(kurz)]).toEqual(['richtig', 'richtig']);
-    expect(deute(['Die Henriette', 'ist um', 'null', 'Uhr', 'fünf', 'und', 'dreißig', 'angekommen'])).toBe('null');
-    expect(deute(['Die Henriette', 'ist um', 'zwanzig', 'zwei', 'Uhr', 'angekommen'])).toBe('verdreht');
-    expect(deute(['zwei'])).toBe('halb');
+    const satz = 'The Henriette|arrived|at|twenty-two|thirty-five'.split('|');
+    for (const mode of modes) expect(satz.every((w) => WORTE[mode].includes(w)), mode).toBe(true);
+    const falsch: [string[], string][] = [
+      [['The Henriette', 'arrived', 'at', 'zero', 'thirty-five'], 'null'],
+      [['The Henriette', 'arrived', 'at', 'thirty-five', 'twenty-two'], 'verdreht'],
+      [['The Henriette', 'departed', 'at', 'twenty-one', 'five'], 'ab'],
+      [['The Henriette', 'arrived', 'at', 'twenty-four', 'thirty-five'], 'zeit'],
+      [['twenty-two', 'thirty-five', 'arrived', 'The Henriette'], 'halb'],
+      [['The Henriette', 'arrived', 'at', 'twenty-two'], 'halb'],
+      [['two'], 'halb'],
+      [['probably', ...satz], 'vage'],
+      [[...satz, 'cancelled'], 'abgesagt'],
+    ];
+    expect(deute(satz)).toBe('richtig');
     const ids = engine.panels.get('ansage')!.fields[0]!.options.map((o) => o.id);
-    for (const w of [lang, ['zwei'], [...lang.slice(0, -1), 'abgesagt']]) expect(ids).toContain(deute(w));
+    for (const [w, art] of falsch) {
+      expect(deute(w), w.join(' ')).toBe(art);
+      expect(ids).toContain(art);
+    }
+  });
+
+  it('Ansage: von allen Folgen aus fünf Tasten stimmt genau eine', () => {
+    for (const mode of modes) {
+      const gut: string[] = [];
+      const bau = (da: string[]) => {
+        if (deute(da) === 'richtig') gut.push(da.join(' '));
+        if (da.length < 5) for (const w of WORTE[mode]) bau([...da, w]);
+      };
+      bau([]);
+      expect(gut).toEqual(['The Henriette arrived at twenty-two thirty-five']);
+    }
   });
 
   it('Kasse: nur 41 × S ergibt die Summe', () => {

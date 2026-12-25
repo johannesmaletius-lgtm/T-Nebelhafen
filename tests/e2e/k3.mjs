@@ -22,10 +22,10 @@ const loesung = {
     await g.falsch(() => g.page.click('.k3-tide .haupt')); // 25:10
     await schiebe(g, '.k3-regler input', 18 * 60 + 25);
     await g.falsch(() => g.page.click('.k3-tide .haupt'));
-    assert((await g.page.textContent('.antwort')).includes('losgefahren'), 'Zweite passende Uhrzeit wird nicht erklärt');
+    assert((await g.page.textContent('.antwort')).includes('left Süderholm'), 'Zweite passende Uhrzeit wird nicht erklärt');
     await schiebe(g, '.k3-regler input', 22 * 60 + 25);
     await klick(g, '.k3-regler button:last-child', 2);
-    assert((await g.page.textContent('.k3-uhr')) === '22:35 Uhr', 'Uhrzeit am Dalben stimmt nicht');
+    assert((await g.page.textContent('.k3-uhr')) === '22:35', 'Uhrzeit am Dalben stimmt nicht');
     if (g.foto) await g.shot(`${g.vorn}raetsel-dalben-geloest`);
     await g.page.click('.k3-tide .haupt');
   },
@@ -33,10 +33,10 @@ const loesung = {
     const sag = async (s) => {
       for (const w of s.split('|')) await g.page.click(`[data-wort="${w}"]`);
     };
-    await sag('Die Henriette|ist um|null|Uhr');
+    await sag('The Henriette|arrived|at|zero');
     await g.falsch(() => g.page.click('.k3-ansage .haupt'));
     await klick(g, '[data-weg]', 4);
-    await sag((await modus(g)) === 'standard' ? 'Die Henriette|ist um|zwei|und|zwanzig|Uhr|fünf|und|dreißig|angekommen' : 'Die Henriette|ist um|zweiundzwanzig|Uhr|fünfunddreißig|angekommen');
+    await sag('The Henriette|arrived|at|twenty-two|thirty-five');
     if (g.foto) await g.shot(`${g.vorn}raetsel-ansage-satz`);
     await g.page.click('.k3-ansage .haupt');
   },
@@ -58,7 +58,7 @@ const loesung = {
     await klick(g, '.k3-anzahl button:last-child', 4);
     await klick(g, '.k3-anzahl button:nth-child(2)');
     await g.falsch(() => g.page.click('.maschine .haupt'));
-    assert((await g.page.textContent('.antwort')).includes('Hunde'), 'Vierzig Hunde bleiben unkommentiert');
+    assert((await g.page.textContent('.antwort')).includes('dogs'), 'Vierzig Hunde bleiben unkommentiert');
     await g.page.click('[data-tarif="S"]');
     await klick(g, '.k3-anzahl button:nth-child(4)');
     if (g.foto) await g.shot(`${g.vorn}raetsel-kasse-voll`);
@@ -83,11 +83,11 @@ const loesung = {
         await g.page.mouse.down();
         await g.page.mouse.move(b.x + b.width * 0.45, b.y + b.height / 2, { steps: 4 });
         await g.page.mouse.up();
-      } else await klick(g, '[aria-label="Maschine nach links"]', 3);
-      await klick(g, '[aria-label="Echolot nach rechts"]', 2);
-      await klick(g, '[aria-label="Lukenmotor nach links"]', 5);
+      } else await klick(g, '[aria-label="Engine to the left"]', 3);
+      await klick(g, '[aria-label="Echo sounder to the right"]', 2);
+      await klick(g, '[aria-label="Hatch motor to the left"]', 5);
     }
-    await klick(g, '[aria-label="Lineal später"]', 6);
+    await klick(g, '[aria-label="Ruler later"]', 6);
     if (g.foto) await g.shot(`${g.vorn}raetsel-streifen-gelegt`);
     await g.page.click('.k3-ablesen .haupt');
   },
@@ -183,7 +183,7 @@ const Z = [
   ['E', async (g) => (await in_(g, 'mara', 'k3-laderaum'), g.reden ? g.verb('reden', 'bodo').then(() => g.act(() => g.page.click('[data-thema="bo3_uebergabe"]'))) : g.verb('geben', 'bodo', 'paket'))],
 ];
 async function ende(g) {
-  assert((await g.page.textContent('.epilog h1')) === 'Stückgut', 'Schlussbild fehlt');
+  assert((await g.page.textContent('.epilog h1')) === 'Freight', 'Schlussbild fehlt');
   if (g.foto) await g.shot(`${g.vorn}k3-schluss`);
   await g.page.click('[data-start="titel"]');
   assert(await g.page.locator('[data-start="weiter"]').count(), 'Titel bietet kein Weiterspielen an');
@@ -278,7 +278,7 @@ export const szenarien = {
     await (await in_(g, 'bodo', 'k3-anleger')).spot('dalben');
     await page.focus('.k3-regler input');
     for (let i = 0; i < 31; i++) await page.keyboard.press('ArrowLeft');
-    assert((await page.textContent('.k3-uhr')) === '22:35 Uhr', 'Schieberegler geht nicht per Tastatur');
+    assert((await page.textContent('.k3-uhr')) === '22:35', 'Schieberegler geht nicht per Tastatur');
     await g.act(() => enter('.k3-tide .haupt'));
     assert(await g.has('a_tide'), 'Dalben per Tastatur');
 
@@ -291,10 +291,10 @@ export const szenarien = {
     assert(await g.has('l_namen'), 'Seekarte per Tastatur');
 
     await (await in_(g, 'ada', 'k3-bruecke')).spot('schreiberpult');
-    await enter('[aria-label="Maschine nach links"]', 3);
-    await enter('[aria-label="Echolot nach rechts"]', 2);
-    await enter('[aria-label="Lukenmotor nach links"]', 5);
-    await enter('[aria-label="Lineal später"]', 6);
+    await enter('[aria-label="Engine to the left"]', 3);
+    await enter('[aria-label="Echo sounder to the right"]', 2);
+    await enter('[aria-label="Hatch motor to the left"]', 5);
+    await enter('[aria-label="Ruler later"]', 6);
     await g.act(() => enter('.k3-ablesen .haupt'));
     assert(await g.has('S'), 'Streifen per Tastatur');
 
@@ -350,7 +350,7 @@ async function anfang(neu, big) {
   await g.start('standard');
   if (big) {
     await g.page.click('[data-tool="menue"]');
-    await g.page.click('.wahl button:has-text("Groß")');
+    await g.page.click('.wahl button:text-matches("Groß|Large")');
     await g.page.keyboard.press('Escape');
   }
   return g;

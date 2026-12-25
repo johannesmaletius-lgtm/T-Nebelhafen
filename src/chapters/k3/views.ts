@@ -12,11 +12,11 @@ const dalben: Builder = (c) => {
   let min = TIDE.bis;
   const hub = 92;
   const y = (m: number) => 226 - pegel(m) * hub;
-  const strich = y(TIDE.strich) - 60;
+  const strich = y(TIDE.strich) - 70;
   const x = (m: number) => 20 + ((m - TIDE.von) / (TIDE.bis - TIDE.von)) * 560;
   const kurve = Array.from({ length: 87 }, (_, i) => TIDE.von + i * 5).map((m, i) => `${i ? 'L' : 'M'}${x(m).toFixed(1)} ${(62 - pegel(m) * 42).toFixed(1)}`).join('');
   const wrap = h('div', { class: 'k3-dalben' });
-  wrap.innerHTML = `<svg class="k3-kai" viewBox="0 0 420 340" role="img" aria-label="Schiff am Dalben. Rote Scheuerleiste und Farbstrich.">
+  wrap.innerHTML = `<svg class="k3-kai" viewBox="0 0 420 340" role="img" aria-label="Ship at the mooring post. Red rub rail and paint mark.">
       <rect width="420" height="340" class="himmel"/>
       <g class="schiff"><path class="rumpf" d="M190 -460 H420 V60 H214Z"/><path class="leiste" d="M197 -70 H420 V-50 H199Z"/><circle cx="290" cy="-120" r="17" class="licht"/><circle cx="366" cy="-120" r="17" class="licht"/></g>
       <g class="see"><rect y="0" width="420" height="400" class="wasser"/><path d="M0 3 q26 -9 52 0 t52 0 t52 0 t52 0 t52 0 t52 0 t52 0 t52 0 t52 0"/></g>
@@ -24,23 +24,23 @@ const dalben: Builder = (c) => {
       <rect x="118" y="${strich}" width="66" height="20" class="strich"/><path class="zeiger" d="M96 ${strich + 10} l-16 -9 v18z"/>
     </svg>
     <div class="k3-tide"><output class="k3-uhr" aria-live="polite"></output>
-      <svg viewBox="0 0 600 124" aria-hidden="true"><path class="null" d="M20 62H580"/><path class="kurve" d="${kurve}"/><circle r="8" class="punkt"/><g class="skala">${[19, 21, 23].map((s) => `<text x="${x(s * 60)}" y="121">${s} Uhr</text>`).join('')}</g></svg>
-      <div class="k3-regler"></div><p class="klein">Tidenkalender, Donnerstag: Hochwasser 20:30 Uhr.</p></div>`;
+      <svg viewBox="0 0 600 124" aria-hidden="true"><path class="null" d="M20 62H580"/><path class="kurve" d="${kurve}"/><circle r="8" class="punkt"/><g class="skala">${[19, 21, 23].map((s) => `<text x="${x(s * 60)}" y="121">${s}:00</text>`).join('')}</g></svg>
+      <div class="k3-regler"></div><p class="klein">Tide tables, Thursday: high water 20:30.</p></div>`;
   const schiff = wrap.querySelector('.schiff')!;
   const see = wrap.querySelector('.see')!;
   const punkt = wrap.querySelector('.punkt')!;
   const out = wrap.querySelector('output')!;
-  const range = h('input', { type: 'range', min: TIDE.von, max: TIDE.bis, step: TIDE.schritt, value: min, 'aria-label': 'Uhrzeit' });
+  const range = h('input', { type: 'range', min: TIDE.von, max: TIDE.bis, step: TIDE.schritt, value: min, 'aria-label': 'Time' });
   const set = (m: number) => {
     min = Math.max(TIDE.von, Math.min(TIDE.bis, m));
     range.value = String(min);
-    range.setAttribute('aria-valuetext', `${uhr(min)} Uhr`);
+    range.setAttribute('aria-valuetext', uhr(min));
     schiff.setAttribute('transform', `translate(0 ${y(min)})`);
     see.setAttribute('transform', `translate(0 ${y(min)})`);
     // Leiste liegt 70 bis 50 über der Wasserlinie.
     punkt.setAttribute('cx', String(x(min)));
     punkt.setAttribute('cy', String(62 - pegel(min) * 42));
-    out.textContent = `${uhr(min)} Uhr`;
+    out.textContent = uhr(min);
   };
   const remember = reversible(c, () => min, (old) => set(old));
   const change = (m: number) => { remember(); set(m); };
@@ -50,8 +50,8 @@ const dalben: Builder = (c) => {
     const gleich = Math.abs(d) < 0.02;
     c.submit({ zeit: min === TIDE.strich ? '2235' : gleich && min < 19 * 60 ? '1825' : min === 24 * 60 + 35 ? '0035' : d > 0 ? 'hoch' : 'tief' });
   };
-  wrap.querySelector('.k3-regler')!.append(knopf('−', '5 Minuten früher', () => change(min - TIDE.schritt)), range, knopf('+', '5 Minuten später', () => change(min + TIDE.schritt)));
-  wrap.querySelector('.k3-tide')!.append(haupt('Uhrzeit festhalten', pruefen));
+  wrap.querySelector('.k3-regler')!.append(knopf('−', '5 minutes earlier', () => change(min - TIDE.schritt)), range, knopf('+', '5 minutes later', () => change(min + TIDE.schritt)));
+  wrap.querySelector('.k3-tide')!.append(haupt('Record this time', pruefen));
   set(min);
   return wrap;
 };
@@ -59,18 +59,18 @@ const dalben: Builder = (c) => {
 // ------------------------------------------------------------------ Ansage: ein Satz aus Tonbandwörtern
 const ansage: Builder = (c) => {
   const satz: string[] = [];
-  const band = h('ol', { class: 'k3-band', 'aria-live': 'polite', 'aria-label': 'Ansage' });
+  const band = h('ol', { class: 'k3-band', 'aria-live': 'polite', 'aria-label': 'Announcement' });
   const tasten = h('div', { class: 'k3-tasten' });
   const remember = reversible(c, () => [...satz], (old) => { satz.splice(0,satz.length,...old); draw(); });
-  const weg = h('button', { type: 'button', 'data-weg': '', onclick: () => { remember(); satz.pop(); draw(); } }, 'Letztes Wort löschen');
-  const start = haupt('Durchsagen', () => c.submit({ satz: deute(satz) }));
+  const weg = h('button', { type: 'button', 'data-weg': '', onclick: () => { remember(); satz.pop(); draw(); } }, 'Delete last word');
+  const start = haupt('Announce', () => c.submit({ satz: deute(satz) }));
   const draw = () => {
     band.replaceChildren(...satz.map((w) => h('li', {}, w)), ...(satz.length < MAXWORTE ? [h('li', { class: 'leer', 'aria-hidden': 'true' })] : []));
     weg.disabled = start.disabled = !satz.length;
   };
   for (const w of WORTE[c.state.mode]) {
     tasten.append(h('button', { type: 'button', 'data-wort': w, onclick: () => {
-      if (satz.length >= MAXWORTE) return c.say('Das Band ist voll. Selbst Fräulein Tidemann holt irgendwann Luft.');
+      if (satz.length >= MAXWORTE) return c.say('The tape’s full. Even Miss Tidemann has to breathe eventually.');
       remember();
       satz.push(w);
       draw();
@@ -104,7 +104,7 @@ const seekarte: Builder = (c) => {
         ...c.panel.fields.map((f) => {
           const z = ZEICHEN[f.id]!;
           const wer = steckt[f.id];
-          return h('button', { type: 'button', class: `zeichen${hand ? ' frei' : ''}`, 'data-zeichen': f.id, style: `left:${z.x}%;top:${z.y}%`, 'aria-label': `${f.label}: ${wer ? label(c.panel, f.id, wer) : 'frei'}`,
+          return h('button', { type: 'button', class: `zeichen${hand ? ' frei' : ''}`, 'data-zeichen': f.id, style: `left:${z.x}%;top:${z.y}%`, 'aria-label': `${f.label}: ${wer ? label(c.panel, f.id, wer) : 'free'}`,
             onclick: () => {
               if (hand) {
                 remember();
@@ -115,13 +115,13 @@ const seekarte: Builder = (c) => {
                 remember();
                 delete steckt[f.id];
                 hand = wer;
-              } else c.say('Wähl zuerst eine Platzkarte.');
+              } else c.say('Pick a seat card first.');
               draw();
             } },
             h('span', { html: `<svg viewBox="0 0 60 60" aria-hidden="true">${z.bild}</svg>` }), h('b', {}, wer ? label(c.panel, f.id, wer) : '·'), fertig && h('i', {}, String(z.nr)));
         })),
         (() => {
-          const b = haupt('Mit der Liste vergleichen', () => {
+          const b = haupt('Compare with the list', () => {
             fertig = c.submit({ ...steckt });
             if (!fertig) {
               remember();
@@ -147,31 +147,31 @@ const seekarte: Builder = (c) => {
 const kasse: Builder = (c) => {
   let tarif = 'E';
   let n = 1;
-  const anzeige = h('output', { class: 'k3-summe', 'aria-live': 'polite' }, '0,00');
-  const zahl = h('output', { class: 'k3-zahl', 'aria-label': 'Anzahl' });
-  const tasten = h('div', { class: 'k3-tarife', role: 'group', 'aria-label': 'Tarif' });
+  const anzeige = h('output', { class: 'k3-summe', 'aria-live': 'polite' }, '0.00');
+  const zahl = h('output', { class: 'k3-zahl', 'aria-label': 'Number of tickets' });
+  const tasten = h('div', { class: 'k3-tarife', role: 'group', 'aria-label': 'Fare' });
   const bon = h('ol', { class: 'papier k3-bon' });
   const draw = () => {
     zahl.textContent = String(n);
     for (const b of tasten.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.tarif === tarif));
   };
   const remember = reversible(c, () => ({ tarif, n }), (old) => { tarif = old.tarif; n = old.n; draw(); });
-  for (const t of Object.keys(TARIF)) tasten.append(h('button', { type: 'button', 'data-tarif': t, onclick: () => { remember(); tarif = t; draw(); } }, t));
+  for (const t of Object.keys(TARIF)) tasten.append(h('button', { type: 'button', 'data-tarif': t, onclick: () => { remember(); tarif = t; draw(); } }, label(c.panel, 'tarif', t)));
   const zaehle = (d: number) => () => { remember(); n = Math.max(1, Math.min(99, n + d)); draw(); };
-  const kurbel = haupt('Kurbeln', () => {
+  const kurbel = haupt('Turn the crank', () => {
     const pf = TARIF[tarif]! * n;
     anzeige.textContent = mark(pf);
     anzeige.classList.toggle('stimmt', pf === SUMME);
-    bon.prepend(h('li', {}, h('span', {}, `${n} × ${tarif}`), h('span', {}, mark(pf))));
+    bon.prepend(h('li', {}, h('span', {}, `${n} × ${label(c.panel, 'tarif', tarif)}`), h('span', {}, mark(pf))));
     while (bon.children.length > 5) bon.lastElementChild!.remove();
     c.submit({ tarif, anzahl: n === 41 ? '41' : n === 40 ? '40' : 'andere' });
   });
   draw();
   return h('div', { class: 'k3-kasse' },
     h('div', { class: 'maschine' }, h('div', { class: 'k3-fenster' }, anzeige, h('small', {}, 'DM')), tasten,
-      h('div', { class: 'k3-anzahl' }, knopf('−10', 'Zehn weniger', zaehle(-10)), knopf('−', 'Eine Karte weniger', zaehle(-1)), zahl, knopf('+', 'Eine Karte mehr', zaehle(1)), knopf('+10', 'Zehn mehr', zaehle(10))), kurbel),
+      h('div', { class: 'k3-anzahl' }, knopf('−10', 'Ten fewer', zaehle(-10)), knopf('−', 'One ticket fewer', zaehle(-1)), zahl, knopf('+', 'One ticket more', zaehle(1)), knopf('+10', 'Ten more', zaehle(10))), kurbel),
     h('div', { class: 'k3-streifen-neben' },
-      h('div', { class: 'papier k3-beleg' }, h('p', {}, 'Do 11.11.1993'), h('p', { class: 'fleck' }, h('span', { 'aria-label': 'Verwischt' }, '▒▒ × ▒')), h('p', { class: 'gross' }, `Summe ${mark(SUMME)}`), h('p', { class: 'fein' }, 'Kassenstreifen von heute')), bon));
+      h('div', { class: 'papier k3-beleg' }, h('p', {}, 'Thu 11 Nov 1993'), h('p', { class: 'fleck' }, h('span', { 'aria-label': 'Smudged' }, '▒▒ × ▒')), h('p', { class: 'gross' }, `Total ${mark(SUMME)}`), h('p', { class: 'fein' }, 'Today’s till receipt')), bon));
 };
 
 // ------------------------------------------------------------------ Echolot: zwei Regler, ein Bild
@@ -194,35 +194,35 @@ const echolot: Builder = (c) => {
     const schnee = v > 6 ? Array.from({ length: (v - 6) * 150 }, (_, i) => `M${(wuerfel(i) * 800).toFixed(0)} ${(wuerfel(i + 900) * 260).toFixed(0)}h${3 + (i % 4)}`).join('') : '';
     const geist = v > 6 ? `<path d="${d}" class="echo geist" transform="translate(0 ${10 + v * 2})"/><path d="${d}" class="echo geist" transform="translate(6 -${v * 2})"/>` : '';
     bild.innerHTML = `<svg viewBox="0 0 800 260" preserveAspectRatio="none" aria-hidden="true"><path d="M0 65H800M0 130H800M0 195H800" class="gitter"/><path d="${schnee}" class="schnee"/>${geist}<path d="${d}" class="echo" style="stroke-width:${Math.max(2, Math.min(7, v * 0.8))}"/></svg><span class="unten">${tiefe} m</span><span class="oben">0 m</span>`;
-    bild.setAttribute('aria-label', `Echobild bis ${tiefe} Meter: ${v < 4 ? 'Linie reißt ab' : v > 6 ? 'viel Störung' : 'eine klare Linie'}${tiefe > 5 ? ', sehr klein am oberen Rand' : ''}`);
+    bild.setAttribute('aria-label', `Echo picture down to ${tiefe} metres: ${v < 4 ? 'the line keeps breaking up' : v > 6 ? 'a lot of interference' : 'one clear line'}${tiefe > 5 ? ', very small at the top' : ''}`);
     wert.textContent = `${tiefe} m`;
   };
-  const range = h('input', { type: 'range', min: 1, max: 10, step: 1, value: v, 'aria-label': 'Verstärkung' });
+  const range = h('input', { type: 'range', min: 1, max: 10, step: 1, value: v, 'aria-label': 'Gain' });
   const remember = reversible(c, () => ({ b, v }), (old) => { b = old.b; v = old.v; range.value = String(v); draw(); });
   range.addEventListener('input', () => { remember(); v = Number(range.value); draw(); });
   const dreh = (d: number) => () => { remember(); b = Math.max(0, Math.min(3, b + d)); draw(); };
   draw();
   return h('div', { class: 'k3-echolot' }, bild,
     h('div', { class: 'k3-pult' },
-      h('div', { class: 'k3-dreh', 'data-feld': 'bereich' }, h('span', {}, 'Bereich'), knopf('‹', 'Kleinerer Bereich', dreh(-1)), wert, knopf('›', 'Größerer Bereich', dreh(1))),
-      h('label', { class: 'k3-dreh' }, h('span', {}, 'Verstärkung'), range),
-      haupt('Streifen drucken', () => c.submit({ bereich: bereiche[b]!.id, staerke: v < 4 ? 'leise' : v > 6 ? 'laut' : 'klar' }))));
+      h('div', { class: 'k3-dreh', 'data-feld': 'bereich' }, h('span', {}, 'Range'), knopf('‹', 'Smaller range', dreh(-1)), wert, knopf('›', 'Larger range', dreh(1))),
+      h('label', { class: 'k3-dreh' }, h('span', {}, 'Gain'), range),
+      haupt('Print the strip', () => c.submit({ bereich: bereiche[b]!.id, staerke: v < 4 ? 'leise' : v > 6 ? 'laut' : 'klar' }))));
 };
 
 // ------------------------------------------------------------------ Drei Streifen: schieben und ablesen
 const SPUR: Record<string, { name: string; bild: () => string }> = {
   // x in Schritten zu 5 Minuten, 0 = Ruck
-  maschine: { name: 'Maschine', bild: () => {
+  maschine: { name: 'Engine', bild: () => {
     let d = 'M-720 40';
     for (let i = -180; i < 0; i++) d += `L${i * 4} ${40 + (i % 2 ? 1 : -1) * (9 + wuerfel(i + 200) * 5)}`;
     return `${d}${RUCK}L16 40H900`;
   } },
-  lot: { name: 'Echolot', bild: () => {
+  lot: { name: 'Echo sounder', bild: () => {
     let d = `M-900 13L0 40${RUCK}L16 41L180 46`;
     for (let i = 0; i < 5; i++) d += `V${46 - (i + 1) * 6}h20`;
     return `${d}v-2.5L900 32`;
   } },
-  luke: { name: 'Lukenmotor', bild: () => `M-900 58H0${RUCK.replaceAll('40', '58')}L16 58H120V22H156V58H372V22H408V58H900` },
+  luke: { name: 'Hatch motor', bild: () => `M-900 58H0${RUCK.replaceAll('40', '58')}L16 58H120V22H156V58H372V22H408V58H900` },
 };
 const RUCK = 'L2 40L4 12L7 70L10 18L13 56L16 40';
 const streifen: Builder = (c) => {
@@ -244,7 +244,7 @@ const streifen: Builder = (c) => {
     const stand = h('small', { 'aria-live': 'polite' });
     const show = () => {
       inner.setAttribute('transform', `translate(${(ruck + lage[id]!) * S} 0)`);
-      stand.textContent = `Ruck bei ${uhr(ACHSE.ruck + lage[id]! * 5)}`;
+      stand.textContent = `Jolt at ${uhr(ACHSE.ruck + lage[id]! * 5)}`;
     };
     redraw.push(show);
     const schieb = (d: number) => () => { remember(); lage[id] = Math.max(-4, Math.min(7, lage[id]! + d)); show(); };
@@ -257,18 +257,18 @@ const streifen: Builder = (c) => {
     });
     for (const ev of ['pointerup', 'pointercancel']) g.addEventListener(ev, () => { ab = null; });
     show();
-    return h('div', { class: 'zeile-k3' }, h('div', { class: 'kopf-k3' }, h('b', {}, s.name), stand, knopf('‹', `${s.name} nach links`, schieb(-1)), knopf('›', `${s.name} nach rechts`, schieb(1))), g);
+    return h('div', { class: 'zeile-k3' }, h('div', { class: 'kopf-k3' }, h('b', {}, s.name), stand, knopf('‹', `${s.name} to the left`, schieb(-1)), knopf('›', `${s.name} to the right`, schieb(1))), g);
   });
   const legen = (d: number) => () => {
     if (d) remember();
     lineal = Math.max(0, Math.min(12, lineal + d));
     linie.style.left = `${(lineal / 12) * 100}%`;
-    zeit.textContent = `${uhr(ACHSE.von + lineal * 5)} Uhr`;
+    zeit.textContent = uhr(ACHSE.von + lineal * 5);
   };
   legen(0)();
   tisch.append(...zeilen, h('div', { class: 'fuehrung' }, linie));
-  root.append(tisch, h('div', { class: 'k3-ablesen' }, h('span', {}, 'Lineal'), knopf('‹', 'Lineal früher', legen(-1)), zeit, knopf('›', 'Lineal später', legen(1)),
-    haupt('Ablesen', () => {
+  root.append(tisch, h('div', { class: 'k3-ablesen' }, h('span', {}, 'Ruler'), knopf('‹', 'Ruler earlier', legen(-1)), zeit, knopf('›', 'Ruler later', legen(1)),
+    haupt('Read off', () => {
       const v = Object.values(lage);
       const m = ACHSE.von + lineal * 5;
       c.submit({ lage: v.every((x) => x === 0) ? 'passt' : v.every((x) => x === v[0]) ? 'gleich' : 'schief', zeit: m === ACHSE.leichter ? '2250' : m === ACHSE.ruck ? '2235' : m < ACHSE.leichter ? 'frueh' : 'spaet' });
@@ -282,7 +282,7 @@ const kran: Builder = (c) => {
   let quer = true;
   let zeigt: string | null = null;
   const root = h('div', { class: 'k3-kran' });
-  const feld = h('div', { class: 'k3-boden', role: 'group', 'aria-label': 'Laderaumboden, Bug oben' });
+  const feld = h('div', { class: 'k3-boden', role: 'group', 'aria-label': 'Floor of the hold, bow at the top' });
   const zellen = new Map<string, HTMLButtonElement>();
   const info = h('p', { class: 'klein', 'aria-live': 'polite' });
   const remember = reversible(c, () => ({ da: da.map((v) => ({ ...v })), quer }), (old) => { da.splice(0, da.length, ...old.da); quer = old.quer; draw(); });
@@ -300,10 +300,10 @@ const kran: Builder = (c) => {
     for (const [id, el] of zellen) {
       const n = da.findIndex((x) => felder(x).includes(id));
       el.className = `${n >= 0 ? `liegt n${n}` : ''}${f.has(id) ? (ok ? ' geist' : ' nein') : ''}${id === KARRE ? ' karre' : ''}`;
-      el.setAttribute('aria-label', `${'ABCDEFGH'[Number(id[2])]}${Number(id[0]) + 1}: ${n >= 0 ? `Rahmen ${n + 1}, wegnehmen` : id === KARRE ? 'Abdruck mit Karrenspur' : 'Abdruck'}`);
+      el.setAttribute('aria-label', `${'ABCDEFGH'[Number(id[2])]}${Number(id[0]) + 1}: ${n >= 0 ? `frame ${n + 1}, take away` : id === KARRE ? 'print with cart tracks' : 'print'}`);
     }
-    dreh.textContent = quer ? 'Rahmen liegt quer. Drehen' : 'Rahmen steht hoch. Drehen';
-    info.textContent = `${da.length} von 5 Rahmen gelegt, ${41 - da.length * 8} Abdrücke frei.`;
+    dreh.textContent = quer ? 'Frame lies flat. Turn it' : 'Frame is upright. Turn it';
+    info.textContent = `${da.length} of 5 frames in place, ${41 - da.length * 8} prints left.`;
   };
   LAGE.forEach((z, r) => [...z].forEach((_, s) => {
     const id = `${r},${s}`;
@@ -313,8 +313,8 @@ const kran: Builder = (c) => {
       if (n >= 0) { remember(); da.splice(n, 1); }
       else {
         const neu = hier(id);
-        if (da.length >= 5) c.say('Fünf Rahmen liegen schon. Einer müsste erst wieder weg.');
-        else if (!passt(neu, da)) c.say(da.some((x) => felder(x).some((f) => felder(neu).includes(f))) ? 'Da liegt schon ein Rahmen.' : 'So bleibt ein Fach leer. Der Rahmen braucht acht Abdrücke.');
+        if (da.length >= 5) c.say('There are five frames down already. One of them would have to go first.');
+        else if (!passt(neu, da)) c.say(da.some((x) => felder(x).some((f) => felder(neu).includes(f))) ? 'There’s a frame there already.' : 'That leaves a compartment empty. The frame needs eight prints.');
         else {
           remember();
           da.push(neu);
@@ -336,7 +336,7 @@ const kran: Builder = (c) => {
   root.addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'd') rotate(); });
   draw();
   root.append(feld, h('div', { class: 'k3-kran-neben' }, h('span', { class: 'k3-rahmen', 'aria-hidden': 'true', html: '<svg viewBox="0 0 130 70"><path d="M5 6H125V64H5Z M5 35H125 M35 6V64 M65 6V64 M95 6V64"/></svg>' }),
-    dreh, info, h('p', { class: 'klein' }, 'Klick auf einen Abdruck setzt dort die linke obere Ecke. Klick auf einen Rahmen nimmt ihn weg.')));
+    dreh, info, h('p', { class: 'klein' }, 'Choose a print to put the frame’s top left corner there. Choose a frame to take it away.')));
   return root;
 };
 
@@ -347,26 +347,26 @@ const block: Builder = (c) => {
   const zeilen = c.panel.fields[0]!.options;
   const treffer = zeilen.map(() => new Set<number>());
   const N = 16;
-  const reihen = zeilen.map((o, i) => h('button', { type: 'button', 'data-zeile': o.id, 'aria-label': `Zeile ${i + 1}: noch leer, schraffieren`, onclick: (e: MouseEvent) => {
+  const reihen = zeilen.map((o, i) => h('button', { type: 'button', 'data-zeile': o.id, 'aria-label': `Line ${i + 1}: still blank, shade it`, onclick: (e: MouseEvent) => {
     // Tastatur: ganze Zeile auf einmal.
     if (e.detail === 0 && !lesbar(i)) return ganz(i);
     if (zog) return;
-    if (!lesbar(i)) return c.say('Hier ist etwas. Noch ein paar Striche.');
-    if (!zeilen.every((_, k) => lesbar(k))) return c.say('Erst alles sichtbar machen, dann urteilen.');
+    if (!lesbar(i)) return c.say('There’s something here. A few more strokes.');
+    if (!zeilen.every((_, k) => lesbar(k))) return c.say('Bring it all up first, then decide.');
     c.submit({ zeile: o.id });
   } }, h('span', {}, o.label)));
   const lesbar = (i: number) => treffer[i]!.size >= N * 0.6;
-  const wrap = h('div', { class: 'papier k3-blatt' }, canvas, h('p', { class: 'kopf' }, 'Lagerschein'), ...reihen);
+  const wrap = h('div', { class: 'papier k3-blatt' }, canvas, h('p', { class: 'kopf' }, 'Storage slip'), ...reihen);
   const zeigen = (i: number) => {
     if (!lesbar(i) || reihen[i]!.classList.contains('lesbar')) return;
     reihen[i]!.classList.add('lesbar');
     reihen[i]!.setAttribute('aria-label', zeilen[i]!.label);
-    if (zeilen.every((_, k) => lesbar(k))) c.say('Jetzt steht alles da. Welche Zeile sagt, wo die Kisten sind?');
+    if (zeilen.every((_, k) => lesbar(k))) c.say('That’s all of it. Which line says where the crates are?');
   };
   const remember = reversible(c, () => ({ image: g.getImageData(0,0,canvas.width,canvas.height), hits: treffer.map(set => [...set]) }), (old) => {
     g.putImageData(old.image,0,0);
     treffer.forEach((set,i) => { set.clear(); old.hits[i]!.forEach(v=>set.add(v)); reihen[i]!.classList.toggle('lesbar',lesbar(i));
-      reihen[i]!.setAttribute('aria-label',lesbar(i)?zeilen[i]!.label:'Zeile '+(i+1)+': noch leer, schraffieren'); });
+      reihen[i]!.setAttribute('aria-label',lesbar(i)?zeilen[i]!.label:'Line '+(i+1)+': still blank, shade it'); });
   }, () => !unten, 8);
   let zog = false;
   let alt: [number, number] | null = null;
@@ -420,7 +420,7 @@ const block: Builder = (c) => {
   wrap.addEventListener('pointerleave', los);
   wrap.addEventListener('pointercancel', los);
   return h('div', { class: 'k3-block' }, wrap,
-    h('button', { type: 'button', 'data-schraffur': '', onclick: () => { const i = zeilen.findIndex((_, k) => !lesbar(k)); if (i >= 0) ganz(i); } }, 'Nächste Zeile schraffieren'));
+    h('button', { type: 'button', 'data-schraffur': '', onclick: () => { const i = zeilen.findIndex((_, k) => !lesbar(k)); if (i >= 0) ganz(i); } }, 'Shade the next line'));
 };
 
 export const views: Record<string, Builder> = { dalben, ansage, seekarte, kasse, echolot, streifen, kran, block };

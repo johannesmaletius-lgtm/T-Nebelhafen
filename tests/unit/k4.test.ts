@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { content } from '../../src/chapters/k4/content';
-import { ZETTEL } from '../../src/chapters/k4/docs';
+import { ZETTEL, docs } from '../../src/chapters/k4/docs';
 import { Engine } from '../../src/core/engine';
 import { parse, serialize } from '../../src/core/save';
 import { CHARS, type Action, type GameState, type Mode } from '../../src/core/types';
@@ -102,15 +102,17 @@ describe('Kapitel 4: Rätselgraph', () => {
 
   it('verrät das Eis erst beim Öffnen und den Paketinhalt gar nicht', () => {
     const texte = JSON.stringify([content.intro, content.dialogues.flatMap((d) => d.topics.filter((t) => !JSON.stringify(t.if ?? '').includes('EIS'))).map((t) => [t.text, t.lines])]);
-    expect(texte).not.toMatch(/Eisbl|ist Eis/);
-    expect(JSON.stringify(content)).not.toMatch(/rosa|Durchschl/i);
+    expect(texte).not.toMatch(/\bice\b/i);
+    expect(JSON.stringify(content)).not.toMatch(/\bpink\b|carbon cop/i);
+    // Wie die Lampen 1978 verschwanden, klärt erst das Ende des Spiels.
+    expect(JSON.stringify([content, Object.values(docs).map((d) => d.html())])).not.toMatch(/on the ice|under ?water|sank|sunk|accident/i);
   });
 
   it('endet mit Stempel bei Bodo und ungeöffnetem Paket bei Mara', () => {
     const p = finish(neu());
     expect(p.owner('k4-stempel')).toBe('bodo');
     expect(p.owner('paket')).toBe('mara');
-    expect(p.last.beats.at(-1)).toEqual({ who: 'mara', text: 'Dann beeil dich. Ich habe hier ein Paket für dich.' });
+    expect(p.last.beats.at(-1)).toEqual({ who: 'mara', text: 'Then let’s find out who resigned for you. I’ll hold on to your parcel.' });
   });
 
   it('lässt auf den Frachtzetteln genau die 17 übrig', () => {
