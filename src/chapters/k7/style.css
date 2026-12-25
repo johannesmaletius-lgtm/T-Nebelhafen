@@ -18,3 +18,6 @@
   [data-panel='archive'] .archive-slot svg { height: 20px; }
   [data-panel='archive'] .agency-body { gap: 8px; }
 }
+/* Papers of this chapter: a gap between the label and the text beside it. */
+.k7-tab th { padding: .15em .9em .15em 0; text-align: left; vertical-align: top; }
+.k7-tab td { vertical-align: top; }
