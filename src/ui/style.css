@@ -236,7 +236,8 @@ summary { cursor: pointer; color: var(--leise); }
 .pulse .l { width: 26px; }
 
 /* ---------------------------------------------------------------- Rätsel */
-.raetsel { min-height: 0; }
+/* Hohe Rätsel rollen als Ganzes. Mit der Höchsthöhe von .blatt endet der Hintergrund mitten im Rätsel, und die Leiste scheint durch. */
+.raetsel { min-height: 0; max-height: none; }
 /* Nie stauchen: Sonst zeigt ein hohes Rätsel am Handy nur die erste Zeile der Antwort. */
 .antwort { flex: none; min-height: 2.8em; font-size: 1.1em; color: var(--creme); }
 /* Hohe Rätsel rollen, auch quer oder mit großer Schrift. Die Antwort bleibt im Blick. */
