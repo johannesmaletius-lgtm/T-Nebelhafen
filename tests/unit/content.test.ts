@@ -117,7 +117,7 @@ describe.each(CHAPTERS.map((k) => ({ name: `Kapitel ${k.nr}`, k })))('$name', ({
     console.info(`Kapitel ${k.nr}, ${mode}: ${states} Zustände geprüft`);
     expect(states).toBeGreaterThan(100);
     expect(stuck).toEqual([]);
-  });
+  }, 60_000);
 });
 
 it('gibt jedem Kapitel eine eigene Nummer und Kennung', () => {

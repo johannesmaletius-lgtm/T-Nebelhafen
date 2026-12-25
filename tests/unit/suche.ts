@@ -52,6 +52,16 @@ const tales = (engine: Engine) => {
 const progressOf = (skip: Set<string>, share: Set<string>) => (s: GameState) =>
   JSON.stringify([Object.keys(s.flags).filter((f) => !f.startsWith('~') && !skip.has(f)).sort(), CHARS.map((c) => s.inv[c].filter((i) => !share.has(i)).sort()), CHARS.flatMap((c) => s.inv[c].filter((i) => share.has(i))).sort(), s.unlocked.length, [...s.discovered].sort()]);
 
+/** Hat die Handlung nichts verändert, was den Fortschritt ausmacht? Spart den teuren Schlüssel, denn das trifft auf die meisten Handlungen zu. */
+const same = (a: GameState, b: GameState) => {
+  if (a.unlocked.length !== b.unlocked.length || a.discovered.length !== b.discovered.length) return false;
+  for (const c of CHARS) if (a.inv[c].length !== b.inv[c].length || a.inv[c].some((i) => !b.inv[c].includes(i))) return false;
+  let n = 0;
+  for (const f in a.flags) { if (!(f in b.flags)) return false; n++; }
+  for (const _ in b.flags) n--;
+  return n === 0;
+};
+
 function* answers(engine: Engine, panel: string): Generator<Record<string, string>> {
   const p = engine.panels.get(panel)!;
   yield p.solution;
@@ -66,21 +76,23 @@ function* successors(engine: Engine, s: GameState, share: Set<string>): Generato
     for (let at = todo.pop(); at; at = todo.pop()) {
       const here = new Set(engine.hotspots(at).map((h) => h.id));
       const acts = new Map<string, Action>();
-      const add = (a: Action) => acts.set(JSON.stringify(a), a);
       for (const rule of engine.content.rules) {
         if (!here.has(rule.on) && !at.inv[who].includes(rule.on)) continue;
         if (rule.item && !at.inv[who].includes(rule.item)) continue;
-        add({ t: 'verb', verb: rule.verb, on: rule.on, ...(rule.item ? { item: rule.item } : {}) });
+        acts.set(`${rule.verb} ${rule.on} ${rule.item ?? ''}`, { t: 'verb', verb: rule.verb, on: rule.on, ...(rule.item ? { item: rule.item } : {}) });
       }
-      for (const d of engine.content.dialogues) for (const t of engine.topics(at, d.npc)) add({ t: 'topic', npc: d.npc, topic: t.id });
-      for (const p of engine.content.panels) if (p.room === at.pos[who].room) for (const answer of answers(engine, p.id)) add({ t: 'panel', panel: p.id, answer });
-      for (const a of acts.values()) yield [a, engine.dispatch(at, a).state];
+      for (const d of engine.content.dialogues) for (const t of engine.topics(at, d.npc)) acts.set(`? ${d.npc} ${t.id}`, { t: 'topic', npc: d.npc, topic: t.id });
+      for (const p of engine.content.panels) if (p.room === at.pos[who].room) for (const answer of answers(engine, p.id)) acts.set(`= ${p.id} ${Object.values(answer).join('|')}`, { t: 'panel', panel: p.id, answer });
+      for (const a of acts.values()) {
+        const to = engine.dispatch(at, a).state;
+        if (!same(at, to)) yield [a, to];
+      }
       for (const h of engine.hotspots(at)) {
         if (!h.exit) continue;
         const a: Action = { t: 'verb', verb: 'benutzen', on: h.id };
         const to = engine.dispatch(at, a).state;
         const room = to.pos[who].room;
-        yield [a, to];
+        if (!same(at, to)) yield [a, to];
         if (!visited.has(room)) {
           visited.add(room);
           todo.push(to);
