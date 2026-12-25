@@ -1,0 +1,20 @@
+/* The archive board in the puzzle sheet. The sheet's own button rules are stronger than the board's, so spacing and hover colours are set again here. */
+[data-panel='archive'] .puzzle-recovery, [data-panel='archive'] .antwort:empty { display: none; }
+[data-panel='archive'] .agency-panel { width: 100%; padding: 16px 20px; }
+[data-panel='archive'] button.archive-card { padding: 9px 11px; min-height: 0; gap: 5px; }
+[data-panel='archive'] button.archive-slot { padding: 6px 8px; min-height: 76px; }
+[data-panel='archive'] .archive-card:hover:not(:disabled) { color: #253132; }
+[data-panel='archive'] .agency-options [aria-pressed='true']:hover, [data-panel='archive'] .agency-footer .agency-primary:hover { color: #1b282b; }
+[data-panel='archive'] .agency-status { min-height: 0; margin-top: 10px; }
+[data-panel='archive'] .agency-footer { margin-top: 10px; }
+@media (min-width: 1000px) {
+  [data-panel='archive'] .archive-cards { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+  [data-panel='archive'] .archive-question { grid-template-columns: 1fr auto; align-items: center; padding: 8px 12px; }
+}
+@media (min-width: 1000px) and (max-height: 800px) {
+  [data-panel='archive'].raetsel { gap: 10px; padding-block: 12px; }
+  [data-panel='archive'] .archive-illustration { display: none; }
+  [data-panel='archive'] button.archive-slot { min-height: 58px; }
+  [data-panel='archive'] .archive-slot svg { height: 20px; }
+  [data-panel='archive'] .agency-body { gap: 8px; }
+}

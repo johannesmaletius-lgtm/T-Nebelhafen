@@ -152,7 +152,11 @@ const C = [
 const Z = [
   ['s_da', async (g) => g.geh(LOST)],
   ['d_finding', async (g) => { await (await hin(g, 'bodo', LOST)).spot('forms'); await g.raetsel('finding'); }],
-  ['E', async (g) => (await hin(g, 'bodo', LOST)).rede('tidemann', 'tm_gazette')],
+  ['E', async (g) => {
+    // The end screen covers the topic list, so there is nothing to close afterwards.
+    await (await hin(g, 'bodo', LOST)).verb('reden', 'tidemann');
+    await g.act(() => g.page.click('[data-thema="tm_gazette"]'));
+  }],
 ];
 async function ende(g) {
   assert((await g.page.textContent('.epilog h1')).trim() === 'Delivery: Tomorrow', 'end screen is missing');

@@ -208,7 +208,7 @@ export const panels: Panel[] = [
   {
     id: 'mark',
     title: 'The Ring in the Corner',
-    intro: 'This year’s white copy of 41/78 lies on the table lamp. Lay the yellow copy exactly over it and look at the printed ring.',
+    intro: 'This year’s white copy of 41/78 lies on a pane of glass over the desk lamp. Lay the yellow copy exactly on top and look at the printed ring.',
     room: 'k5-fundbuero',
     if: { all: ['c_match', { has: 'k7-yellow' }] },
     denied: [

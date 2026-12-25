@@ -5,7 +5,7 @@ import '../../puzzles/agency.css';
 import './style.css';
 
 /** One third of the registration ring, plus the printed text of a delivery copy. */
-const RING: [number, number, number] = [500, 226, 74];
+const RING: [number, number, number] = [484, 226, 66];
 const third = (k: number) => {
   const [x, y, r] = RING;
   const p = (deg: number) => { const t = ((deg - 90) * Math.PI) / 180; return `${(x + Math.cos(t) * r).toFixed(1)} ${(y + Math.sin(t) * r).toFixed(1)}`; };
