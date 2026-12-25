@@ -231,7 +231,7 @@ describe('Kapitel 8', () => {
   });
 
   it('gibt den letzten Satz Mara', () => {
-    expect(ende(neu()).last.beats.at(-1)).toEqual({ who: 'mara', text: "Don't frighten it." });
+    expect(ende(neu()).last.beats.at(-1)).toEqual({ who: 'mara', text: "Don’t frighten it." });
   });
 
   it('lässt aus jedem Zufallszustand mit Übergaben, Fehlern und Moduswechsel das Ende zu', () => {

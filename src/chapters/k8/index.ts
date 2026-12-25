@@ -6,14 +6,14 @@ import { views } from './views';
 
 export const chapter: Chapter = {
   nr: 8,
-  title: "Tomorrow's Paper",
+  title: "Tomorrow’s Paper",
   date: 'Officially Thu 11 Nov 1993, 29:35',
   cover: 'k5-hafenplatz',
   content,
   stage,
   docs,
   views,
-  // Quast is only ever a voice on the line: in the office it comes out of Ruth's receiver.
+  // Quast is only ever a voice on the line: in the office it comes out of Ruth’s receiver.
   voices: { quast: 'ruth' },
   end: {
     plate: 'k5-hafenplatz',

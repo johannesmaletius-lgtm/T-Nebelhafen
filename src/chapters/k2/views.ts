@@ -50,7 +50,7 @@ const tee: Builder = (c) => {
     h('div', { class: 'k2-tasse', html: `<svg viewBox="0 0 200 200" role="img" aria-label="Full cup of tea. The thermometer reads 70 degrees."><g class="dampf"><path d="M66 62c-9-12 9-18 0-32"/><path d="M92 60c-9-12 9-18 0-32"/></g><path class="glas" d="M126 12h12v86h-12z"/><path class="saeule" d="M130 40h4v58h-4z"/><path class="skala" d="M138 24h8M138 40h12M138 56h8M138 72h8"/><text x="154" y="46">70°</text><path class="porzellan" d="M34 84H150L140 158H46Z"/><path class="porzellan henkel" d="M147 98c32-6 32 44-5 42"/><path class="tee" d="M38 88H146L144 100H40Z"/><ellipse class="porzellan" cx="92" cy="170" rx="80" ry="11"/></svg>` }),
     h('div', { class: 'k2-stellen', 'data-feld': 'zeit' }, uhr,
       h('div', { class: 'k2-drehen' }, knopf('rund', 'Five minutes back', () => dreh(-1), '−'), zeit, knopf('rund', 'Five minutes forward', () => dreh(1), '+')),
-      h('button', { type: 'button', class: 'haupt', onclick: () => c.submit({ zeit: zeiten[i]! }) }, "That's when it was")),
+      h('button', { type: 'button', class: 'haupt', onclick: () => c.submit({ zeit: zeiten[i]! }) }, "That’s when it was")),
     h('div', { class: 'papier plan k2-blatt', html: docs.merkblatt!.html() }));
 };
 
@@ -243,8 +243,8 @@ const dienstweg: Builder = (c) => {
     const da = weg[weg.length - 1]!;
     if (s === da) return;
     const f = flur(da, s);
-    if (!f) return c.say(`There's no corridor from here to: ${STELLEN[s]!.name}.`);
-    if (begangen().includes(f)) return c.say("The slip has already been down this corridor. There's no provision for twice.");
+    if (!f) return c.say(`There’s no corridor from here to: ${STELLEN[s]!.name}.`);
+    if (begangen().includes(f)) return c.say("The slip has already been down this corridor. There’s no provision for twice.");
     const neu = [...weg, s];
     const v = vermerke(neu);
     // Jede Stelle prüft sofort. Was sie ablehnt, geht einen Schritt zurück.
@@ -324,7 +324,7 @@ const bescheid: Builder = (c) => {
       return h('li', {},
         h('div', { class: 'papier k2-rand' }, h('p', {}, h('b', {}, `${i + 1}  ${z.kopf}`), h('span', {}, z.text)), h('span', { class: 'rot', html: halb(z.motiv, 'l') })),
         h('button', { type: 'button', class: `${p.motiv ? 'papier' : 'leer'} k2-anlage${hand === i ? ' gewaehlt' : ''}`, 'data-platz': i, 'data-papier': liegt[i], 'aria-pressed': String(hand === i),
-          'aria-label': `Place ${i + 1}: ${p.kopf}${p.motiv ? `, half seal: ${{ flocke: 'snowflake', kiste: 'crate', boje: 'beacon' }[p.motiv]}` : ''}. Next to seal: ${{ flocke: 'snowflake', kiste: 'crate', boje: 'beacon', rad: "ship's wheel" }[z.motiv]}`, onclick: () => tausch(i) },
+          'aria-label': `Place ${i + 1}: ${p.kopf}${p.motiv ? `, half seal: ${{ flocke: 'snowflake', kiste: 'crate', boje: 'beacon' }[p.motiv]}` : ''}. Next to seal: ${{ flocke: 'snowflake', kiste: 'crate', boje: 'beacon', rad: "ship’s wheel" }[z.motiv]}`, onclick: () => tausch(i) },
           h('span', { class: 'rot', html: p.motiv ? halb(p.motiv, 'r') : '' }), h('span', {}, h('b', {}, p.kopf), h('small', {}, p.text))));
     })),
     h('div', { class: 'reihe' }, h('button', { type: 'button', class: 'haupt', onclick: () => c.submit(Object.fromEntries(ZEILEN.map((z, i) => [z.id, liegt[i]!]))) }, 'Attach annexes')));

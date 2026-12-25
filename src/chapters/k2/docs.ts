@@ -86,7 +86,7 @@ export const docs: Record<string, Doc> = {
   akte: {
     title: 'Consignment file 41/78',
     cls: 'plan',
-    html: () => `<h3>Consignment 41/78</h3><table><tr><td>Recipient</td><td>Department IV</td></tr><tr><td>Contents</td><td>see ship's papers</td></tr><tr><td>Status</td><td>out for delivery</td></tr><tr><td>Extended</td><td>15 times, each on 29 Dec</td></tr></table><p class="fein">Last page pasted down.</p>`,
+    html: () => `<h3>Consignment 41/78</h3><table><tr><td>Recipient</td><td>Department IV</td></tr><tr><td>Contents</td><td>see ship’s papers</td></tr><tr><td>Status</td><td>out for delivery</td></tr><tr><td>Extended</td><td>15 times, each on 29 Dec</td></tr></table><p class="fein">Last page pasted down.</p>`,
   },
   fernschreiben: {
     title: 'Teleprinter message',
