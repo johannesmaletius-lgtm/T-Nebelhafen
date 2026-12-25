@@ -390,7 +390,7 @@ export const content: Content = {
     { item: 'k9-tinte', on: 'tidemann', line: '“In here everything is stamped in red,” she says. “Black is for the Town Hall.”' },
     { item: 'k9-tinte', on: 'matthes', line: '“No returns,” says Matthes. “Not once it’s squirted.”' },
     { item: 'k9-tinte', on: 'boysen', line: '“Lovely and black!” she calls. “My first log was written with that, and you can still read it!”' },
-    { item: 'k9-tinte', on: 'kater', line: 'The cat is grey. If I open this near him, he’s black.' },
+    { item: 'k9-tinte', on: 'kater', line: 'The cat is ginger. If I open this near him, he’ll be black.' },
     { item: 'k9-tinte', on: 'nachweis', line: 'The certificate is fine as it is. A black stain would only make it look suspicious.' },
     { item: 'nachweis', on: 'aushang', line: 'The notice says Bodo has resigned. The certificate shows he was still in charge of the same case, on the same Thursday.' },
     { item: 'nachweis', on: 'sommer', line: '“So Mr Klee was still in charge on Thursday,” says Ms Sommer. “Mr Rux should see that.”' },

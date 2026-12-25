@@ -235,7 +235,7 @@ export const dialogues: Dialogue[] = [
       { id: 'rx_leer', text: 'Could you sign this for us?', prio: 9, if: { all: [{ has: 'k5-weiss' }, '!b_teile'] }, until: 'b_weiss',
         lines: ['Could you sign this for us?', ['rux', 'My section is empty, and an empty line is a very large promise.'], ['rux', 'Please write in what I actually saw.']] },
       { id: 'rx_tinte', text: 'May we use your ink pad?', prio: 9, if: { all: ['b_trocken', '!b_tinte'] }, until: 'b_stempel',
-        lines: ['The NZ 4 stamp has run dry. May we use your ink pad?', ['rux', 'It’s dry as well. The last of the ink went on the notice that cancels Friday.'], 'Can’t you order more?', ['rux', 'Of course. With an order form, and the form needs a stamp.'], ['rux', 'But the rules only say that it has to be black and permanent. They don’t say where it comes from.']] },
+        lines: ['The NZ 4 stamp has run dry. May we use your ink pad?', ['rux', 'My ink pad has run dry too. The last of the ink went on the notice that cancels Friday.'], 'Can’t you order more?', ['rux', 'Of course. With an order form, and the form needs a stamp.'], ['rux', 'But the rules only say that it has to be black and permanent. They don’t say where it comes from.']] },
       { id: 'rx_feierabend', text: 'When does your shift end?', prio: 4,
         lines: ['When does your shift end?', ['rux', 'Friday, six o’clock.'], 'It’s ten past six.', ['rux', 'But it isn’t Friday. I’ve told my wife I may be late.']] },
       { id: 'rx_schluessel', text: 'What are all those keys for?', prio: 2,
