@@ -203,6 +203,7 @@ export const panels: Panel[] = [
     lines: [
       ['mara', 'Old wheel, 24 divisions, kept. New wheel, 32 divisions, installed. And Friday’s been handed in: Lost Property, R-11.'],
       ['', 'Bodo and Ada have come up behind her. They skipped the third step.'],
+      ['ada', 'Thirty-two hours run out at eight in the morning. Then the next plate falls, and that’s Saturday. Anyone with a watch has a normal Friday. The office doesn’t have one at all.'],
       ['ada', 'Ten minutes, and the old wheel is back in.'],
       ['bodo', 'If we turn that back now, their paperwork will still say everything’s finished.'],
       ['ada', 'I can set it right once the right day is actually recognised. We’d need the original delivery records first.'],
@@ -244,6 +245,7 @@ export const panels: Panel[] = [
       ['bodo', 'The ferry arrived before their arrival time, the register books a delivery for tomorrow, and the gate clock stopped two minutes before the notice went up.'],
       ['edda', 'Yes. So what has actually stopped?'],
       ['mara', 'Nothing on my watch.'],
+      ['ada', 'At 21:10 somebody wanted it to be Friday already. At 23:45 somebody wanted more Thursday. Both by hand. The why is a guess, so I’ll leave it out.'],
       ['edda', 'Good. Now write it down, before somebody explains it to you. There’s paper on the desk. The gentleman has nice handwriting.'],
     ],
   },
