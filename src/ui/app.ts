@@ -11,7 +11,7 @@ import { art, h, wait } from './dom';
 import { AUTO, SLOTS, loadOptions, read, saveOptions, write, type Options } from './store';
 import { byFinger, gestures } from './touch';
 
-const VERBS: [VerbId, string][] = [['ansehen', 'Ansehen'], ['nehmen', 'Nehmen'], ['benutzen', 'Benutzen'], ['reden', 'Reden'], ['oeffnen', 'Öffnen'], ['geben', 'Geben']];
+const VERBS: [VerbId, string][] = [['ansehen', 'Look'], ['nehmen', 'Take'], ['benutzen', 'Use'], ['reden', 'Talk'], ['oeffnen', 'Open'], ['geben', 'Give']];
 const NAMES: Record<CharId, string> = { mara: 'Mara', bodo: 'Bodo', ada: 'Ada' };
 /** So weit darf ein Finger danebenliegen, in CSS-Pixeln. */
 const SLACK = 12;
@@ -22,7 +22,6 @@ interface Saved {
   casebook: Casebook;
 }
 const resume = (state: GameState): Outcome => ({ state, beats: [], applied: [], ended: false });
-const zahl = (n: number, eins: string, viele: string) => `${n} ${n === 1 ? eins : viele}`;
 
 export class App {
   private chapter: Chapter = CHAPTERS[0]!;
@@ -60,15 +59,15 @@ export class App {
   private readonly layer = h('div', { class: 'layer' });
   private readonly spots = h('div', { class: 'spots' });
   private readonly bubble = h('div', { class: 'bubble', 'aria-live': 'polite' });
-  private readonly catcher = h('button', { type: 'button', class: 'catcher', 'aria-label': 'Weiter', hidden: true });
-  private readonly scene = h('section', { class: 'scene', 'aria-label': 'Szene' }, this.canvas, this.layer, h('div', { class: 'korn', 'aria-hidden': 'true' }));
+  private readonly catcher = h('button', { type: 'button', class: 'catcher', 'aria-label': 'Continue', hidden: true });
+  private readonly scene = h('section', { class: 'scene', 'aria-label': 'Scene' }, this.canvas, this.layer, h('div', { class: 'korn', 'aria-hidden': 'true' }));
   private readonly sentence = h('p', { class: 'satz', 'aria-live': 'polite' });
-  private readonly verbs = h('div', { class: 'verben', role: 'group', 'aria-label': 'Verben' });
-  private readonly bag = h('div', { class: 'inventar', role: 'group', 'aria-label': 'Inventar' });
-  private readonly cast = h('div', { class: 'figuren', role: 'group', 'aria-label': 'Figuren' });
-  private readonly tools = h('nav', { class: 'werkzeug', 'aria-label': 'Spiel' });
-  private readonly topics = h('div', { class: 'themen', hidden: true, role: 'group', 'aria-label': 'Gespräch' });
-  private readonly hud = h('section', { class: 'hud', 'aria-label': 'Steuerung' }, this.sentence, this.verbs, this.bag, this.topics, this.cast, this.tools);
+  private readonly verbs = h('div', { class: 'verben', role: 'group', 'aria-label': 'Verbs' });
+  private readonly bag = h('div', { class: 'inventar', role: 'group', 'aria-label': 'Inventory' });
+  private readonly cast = h('div', { class: 'figuren', role: 'group', 'aria-label': 'Characters' });
+  private readonly tools = h('nav', { class: 'werkzeug', 'aria-label': 'Game' });
+  private readonly topics = h('div', { class: 'themen', hidden: true, role: 'group', 'aria-label': 'Conversation' });
+  private readonly hud = h('section', { class: 'hud', 'aria-label': 'Controls' }, this.sentence, this.verbs, this.bag, this.topics, this.cast, this.tools);
   private readonly stage = h('div', { class: 'stage' }, this.scene, this.hud, this.catcher);
   private readonly fade = h('div', { class: 'blende', 'aria-hidden': 'true' });
   private readonly overlay = h('div', { class: 'overlay', hidden: true });
@@ -85,10 +84,10 @@ export class App {
     this.title();
     for (const [id, name] of VERBS) this.verbs.append(h('button', { type: 'button', 'data-verb': id, onclick: () => this.pickVerb(id) }, name));
     const tool = (id: string, name: string, run: () => void) => this.tools.append(h('button', { type: 'button', 'data-tool': id, onclick: run }, name));
-    tool('notizbuch', 'Notizbuch', () => this.journal());
-    tool('wege', 'Wege', () => this.map());
-    tool('zeigen', 'Zeigen', () => this.reveal());
-    tool('menue', 'Menü', () => this.menu());
+    tool('notizbuch', 'Journal', () => this.journal());
+    tool('wege', 'Map', () => this.map());
+    tool('zeigen', 'Show hotspots', () => this.reveal());
+    tool('menue', 'Menu', () => this.menu());
 
     this.catcher.addEventListener('click', () => this.advance?.(false));
     gestures(this.scene, {
@@ -199,35 +198,35 @@ export class App {
     const saved = this.load(AUTO);
     const first = CHAPTERS[0]!;
     const c = saved?.chapter ?? first;
-    this.show(h('section', { class: 'titel', 'aria-label': 'Titel' },
+    this.show(h('section', { class: 'titel', 'aria-label': 'Title' },
       h('div', { class: 'titelbild', 'aria-hidden': 'true', style: `background-image:url(${art(`rooms/${c.cover}.webp`)})` }),
       h('div', { class: 'raster', 'aria-hidden': 'true' }),
       h('p', { class: 'klein oben' }, c.date),
       h('h1', {}, 'Nebelhafen'),
-      h('p', { class: 'unter' }, 'Morgen fällt aus.'),
+      h('p', { class: 'unter' }, 'Tomorrow is cancelled.'),
       h('div', { class: 'start' },
-        saved && h('button', { type: 'button', class: 'haupt', 'data-start': 'weiter', onclick: () => void this.begin(resume(saved.state), saved.chapter, saved.casebook) }, 'Weiterspielen'),
-        h('button', { type: 'button', class: saved ? '' : 'haupt', 'data-start': 'standard', onclick: () => this.fresh(first, 'standard') }, 'Neues Spiel', h('small', {}, 'Standard')),
-        h('button', { type: 'button', 'data-start': 'entspannt', onclick: () => this.fresh(first, 'entspannt') }, 'Neues Spiel', h('small', {}, 'Entspannt: kürzere Rätsel')),
-        CHAPTERS.length > 1 && h('button', { type: 'button', 'data-start': 'kapitel', onclick: () => this.chapters() }, 'Kapitel', h('small', {}, `${CHAPTERS.length} spielbar`))),
-      h('p', { class: 'klein unten' }, `Kapitel ${c.nr}: ${c.title}`)), 'voll');
+        saved && h('button', { type: 'button', class: 'haupt', 'data-start': 'weiter', onclick: () => void this.begin(resume(saved.state), saved.chapter, saved.casebook) }, 'Continue'),
+        h('button', { type: 'button', class: saved ? '' : 'haupt', 'data-start': 'standard', onclick: () => this.fresh(first, 'standard') }, 'New game', h('small', {}, 'Standard')),
+        h('button', { type: 'button', 'data-start': 'entspannt', onclick: () => this.fresh(first, 'entspannt') }, 'New game', h('small', {}, 'Relaxed: shorter puzzles')),
+        CHAPTERS.length > 1 && h('button', { type: 'button', 'data-start': 'kapitel', onclick: () => this.chapters() }, 'Chapters', h('small', {}, `${CHAPTERS.length} playable`))),
+      h('p', { class: 'klein unten' }, `Chapter ${c.nr}: ${c.title}`)), 'voll');
   }
 
   /** Beginnt ein Kapitel von vorn. Fragt nach, wenn dabei ein Stand verloren geht. */
   private fresh(c: Chapter, mode: Mode, preview = false): void {
     const go = () => void this.begin(new Engine(c.content).newGame(mode), c, newCasebook(preview ? 'preview' : 'campaign'));
-    if (this.load(AUTO)) this.confirm('Neues Spiel beginnen?', 'Der automatische Spielstand wird überschrieben. Eigene Speicherplätze bleiben.', 'Neu beginnen', go, () => this.title());
+    if (this.load(AUTO)) this.confirm('Start a new game?', 'The autosave will be overwritten. Your own save slots stay as they are.', 'Start over', go, () => this.title());
     else go();
   }
 
   private chapters(): void {
-    this.show(h('section', { class: 'blatt kapitelwahl', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Kapitel' },
-      h('header', {}, h('h2', {}, 'Kapitel'), h('p', { class: 'klein' }, 'Jedes Kapitel lässt sich einzeln spielen. Das verrät, was davor geschah.'),
-        h('button', { type: 'button', class: 'zu', 'data-nein': '', onclick: () => this.title() }, 'Zurück')),
+    this.show(h('section', { class: 'blatt kapitelwahl', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Chapters' },
+      h('header', {}, h('h2', {}, 'Chapters'), h('p', { class: 'klein' }, 'Chapter preview. Contains story spoilers. For the connected story, choose New game.'),
+        h('button', { type: 'button', class: 'zu', 'data-nein': '', onclick: () => this.title() }, 'Back')),
       h('ol', {}, ...CHAPTERS.map((c) => h('li', { 'data-kapitel': c.nr },
         h('img', { src: art(`rooms/${c.cover}.webp`), alt: '' }), h('b', {}, `${c.nr}. ${c.title}`),
         h('div', { class: 'reihe' }, ...(['standard', 'entspannt'] as const).map((m) =>
-          h('button', { type: 'button', 'data-modus': m, onclick: () => this.fresh(c, m, true) }, m === 'standard' ? 'Standard' : 'Entspannt'))))))), 'voll');
+          h('button', { type: 'button', 'data-modus': m, onclick: () => this.fresh(c, m, true) }, m === 'standard' ? 'Standard' : 'Relaxed'))))))), 'voll');
   }
 
   private async begin(o: Outcome, chapter: Chapter = this.chapter, book: Casebook = this.casebook): Promise<void> {
@@ -259,14 +258,14 @@ export class App {
     void this.view.preload(this.chapter.content.rooms.map((r) => r.plate));
     await this.after(o);
     if (o.state.flags[this.chapter.content.end]) this.epilogue();
-    else if (o.beats.length && byFinger()) this.notice('Wischen: umsehen. Lange drücken: ansehen.', true);
+    else if (o.beats.length && byFinger()) this.notice('Swipe to look around. Long press to look at something.', true);
   }
 
   private save(slot: string = AUTO): boolean {
     if (!this.state) return false;
     this.casebook = recordChapter(this.casebook, this.chapter, this.state);
     const ok = write(slot, JSON.stringify({ ...JSON.parse(serialize(this.chapter.content, this.state)), casebook: this.casebook }));
-    if (!ok && (!this.warned || slot !== AUTO)) this.notice('Speichern ist in diesem Browser gesperrt.');
+    if (!ok && (!this.warned || slot !== AUTO)) this.notice('Saving is blocked in this browser.');
     this.warned ||= !ok;
     return ok;
   }
@@ -280,7 +279,7 @@ export class App {
     }
     const room = this.engine.here(s);
     await this.view.show(room, s);
-    this.scene.setAttribute('aria-label', `Szene: ${room.name}`);
+    this.scene.setAttribute('aria-label', `Scene: ${room.name}`);
     this.scene.dataset.raum = room.id;
     this.refresh();
     this.fade.classList.remove('zu');
@@ -366,15 +365,15 @@ export class App {
     const name = (id: string) => this.engine.nameOf(s, id);
     const spot = this.hover ? this.engine.hotspots(s).find((x) => x.id === this.hover) : undefined;
     const closing = !!spot?.openFlag && !!s.flags[spot.openFlag];
-    const label = (v: VerbId) => (v === 'oeffnen' && closing ? 'Schließen' : VERBS.find((x) => x[0] === v)![1]);
+    const label = (v: VerbId) => (v === 'oeffnen' && closing ? 'Close' : VERBS.find((x) => x[0] === v)![1]);
     const open = this.verbs.querySelector('[data-verb="oeffnen"]');
     if (open) open.textContent = label('oeffnen');
 
     let text = '';
-    if (this.npc) text = `Gespräch mit ${name(this.npc)}`;
+    if (this.npc) text = `Talking to ${name(this.npc)}`;
     else if (this.item) {
       const rest = this.hover && this.hover !== this.item ? ` ${name(this.hover)}` : ' …';
-      text = `${label(this.verb ?? 'benutzen')}: ${name(this.item)} ${this.verb === 'geben' ? 'an' : 'mit'}${rest}`;
+      text = `${label(this.verb ?? 'benutzen')}: ${name(this.item)} ${this.verb === 'geben' ? 'to' : 'with'}${rest}`;
     } else if (this.verb) text = `${label(this.verb)}: ${this.hover ? name(this.hover) : '…'}`;
     else if (this.hover) text = this.engine.items.has(this.hover) ? name(this.hover) : spot?.kind === 'ausgang' ? name(this.hover) : `${label(this.engine.defaultVerb(s, this.hover))}: ${name(this.hover)}`;
     this.sentence.textContent = text || this.engine.here(s).name;
@@ -388,8 +387,8 @@ export class App {
     if (!talking) return;
     this.topics.replaceChildren(
       ...this.engine.topics(s, this.npc!).map((t) =>
-        h('button', { type: 'button', class: t.heard ? 'gehoert' : '', 'data-thema': t.id, onclick: () => void this.run({ t: 'topic', npc: this.npc!, topic: t.id }) }, t.text, t.heard && h('small', {}, 'gehört'))),
-      h('button', { type: 'button', class: 'ende', 'data-thema': 'ende', onclick: () => this.endTalk() }, 'Bis später.'));
+        h('button', { type: 'button', class: t.heard ? 'gehoert' : '', 'data-thema': t.id, onclick: () => void this.run({ t: 'topic', npc: this.npc!, topic: t.id }) }, t.text, t.heard && h('small', {}, 'heard'))),
+      h('button', { type: 'button', class: 'ende', 'data-thema': 'ende', onclick: () => this.endTalk() }, 'See you later.'));
   }
 
   // ---------------------------------------------------------------- Eingabe
@@ -481,7 +480,7 @@ export class App {
     if (this.npc) this.endTalk();
     const item = this.item ?? undefined;
     const verb = force ?? this.verb ?? this.engine.defaultVerb(s, id);
-    if (verb === 'geben' && !item) return this.notice('Erst einen Gegenstand im Inventar wählen.');
+    if (verb === 'geben' && !item) return this.notice('Pick an item from the inventory first.');
     const spot = this.engine.hotspots(s).find((x) => x.id === id);
     const order = ++this.order;
     // Ohne Mauszeiger zeigt die Satzzeile, was gleich passiert.
@@ -663,7 +662,7 @@ export class App {
 
   private sheet(title: string, small: string, cls: string, ...body: (Node | string | false | null | undefined)[]): HTMLElement {
     const s = h('section', { class: `blatt ${cls}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
-      h('header', {}, h('h2', {}, title), h('p', { class: 'klein' }, small), h('button', { type: 'button', class: 'zu', 'data-zu': '', 'aria-label': 'Schließen', onclick: () => this.close() }, 'Schließen')), ...body);
+      h('header', {}, h('h2', {}, title), h('p', { class: 'klein' }, small), h('button', { type: 'button', class: 'zu', 'data-zu': '', 'aria-label': 'Close', onclick: () => this.close() }, 'Close')), ...body);
     return s;
   }
 
@@ -674,7 +673,7 @@ export class App {
     return new Promise((done) => {
       this.onClose = done;
       this.show(h('section', { class: 'dokument', role: 'dialog', 'aria-modal': 'true', 'aria-label': d.title, onclick: () => this.close() },
-        h('div', { class: `papier ${d.cls}`, html: d.html() }), h('button', { type: 'button', class: 'haupt', 'data-zu': '' }, 'Weglegen')));
+        h('div', { class: `papier ${d.cls}`, html: d.html() }), h('button', { type: 'button', class: 'haupt', 'data-zu': '' }, 'Put away')));
     });
   }
 
@@ -723,15 +722,16 @@ export class App {
         return true;
       },
     });
-    const controls = h('div', { class: 'puzzle-recovery', role: 'group', 'aria-label': 'Rätsel zurücksetzen' },
+    const controls = h('div', { class: 'puzzle-recovery', role: 'group', 'aria-label': 'Puzzle tools' },
       undo ? h('button', { type: 'button', 'data-puzzle-undo': '', onclick: () => {
         if (solved || serial !== this.panelSerial) return;
-        say(undo!() ? 'Ein Schritt zurück.' : 'Hier gibt es noch nichts zurückzunehmen.');
-      } }, 'Schritt zurück') : null,
+        say(undo!() ? 'Last move undone.' : 'Nothing to undo yet.');
+      } }, '↶ Undo') : null,
       h('button', { type: 'button', 'data-puzzle-reset': '', onclick: () => {
         if (solved || serial !== this.panelSerial) return;
         this.panel(id);
-      } }, 'Rätsel neu'));
+      } }, '⟳ Reset puzzle'),
+      h('span', { class: 'klein' }, 'Only this puzzle resets. Your evidence and chapter progress stay saved.'));
     this.show(this.sheet(p.title, p.intro, 'raetsel', body, reply, controls));
     this.overlay.querySelector<HTMLElement>('.raetsel')!.dataset.panel = id;
   }
@@ -748,40 +748,40 @@ export class App {
       hintList.replaceChildren(...hints.map((x) => {
         const n = now.hints[x.id] ?? 0;
         return h('div', { class: 'hinweis', 'data-hinweis': x.id }, h('h4', {}, x.question), n > 0 && h('ol', {}, ...x.stages.slice(0, n).map((t) => h('li', {}, t))),
-          n < 3 && h('button', { type: 'button', onclick: () => { this.state = this.engine.dispatch(this.state!, { t: 'hint', hint: x.id }).state; this.save(); drawHints(); } }, n === 0 ? 'Kleiner Hinweis' : n === 1 ? 'Deutlicher' : 'Lösung zeigen'));
+          n < 3 && h('button', { type: 'button', onclick: () => { this.state = this.engine.dispatch(this.state!, { t: 'hint', hint: x.id }).state; this.save(); drawHints(); } }, n === 0 ? 'Small hint' : n === 1 ? 'Clearer hint' : 'Show solution'));
       }));
     };
     drawHints();
     const entries = archive(this.casebook, CHAPTERS, this.chapter);
-    const archiveView = entries.length ? h('section', { class: 'case-archive' }, h('h3', {}, 'Akte'),
+    const archiveView = entries.length ? h('section', { class: 'case-archive' }, h('h3', {}, 'Casebook: evidence so far'),
       ...entries.map((entry) => h('details', { 'data-case-chapter': entry.chapter.nr },
-        h('summary', {}, `Kapitel ${entry.chapter.nr}: ${entry.chapter.title}`, h('small', {}, zahl(entry.facts.length, 'Notiz', 'Notizen') + ', ' + zahl(entry.docs.length, 'Papier', 'Papiere'))),
+        h('summary', {}, 'Chapter ' + entry.chapter.nr + ' · ' + entry.facts.length + ' notes · ' + entry.docs.length + ' documents'),
         h('ul', { class: 'fakten' }, ...entry.facts.map((f) => h('li', {}, f.text))),
         ...entry.docs.map((id) => {
           const doc = entry.chapter.docs[id]!;
           return h('details', { class: 'case-document', 'data-case-doc': id }, h('summary', {}, doc.title),
             h('div', { class: 'papier ' + doc.cls, html: doc.html() }));
         })))) : null;
-    this.show(this.sheet('Notizbuch', this.engine.here(s).name, 'notizbuch',
+    this.show(this.sheet('Journal', this.engine.here(s).name, 'notizbuch',
       h('div', { class: 'spalten' },
-        h('section', {}, h('h3', {}, 'Offen'), h('ul', { class: 'ziele' }, ...(goals.length ? goals.map((g) => h('li', {}, g.text)) : [h('li', {}, 'Für heute ist alles notiert.')]))),
-        h('section', {}, h('h3', {}, 'Gesichert'), facts.length ? h('ul', { class: 'fakten' }, ...facts.map((f) => h('li', {}, f.text))) : h('p', { class: 'fein' }, 'Noch nichts, was man unterschreiben könnte.')),
-        h('section', {}, h('h3', {}, 'Hinweise'), hintList)),
+        h('section', {}, h('h3', {}, 'Still open'), h('ul', { class: 'ziele' }, ...(goals.length ? goals.map((g) => h('li', {}, g.text)) : [h('li', {}, "Everything's noted for today.")]))),
+        h('section', {}, h('h3', {}, 'Established'), facts.length ? h('ul', { class: 'fakten' }, ...facts.map((f) => h('li', {}, f.text))) : h('p', { class: 'fein' }, 'Nothing yet that anyone would sign.')),
+        h('section', {}, h('h3', {}, 'Hints'), hintList)),
       archiveView,
-      this.said.length > 0 && h('details', {}, h('summary', {}, 'Zuletzt gesagt'), h('ul', { class: 'gesagt' }, ...this.said.map((b) => h('li', {}, b.who ? h('b', {}, this.chapter.content.actors.find((a) => a.id === b.who)?.name ?? '') : null, b.text))))));
+      this.said.length > 0 && h('details', {}, h('summary', {}, 'Last said'), h('ul', { class: 'gesagt' }, ...this.said.map((b) => h('li', {}, b.who ? h('b', {}, this.chapter.content.actors.find((a) => a.id === b.who)?.name ?? '') : null, b.text))))));
   }
 
   private map(): void {
     const s = this.state;
     if (!s || this.busy) return;
-    this.show(this.sheet('Wege', `${NAMES[s.active]} geht direkt dorthin.`, 'wege',
+    this.show(this.sheet('Map', `${NAMES[s.active]} goes straight there.`, 'wege',
       h('div', { class: 'orte' }, ...this.chapter.content.rooms.map((r) => {
         const known = s.discovered.includes(r.id);
         const here = s.pos[s.active].room === r.id;
         const who = s.unlocked.filter((c) => s.pos[c].room === r.id).map((c) => NAMES[c]).join(', ');
         return h('button', { type: 'button', 'data-ort': r.id, disabled: !known || here, onclick: () => { this.close(true); this.endTalk(); void this.run({ t: 'travel', to: r.id }); } },
           known ? h('img', { src: art(`rooms/${r.plate}.webp`), alt: '' }) : h('span', { class: 'unbekannt', 'aria-hidden': 'true' }),
-          h('b', {}, known ? r.name : 'Unbekannt'), h('small', {}, known ? who : 'Noch nicht entdeckt'));
+          h('b', {}, known ? r.name : 'Unknown'), h('small', {}, known ? who : 'Not discovered yet'));
       }))));
   }
 
@@ -796,14 +796,14 @@ export class App {
     const slots = SLOTS.map((id) => {
       const there = this.load(id);
       const at = there && there.chapter.content.rooms.find((r) => r.id === there.state.pos[there.state.active].room);
-      const where = there ? `Kapitel ${there.chapter.nr}: ${NAMES[there.state.active]}, ${at!.name}` : 'leer';
-      return h('li', {}, h('span', {}, `Platz ${id}`, h('small', {}, where)),
+      const where = there ? `Chapter ${there.chapter.nr}: ${NAMES[there.state.active]}, ${at!.name}` : 'empty';
+      return h('li', {}, h('span', {}, `Slot ${id}`, h('small', {}, where)),
         h('button', { type: 'button', 'data-speichern': id, onclick: () => {
-          const go = () => { if (this.save(id)) this.notice(`Auf Platz ${id} gespeichert.`); this.menu(); };
-          if (there) this.confirm(`Platz ${id} überschreiben?`, `Dort liegt: ${where}.`, 'Überschreiben', go, () => this.menu());
+          const go = () => { if (this.save(id)) this.notice(`Saved in slot ${id}.`); this.menu(); };
+          if (there) this.confirm(`Overwrite slot ${id}?`, `It holds: ${where}.`, 'Overwrite', go, () => this.menu());
           else go();
-        } }, 'Speichern'),
-        h('button', { type: 'button', 'data-laden': id, disabled: !there, onclick: () => there && void this.begin(resume(there.state), there.chapter, there.casebook) }, 'Laden'));
+        } }, 'Save'),
+        h('button', { type: 'button', 'data-laden': id, disabled: !there, onclick: () => there && void this.begin(resume(there.state), there.chapter, there.casebook) }, 'Load'));
     });
     const set = (patch: Partial<Options>) => {
       Object.assign(this.options, patch);
@@ -814,44 +814,44 @@ export class App {
     };
     const choice = <T extends string | boolean>(name: string, value: T, list: [T, string][], pick: (v: T) => void) =>
       h('div', { class: 'wahl', role: 'group', 'aria-label': name }, h('span', {}, name), h('div', {}, ...list.map(([v, t]) => h('button', { type: 'button', 'aria-pressed': String(v === value), onclick: () => pick(v) }, t))));
-    this.show(this.sheet('Menü', 'Automatisch gespeichert nach jedem Schritt.', 'menue',
+    this.show(this.sheet('Menu', 'Saved automatically after every step.', 'menue',
       h('div', { class: 'spalten zwei' },
-        h('section', {}, h('h3', {}, 'Speicherplätze'), h('ul', { class: 'plaetze' }, ...slots),
+        h('section', {}, h('h3', {}, 'Save slots'), h('ul', { class: 'plaetze' }, ...slots),
           h('div', { class: 'reihe' },
-            h('button', { type: 'button', 'data-menue': 'titel', onclick: () => { this.close(true); this.title(); } }, 'Zum Titel'),
-            h('button', { type: 'button', 'data-menue': 'neu', onclick: () => this.confirm('Kapitel neu beginnen?', 'Der automatische Spielstand geht verloren.', 'Neu beginnen', () => void this.begin(this.engine.newGame(s.mode), this.chapter, restartChapter(this.casebook, CHAPTERS, this.chapter)), () => this.menu()) }, 'Neu beginnen'),
-            h('button', { type: 'button', class: 'leise', 'data-menue': 'lizenzen', onclick: () => void this.licences() }, 'Lizenzen'))),
-        h('section', {}, h('h3', {}, 'Einstellungen'),
-          choice('Rätsel', s.mode, [['standard', 'Standard'], ['entspannt', 'Entspannt']], (v) => { this.state = this.engine.dispatch(this.state!, { t: 'mode', mode: v }).state; this.save(); set({ mode: v }); }),
-          choice('Text', this.options.flow, [[true, 'Läuft weiter'], [false, 'Auf Klick']], (v) => set({ flow: v })),
-          choice('Schrift', this.options.text, [['normal', 'Normal'], ['gross', 'Groß']], (v) => set({ text: v })),
-          choice('Bewegung', this.options.calm, [[false, 'Voll'], [true, 'Reduziert']], (v) => set({ calm: v })),
-          choice('Markierungen', this.options.marks, [[false, 'Aus'], [true, 'Immer']], (v) => set({ marks: v })))))); 
+            h('button', { type: 'button', 'data-menue': 'titel', onclick: () => { this.close(true); this.title(); } }, 'To title'),
+            h('button', { type: 'button', 'data-menue': 'neu', onclick: () => this.confirm('Restart this chapter?', 'The autosave will be lost.', 'Start over', () => void this.begin(this.engine.newGame(s.mode), this.chapter, restartChapter(this.casebook, CHAPTERS, this.chapter)), () => this.menu()) }, 'Start over'),
+            h('button', { type: 'button', class: 'leise', 'data-menue': 'lizenzen', onclick: () => void this.licences() }, 'Licences'))),
+        h('section', {}, h('h3', {}, 'Settings'),
+          choice('Puzzles', s.mode, [['standard', 'Standard'], ['entspannt', 'Relaxed']], (v) => { this.state = this.engine.dispatch(this.state!, { t: 'mode', mode: v }).state; this.save(); set({ mode: v }); }),
+          choice('Dialogue', this.options.flow, [[true, 'Runs on'], [false, 'On click']], (v) => set({ flow: v })),
+          choice('Text size', this.options.text, [['normal', 'Normal'], ['gross', 'Large']], (v) => set({ text: v })),
+          choice('Motion', this.options.calm, [[false, 'Full'], [true, 'Reduced']], (v) => set({ calm: v })),
+          choice('Highlights', this.options.marks, [[false, 'Off'], [true, 'Always']], (v) => set({ marks: v })))))); 
   }
 
   private async licences(): Promise<void> {
-    const text = await fetch(`${import.meta.env.BASE_URL}lizenzen.txt`).then((r) => (r.ok ? r.text() : Promise.reject())).catch(() => 'Die Datei lizenzen.txt ließ sich nicht laden.');
-    this.show(this.sheet('Lizenzen', 'Fremde Bausteine in diesem Spiel.', '', h('pre', { class: 'lizenz', tabindex: '0' }, text)));
+    const text = await fetch(`${import.meta.env.BASE_URL}lizenzen.txt`).then((r) => (r.ok ? r.text() : Promise.reject())).catch(() => 'The file lizenzen.txt could not be loaded.');
+    this.show(this.sheet('Licences', 'Third-party components used in this game.', '', h('pre', { class: 'lizenz', tabindex: '0' }, text)));
   }
 
   private confirm(title: string, text: string, yes: string, go: () => void, back: () => void): void {
     this.show(h('section', { class: 'frage', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': title }, h('h2', {}, title), h('p', {}, text),
-      h('div', { class: 'reihe' }, h('button', { type: 'button', class: 'haupt', 'data-ja': '', onclick: go }, yes), h('button', { type: 'button', 'data-nein': '', 'data-fokus': '', onclick: back }, 'Abbrechen'))), 'voll');
+      h('div', { class: 'reihe' }, h('button', { type: 'button', class: 'haupt', 'data-ja': '', onclick: go }, yes), h('button', { type: 'button', 'data-nein': '', 'data-fokus': '', onclick: back }, 'Cancel'))), 'voll');
   }
 
   private epilogue(): void {
     const { nr, end } = this.chapter;
     const next = CHAPTERS.find((c) => c.nr === nr + 1);
     const mode = this.state!.mode;
-    this.show(h('section', { class: `titel epilog${end.bright ? ' hell' : ''}`, 'aria-label': `Ende von Kapitel ${nr}` },
+    this.show(h('section', { class: `titel epilog${end.bright ? ' hell' : ''}`, 'aria-label': `End of chapter ${nr}` },
       h('div', { class: 'titelbild', 'aria-hidden': 'true', style: `background-image:url(${art(`rooms/${end.plate}.webp`)})` }), h('div', { class: 'raster', 'aria-hidden': 'true' }),
-      h('p', { class: 'klein oben' }, `Ende von Kapitel ${nr}`),
+      h('p', { class: 'klein oben' }, `End of chapter ${nr}`),
       h('h1', {}, end.struck ? h('s', {}, end.headline) : end.headline),
       h('p', { class: 'unter' }, end.text),
       h('div', { class: 'start' },
-        next && h('button', { type: 'button', class: 'haupt', 'data-start': 'naechstes', onclick: () => void this.begin(new Engine(next.content).newGame(mode), next) }, `Kapitel ${next.nr}`, h('small', {}, next.title)),
-        h('button', { type: 'button', class: next ? '' : 'haupt', 'data-start': 'titel', onclick: () => { this.close(true); this.title(); } }, 'Zum Titel'),
-        h('button', { type: 'button', 'data-start': 'umsehen', onclick: () => this.close() }, 'Weiter umsehen'))), 'voll');
+        next && h('button', { type: 'button', class: 'haupt', 'data-start': 'naechstes', onclick: () => void this.begin(new Engine(next.content).newGame(mode), next) }, `Chapter ${next.nr}`, h('small', {}, next.title)),
+        h('button', { type: 'button', class: next ? '' : 'haupt', 'data-start': 'titel', onclick: () => { this.close(true); this.title(); } }, 'To title'),
+        h('button', { type: 'button', 'data-start': 'umsehen', onclick: () => this.close() }, 'Keep looking around'))), 'voll');
   }
 
   private notice(text: string, long = false): void {

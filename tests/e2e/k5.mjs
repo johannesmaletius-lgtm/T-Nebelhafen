@@ -1,308 +1,273 @@
-// Kapitel 5 im Browser: alle Rätsel, beide Modi, zwei Reihenfolgen und eine verschränkte, Bedienung der Ansichten, Fenstergrößen.
+// Chapter 5 in the browser: every puzzle, both modes, two chain orders, phone with fingers only.
 import { TELEFON, assert, finger, layout, spiele, until } from './spiel.mjs';
 
 const wege = {
-  'k5-hafenplatz': { fundbuero: 'tuer_fundbuero', 'k5-laterne': 'weg_turm', '*': 'weg_rathaus' },
+  'k2-foyer': { personalamt: 'treppe', registratur: 'paternoster', fundbuero: 'aus_foyer' },
+  personalamt: { registratur: 'tuer_akten', '*': 'aus_personal' },
+  registratur: { personalamt: 'tuer_personal', '*': 'aus_registratur' },
   fundbuero: { '*': 'aus_fundbuero' },
-  'k5-ratssaal': { 'k5-uhrenboden': 'treppe_uhr', '*': 'aus_saal' },
-  'k5-uhrenboden': { '*': 'treppe_ab' },
-  'k5-laterne': { '*': 'luke' },
 };
 
-const spur = async (g, id, n, how) => {
-  if (how === 'tasten') {
-    await g.page.focus(`[data-spur="${id}"] input`);
-    for (let i = 0; i < n; i++) await g.page.keyboard.press('ArrowLeft');
-  } else for (let i = 0; i < n; i++) await g.page.click(`[data-frueher="${id}"]`);
-};
-const einspruch = (satz, beleg, falsch) => async (g) => {
-  const leicht = (await g.state()).mode === 'entspannt';
-  if (falsch) {
-    await g.page.click(`[data-satz="${falsch[0]}"]`);
-    await g.page.click(`[data-beweis="${falsch[1]}"]`);
-    await g.falsch(() => g.page.click('.k5-aussage > .haupt'));
-    await g.page.click(`[data-satz="${satz}"]`);
-  } else if (!leicht) await g.page.click(`[data-satz="${satz}"]`);
-  assert(await g.page.locator(`[data-satz="${satz}"][aria-pressed="true"]`).count(), 'Satz ist nicht unterstrichen');
-  await g.page.click(`[data-beweis="${beleg}"]`);
-  await g.page.click('.k5-aussage > .haupt');
-};
-const loesung = {
-  async durchschlag(g) {
-    const lagen = () => g.page.$$eval('.k5-lage', (l) => l.map((e) => e.dataset.lage));
-    await g.falsch(() => g.page.click('.k5-durchschlag .haupt'));
-    if (g.foto) await g.shot(`${g.vorn}raetsel-durchschlag-falsch`);
-    for (let i = 0; i < 5; i++) if ((await lagen())[i] === 'kohle_auf') await g.page.click(`[data-taste="wenden${i}"]`);
-    const ziel = ['weiss', 'kohle_ab', 'gelb', 'kohle_ab', 'rosa'];
-    for (let i = 0; i < 5; i++) for (let k = (await lagen()).indexOf(ziel[i], i); k > i; k--) await g.page.click(`[data-taste="hoch${k}"]`);
-    assert((await lagen()).join() === ziel.join(), 'Stapel lässt sich nicht ordnen');
-    await g.page.click('.k5-durchschlag .haupt');
-  },
-  async schieber(g, how = 'ziehen') {
-    await g.falsch(() => g.page.click('[data-ort="faehre"]'));
-    if (how === 'ziehen') {
-      const r = await g.page.locator('.k5-schieber svg').boundingBox();
-      const y = r.y + r.height * 0.75;
-      await g.page.mouse.move(r.x + r.width * 0.7, y);
-      await g.page.mouse.down();
-      await g.page.mouse.move(r.x + r.width * (0.7 - (3 * 86) / 720), y, { steps: 6 });
-      await g.page.mouse.up();
-    } else if (how === 'tasten') {
-      await g.page.focus('.k5-schieber svg');
-      for (let i = 0; i < 3; i++) await g.page.keyboard.press('ArrowLeft');
-    } else for (let i = 0; i < 3; i++) await g.page.click('[data-schieb="-1"]');
-    assert((await g.page.textContent('.k5-schieber output')) === '00:15 zeigt auf 24:15', 'Schieber steht falsch');
-    await g.falsch(() => g.page.click('[data-ort="rathaus"]'));
-    await g.page.click('[data-ort="weg"]');
-  },
-  async blaetter(g, how) {
-    const jahr = () => g.page.textContent('.k5-jahr');
-    if (how === 'tasten') {
-      await g.page.focus('.k5-blaettern input');
-      await g.page.keyboard.press('End');
-    } else for (let i = 0; i < 14; i++) await g.page.click('[data-blatt="1"]');
-    assert((await jahr()) === '1993', 'Blättern endet nicht 1993');
-    await g.falsch(() => g.page.click('[data-feld="name"]'));
-    await g.page.click('[data-feld="zustellung"]');
-  },
-  async tagesrad(g) {
-    await g.falsch(() => g.page.click('.k5-tagesrad .haupt'));
-    await g.page.click('[data-rad="z24"]');
-    await g.page.click('.k5-tagesrad .haupt');
-  },
-  async zeit(g, how) {
-    await g.falsch(() => g.page.click('.k5-zeit > .haupt'));
-    if (g.foto) await g.shot(`${g.vorn}raetsel-zeit-falsch`);
-    await g.page.waitForFunction(() => !document.querySelector('.k5-spur .k5-jetzt'));
-    await spur(g, 'licht', 4, how);
-    await spur(g, 'funk', 2, how);
-    await spur(g, 'glocke', 7, how);
-    await g.page.click('.k5-zeit > .haupt');
-  },
-  aussage1: einspruch('s2', 'kassette', ['s1', 'kassette']),
-  aussage2: einspruch('s3', 'stempel', ['s3', 'nachweis']),
-  aussage3: einspruch('s3', 'rosa'),
-};
-
-// ---------------------------------------------------------------- Wege durch das Kapitel
-const hin = async (g, who, room) => (await g.als(who)).geh(room);
+const go = '.raetsel .haupt[data-senden]';
+const send = (g) => g.page.click(go);
 const leicht = async (g) => (await g.state()).mode === 'entspannt';
-const B = [
-  ['b_frist', async (g) => (await hin(g, 'bodo', 'k5-ratssaal')).spot('aushang')],
-  ['b_uhr', async (g) => (await hin(g, 'bodo', 'k5-ratssaal')).spot('saaluhr')],
-  ['b_theorie', async (g) => (await leicht(g)) || (await hin(g, 'bodo', 'k5-ratssaal')).rede('rux', 'rx_donnerstag')],
-  ['b_amt', async (g) => {
-    await hin(g, 'bodo', 'k5-ratssaal');
-    return (await leicht(g)) ? g.rede('rux', 'rx_donnerstag_kurz') : g.verb('geben', 'rux', 'nachweis');
-  }],
-  ['b_satz', async (g) => {
-    await hin(g, 'bodo', 'k5-ratssaal');
-    await g.verb('ansehen', 'k5-vordruck');
-    await g.verb('benutzen', 'ratstisch', 'k5-vordruck');
-    await g.raetsel('durchschlag');
-  }],
-  ['b_weiss', async (g) => (await hin(g, 'bodo', 'k5-ratssaal')).verb('geben', 'rux', 'k5-weiss')],
-  ['b_gelb', async (g) => (await hin(g, 'bodo', 'k5-hafenplatz')).verb('geben', 'matthes', 'k5-gelb')],
-  ['b_rosa', async (g) => (await hin(g, 'bodo', 'k5-hafenplatz')).rede('boysen', 'by_schreiben')],
-  ['b_stempel', async (g) => (await leicht(g)) || (await g.als('bodo')).verb('benutzen', 'k5-widerspruch', 'k5-stempel')],
-  ['B', async (g) => (await hin(g, 'bodo', 'k5-ratssaal')).verb('benutzen', 'eingang', 'k5-widerspruch')],
-];
-const M = [
-  ['m_schon', async (g) => (await hin(g, 'mara', 'fundbuero')).rede('tidemann', 'tm_zustellen')],
-  ['m_frei', async (g) => {
-    await (await hin(g, 'mara', 'fundbuero')).spot('register');
-    await g.raetsel('schieber', g.how);
-  }],
-];
-const A = [
-  ['a_rad', async (g) => {
-    await (await hin(g, 'ada', 'k5-uhrenboden')).spot('werktafel');
-    await g.spot('uhrwerk');
-    await g.raetsel('tagesrad');
-  }],
-  ['a_fund', async (g) => (await hin(g, 'ada', 'fundbuero')).rede('tidemann', 'tm_freitag')],
-  ['a_blech', async (g) => (await hin(g, 'ada', 'k5-uhrenboden')).verb('benutzen', 'blaetter', 'k5-freitag')],
-  ['a_glocke', async (g) => (await hin(g, 'ada', 'k5-uhrenboden')).spot('schild_glocke')],
-  ['a_zeit', async (g) => {
-    await (await hin(g, 'ada', 'k5-laterne')).spot('pult');
-    await g.raetsel('zeit', g.how);
-  }],
-];
-const Z = [
-  ['M2', async (g) => {
-    if (g.ruf) return (await hin(g, 'mara', 'fundbuero')).rede('tidemann', 'tm_amt');
-    await hin(g, 'bodo', 'fundbuero');
-    return (await hin(g, 'mara', 'fundbuero')).verb('geben', 'bodo', 'paket');
-  }],
-  ['m_offen', async (g) => (await hin(g, 'bodo', 'fundbuero')).verb('oeffnen', 'paket')],
-  ['M', async (g) => {
-    await (await hin(g, 'bodo', 'fundbuero')).verb('ansehen', 'k5-durchschlaege');
-    await g.raetsel('blaetter', g.how);
-  }],
-];
-const erklaert = (topic, panel) => async (g) => {
-  await g.verb('reden', 'quast');
-  await g.act(() => g.page.click(`[data-thema="${topic}"]`));
-  await g.raetsel(panel);
+/** Clicks an element until its attribute has the wanted value. */
+const drehe = async (g, sel, attr, ziel, knopf = sel) => {
+  for (let i = 0; i < 6; i++) {
+    if ((await g.page.getAttribute(sel, attr)) === ziel) return;
+    await g.page.click(knopf);
+  }
+  throw new Error(`${sel} never shows ${ziel}`);
 };
-const S = [
-  ['s_da', async (g) => g.geh('k5-ratssaal')],
-  ['F1', erklaert('qu_eins', 'aussage1')],
-  ['F2', erklaert('qu_zwei', 'aussage2')],
-  ['F3', erklaert('qu_drei', 'aussage3')],
-  ['V', async (g) => (await g.als('bodo')).verb('benutzen', 'verlust', 'k5-stempel')],
-  ['E', async (g) => (await g.als('ada')).verb('benutzen', 'saaluhr', 'k5-taste')],
+const falschBild = async (g, id) => g.foto && g.shot(`${g.vorn}raetsel-${id}-falsch`);
+
+const loesung = {
+  async p5_papers(g) {
+    if (await leicht(g)) assert(await g.page.locator('[data-detail="name"][aria-pressed="true"]').count(), 'nothing preset');
+    for (const d of ['name', 'dept', 'nr']) if (!(await g.page.locator(`[data-detail="${d}"][aria-pressed="true"]`).count())) await g.page.locator(`[data-detail="${d}"]`).first().click();
+    await g.page.locator('[data-detail="zug"]').last().click();
+    await g.falsch(() => send(g));
+    await falschBild(g, 'p5_papers');
+    await g.page.click('[data-puzzle-undo]');
+    assert(!(await g.page.locator('[data-detail="zug"][aria-pressed="true"]').count()), 'undo did not work');
+    await send(g);
+  },
+  async p5_testimony(g) {
+    const s = (satz, stempel) => g.page.click(`[data-satz="${satz}"] [data-stempel="${stempel}"]`);
+    for (const x of ['s1', 's2']) await s(x, 'seen');
+    for (const x of ['s3', 's4']) await s(x, 'not');
+    await s('s5', 'seen');
+    await g.falsch(() => send(g));
+    await falschBild(g, 'p5_testimony');
+    await s('s5', 'not');
+    await send(g);
+  },
+  async p5_index(g) {
+    const ring = async (feld, ziel) => {
+      for (let i = 0; i < 5; i++) {
+        if ((await g.page.textContent(`[data-anzeige="${feld}"]`)) === ziel) return;
+        await g.page.click(`[data-dreh="${feld}+"]`);
+      }
+      throw new Error(`${feld} never shows ${ziel}`);
+    };
+    await ring('typ', 'Maintenance');
+    await ring('abt', 'IV');
+    await g.falsch(() => send(g));
+    await ring('jahr', '87');
+    await g.page.waitForTimeout(400);
+    await falschBild(g, 'p5_index');
+    await send(g);
+  },
+  async p5_light(g, how) {
+    const svg = g.page.locator('.kit-light svg');
+    const easy = await leicht(g);
+    const [dx, dy] = easy ? [-17, 28] : [-50, 85];
+    if (how === 'tasten') {
+      await svg.focus();
+      for (let i = 0; i < Math.round(-dx / 10); i++) await g.page.keyboard.press('ArrowRight');
+      for (let i = 0; i < Math.round(dy / 10) && !(await g.page.locator('.folie.passt').count()); i++) await g.page.keyboard.press('ArrowUp');
+    } else if (how === 'knoepfe') {
+      for (let i = 0; i < Math.round(-dx / 10); i++) await g.page.click('[data-schub="rechts"]');
+      for (let i = 0; i < Math.round(dy / 10) && !(await g.page.locator('.folie.passt').count()); i++) await g.page.click('[data-schub="hoch"]');
+    } else {
+      const r = await svg.boundingBox();
+      const k = Math.min(r.width / 640, r.height / 360);
+      const zieh = async (a, b) => {
+        const [x, y] = [r.x + r.width / 2, r.y + r.height / 2];
+        await g.page.mouse.move(x, y);
+        await g.page.mouse.down();
+        await g.page.mouse.move(x + a * k, y + b * k, { steps: 6 });
+        await g.page.mouse.up();
+      };
+      await g.falsch(() => zieh(60, 0));
+      await falschBild(g, 'p5_light');
+      await zieh(-10, -85);
+    }
+    await g.page.waitForSelector('.folie.passt');
+    await g.falsch(() => g.page.click('[data-antwort="custody"]'));
+    if (g.foto) await g.shot(`${g.vorn}raetsel-p5_light-passt`);
+    await g.page.click('[data-antwort="lampe"]');
+  },
+  async p5_register(g) {
+    const zeile = (f, w) => drehe(g, `[data-zeile="${f}"]`, 'data-wert', w);
+    await zeile('datum', 'n10');
+    await zeile('papier', 'w19');
+    await zeile('was', 'one');
+    await zeile('an', 'hafen');
+    await zeile('zweck', 'aendern');
+    await g.falsch(() => send(g));
+    await falschBild(g, 'p5_register');
+    await zeile('zweck', 'nichts');
+    await send(g);
+  },
+  async p5_order(g) {
+    const reihe = () => g.page.$$eval('.kit-line li', (l) => l.map((e) => e.dataset.id));
+    await g.falsch(() => send(g));
+    await falschBild(g, 'p5_order');
+    const ziel = ['winter', 'april', 'juni', 'kopie', 'r118'];
+    for (let i = 0; i < 5; i++) for (let k = (await reihe()).indexOf(ziel[i]); k > i; k--) await g.page.click(`[data-id="${ziel[i]}"] [data-zug="-1"]`);
+    assert((await reihe()).join() === ziel.join(), 'slips cannot be sorted');
+    await send(g);
+  },
+  async p5_sign(g) {
+    const streifen = (f, w) => drehe(g, `[data-streifen="${f}"]`, 'data-wert', w, `[data-zug="${f}+"]`);
+    await streifen('wer', 'bodo');
+    await streifen('grund', 'april');
+    await g.falsch(() => send(g));
+    await falschBild(g, 'p5_sign');
+    await streifen('bis', 'zu');
+    await send(g);
+  },
+  async p5_bundle(g) {
+    const lege = async (karte, platz) => {
+      await g.page.click(`[data-karte="${karte}"]`);
+      await g.page.click(`[data-platz="${platz}"]`);
+    };
+    const paare = { amt: 'p118', bild: 'r118', zweck: 'w19', weg: 'auszug', nacht: 'rux' };
+    for (const [platz, karte] of Object.entries(paare)) if ((await g.page.getAttribute(`[data-platz="${platz}"]`, 'data-wert')) !== karte) await lege(karte, platz);
+    await g.falsch(() => send(g));
+    await falschBild(g, 'p5_bundle');
+    await lege('vergleich', 'bild');
+    await send(g);
+  },
+};
+
+// ---------------------------------------------------------------- Ways through the chapter
+const hin = async (g, who, room) => (await g.als(who)).geh(room);
+/** A topic that opens a puzzle. */
+const thema = async (g, npc, topic, panel) => {
+  if (!(await g.page.locator('.themen:not([hidden])').count())) await g.verb('reden', npc);
+  await g.act(() => g.page.click(`[data-thema="${topic}"]`));
+  await g.raetsel(panel, g.how);
+};
+const AKTEN = ['a_akten', async (g) => (await hin(g, 'bodo', 'personalamt')).rede('juergens', 'jg_akten')];
+const A = [
+  AKTEN,
+  ['a_papers', async (g) => {
+    await hin(g, 'bodo', 'personalamt');
+    await g.spot('p118');
+    await g.spot('r118');
+    if (g.foto) await g.shot(`${g.vorn}raum-personalamt`);
+    await thema(g, 'juergens', 'jg_zwei', 'p5_papers');
+  }],
+  ['a_blau', async (g) => (await hin(g, 'bodo', 'k2-foyer')).rede('rux', 'rx_blau')],
+  ['a_zeuge', async (g) => {
+    await hin(g, 'bodo', 'k2-foyer');
+    if (g.foto) await g.shot(`${g.vorn}raum-foyer`);
+    await thema(g, 'rux', 'rx_aussage', 'p5_testimony');
+  }],
+];
+const B = [
+  AKTEN,
+  ['b_w19', async (g) => {
+    await (await hin(g, 'ada', 'registratur')).verb('ansehen', 'karussell');
+    await g.spot('karussell');
+    await g.raetsel('p5_index', g.how);
+  }],
+  ['b_l1', async (g) => (await hin(g, 'ada', 'registratur')).verb('benutzen', 'leselampe', 'k5-w19')],
+  ['b_l2', async (g) => {
+    if (g.hand) {
+      await g.bring('k5-r118', 'ada');
+      await (await hin(g, 'ada', 'registratur')).verb('benutzen', 'leselampe', 'k5-r118');
+      return g.raetsel('p5_light', g.how);
+    }
+    return (await hin(g, 'bodo', 'registratur')).verb('benutzen', 'leselampe', 'k5-r118');
+  }],
+  ['B', async (g) => {
+    if (await g.has('B')) return;
+    await hin(g, 'ada', 'registratur');
+    if (g.foto) await g.shot(`${g.vorn}raum-registratur`);
+    await g.spot('leselampe');
+    await g.raetsel('p5_light', g.how);
+  }],
+];
+const C = [
+  ['c_kopie', async (g) => (await hin(g, 'mara', 'fundbuero')).rede('tidemann', 'tm_kopie')],
+  ['c_reg', async (g) => {
+    await (await hin(g, 'mara', 'fundbuero')).spot('ausgang');
+    if (g.foto) await g.shot(`${g.vorn}raum-fundbuero`);
+    await g.spot('ausgang');
+    await g.raetsel('p5_register', g.how);
+  }],
+  ['c_zeit', async (g) => {
+    await (await hin(g, 'mara', 'personalamt')).spot('notizwand');
+    await g.spot('notizwand');
+    await g.raetsel('p5_order', g.how);
+  }],
+  ['C', async (g) => {
+    await (await hin(g, 'mara', 'registratur')).spot('mappe');
+    await g.spot('mappe');
+    await g.raetsel('p5_sign', g.how);
+  }],
+];
+const D = [
+  ['d_tide', async (g) => {
+    if (!g.hand) return (await hin(g, 'ada', 'fundbuero')).rede('tidemann', 'tm_pruefen');
+    await g.bring('k5-comparison', 'mara');
+    return (await hin(g, 'mara', 'fundbuero')).verb('geben', 'tidemann', 'k5-comparison');
+  }],
+  ['d_juer', async (g) => {
+    const s = await g.state();
+    const who = Object.keys(s.inv).find((c) => s.inv[c].includes('k5-comparison'));
+    await hin(g, who, 'personalamt');
+    return g.hand ? g.verb('geben', 'juergens', 'k5-comparison') : g.rede('juergens', 'jg_ruf');
+  }],
+  ['D', async (g) => {
+    await hin(g, 'bodo', 'personalamt');
+    await thema(g, 'juergens', 'jg_einspruch', 'p5_bundle');
+  }],
+  ['E', async (g) => {
+    if (g.foto) await g.shot(`${g.vorn}raum-telefon`);
+    await g.verb('benutzen', 'telefon');
+  }],
 ];
 async function ende(g) {
-  assert((await g.page.textContent('.epilog h1')) === 'Freitag', 'Schlussbild fehlt');
-  assert((await g.page.locator('.epilog h1 s').count()) === 0, 'Freitag ist noch durchgestrichen');
-  assert((await g.page.textContent('.epilog .unter')).startsWith('12. November 1993, 8:00 Uhr'), 'Datum fehlt');
+  assert((await g.page.textContent('.epilog h1')) === 'Contested', 'end screen is missing');
   if (g.foto) await g.shot(`${g.vorn}schluss`);
-  // Wer sich noch umsieht, trifft alle am Freitag wieder.
-  await g.page.click('[data-start="umsehen"]');
-  await g.rede('quast', 'qu_ende');
-  await g.geh('k5-hafenplatz');
-  if (g.foto) await g.shot(`${g.vorn}freitag`);
-  await g.rede('matthes', 'mt_ende');
+  assert((await g.state()).inv.mara.includes('paket'), 'the parcel is gone');
 }
 
-export const plan = { nr: 5, wege, loesung, optional: ['b_theorie', 'b_stempel'], ende: 'E' };
+export const plan = { nr: 5, wege, loesung, optional: [], ende: 'E' };
 
 export const szenarien = {
-  // Standard, jede Zeile gelesen und weitergeklickt, Türen zu Fuß, erst Bodo, dann Mara, dann Ada
+  // Standard, every line clicked through, doors on foot, Bodo, Ada, Mara
   async standard(neu) {
     const g = await neu({ width: 1440, height: 900 }, { text: 'klick' });
     g.foto = 'k5-laptop-';
     await g.start('standard');
-    await spiele(g, [...B, ...M, ...Z, ...A, ...S]);
+    await spiele(g, [...A, ...B, ...C, ...D]);
     await ende(g);
-    assert(g.lines > 170, `nur ${g.lines} Zeilen gesehen`);
-    return `${g.lines} Zeilen`;
+    assert(g.lines > 90, `only ${g.lines} lines seen`);
+    return `${g.lines} lines`;
   },
-  // Entspannt, Ada zuerst, dann Mara, dann Bodo, nach jedem Schritt neu geladen
+  // Relaxed, Mara, Ada, Bodo, reloaded after every step, travelling by map, papers handed over
   async entspannt(neu) {
     const g = await neu({ width: 1280, height: 720 }, { neuLaden: true, wege: 'karte' });
     g.how = 'tasten';
-    g.ruf = true;
+    g.hand = true;
+    g.foto = 'k5-relaxed-';
     await g.start('entspannt');
-    await spiele(g, [...A, ...M, ...B, ...Z, ...S]);
+    await spiele(g, [...C, ...B, ...A, ...D]);
     await ende(g);
-    return `${g.lines} Texte übersprungen`;
+    return `${g.lines} texts skipped`;
   },
-  // Standard, verschränkt, Wechsel nach jedem Schritt, reduzierte Bewegung
-  async verschraenkt(neu) {
-    const g = await neu({ width: 1024, height: 768 }, { wege: 'schnell' }, { reducedMotion: 'reduce' });
-    g.how = 'knoepfe';
-    await g.start('standard');
-    const mix = [];
-    for (let i = 0; i < 10; i++) for (const k of [A, M, B]) if (k[i]) mix.push(k[i]);
-    await spiele(g, [...mix, ...Z, ...S]);
-    await ende(g);
-    return 'reduzierte Bewegung';
-  },
-  // Telefon hochkant, nur mit dem Finger, ganzes Kapitel, zwischendurch quer gedreht
+  // Phone upright, fingers only, whole chapter
   async handy(neu) {
     const g = await neu(...TELEFON);
-    const { page } = g;
     await finger(g);
     g.how = 'knoepfe';
     g.foto = 'k5-handy-';
     await g.start('standard');
-    await until('Bedienhinweis', () => page.evaluate(() => document.querySelector('.toast.an')?.textContent.includes('Lange drücken')));
-    const scene = await page.locator('.scene').boundingBox();
-    assert(scene.width === 390 && scene.height >= 300, `Szene hochkant nur ${scene.width}×${scene.height}`);
-    for (const p of await layout(page)) g.problems.push(`Handy: ${p}`);
-    // Halten sieht Frau Sommer an, statt sie anzusprechen.
-    const [x, y] = await g.point('sommer');
-    await g.act(() => g.halten(x, y));
-    assert((await page.locator('.themen:not([hidden])').count()) === 0, 'Halten hat ein Gespräch begonnen');
-    await spiele(g, [...M, ...B]);
-    await page.setViewportSize({ width: 844, height: 390 });
-    await page.waitForTimeout(200);
-    await g.shot('k5-handy-quer');
-    for (const p of await layout(page)) g.problems.push(`Quer: ${p}`);
-    await spiele(g, A);
-    await page.setViewportSize({ width: 390, height: 664 });
-    await spiele(g, [...Z, ...S]);
+    await until('hint about long press', () => g.page.evaluate(() => !!document.querySelector('.toast')));
+    for (const p of await layout(g.page)) g.problems.push(`Phone: ${p}`);
+    // Every object in every room can be reached with a finger.
+    for (const ort of Object.keys(wege)) {
+      await g.geh(ort);
+      for (const id of await g.page.$$eval('.spot:not(.figur)', (l) => l.map((e) => e.dataset.ziel))) await g.point(id).catch((e) => g.problems.push(`${ort}: ${e.message}`));
+      for (const p of await layout(g.page)) g.problems.push(`${ort}: ${p}`);
+    }
+    await spiele(g, [...B, ...C, ...A, ...D]);
     await ende(g);
-    return 'nur Finger, einmal gedreht';
+    return `${g.lines} lines`;
   },
-  fenster: (neu) => fenster(neu, false),
-  fenster_gross: (neu) => fenster(neu, true),
-  // Jede Rätselansicht bei jeder Größe
-  ansichten: (neu) => ansichten(neu, false),
-  ansichten_gross: (neu) => ansichten(neu, true),
 };
-
-const GROESSEN = [[1280, 720], [1440, 900], [1920, 1080], [2560, 1440], [1180, 820], [1024, 768], [820, 1180], [844, 390], [390, 844], [390, 664]];
-async function gross(g) {
-  await g.page.click('[data-tool="menue"]');
-  await g.page.click('.wahl button:has-text("Groß")');
-  await g.page.keyboard.press('Escape');
-}
-async function fenster(neu, big) {
-  const g = await neu({ width: 1280, height: 720 });
-  const { page } = g;
-  const check = async (where, w, h) => {
-    for (const p of await layout(page)) g.problems.push(`${w}×${h} ${where}: ${p}`);
-  };
-  await g.start('standard');
-  if (big) await gross(g);
-  const orte = Object.keys(wege);
-  for (const [w, h] of GROESSEN) {
-    await page.setViewportSize({ width: w, height: h });
-    await page.waitForTimeout(150);
-    for (const ort of orte) {
-      if ((await g.room()) !== ort) {
-        await page.click('[data-tool="wege"]');
-        await g.act(() => page.click(`[data-ort="${ort}"]`));
-        // Klickflächen folgen der Kamera erst mit dem nächsten Bild. Unter Last dauert das länger, als die Prüfung wartet.
-        await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(ok)))));
-      }
-      await check(ort, w, h);
-      const ziele = await page.$$eval('.spot:not(.figur)', (l) => l.map((e) => e.dataset.ziel));
-      for (const id of ziele) await g.point(id).catch((e) => g.problems.push(`${w}×${h} ${ort}: ${e.message}`));
-    }
-    // Zurück, damit der nächste Durchgang wieder vorn beginnt. Im Gespräch bleibt das Bild stehen.
-    await page.click('[data-tool="wege"]');
-    await g.act(() => page.click('[data-ort="k5-ratssaal"]'));
-    const rect = () => page.evaluate(() => JSON.stringify(document.querySelector('.scene').getBoundingClientRect()));
-    const before = await rect();
-    await g.verb('reden', 'rux');
-    await check('Gespräch', w, h);
-    if ((await rect()) !== before) g.problems.push(`${w}×${h}: Szene springt beim Gespräch`);
-    await page.click('[data-thema="ende"]');
-    for (const t of ['notizbuch', 'wege', 'menue']) {
-      await page.click(`[data-tool="${t}"]`);
-      await check(t, w, h);
-      await page.keyboard.press('Escape');
-    }
-  }
-  return `${GROESSEN.length} Größen, ${orte.length} Räume${big ? ', große Schrift' : ''}`;
-}
-async function ansichten(neu, big) {
-  const g = await neu({ width: 1280, height: 720 }, { wege: 'karte' });
-  const { page } = g;
-  let n = 0;
-  // Was oben aus dem Fenster ragt, lässt sich nicht heranrollen.
-  const oben = () => page.evaluate(() => Math.round(document.querySelector('.overlay').getBoundingClientRect().top - document.querySelector('.raetsel h2').getBoundingClientRect().top - document.querySelector('.overlay').scrollTop));
-  /** Prüft die offene Ansicht in allen Größen und löst sie dann in der ursprünglichen. */
-  const alt = g.raetsel.bind(g);
-  g.raetsel = async (id, how) => {
-    await page.waitForSelector(`.raetsel[data-panel="${id}"]`);
-    n++;
-    for (const [w, h] of GROESSEN) {
-      await page.setViewportSize({ width: w, height: h });
-      await page.waitForTimeout(60);
-      for (const p of await layout(page)) g.problems.push(`${w}×${h} ${id}: ${p}`);
-      if ((await oben()) > 0) g.problems.push(`${w}×${h} ${id}: Überschrift ist oben abgeschnitten`);
-      if (!big && ((w === 390 && h === 664) || w === 1440)) await g.shot(`k5-${id}-${w}`);
-    }
-    await page.setViewportSize({ width: 1280, height: 720 });
-    return alt(id, how);
-  };
-  await g.start('standard');
-  if (big) await gross(g);
-  await spiele(g, [...M, ...A, ...B, ...Z, ...S]);
-  return `${n} Ansichten × ${GROESSEN.length} Größen${big ? ', große Schrift' : ''}`;
-}

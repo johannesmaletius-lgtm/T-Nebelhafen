@@ -7,12 +7,12 @@ import { views } from './views';
 
 export const chapter: Chapter = {
   nr: 4,
-  title: 'Frische Ware',
-  date: 'Donnerstag, 11. November 1993, 26:30 Uhr',
+  title: 'Fresh Cargo',
+  date: 'Officially Thu 11 Nov 1993, 26:30',
   cover: 'k4-fischhalle',
   content,
   stage,
   docs,
   views,
-  end: { plate: 'k4-kuehlraum', headline: 'Eis', text: 'Um dreißig Uhr geht das Kreisblatt in Druck.' },
+  end: { plate: 'k4-kuehlraum', headline: 'Ice', text: 'Somebody resigned in Bodo’s name. It wasn’t Bodo.' },
 };

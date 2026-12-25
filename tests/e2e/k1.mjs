@@ -41,9 +41,9 @@ const loesung = {
   async signal(g) {
     if ((await g.state()).mode === 'standard') {
       await g.falsch(() => g.page.click('.geraet .haupt'));
-      await drehen(g, 'sender', 'Hafenamt', 'last-of-type');
-      await drehen(g, 'tag', 'Freitag', 'last-of-type');
-      await drehen(g, 'meldung', 'Übernahme', 'last-of-type');
+      await drehen(g, 'sender', 'Harbour Office', 'last-of-type');
+      await drehen(g, 'tag', 'Friday', 'last-of-type');
+      await drehen(g, 'meldung', 'Transfer', 'last-of-type');
     }
     await g.page.click('.geraet .haupt');
   },
@@ -73,7 +73,7 @@ const loesung = {
   },
   async rolle(g) {
     await g.falsch(() => g.page.click('.p-rolle .haupt'));
-    await drehen(g, 'wochentag', 'DO', 'last-of-type');
+    await drehen(g, 'wochentag', 'THU', 'last-of-type');
     await drehen(g, 'tag', '11', 'last-of-type');
     await g.page.click('.p-rolle .haupt');
   },
@@ -149,7 +149,7 @@ const D = [
   ['E', async (g) => (await g.spot('buch'), g.raetsel('buch'))],
 ];
 async function ende(g) {
-  assert((await g.page.textContent('.epilog h1')) === 'Freitag', 'Schlussbild fehlt');
+  assert((await g.page.textContent('.epilog h1')) === 'Friday', 'Schlussbild fehlt');
   if (g.foto) await g.shot(`${g.vorn}schluss`);
   await g.page.click('[data-start="titel"]');
   assert(await g.page.locator('[data-start="weiter"]').count(), 'Titel bietet kein Weiterspielen an');
@@ -247,7 +247,7 @@ export const szenarien = {
     await page.keyboard.press('Enter');
     for (const id of ['gully', 'weg_funk', 'weg_tor']) await page.focus(`[data-ziel="${id}"]`);
     await tab('[data-ziel="telefon"]');
-    assert((await page.textContent('.satz')) === 'Benutzen: Telefonzelle', 'Satzzeile stimmt nicht');
+    assert((await page.textContent('.satz')) === 'Use: Telephone box', 'Satzzeile stimmt nicht');
     await g.act(() => page.keyboard.press('Enter'));
     assert(await g.has('P'), 'Telefon ging per Tastatur nicht');
 
@@ -256,20 +256,20 @@ export const szenarien = {
     await g.shot('menue');
     g.problems.push(...(await layout(page)));
     await page.click('[data-speichern="1"]');
-    await page.click('.wahl [aria-pressed="false"]:has-text("Groß")');
+    await page.click('.wahl [aria-pressed="false"]:has-text("Large")');
     await page.keyboard.press('Escape');
     const saved = JSON.stringify(await g.state('1'));
     await g.verb('oeffnen', 'paket');
     assert(await g.has('a_etikett'), 'Paket ging nicht auf');
     await page.click('[data-tool="menue"]');
-    assert(await page.locator('.wahl [aria-pressed="true"]:has-text("Groß")').count(), 'Einstellung nicht gemerkt');
+    assert(await page.locator('.wahl [aria-pressed="true"]:has-text("Large")').count(), 'Einstellung nicht gemerkt');
     await g.act(() => page.click('[data-laden="1"]'));
     assert(JSON.stringify(await g.state()) === saved, 'Laden stellt nicht denselben Stand her');
     assert(await page.evaluate(() => JSON.parse(localStorage.getItem('nebelhafen.optionen')).text === 'gross'), 'Einstellung verloren');
 
     // Moduswechsel mitten im Spiel behält den Fortschritt.
     await page.click('[data-tool="menue"]');
-    await page.click('.wahl button:has-text("Entspannt")');
+    await page.click('.wahl button:has-text("Relaxed")');
     await page.keyboard.press('Escape');
     assert((await g.state()).mode === 'entspannt' && (await g.has('P')), 'Moduswechsel hat Fortschritt verloren');
 
@@ -287,10 +287,10 @@ export const szenarien = {
     await page.click('[data-menue="neu"]');
     await page.keyboard.press('Escape');
     assert((await page.locator('.menue').count()) === 1, 'Esc bricht die Rückfrage nicht ab');
-    await page.focus('.wahl button:has-text("Immer")');
+    await page.focus('.wahl button:has-text("Always")');
     await page.keyboard.press('Enter');
-    assert((await page.evaluate(() => document.activeElement?.textContent)) === 'Immer', 'Fokus geht nach einer Einstellung verloren');
-    await page.click('.wahl button:has-text("Aus")');
+    assert((await page.evaluate(() => document.activeElement?.textContent)) === 'Always', 'Fokus geht nach einer Einstellung verloren');
+    await page.click('.wahl button:has-text("Off")');
     await page.keyboard.press('Escape');
 
     // Rätsel per Tastatur: Doppeltes Enter löst nur einmal, danach steht der Fokus wieder am Ziel.
@@ -339,7 +339,7 @@ export const szenarien = {
     g.foto = 'handy-';
     await g.shot('handy-titel');
     await g.start('standard');
-    await until('Bedienhinweis', () => page.evaluate(() => document.querySelector('.toast.an')?.textContent.includes('Lange drücken')));
+    await until('Bedienhinweis', () => page.evaluate(() => document.querySelector('.toast.an')?.textContent.includes('Long press')));
     await page.waitForTimeout(700);
     await g.shot('handy-start');
     const scene = await page.locator('.scene').boundingBox();
@@ -366,7 +366,7 @@ export const szenarien = {
     const r = await page.locator('.spot[data-ziel="zettel"]').boundingBox();
     await g.act(() => page.touchscreen.tap(r.x - 4, r.y + r.height / 2)).catch((e) => { throw new Error(`Knapp daneben: ${e.message}`); });
     await page.tap('[data-tool="notizbuch"]');
-    assert((await page.textContent('.gesagt')).includes('Mit Kugelschreiber'), `Tipp neben den Zettel ergab: ${(await page.textContent('.gesagt')).slice(-120)}`);
+    assert((await page.textContent('.gesagt')).includes('In ballpoint pen'), `Tipp neben den Zettel ergab: ${(await page.textContent('.gesagt')).slice(-120)}`);
     await page.tap('[data-zu]');
 
     // Lizenzen öffnen im Spiel, ohne neues Fenster.
@@ -405,7 +405,7 @@ async function fenster(neu, big) {
   await spiele(g, P);
   if (big) {
     await page.click('[data-tool="menue"]');
-    await page.click('.wahl button:has-text("Groß")');
+    await page.click('.wahl button:has-text("Large")');
     await page.keyboard.press('Escape');
   }
   for (const [w, h] of sizes) {

@@ -2,170 +2,186 @@ import { describe, expect, it } from 'vitest';
 import { chapter } from '../../src/chapters/k5';
 import { Engine } from '../../src/core/engine';
 import { parse, serialize } from '../../src/core/save';
-import { CHARS, type Action, type GameState, type Mode } from '../../src/core/types';
+import { CHARS, type Action, type CharId, type GameState, type Mode } from '../../src/core/types';
 import { Player, rng, run, type Step } from './helpers';
 
 const content = chapter.content;
 const engine = new Engine(content);
 const modes: Mode[] = ['standard', 'entspannt'];
 const neu = (mode: Mode = 'standard') => new Player(mode, undefined, engine);
-const std = (p: Player) => p.state.mode === 'standard';
 
-const ketteB: Step[] = [
-  ['b_frist', (p) => p.as('bodo').go('k5-ratssaal').verb('ansehen', 'aushang')],
-  ['b_uhr', (p) => p.as('bodo').go('k5-ratssaal').verb('ansehen', 'saaluhr')],
-  ['b_theorie', (p) => !p.has('b_amt') && std(p) && p.as('bodo').go('k5-ratssaal').topic('rux', 'rx_donnerstag')],
-  ['b_amt', (p) => (std(p) ? p.bring('nachweis', 'bodo').as('bodo').go('k5-ratssaal').verb('geben', 'rux', 'nachweis') : p.as('bodo').go('k5-ratssaal').topic('rux', 'rx_donnerstag_kurz'))],
-  ['b_satz', (p) => p.bring('k5-vordruck', 'bodo').as('bodo').go('k5-ratssaal').verb('benutzen', 'ratstisch', 'k5-vordruck').panel('durchschlag')],
-  ['b_weiss', (p) => p.bring('k5-weiss', 'bodo').as('bodo').go('k5-ratssaal').verb('geben', 'rux', 'k5-weiss')],
-  ['b_gelb', (p) => p.bring('k5-gelb', 'bodo').as('bodo').go('k5-hafenplatz').topic('matthes', 'mt_schreiben')],
-  ['b_rosa', (p) => p.bring('k5-rosa', 'ada').as('ada').go('k5-hafenplatz').verb('geben', 'boysen', 'k5-rosa')],
-  ['b_stempel', (p) => std(p) && p.bring('k5-stempel', 'bodo').bring('k5-widerspruch', 'bodo').as('bodo').verb('benutzen', 'k5-widerspruch', 'k5-stempel')],
-  ['B', (p) => p.bring('k5-widerspruch', 'bodo').as('bodo').go('k5-ratssaal').verb('benutzen', 'eingang', 'k5-widerspruch')],
+const papers: Step = ['a_akten', (p) => p.as('bodo').go('personalamt').topic('juergens', 'jg_akten')];
+const chainA: Step[] = [
+  papers,
+  ['a_papers', (p) => p.as('bodo').go('personalamt').topic('juergens', 'jg_zwei').panel('p5_papers')],
+  ['a_blau', (p) => p.as('bodo').go('k2-foyer').topic('rux', 'rx_blau')],
+  ['a_zeuge', (p) => p.as('bodo').go('k2-foyer').topic('rux', 'rx_aussage').panel('p5_testimony')],
 ];
-const ketteM: Step[] = [
-  ['m_schon', (p) => p.as('mara').go('fundbuero').topic('tidemann', 'tm_zustellen')],
-  ['m_frei', (p) => p.as('mara').go('fundbuero').panel('schieber')],
+/** Ada's comparison needs the copy that is only handed to Bodo. */
+const chainB: Step[] = [
+  papers,
+  ['b_w19', (p) => p.as('ada').go('registratur').verb('benutzen', 'karussell').panel('p5_index')],
+  ['b_l1', (p) => p.bring('k5-w19', 'ada').as('ada').go('registratur').verb('benutzen', 'leselampe', 'k5-w19')],
+  ['b_l2', (p) => p.bring('k5-r118', 'ada').as('ada').go('registratur').verb('benutzen', 'leselampe', 'k5-r118')],
+  ['B', (p) => p.as('ada').go('registratur').panel('p5_light')],
 ];
-const ketteA: Step[] = [
-  ['a_rad', (p) => p.as('ada').go('k5-uhrenboden').panel('tagesrad')],
-  ['a_fund', (p) => p.as('ada').go('fundbuero').topic('tidemann', 'tm_freitag')],
-  ['a_blech', (p) => p.bring('k5-freitag', 'ada').as('ada').go('k5-uhrenboden').verb('benutzen', 'blaetter', 'k5-freitag')],
-  ['a_glocke', (p) => p.as('ada').go('k5-uhrenboden').verb('ansehen', 'schild_glocke')],
-  ['a_zeit', (p) => p.as('ada').go('k5-laterne').panel('zeit')],
+const chainC: Step[] = [
+  ['c_kopie', (p) => p.as('mara').go('fundbuero').topic('tidemann', 'tm_kopie')],
+  ['c_reg', (p) => p.as('mara').go('fundbuero').verb('benutzen', 'ausgang').panel('p5_register')],
+  ['c_zeit', (p) => p.as('mara').go('personalamt').verb('benutzen', 'notizwand').panel('p5_order')],
+  ['C', (p) => p.as('mara').go('registratur').verb('benutzen', 'mappe').panel('p5_sign')],
 ];
-/** Maras Zustellung braucht Bodos Amt. */
-const zustellung: Step[] = [
-  ['M2', (p) => p.as('bodo').go('fundbuero').as('mara').go('fundbuero').verb('geben', 'bodo', 'paket')],
-  ['m_offen', (p) => p.bring('paket', 'bodo').as('bodo').go('fundbuero').verb('oeffnen', 'paket')],
-  ['M', (p) => p.as('bodo').go('fundbuero').panel('blaetter')],
+const ending: Step[] = [
+  ['d_tide', (p) => p.bring('k5-comparison', 'mara').as('mara').go('fundbuero').verb('geben', 'tidemann', 'k5-comparison')],
+  ['d_juer', (p) => p.as('bodo').go('personalamt').bring('k5-comparison', 'bodo').as('bodo').verb('geben', 'juergens', 'k5-comparison')],
+  ['D', (p) => p.as('bodo').go('personalamt').topic('juergens', 'jg_einspruch').panel('p5_bundle')],
+  ['E', (p) => p.go('personalamt').verb('benutzen', 'telefon')],
 ];
-const schluss: Step[] = [
-  ['s_da', (p) => p.go('k5-ratssaal')],
-  ['F1', (p) => p.go('k5-ratssaal').topic('quast', 'qu_eins').panel('aussage1')],
-  ['F2', (p) => p.go('k5-ratssaal').topic('quast', 'qu_zwei').panel('aussage2')],
-  ['F3', (p) => p.go('k5-ratssaal').topic('quast', 'qu_drei').panel('aussage3')],
-  ['V', (p) => p.bring('k5-stempel', 'bodo').as('bodo').go('k5-ratssaal').verb('benutzen', 'verlust', 'k5-stempel')],
-  ['E', (p) => p.bring('k5-taste', 'ada').as('ada').go('k5-ratssaal').verb('benutzen', 'saaluhr', 'k5-taste')],
-];
-/** In Entspannt entfallen diese Zwischenschritte. */
-const KURZ = new Set(['b_theorie', 'b_stempel']);
-function spiele(p: Player, steps: Step[], after?: (p: Player) => void): Player {
-  for (const s of steps) {
-    if (KURZ.has(s[0]) && (!std(p) || p.has('b_amt') && s[0] === 'b_theorie' || p.has('B'))) continue;
-    run(p, [s], after);
-  }
-  return p;
-}
-const ende = (p: Player, order: Step[][] = [ketteB, ketteM, ketteA], after?: (p: Player) => void) => spiele(p, [...order.flat(), ...zustellung, ...schluss], after);
+const finish = (p: Player, order: Step[][] = [chainA, chainB, chainC], after?: (p: Player) => void) => run(p, [...order.flat(), ...ending], after);
+const reload = (x: Player) => {
+  const back = parse(content, serialize(content, x.state));
+  expect(back).toEqual(x.state);
+  x.state = back!;
+};
 
-describe('Kapitel 5', () => {
+describe('Chapter 5', () => {
   for (const mode of modes) {
-    it(`${mode}: alle sechs Reihenfolgen führen zum Ende`, () => {
-      const [a, b, c] = [ketteB, ketteM, ketteA];
-      for (const order of [[a, b, c], [a, c, b], [b, a, c], [b, c, a], [c, a, b], [c, b, a]]) expect(ende(neu(mode), order).last.ended).toBe(true);
+    it(`${mode}: all six chain orders reach the end, saved and loaded after every step`, () => {
+      const [a, b, c] = [chainA, chainB, chainC];
+      for (const order of [[a, b, c], [a, c, b], [b, a, c], [b, c, a], [c, a, b], [c, b, a]]) expect(finish(neu(mode), order, reload).last.ended).toBe(true);
     });
 
-    it(`${mode}: verschränkt, mit Speichern und Laden nach jedem Schritt`, () => {
+    it(`${mode}: interleaved chains, both checks in the other order`, () => {
       const mix: Step[] = [];
-      for (let i = 0; i < 10; i++) for (const k of [ketteA, ketteB, ketteM]) if (k[i]) mix.push(k[i]!);
-      const p = ende(neu(mode), [mix], (x) => {
-        const back = parse(content, serialize(content, x.state));
-        expect(back).toEqual(x.state);
-        x.state = back!;
-      });
-      expect(p.has('E')).toBe(true);
+      for (let i = 0; i < 5; i++) for (const k of [chainC, chainB, chainA]) if (k[i]) mix.push(k[i]!);
+      const p = run(neu(mode), mix, reload);
+      run(p, [ending[1]!, ending[0]!, ending[2]!, ending[3]!], reload);
+      expect(p.last.ended).toBe(true);
     });
   }
 
-  it('beginnt mit dem vereinbarten Inventar', () => {
-    expect(neu().state.inv).toEqual({ mara: ['paket'], bodo: ['nachweis', 'k5-stempel'], ada: ['kassette'] });
+  it('starts with the agreed inventory, everybody in the lobby', () => {
+    const { inv, pos } = neu().state;
+    expect(inv).toEqual({ mara: ['paket'], bodo: ['nachweis'], ada: ['kassette'] });
+    expect(CHARS.map((c) => pos[c].room)).toEqual(['k2-foyer', 'k2-foyer', 'k2-foyer']);
   });
 
-  it('lässt das Paket erst los, wenn Bodo im Amt und der Eintrag gestrichen ist', () => {
-    const p = neu();
-    p.as('mara').verb('geben', 'bodo', 'paket').verb('geben', 'ada', 'paket').verb('oeffnen', 'paket');
+  it('keeps the parcel sealed and with Mara', () => {
+    const p = neu().as('mara').verb('geben', 'bodo', 'paket').verb('geben', 'ada', 'paket').verb('oeffnen', 'paket');
     expect(p.owner('paket')).toBe('mara');
-    spiele(p, ketteB);
-    p.as('bodo').go('fundbuero').as('mara').go('fundbuero').verb('geben', 'bodo', 'paket');
+    finish(p);
     expect(p.owner('paket')).toBe('mara');
-    spiele(p, ketteM);
-    p.as('mara').go('k5-ratssaal').as('bodo').go('k5-ratssaal').as('mara').verb('geben', 'bodo', 'paket');
-    expect(p.owner('paket')).toBe('mara');
-    spiele(p, zustellung);
-    expect(p.owner('k5-durchschlaege')).toBe('bodo');
-    expect(p.owner('paket')).toBeUndefined();
   });
 
-  it('holt Bodo auch über das Gespräch an den Tresen', () => {
-    const p = spiele(neu(), [...ketteB, ...ketteM]);
-    p.as('mara').go('fundbuero').topic('tidemann', 'tm_amt');
-    expect(p.has('M2')).toBe(true);
-    expect(p.state.pos.bodo.room).toBe('fundbuero');
-    expect(p.owner('paket')).toBe('bodo');
-  });
-
-  it('nimmt jedes Blatt nur in seinem Haus an', () => {
-    const p = spiele(neu(), ketteB.slice(0, 5));
-    p.as('bodo').go('k5-ratssaal').verb('geben', 'rux', 'k5-gelb').verb('geben', 'rux', 'k5-rosa');
-    p.go('k5-hafenplatz').verb('geben', 'matthes', 'k5-weiss').verb('geben', 'boysen', 'k5-gelb').verb('geben', 'sommer', 'k5-rosa');
-    expect(p.state.inv.bodo).toEqual(expect.arrayContaining(['k5-weiss', 'k5-gelb', 'k5-rosa']));
-    for (const f of ['b_weiss', 'b_gelb', 'b_rosa']) expect(p.has(f)).toBe(false);
-  });
-
-  it('gibt auf jede falsche Antwort eine Rückmeldung und keinen Fortschritt', () => {
-    const p = spiele(neu(), [...ketteM.slice(0, 1), ...ketteB.slice(0, 4)]);
-    const orte: Record<string, [string, 'mara' | 'bodo' | 'ada']> = { durchschlag: ['k5-ratssaal', 'bodo'], schieber: ['fundbuero', 'mara'], tagesrad: ['k5-uhrenboden', 'ada'] };
-    for (const [id, [room, who]] of Object.entries(orte)) {
-      const panel = engine.panels.get(id)!;
-      p.as(who).go(room);
-      for (const f of panel.fields) for (const o of f.options) {
-        if (o.id === panel.solution[f.id]) continue;
-        const flags = JSON.stringify(p.state.flags);
-        p.panel(id, { ...panel.solution, [f.id]: o.id });
-        expect(p.last.panel, `${id} ${o.id}`).toBe(id);
-        expect(p.last.beats.length).toBeGreaterThan(0);
-        expect(JSON.stringify(p.state.flags)).toBe(flags);
-      }
+  it('shows personnel papers to nobody but Bodo first', () => {
+    for (const who of ['mara', 'ada'] as const) {
+      const p = neu().as(who).go('personalamt').topic('juergens', 'jg_akten').topic('juergens', 'jg_fremd');
+      expect(p.has('a_akten')).toBe(false);
+      expect(p.verb('ansehen', 'r118').last.doc).toBeUndefined();
     }
   });
 
-  it('sendet erst nach Sitzung und Stempel', () => {
-    const p = spiele(neu(), [...ketteA, ...ketteB, ...ketteM, ...zustellung, ...schluss.slice(0, 4)]);
-    p.as('ada').verb('benutzen', 'saaluhr', 'k5-taste');
-    expect(p.has('E')).toBe(false);
-    expect(p.owner('k5-taste')).toBe('ada');
+  it('needs Bodo’s copy and Ada’s original on the lamp, laid down in either order', () => {
+    const p = run(neu(), chainB.slice(0, 2));
+    p.as('bodo').go('registratur').verb('benutzen', 'leselampe', 'k5-r118');
+    expect(p.has('b_l2')).toBe(true);
+    p.as('ada').panel('p5_light');
+    expect(p.has('B')).toBe(false);
+    p.verb('benutzen', 'leselampe', 'k5-w19');
+    expect(p.last.panel).toBe('p5_light');
+    p.panel('p5_light');
+    expect(p.has('B')).toBe(true);
+    expect(CHARS.map((c) => p.state.pos[c].room)).toEqual(['registratur', 'registratur', 'registratur']);
   });
 
-  it('gibt den letzten Satz Bodo oder Mara', () => {
-    const last = ende(neu()).last.beats.at(-1)!;
-    expect(['bodo', 'mara']).toContain(last.who);
-    expect(last.text).toBe('Morgen ist Samstag. Da haben wir geschlossen.');
+  it('has the comparison checked only after the register, and by both offices', () => {
+    const p = run(neu(), chainB);
+    p.as('ada').go('fundbuero').verb('geben', 'tidemann', 'k5-comparison').topic('tidemann', 'tm_pruefen').topic('tidemann', 'tm_erst');
+    expect(p.has('d_tide')).toBe(false);
+    run(p, chainC);
+    p.as('ada').go('fundbuero').topic('tidemann', 'tm_pruefen');
+    expect(p.has('d_tide')).toBe(true);
+    // Mrs Jürgens rings for Bodo when he isn't there.
+    p.as('bodo').go('k2-foyer').as('ada').go('personalamt').verb('geben', 'juergens', 'k5-comparison');
+    expect(p.has('d_juer')).toBe(true);
+    expect(p.state.pos.bodo.room).toBe('personalamt');
+    expect(p.owner('k5-comparison')).toBe('ada');
+    // The objection still waits for Bodo's own chain.
+    p.as('bodo').panel('p5_bundle');
+    expect(p.has('D')).toBe(false);
   });
 
-  it('lässt aus jedem Zufallszustand mit Übergaben, Fehlern und Moduswechsel das Ende zu', () => {
-    for (let seed = 1; seed <= 90; seed++) {
+  it('answers every wrong choice, names what is off and makes no progress', () => {
+    const where: Record<string, [string, CharId]> = {
+      p5_papers: ['personalamt', 'bodo'], p5_testimony: ['k2-foyer', 'bodo'], p5_index: ['registratur', 'ada'], p5_light: ['registratur', 'ada'],
+      p5_register: ['fundbuero', 'mara'], p5_order: ['personalamt', 'mara'], p5_sign: ['registratur', 'mara'], p5_bundle: ['personalamt', 'bodo'],
+    };
+    const p = neu();
+    const all = [...chainA, ...chainB, ...chainC, ...ending];
+    for (const step of all) {
+      const panel = content.panels.find((x) => x.done === step[0]);
+      if (panel && !p.has(step[0])) {
+        const [room, who] = where[panel.id]!;
+        p.as(who).go(room);
+        for (const f of panel.fields) for (const o of f.options) {
+          if (o.id === panel.solution[f.id]) continue;
+          const before = JSON.stringify([p.state.flags, p.state.inv]);
+          p.panel(panel.id, { ...panel.solution, [f.id]: o.id });
+          expect(p.last.panel, `${panel.id} ${f.id}=${o.id}`).toBe(panel.id);
+          expect(p.last.beats.length).toBeGreaterThan(0);
+          expect(JSON.stringify([p.state.flags, p.state.inv])).toBe(before);
+        }
+      }
+      run(p, [step]);
+    }
+    expect(p.last.ended).toBe(true);
+  });
+
+  it('tells the wrong character who should do it', () => {
+    const p = run(neu(), [...chainA, ...chainB, ...chainC, ...ending.slice(0, 2)]);
+    p.as('mara').go('personalamt').verb('benutzen', 'r118');
+    expect(p.last.panel).toBeUndefined();
+    expect(p.last.beats.at(-1)!.text).toContain('Mr Klee');
+    const q = neu().as('bodo').go('registratur').verb('benutzen', 'karussell');
+    expect(q.last.beats.at(-1)!.text).toContain('Ada');
+  });
+
+  it('opens the document first and the puzzle on the second look', () => {
+    const p = run(neu(), [chainC[0]!]);
+    p.as('mara').go('fundbuero').verb('ansehen', 'ausgang');
+    expect(p.last.doc).toBe('ausgang');
+    p.verb('ansehen', 'ausgang');
+    expect(p.last.panel).toBe('p5_register');
+  });
+
+  it('has only English text for the player', () => {
+    const texts = JSON.stringify([content.intro, content.rules, content.dialogues, content.panels, content.hints, content.goals, content.insights, content.items, content.reactions, content.fallbacks, content.combine, content.handover,
+      content.rooms.map((r) => [r.name, r.hotspots.map((h) => [h.name, h.look])]), Object.values(chapter.docs).map((d) => [d.title, d.html()]), chapter.title, chapter.date, chapter.end]);
+    expect(texts.match(/\b(der|das|und|nicht|ich|Sie|ist|ein|eine|mit|Fräulein|Herr|Frau|Uhr)\b/g)).toBeNull();
+  });
+
+  it('can be finished from any random state with handovers, mistakes and mode changes', () => {
+    for (let seed = 1; seed <= 60; seed++) {
       const r = rng(seed);
       const pick = <T,>(l: readonly T[]) => l[Math.floor(r() * l.length)]!;
       const p = neu(pick(modes));
+      if (seed % 2) run(p, [...chainB, ...chainC, ...chainA, ...ending].slice(0, Math.floor(r() * 16)));
       let flags = 0;
-      // Die Hälfte beginnt mitten im Kapitel, damit auch späte Zustände drankommen.
-      if (seed % 2) spiele(p, [...ketteB, ...ketteM, ...ketteA, ...zustellung, ...schluss].slice(0, Math.floor(r() * 24)));
-      for (let i = 0; i < 220; i++) {
-        p.act(zufall(p.state, pick, r));
+      for (let i = 0; i < 200; i++) {
+        p.act(random(p.state, pick, r));
         const owned = CHARS.flatMap((c) => p.state.inv[c]);
         expect(new Set(owned).size).toBe(owned.length);
         const n = Object.keys(p.state.flags).filter((f) => !f.startsWith('~')).length;
         expect(n).toBeGreaterThanOrEqual(flags);
         flags = n;
       }
-      ende(p);
+      finish(p);
       expect(p.has('E'), `Seed ${seed}`).toBe(true);
     }
   });
 });
 
-function zufall(s: GameState, pick: <T>(l: readonly T[]) => T, r: () => number): Action {
+function random(s: GameState, pick: <T>(l: readonly T[]) => T, r: () => number): Action {
   const spots = engine.hotspots(s).map((h) => h.id);
   const inv = s.inv[s.active];
   const people = engine.company(s);

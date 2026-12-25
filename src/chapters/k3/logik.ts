@@ -11,25 +11,27 @@ export const pegel = (min: number) => Math.cos((2 * Math.PI * (min - TIDE.hoch))
 
 // ---------------------------------------------------------------- Ansage
 export const WORTE: Record<Mode, string[]> = {
-  standard: ['Die Henriette', 'ist um', 'zwei', 'fünf', 'zwanzig', 'dreißig', 'null', 'und', 'Uhr', 'voraussichtlich', 'angekommen', 'abgesagt'],
-  entspannt: ['Die Henriette', 'ist um', 'zweiundzwanzig', 'fünfunddreißig', 'null', 'Uhr', 'voraussichtlich', 'angekommen', 'abgesagt'],
+  standard: ['The Henriette', 'arrived', 'departed', 'at', 'zero', 'five', 'twenty-one', 'twenty-two', 'twenty-four', 'thirty-five', 'probably', 'cancelled'],
+  entspannt: ['The Henriette', 'arrived', 'at', 'zero', 'twenty-two', 'thirty-five', 'probably', 'cancelled'],
 };
-export const MAXWORTE = 11;
+export const MAXWORTE = 8;
 export function deute(worte: string[]): string {
-  const s = worte.join(' ').replace('zwei und zwanzig', 'zweiundzwanzig').replace('fünf und dreißig', 'fünfunddreißig');
-  if (s === 'Die Henriette ist um zweiundzwanzig Uhr fünfunddreißig angekommen') return 'richtig';
-  if (worte.includes('voraussichtlich')) return 'vage';
-  if (worte.includes('null')) return 'null';
-  if (worte.includes('abgesagt')) return 'abgesagt';
-  if (/zwanzig (und )?zwei|dreißig (und )?fünf/.test(s)) return 'verdreht';
-  if (!s.startsWith('Die Henriette ist um') || !s.endsWith('angekommen')) return 'halb';
+  const s = worte.join(' ');
+  if (s === 'The Henriette arrived at twenty-two thirty-five') return 'richtig';
+  if (worte.includes('probably')) return 'vage';
+  if (worte.includes('zero')) return 'null';
+  if (worte.includes('cancelled')) return 'abgesagt';
+  if (worte.includes('departed')) return 'ab';
+  if (/thirty-five twenty-/.test(s)) return 'verdreht';
+  // Schiff, Tatsache, Uhrzeit: zur Uhrzeit gehören Stunde und Minute.
+  if (!/^The Henriette arrived at \S+ \S+/.test(s)) return 'halb';
   return 'zeit';
 }
 
 // ---------------------------------------------------------------- Kasse, in Pfennig
 export const TARIF: Record<string, number> = { E: 1230, K: 620, H: 420, R: 540, S: 410 };
 export const SUMME = 16810;
-export const mark = (pf: number) => `${Math.floor(pf / 100)},${String(pf % 100).padStart(2, '0')}`;
+export const mark = (pf: number) => `${Math.floor(pf / 100)}.${String(pf % 100).padStart(2, '0')}`;
 
 // ---------------------------------------------------------------- Schreiberstreifen, 5 Minuten je Schritt
 export const ACHSE = { von: 22 * 60 + 15, schritte: 13, ruck: 22 * 60 + 35, leichter: 22 * 60 + 50 };

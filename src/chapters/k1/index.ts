@@ -6,13 +6,13 @@ import { stage } from './stage';
 
 export const chapter: Chapter = {
   nr: 1,
-  title: 'Ein Tag fehlt',
-  date: 'Donnerstag, 11. November 1993',
+  title: 'The Missing Day',
+  date: 'Thursday, 11 November 1993',
   cover: 'hafenplatz',
   content: chapter1,
   stage,
   docs,
   views: builders,
   voices: { ada: 'telefon', tidemann: 'schalter_aussen' },
-  end: { plate: 'leuchtturm', headline: 'Freitag', struck: true, text: 'Im Rathaus brennt noch Licht.' },
+  end: { plate: 'leuchtturm', headline: 'Friday', struck: true, text: "There's still a light at the town hall." },
 };

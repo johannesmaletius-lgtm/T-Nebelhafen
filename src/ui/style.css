@@ -207,6 +207,7 @@ summary { cursor: pointer; color: var(--leise); }
 .papier small, .papier .fein { color: #55534a; }
 .papier h3 { color: var(--tinte); font: 700 1.1em / 1.2 var(--akte); }
 .overlay .papier button { border-color: rgb(27 34 48 / 0.4); }
+.overlay button.papier:hover:not(:disabled), .overlay button.archive-card:hover:not(:disabled), .overlay button.press-card:hover:not(:disabled) { color: var(--tinte); }
 .overlay .papier button:hover:not(:disabled):not(.haupt) { color: var(--tinte); border-color: var(--tinte); background: rgb(27 34 48 / 0.07); }
 .papier :focus-visible, .papier:focus-visible { outline-color: #7a4710; }
 .rot { color: #97352e; }

@@ -44,9 +44,9 @@ const karte: Builder = (c) => {
   const start = { x: -230, y: 96 };
   const pos = { ...start };
   const wrap = h('div', { class: 'p-karte' });
-  wrap.innerHTML = `<svg viewBox="0 0 800 460" role="application" tabindex="0" aria-label="Hafenplan mit verschiebbarem Pauspapier. Pfeiltasten verschieben.">
+  wrap.innerHTML = `<svg viewBox="0 0 800 460" role="application" tabindex="0" aria-label="Harbour map with a movable sheet of tracing paper. Use the arrow keys to move it.">
     <rect class="papier" width="800" height="460"/>${COAST}${STREETS}${HOUSES}<g class="linien">${MARKS}</g>
-    <g class="pause"><rect x="350" y="96" width="240" height="186" rx="2"/><g class="linien rot">${MARKS}</g><text x="366" y="272" class="name">Alte Mole 4</text></g>
+    <g class="pause"><rect x="350" y="96" width="240" height="186" rx="2"/><g class="linien rot">${MARKS}</g><text x="366" y="272" class="name">Old Pier 4</text></g>
   </svg>`;
   const svg = wrap.querySelector('svg')!;
   const sheet = wrap.querySelector<SVGGElement>('.pause')!;
@@ -60,7 +60,7 @@ const karte: Builder = (c) => {
       draw();
       sheet.classList.add('passt');
       solved = c.submit({ lage: 'deckung' });
-    } else c.say(d < 70 ? 'Fast. Mole und Leuchtturm müssen genau aufeinanderliegen.' : 'Such auf dem Plan die Mole mit der Spitze. Es gibt nur eine.');
+    } else c.say(d < 70 ? 'Nearly. The pier and the lighthouse both have to line up exactly.' : "Look for the pier that comes to a point. There's only one on the map.");
   };
   const move = (x: number, y: number) => {
     pos.x = Math.max(-340, Math.min(200, x));
@@ -106,7 +106,7 @@ const karte: Builder = (c) => {
     nudge(d[0]!, d[1]!);
   });
   const arrow = (t: string, name: string, dx: number, dy: number) => h('button', { type: 'button', class: 'rund', 'aria-label': name, onclick: () => nudge(dx, dy) }, t);
-  wrap.append(h('div', { class: 'pfeile' }, arrow('←', 'Nach links', -24, 0), arrow('↑', 'Nach oben', 0, -24), arrow('↓', 'Nach unten', 0, 24), arrow('→', 'Nach rechts', 24, 0)));
+  wrap.append(h('div', { class: 'pfeile' }, arrow('←', 'Move left', -24, 0), arrow('↑', 'Move up', 0, -24), arrow('↓', 'Move down', 0, 24), arrow('→', 'Move right', 24, 0)));
   draw();
   return wrap;
 };
@@ -117,11 +117,11 @@ const stempel: Builder = (c) => {
     h('button', { type: 'button', class: `eintrag${id === 'nz4' && c.state.hints.h_a2 === 3 ? ' rahmen' : ''}`, 'data-wahl': id, onclick: () => c.submit({ eintrag: id }) },
       h('span', { class: 'was' }, what, h('small', {}, when)), h('span', { class: 'rot', html: stamp(STAMPS[id]) }));
   return h('div', { class: 'p-stempel' },
-    h('figure', { class: 'papier' }, h('span', { class: 'rot', html: stamp(STAMPS.nz4) }), h('figcaption', {}, 'Stempel vom Paket')),
+    h('figure', { class: 'papier' }, h('span', { class: 'rot', html: stamp(STAMPS.nz4) }), h('figcaption', {}, 'Stamp on the parcel')),
     h('div', { class: 'papier liste' },
-      entry('fb2', 'Regenschirm, schwarz', 'Eingang 11.11., 16:40'),
-      entry('nz7', 'Stückgut, klein', 'Eingang 11.11., 18:05'),
-      entry('nz4', 'Stückgut, klein', 'Eingang 11.11., 23:20')));
+      entry('fb2', 'Umbrella, black', 'Received Thu 11 Nov, 16:40'),
+      entry('nz7', 'Small freight', 'Received Thu 11 Nov, 18:05'),
+      entry('nz4', 'Small freight', 'Received Thu 11 Nov, 23:20')));
 };
 
 // ------------------------------------------------------------------ B1: Prüfstecker
@@ -160,8 +160,8 @@ const signal: Builder = (c) => {
     };
     const code = CODES[f.id as keyof typeof CODES][c.panel.solution[f.id]!]!;
     row.append(h('span', { class: 'licht', html: pulses(code) }), h('span', { class: 'feld' }, f.label),
-      h('button', { type: 'button', class: 'rund', 'aria-label': `${f.label}: zurück`, onclick: () => turn(-1) }, '‹'), value,
-      h('button', { type: 'button', class: 'rund', 'aria-label': `${f.label}: weiter`, onclick: () => turn(1) }, '›'), mark);
+      h('button', { type: 'button', class: 'rund', 'aria-label': `${f.label}: back`, onclick: () => turn(-1) }, '‹'), value,
+      h('button', { type: 'button', class: 'rund', 'aria-label': `${f.label}: forward`, onclick: () => turn(1) }, '›'), mark);
     show();
     return { id: f.id, row, mark, show };
   });
@@ -171,21 +171,21 @@ const signal: Builder = (c) => {
     for (const r of rows) {
       r.row.classList.toggle('gut', !!ok[r.id]);
       r.row.classList.toggle('falsch', !ok[r.id]);
-      r.mark.textContent = ok[r.id] ? '✓ passt' : '– weicht ab';
+      r.mark.textContent = ok[r.id] ? '✓ matches' : "– doesn't match";
     }
   };
   return h('div', { class: 'p-signal' },
-    h('div', { class: 'geraet' }, ...rows.map((r) => r.row), h('button', { type: 'button', class: 'haupt', onclick: test }, easy ? 'Vorschlag prüfen' : 'Abgleichen')),
+    h('div', { class: 'geraet' }, ...rows.map((r) => r.row), h('button', { type: 'button', class: 'haupt', onclick: test }, easy ? 'Check suggestion' : 'Compare')),
     h('div', { class: 'papier plan kalender', html: calendar() }));
 };
 
 // ------------------------------------------------------------------ C2: Formular
 const formular: Builder = (c) => {
   const form = h('form', { class: 'papier p-formular' },
-    h('p', { class: 'kopf' }, 'Gemeinde Nebelhafen · Vordruck 23-b'),
+    h('p', { class: 'kopf' }, 'Municipality of Nebelhafen · Form 23-b'),
     ...c.panel.fields.map((f) => h('fieldset', {}, h('legend', {}, f.label),
       ...f.options.map((o) => h('label', {}, h('input', { type: 'radio', name: f.id, value: o.id }), h('span', {}, o.label))))),
-    h('button', { type: 'submit', class: 'haupt' }, 'Einreichen'));
+    h('button', { type: 'submit', class: 'haupt' }, 'Submit'));
   const current = () => Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, String(v)]));
   let previous: Answer = {};
   const history = new MoveHistory<Answer>();
@@ -212,9 +212,9 @@ const dial = (time?: string) => {
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><g stroke="currentColor">${ticks}${time ? hand((hh % 12) * 30 + mm / 2, 22, 5) + hand(mm * 6, 34, 3) : ''}</g></svg>`;
 };
 const PROOFS: Record<string, { name: string; time: string; text: string }> = {
-  register: { name: 'Registereintrag', time: '23:20', text: 'Eingang 11.11., 23:20. Zugestellt 12.11., 00:15.' },
-  band: { name: 'Adas Band', time: '21:10', text: 'Funkspruch „Übernahme“. Empfangen 11.11., 21:10.' },
-  plan: { name: 'Fahrplan', time: '22:35', text: 'Fähre am Kai: Do 11.11., 22:35. Überklebt: 00:35.' },
+  register: { name: 'Register entry', time: '23:20', text: 'Received Thu 11 Nov, 23:20. Delivered Fri 12 Nov, 00:15.' },
+  band: { name: "Ada's tape", time: '21:10', text: 'Radio message “Transfer”. Received Thu 11 Nov, 21:10.' },
+  plan: { name: 'Timetable', time: '22:35', text: 'Ferry at the pier: Thu 11 Nov, 22:35. Pasted over: 00:35.' },
 };
 const uhren: Builder = (c) => {
   const on: Answer = {};
@@ -227,7 +227,7 @@ const uhren: Builder = (c) => {
     root.replaceChildren(
       h('div', { class: 'uhrwand' }, ...c.panel.fields.map((f) => {
         const card = on[f.id];
-        return h('button', { type: 'button', class: `uhr${hand ? ' frei' : ''}`, 'data-uhr': f.id, 'aria-label': `${f.label}: ${card ? PROOFS[card]!.name : 'leer'}`,
+        return h('button', { type: 'button', class: `uhr${hand ? ' frei' : ''}`, 'data-uhr': f.id, 'aria-label': `${f.label}: ${card ? PROOFS[card]!.name : 'empty'}`,
           onclick: () => {
             if (hand) {
               remember();
@@ -238,14 +238,14 @@ const uhren: Builder = (c) => {
               remember();
               delete on[f.id];
               hand = card;
-            } else c.say('Wähl zuerst unten einen Beleg.');
+            } else c.say('Choose a piece of evidence below first.');
             draw();
-          } }, h('span', { html: dial(running ? PROOFS[card!]!.time : undefined) }), h('b', {}, f.label), h('small', {}, card ? PROOFS[card]!.name : 'leer'));
+          } }, h('span', { html: dial(running ? PROOFS[card!]!.time : undefined) }), h('b', {}, f.label), h('small', {}, card ? PROOFS[card]!.name : 'empty'));
       })),
       h('div', { class: 'belege' }, ...Object.entries(PROOFS).map(([id, p]) =>
         h('button', { type: 'button', class: `papier beleg${hand === id ? ' gewaehlt' : ''}`, 'data-beleg': id, 'aria-pressed': String(hand === id), disabled: placed.has(id),
           onclick: () => { hand = hand === id ? null : id; draw(); } }, h('b', {}, p.name), h('span', {}, p.text)))),
-      h('button', { type: 'button', class: 'haupt', disabled: placed.size < 3, onclick: () => { running = c.submit({ ...on }); if (running) draw(); } }, 'Uhren freigeben'));
+      h('button', { type: 'button', class: 'haupt', disabled: placed.size < 3, onclick: () => { running = c.submit({ ...on }); if (running) draw(); } }, 'Release clocks'));
   };
   draw();
   return root;
@@ -266,15 +266,15 @@ const rolle: Builder = (c) => {
       out.textContent = label(c.panel, id, pick[id]!);
     };
     return h('div', { class: 'walze', 'data-feld': id },
-      h('button', { type: 'button', class: 'rund', 'aria-label': `${f.label}: später`, onclick: () => turn(1) }, '▲'), out,
-      h('button', { type: 'button', class: 'rund', 'aria-label': `${f.label}: früher`, onclick: () => turn(-1) }, '▼'));
+      h('button', { type: 'button', class: 'rund', 'aria-label': `${f.label}: later`, onclick: () => turn(1) }, '▲'), out,
+      h('button', { type: 'button', class: 'rund', 'aria-label': `${f.label}: earlier`, onclick: () => turn(-1) }, '▼'));
   };
   return h('div', { class: 'p-rolle' }, h('div', { class: 'walzen' }, wheel('wochentag'), wheel('tag'), h('span', { class: 'monat' }, 'NOV 1993')),
-    h('button', { type: 'button', class: 'haupt', onclick: () => c.submit({ ...pick }) }, 'Einrasten'));
+    h('button', { type: 'button', class: 'haupt', onclick: () => c.submit({ ...pick }) }, 'Lock in'));
 };
 
 const buch: Builder = (c) =>
-  h('div', { class: 'papier p-buch' }, h('p', { class: 'kopf' }, 'Schichtbuch Leuchtturm · Woche 45'),
+  h('div', { class: 'papier p-buch' }, h('p', { class: 'kopf' }, 'Lighthouse Shift Log · Week 45'),
     ...c.panel.fields[0]!.options.map((o) => {
       const [when, what] = o.label.split(' – ');
       return h('button', { type: 'button', class: 'zeile', 'data-wahl': o.id, onclick: () => c.submit({ zeile: o.id }) },

@@ -202,7 +202,7 @@ const E = [['E', async (g) => {
   await g.raetsel('k4-vermerk');
 }]];
 async function ende(g) {
-  assert((await g.page.textContent('.epilog h1')) === 'Eis', 'Schlussbild fehlt');
+  assert((await g.page.textContent('.epilog h1')) === 'Ice', 'Schlussbild fehlt');
   await bild(g, 'k4-schluss');
   assert((await g.state()).inv.bodo.includes('k4-stempel'), 'Bodo hat den Stempel nicht');
   assert((await g.state()).inv.mara.includes('paket'), 'Mara hat das Paket nicht mehr');
@@ -326,7 +326,7 @@ async function fenster(neu, big) {
   await g.start('standard');
   if (big) {
     await page.click('[data-tool="menue"]');
-    await page.click('.wahl button:has-text("Groß")');
+    await page.click('.wahl button:text-matches("Groß|Large")');
     await page.keyboard.press('Escape');
   }
   const ziele = Object.entries({

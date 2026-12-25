@@ -7,9 +7,9 @@ const zeilen = () => STOCK.map((s) => `<tr><th scope="rowgroup" colspan="2">${GE
 /** B unsicher, K wechselhaft, Strich nach Laune. Der Punkt ist auf echten Unterschriften immer da. */
 export interface Hand { dreh: number; b: number; k: number; strich: boolean; punkt: boolean }
 export const ECHT: [monat: string, hand: Hand][] = [
-  ['Januar', { dreh: -3, b: 0, k: 0, strich: true, punkt: true }],
-  ['Februar', { dreh: 1, b: 1, k: 1, strich: false, punkt: true }],
-  ['März', { dreh: -5, b: 0, k: 1, strich: true, punkt: true }],
+  ['January', { dreh: -3, b: 0, k: 0, strich: true, punkt: true }],
+  ['February', { dreh: 1, b: 1, k: 1, strich: false, punkt: true }],
+  ['March', { dreh: -5, b: 0, k: 1, strich: true, punkt: true }],
   ['April', { dreh: -1, b: 1, k: 0, strich: false, punkt: true }],
 ];
 export const FALSCH: Hand = { dreh: -3, b: 0, k: 0, strich: true, punkt: false };
@@ -26,96 +26,96 @@ export function schrift(h: Hand): string {
   const lee = 'M160 50 C168 44 176 24 172 14 C167 12 165 40 168 48 C171 53 178 48 180 44 C188 42 188 35 183 36 C177 38 177 50 185 50 C191 50 195 46 197 44 C205 42 205 35 200 36 C194 38 194 50 202 50 C206 50 209 48 211 46';
   return `<g class="schrift" transform="rotate(${h.dreh} 115 35)"><path d="${B} ${odo} ${K} ${lee}"/>${h.strich ? '<path d="M40 63 C90 57 150 59 196 61"/>' : ''}${h.punkt ? '<circle cx="219" cy="49" r="2.6"/>' : ''}</g>`;
 }
-const zeichen = (h: Hand) => `<svg class="k2-zug" viewBox="0 0 230 70" role="img" aria-label="Unterschrift Bodo Klee${h.punkt ? ', dahinter ein Punkt' : ''}">${schrift(h)}</svg>`;
+const zeichen = (h: Hand) => `<svg class="k2-zug" viewBox="0 0 230 70" role="img" aria-label="Signature: Bodo Klee${h.punkt ? ', followed by a full stop' : ''}">${schrift(h)}</svg>`;
 
 export const docs: Record<string, Doc> = {
   wegweiser: {
-    title: 'Wegweiser',
+    title: 'Directory',
     cls: 'k2-eng',
-    html: () => `<h3>Rathaus Nebelhafen</h3><table>${zeilen()}</table><p class="fein">Erste Ziffer: Geschoss, von unten gezählt. Zweite Ziffer: Fenster, gezählt vom Hafen her.</p>`,
+    html: () => `<h3>Nebelhafen Town Hall</h3><table>${zeilen()}</table><p class="fein">First digit: floor, counted from the ground up. Second digit: window, counted from the harbour side.</p>`,
   },
   glaskasten: {
-    title: 'Aushänge',
+    title: 'Notices',
     cls: 'k2-eng',
-    html: () => `<h3>Umzug</h3><p>Registratur und Poststelle haben im April die Zimmer getauscht. Die Schilder bleiben aus Kostengründen hängen.</p>
-      <h3>Freitag</h3><p>Der Freitag, 12. November, findet nicht statt. Einwände bitte am Freitag einreichen.</p>
-      <h3>Fundsache</h3><p>Gefunden: ein Schlüssel. Er passt nirgends. Bitte melden, wer eine Tür vermisst.</p>`,
+    html: () => `<h3>Room changes</h3><p>The Records Office and the Post Room swapped rooms in April. For reasons of cost, the signs will not be changed.</p>
+      <h3>Friday</h3><p>Friday, 12 November will not take place. Please submit any objections on Friday.</p>
+      <h3>Found</h3><p>One key. It fits nothing. Anyone missing a door, please contact the porter.</p>`,
   },
   hausordnung: {
-    title: 'Hausordnung',
+    title: 'House Rules',
     cls: 'k2-eng',
-    html: () => `<h3>Hausordnung, Auszug</h3><ol>
-      <li>Ein Laufzettel geht durch jeden Flur nur einmal.</li>
-      <li>Die Registratur vermerkt nur, was eine Nummer hat.</li>
-      <li>Nummern vergibt die Poststelle.</li>
-      <li>Siegel löst die Hausverwaltung. Sie zeichnet zuletzt.</li>
-      <li>Wer an der Kasse vorbeikommt, zahlt.</li>
-      <li>Wer an der Personalstelle vorbeikommt, wird erfasst.</li></ol>
-      <p class="fein">Das Rennen ist untersagt. Das Verweilen auch.</p>`,
+    html: () => `<h3>House Rules, extract</h3><ol>
+      <li>A routing slip may pass through each corridor only once.</li>
+      <li>The Records Office only records what has a number.</li>
+      <li>Numbers are issued by the Post Room.</li>
+      <li>Seals are removed by the Building Office. It signs last.</li>
+      <li>Anyone passing the Cashier pays.</li>
+      <li>Anyone passing the Personnel Office is put on file.</li></ol>
+      <p class="fein">Running is prohibited. So is lingering.</p>`,
   },
   anschluss: {
-    title: 'Anschlussliste',
+    title: 'List of lines',
     cls: 'plan',
-    html: () => `<h3>Anschlussliste</h3><table>
-      <tr><td>Fernschreiber</td><td>Zeitstelle</td></tr>
-      <tr><td>Gebläse Rohrpost</td><td>Poststelle</td></tr>
-      <tr><td>Paternoster</td><td>Hausverwaltung</td></tr></table>
-      <p class="fein">Zimmer: siehe Wegweiser. Umzüge: siehe Glaskasten.</p>`,
+    html: () => `<h3>Switchboard: list of lines</h3><table>
+      <tr><td>Teleprinter</td><td>Time Office</td></tr>
+      <tr><td>Tube Mail</td><td>Post Room</td></tr>
+      <tr><td>Paternoster</td><td>Building Office</td></tr></table>
+      <p class="fein">Rooms: see directory. Room changes: see notice case.</p>`,
   },
   merkblatt: {
-    title: 'Merkblatt 7',
+    title: 'Information Sheet 7',
     cls: 'plan',
-    html: () => `<h3>Merkblatt 7: Heißgetränke</h3><ol><li>Tee wird mit 90 Grad aufgegossen.</li><li>In beheizten Diensträumen verliert eine Tasse alle fünf Minuten vier Grad.</li><li>Unter 50 Grad gilt der Tee als Vorgang.</li></ol>`,
+    html: () => `<h3>Information Sheet 7: Hot Drinks</h3><ol><li>Tea is poured at 90 degrees.</li><li>In heated offices a cup loses four degrees every five minutes.</li><li>Below 50 degrees, tea is classed as a pending case.</li></ol>`,
   },
   kalender_amt: {
-    title: 'Terminkalender',
+    title: 'Desk calendar',
     cls: 'plan',
-    html: () => `<h3>Dezember 1993</h3><table>
-      <tr><td>Fr 24.</td><td>geschlossen</td></tr><tr><td>Mo 27.</td><td>Ablage</td></tr>
-      <tr class="wichtig"><td>Mi 29.</td><td>41/78 verlängern, wie jedes Jahr. Zum 15. Mal.</td></tr>
-      <tr><td>Do 30.</td><td>–</td></tr><tr><td>Fr 31.</td><td>Jahr abschließen</td></tr></table>`,
+    html: () => `<h3>December 1993</h3><table>
+      <tr><td>Fri 24</td><td>closed</td></tr><tr><td>Mon 27</td><td>Filing</td></tr>
+      <tr class="wichtig"><td>Wed 29</td><td>Extend 41/78, as every year. For the 15th time.</td></tr>
+      <tr><td>Thu 30</td><td>–</td></tr><tr><td>Fri 31</td><td>Close the year</td></tr></table>`,
   },
   kalender_leicht: {
-    title: 'Terminkalender',
+    title: 'Desk calendar',
     cls: 'plan',
-    html: () => `<h3>Dezember 1993</h3><table>
-      <tr><td>Mo 27.</td><td>Ablage</td></tr>
-      <tr class="wichtig"><td>Mi 29.</td><td>41/78 verlängern, wie jedes Jahr. Seit dem 29.12.78.</td></tr>
-      <tr><td>Fr 31.</td><td>Jahr abschließen</td></tr></table>`,
+    html: () => `<h3>December 1993</h3><table>
+      <tr><td>Mon 27</td><td>Filing</td></tr>
+      <tr class="wichtig"><td>Wed 29</td><td>Extend 41/78, as every year. Since 29 Dec 1978.</td></tr>
+      <tr><td>Fri 31</td><td>Close the year</td></tr></table>`,
   },
   akte: {
-    title: 'Lieferakte 41/78',
+    title: 'Consignment file 41/78',
     cls: 'plan',
-    html: () => `<h3>Lieferung 41/78</h3><table><tr><td>Empfänger</td><td>Abteilung IV</td></tr><tr><td>Inhalt</td><td>siehe Schiffspapiere</td></tr><tr><td>Stand</td><td>in Zustellung</td></tr><tr><td>Verlängert</td><td>15 Mal, jeweils 29.12.</td></tr></table>`,
+    html: () => `<h3>Consignment 41/78</h3><table><tr><td>Recipient</td><td>Department IV</td></tr><tr><td>Contents</td><td>see ship's papers</td></tr><tr><td>Status</td><td>out for delivery</td></tr><tr><td>Extended</td><td>15 times, each on 29 Dec</td></tr></table>`,
   },
   fernschreiben: {
-    title: 'Fernschreiben',
+    title: 'Teleprinter message',
     cls: 'plan',
-    html: () => `<p>23.47<br/>AN KREISBLATT<br/>VON ZEITSTELLE</p><p>FREITAG, 12. NOVEMBER, FAELLT AUS. ABDRUCK AUSGABE 6 UHR.</p><p>BESCHEID LIEGT BEI ABT. IV.<br/>BESTAETIGUNG SCHIFF FOLGT.</p>`,
+    html: () => `<p>23.47<br/>TO GAZETTE<br/>FROM TIME OFFICE</p><p>FRIDAY 12 NOVEMBER IS CANCELLED. PRINT IN 6 AM EDITION.</p><p>ORDER HELD BY DEPT IV.<br/>SHIP CONFIRMATION TO FOLLOW.</p>`,
   },
   laufzettel: {
-    title: 'Laufzettel',
+    title: 'Routing slip',
     cls: 'plan',
-    html: () => `<h3>Laufzettel</h3><p>Zweck: Entsiegelung, Abteilung IV</p><ol><li>Sichtvermerk: ________</li><li>Sichtvermerk: ________</li><li>Sichtvermerk: ________</li></ol><p class="fein">Reihenfolge siehe Hausordnung.</p>`,
+    html: () => `<h3>Routing slip</h3><p>Purpose: removal of seal, Department IV</p><ol><li>Approval: ________</li><li>Approval: ________</li><li>Approval: ________</li></ol><p class="fein">For the order see House Rules.</p>`,
   },
   laufzettel_leicht: {
-    title: 'Laufzettel',
+    title: 'Routing slip',
     cls: 'plan',
-    html: () => `<h3>Laufzettel</h3><p>Zweck: Entsiegelung, Abteilung IV</p><ol><li>Poststelle: ________</li><li>Registratur: ________</li><li>Hausverwaltung: ________</li></ol>`,
+    html: () => `<h3>Routing slip</h3><p>Purpose: removal of seal, Department IV</p><ol><li>Post Room: ________</li><li>Records Office: ________</li><li>Building Office: ________</li></ol>`,
   },
   ruecktritt: {
-    title: 'Rücktritt',
+    title: 'Resignation',
     cls: 'plan',
-    html: () => `<p>An mich, im Hause</p><p>Hiermit trete ich als Leiter der Abteilung IV zurück. Wirksam Donnerstag, 11. November 1993, 24:00 Uhr.</p><p>Gründe habe ich keine.</p>${zeichen(FALSCH)}`,
+    html: () => `<p>To myself, internal mail</p><p>I hereby resign as custodian of the outstanding deliveries of Department IV. Effective at the close of Thursday, 11 November 1993.</p><p>I have no reasons.</p>${zeichen(FALSCH)}`,
   },
   kaffeeliste: {
-    title: 'Kaffeeliste',
+    title: 'Coffee list',
     cls: 'plan',
-    html: () => `<h3>Kaffeekasse 1993, bezahlt</h3><table>${ECHT.map(([m, h]) => `<tr><td>${m}</td><td>${zeichen(h)}</td></tr>`).join('')}</table>`,
+    html: () => `<h3>Coffee fund 1993, paid</h3><table>${ECHT.map(([m, h]) => `<tr><td>${m}</td><td>${zeichen(h)}</td></tr>`).join('')}</table>`,
   },
   bescheid: {
-    title: 'Bescheid',
+    title: 'Cancellation order',
     cls: 'plan',
-    html: () => `<h3>Bescheid über die Streichung eines Tages</h3><p>Der Freitag, 12. November 1993, findet nicht statt.</p><p>Vier Anlagen. Die Siegel auf dem Rand gelten nur im Ganzen.</p><p>Donnerstag, 11. November 1993, 23:47 Uhr<br/>Im Auftrag</p>${zeichen(FALSCH)}`,
+    html: () => `<h3>Order cancelling a day</h3><p>Friday, 12 November 1993, will not take place.</p><p>Four annexes. The seals in the margin are only valid when complete.</p><p>Thursday, 11 November 1993, 23:47<br/>By order</p>${zeichen(FALSCH)}`,
   },
 };
