@@ -1,0 +1,77 @@
+{
+  "assets": [
+    {
+      "path": "design/p2-props/uhr-rathaus.svg",
+      "bytes": 6912,
+      "sha256": "5e7683c04d5bb74153d80db2ec6b86f39a0072aac961574c3ffaf58bc7884cb2",
+      "gitBlob": "f61c4843e946ea08ec47b65e9818b27141a219ad"
+    },
+    {
+      "path": "design/rooms/personalamt.webp",
+      "bytes": 575706,
+      "sha256": "fa6ec5e9c7ce84755a6916ed602b001f8e6c7aa62bfeb7c0912dea0b287d4a12",
+      "gitBlob": "9549cb35bced0111699726410d88851f07382c6c",
+      "width": 1672,
+      "height": 941,
+      "role": "unoccupied room plate"
+    },
+    {
+      "path": "design/rooms/rathausfoyer.webp",
+      "bytes": 605782,
+      "sha256": "f0fcf3133cc65efb22dde58a626f115efecc2424763b8abf49c91a6a380c377e",
+      "gitBlob": "7db61d736e9140f9a06e47a6965439bf20d7d0de",
+      "width": 1672,
+      "height": 941,
+      "role": "unoccupied room plate"
+    },
+    {
+      "path": "design/rooms/rathausinnenhof.webp",
+      "bytes": 604280,
+      "sha256": "722d5dc140a11fe97edf1cb1fe566bfb7ef115c11c2cd7a70c8381469fd85a3a",
+      "gitBlob": "934495757599b606acf3fe16fe4b2b300f17f6a5",
+      "width": 1672,
+      "height": 941,
+      "role": "unoccupied room plate"
+    },
+    {
+      "path": "design/rooms/registratur.webp",
+      "bytes": 566222,
+      "sha256": "1acdf68e71fb005e36b4201450add8e4ea27c9b8190c6cb77573b1a16ade339f",
+      "gitBlob": "8dba728b8fad58add006fdda6ba503fe2a2bfabf",
+      "width": 1672,
+      "height": 941,
+      "role": "unoccupied room plate"
+    },
+    {
+      "path": "design/p2-props/juergens.png",
+      "bytes": 50614,
+      "sha256": "a3c4dcb087b4b0f448cd502005a68febb4ce0b54a5c9f5d50ab5d236e9aacad5",
+      "gitBlob": "03aaacf593f308f2b0e5def18c4a6c20b9f6a97b",
+      "width": 177,
+      "height": 170,
+      "alphaZero": 9857,
+      "role": "original transparent stationary NPC bust"
+    },
+    {
+      "path": "design/p2-props/pahl.png",
+      "bytes": 29224,
+      "sha256": "4fd8549b2a42e2007817ff4bba07eb600a793df48147ce6c7e2a645ff4c653e3",
+      "gitBlob": "ab5f4c723c28948d844d583695738eb5bc87fb6f",
+      "width": 130,
+      "height": 126,
+      "alphaZero": 5420,
+      "role": "original transparent stationary NPC bust"
+    },
+    {
+      "path": "design/p2-props/rathaus-npcs.webp",
+      "bytes": 925760,
+      "sha256": "0bbe6b8b7aae7b98d066818682428e4faae4919d5a8e4155462b4661874722c6",
+      "gitBlob": "0b054037b7307c178aef92e9b787d20787714baa",
+      "width": 2172,
+      "height": 724,
+      "alphaZero": 930105,
+      "role": "original transparent NPC atlas"
+    }
+  ],
+  "geometry": "provisional, see P2-J-ART.md"
+}

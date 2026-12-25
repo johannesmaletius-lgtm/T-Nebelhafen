@@ -1,0 +1,350 @@
+diff --git a/src/content/chapter1.ts b/src/content/chapter1.ts
+index eb89082..5dcf0b6 100644
+--- a/src/content/chapter1.ts
++++ b/src/content/chapter1.ts
+@@ -18,13 +18,15 @@ export const chapter1: Content = {
+     rooms: { mara: 'hafenplatz', bodo: 'hafenplatz', ada: 'funkwerkstatt' },
+   },
+   intro: [
+-    ['', 'Nebelhafen. Donnerstag, 11. November 1993, 23:47 Uhr.'],
++    ['', 'Nebelhafen. Donnerstag, 11. November 1993, 23:47 Uhr. Um diese Zeit ist im Hafen gewöhnlich nur noch Mara unterwegs. Heute brennt im Fundbüro Licht.'],
+     ['bodo', 'Morgen fällt aus. Steht so im Formular.'],
+     ['mara', 'In welchem Formular?'],
+     ['bodo', 'In dem an der Tür. Das müsste eigentlich in dreifacher Ausfertigung vorliegen.'],
+     ['mara', 'Dann ist morgen wohl dreimal abgesagt.'],
+-    ['bodo', 'Und auf der Bank steht ein Paket, das niemandem gehört.'],
+-    ['mara', 'Pakete gehören immer jemandem.'],
++    ['bodo', 'Um acht wollte ich hier einen Termin wahrnehmen. Laut meiner Akte bin ich vom Dienst zurückgetreten. Dabei bin ich seit Juni ganz normal in Pension.'],
++    ['mara', 'Ich bin mit meiner Runde eigentlich fertig. Moment. Das da auf der Bank sieht aus wie eine liegengebliebene Sendung.'],
++    ['bodo', 'Es steht seit einer Weile im Regen. Ich habe es nicht angefasst.'],
++    ['mara', 'Gut. Dann ersparen wir uns schon mal eine Verlustmeldung.'],
+   ],
+   rooms,
+   dialogues,
+@@ -67,8 +69,8 @@ export const chapter1: Content = {
+       id: 'fahrplan_erst', verb: 'ansehen', on: 'fahrplan', if: '!p_fahrplan', doc: 'fahrplan',
+       effects: [{ set: 'p_fahrplan' }],
+       lines: [
+-        ['', 'Fähre „Henriette“, Ankunft 22:35 Uhr. Darüber klebt ein frischer Streifen: 00:35 Uhr.'],
+-        'Das Schiff liegt längst am Kai. Laut Streifen kommt es erst morgen an.',
++        ['', 'Fähre „Henriette“, Ankunft 22:35 Uhr. Darüber klebt ein frischer Streifen: 00:35 Uhr. Die Liste zur Fahrt enthält 41 Namen.'],
++        'Die Henriette liegt seit der gewohnten Ankunft längst am Kai. Laut dem neuen Streifen dürfte sie noch gar nicht hier sein.',
+       ],
+     },
+     { id: 'fahrplan_mara', verb: 'ansehen', on: 'fahrplan', if: { is: 'mara' }, doc: 'fahrplan', lines: ['Alt: 22:35 Uhr. Überklebt: 00:35 Uhr. Der Kleber ist noch weich.'] },
+@@ -78,30 +80,30 @@ export const chapter1: Content = {
+       id: 'telefon_mara', verb: 'benutzen', on: 'telefon', if: { all: ['p_klingelt', '!P', { is: 'mara' }] }, effects: [{ set: 'P' }],
+       lines: [
+         ['mara', 'Telefonzelle Hafenplatz.'],
+-        ['ada', 'Hier Voss, Funkwerkstatt. Ich wollte das Hafenamt.'],
++        ['ada', 'Hier Voss, Funkwerkstatt. Das Hafenamt hat die Leitung gesperrt. Ich habe es über die alte Nachtleitung versucht.'],
+         ['mara', 'Das ist geschlossen.'],
+         ['ada', 'Dann sage ich es Ihnen. Ich empfange hier ein Signal mit dem Datum von morgen.'],
+         ['mara', 'Morgen fällt aus.'],
+         ['ada', 'Dann hat das Signal das noch nicht mitbekommen.'],
+-        ['bodo', 'Ein Zettel, ein Fahrplan, ein Funkspruch. Drei Stellen, zwei verschiedene Tage. Das ist unzulässig.'],
+-        ['mara', 'Ich will ein Paket loswerden, er will Ordnung, und Sie wollen vermutlich schlafen.'],
+-        ['ada', 'Ich will es verstehen. Schlafen kann ich morgen.'],
+-        ['mara', 'Eben nicht.'],
++        ['bodo', 'Auch in meiner Personalakte steht ein Vorgang, den ich nie unterschrieben habe. Wenn heute schon Dinge von morgen eingetragen werden, möchte ich wissen, wer das macht.'],
++        ['mara', 'Ich gehe ins Fundbüro. Vielleicht kann mir dort jemand sagen, wohin das Paket soll.'],
++        ['ada', 'Und ich versuche, den Funkspruch richtig zu lesen. Wenn ich ihn aufnehmen kann, haben wir etwas in der Hand.'],
++        ['mara', 'Wir treffen uns wieder hier. Falls es den Platz dann noch gibt.'],
+       ],
+     },
+     {
+       id: 'telefon_bodo', verb: 'benutzen', on: 'telefon', if: { all: ['p_klingelt', '!P'] }, effects: [{ set: 'P' }],
+       lines: [
+         ['bodo', 'Klee, ehemals Gemeinde Nebelhafen, guten Abend.'],
+-        ['ada', 'Hier Voss, Funkwerkstatt. Ist da das Hafenamt?'],
++        ['ada', 'Hier Voss, Funkwerkstatt. Die Leitung zum Hafenamt ist tot. Wer ist da?'],
+         ['bodo', 'Im weitesten Sinne.'],
+         ['ada', 'Ich empfange hier ein Signal mit dem Datum von morgen.'],
+         ['bodo', 'Morgen fällt aus.'],
+         ['ada', 'Dann hat das Signal das noch nicht mitbekommen.'],
+-        ['bodo', 'Ein Zettel, ein Fahrplan, ein Funkspruch. Drei Stellen, zwei verschiedene Tage. Das ist unzulässig.'],
+-        ['mara', 'Ich will ein Paket loswerden, er will Ordnung, und Sie wollen vermutlich schlafen.'],
+-        ['ada', 'Ich will es verstehen. Schlafen kann ich morgen.'],
+-        ['mara', 'Eben nicht.'],
++        ['bodo', 'Auch in meiner Personalakte steht ein Vorgang, den ich nie unterschrieben habe. Wenn heute schon Dinge von morgen eingetragen werden, möchte ich wissen, wer das macht.'],
++        ['mara', 'Ich gehe ins Fundbüro. Vielleicht kann mir dort jemand sagen, wohin das Paket soll.'],
++        ['ada', 'Und ich versuche, den Funkspruch richtig zu lesen. Wenn ich ihn aufnehmen kann, haben wir etwas in der Hand.'],
++        ['mara', 'Wir treffen uns wieder hier. Falls es den Platz dann noch gibt.'],
+       ],
+     },
+     { id: 'telefon_reden', verb: 'reden', on: 'telefon', if: { all: ['p_klingelt', '!P'] }, lines: ['Zum Reden müsste ich erst abheben.'] },
+@@ -141,7 +143,7 @@ export const chapter1: Content = {
+     {
+       id: 'modul_ansehen', verb: 'ansehen', on: 'pruefmodul', if: { all: [{ is: 'ada' }, '!b_ein'] },
+       effects: [{ set: 'b_modul' }],
+-      lines: [['', 'Anzeige: „Testkreis offen“. In der Buchse stecken drei abgebrochene Zähne.'], 'Drei Zähne, kein Stecker. Klassischer Fall von Feierabend.'],
++      lines: [['', 'Anzeige: „Testkreis offen“. Auf dem leeren Steckplatz sind drei Kontaktmarkierungen zu erkennen.'], 'Drei Zähne muss der Ersatzstecker haben. Welche Kerbe dazu gehört, steht im Geräteblatt.'],
+     },
+     { id: 'modul_signal', verb: 'ansehen', on: 'pruefmodul', if: { all: [{ is: 'ada' }, 'b_ein', '!b_signal'] }, panel: 'signal' },
+     { id: 'modul_signal_benutzen', verb: 'benutzen', on: 'pruefmodul', if: { all: ['b_ein', '!b_signal'] }, panel: 'signal' },
+@@ -182,7 +184,7 @@ export const chapter1: Content = {
+       effects: [{ set: 'B2' }, { lose: 'leerkassette' }, { gain: 'kassette', who: 'ada' }],
+       lines: [
+         ['', 'Das Band läuft. Drei Pulsgruppen, dann die Empfangszeit.'],
+-        ['ada', 'Übernommen um 21:10 Uhr. Damit war die Sendung da, bevor irgendjemand sie eingetragen hat.'],
++        ['ada', 'Der Empfänger hat die Meldung heute um 21:10 Uhr aufgezeichnet. Der Absender nennt aber Freitag. Das kann ich Schenk zeigen, ganz unabhängig vom Register.'],
+         ['ada', 'Ein Zeitbeleg. Mit etwas Abwaschmusik im Hintergrund.'],
+       ],
+     },
+@@ -216,9 +218,9 @@ export const chapter1: Content = {
+     {
+       id: 'zeit_geben', verb: 'geben', on: 'schenk', item: 'kassette', if: { all: ['C1', '!d_zeit'] }, effects: [{ set: 'd_zeit' }],
+       lines: [
+-        ['', 'Schenk legt das Ohr an die Scheibe und hört bis zum Ende zu.'],
++        ['', 'Schenk schiebt das Seitenfenster einen Spalt auf. Er legt die Kassette in sein altes Dienstgerät und hört die Aufnahme ab.'],
+         ['schenk', 'Empfangen heute um 21:10 Uhr, datiert auf morgen.'],
+-        ['schenk', 'Falsches Datum, richtige Unterschrift. Das ist bei uns normalerweise andersrum.'],
++        ['schenk', 'Die Empfangszeit und der angegebene Tag widersprechen sich. Das ist ein belegter Fehler. Ich nehme das Datum auf, nicht das Lied.'],
+       ],
+     },
+     {
+@@ -259,16 +261,16 @@ export const chapter1: Content = {
+     {
+       id: 'd', if: { all: ['d_zeit', 'd_nachweis'] }, effects: [{ set: 'D' }, { discover: 'leuchtturm' }],
+       lines: [
+-        ['schenk', 'Nachweis und Zeitbeleg. Dann darf ich Sie leider nicht mehr aufhalten.'],
++        ['schenk', 'Der Wartungsnachweis gilt, und die Zeitabweichung ist belegt. Ich öffne das Tor. Die Kassette und den Nachweis nehmen Sie zur Überprüfung mit.'],
+         ['', 'Das Wartungstor springt auf.'],
+-        ['schenk', 'Zum Turm nur zu dritt. Einer schaut, einer hört, einer unterschreibt.'],
++        ['schenk', 'Zum Turm gehen Sie bitte zusammen. Die Unterlagen gehören ja offenbar zu demselben Vorgang.'],
+       ],
+     },
+     {
+       id: 'e_ankunft', if: { all: ['D', { in: 'leuchtturm' }] }, effects: [{ set: 'e_ankunft' }, { goto: 'leuchtturm', who: 'all' }],
+       lines: [
+-        ['mara', 'Alte Mole 4. Das Paket ist angekommen. Heute. Merkt euch das Datum.'],
+-        ['bodo', 'Abteilung IV. Hier habe ich 1971 einen Stuhl beantragt.'],
++        ['mara', 'Alte Mole 4. Wir haben die Adresse gefunden. Jetzt fehlt mir noch jemand, der das Paket annimmt und die Zustellung unterschreibt.'],
++        ['bodo', 'Hier wurden früher die Schichtmeldungen aller Seezeichen abgeglichen. In dem Schrank war das Papier, unter dem Pult der Aktenkorb. Ich kenne diesen Raum.'],
+         ['ada', 'Drei Uhren, und keine traut der anderen.'],
+       ],
+     },
+diff --git a/src/content/dialogues.ts b/src/content/dialogues.ts
+index 19f83cd..122b2cc 100644
+--- a/src/content/dialogues.ts
++++ b/src/content/dialogues.ts
+@@ -16,7 +16,7 @@ export const dialogues: Dialogue[] = [
+           ['bodo', 'Das liegt in der Zukunft.'],
+           ['tidemann', 'Deshalb ja nachträglich. Von übermorgen aus gesehen.'],
+           ['bodo', 'Wer hat das eingetragen?'],
+-          ['tidemann', 'Das stand schon da, als ich meinen Stift gesucht habe.'],
++          ['tidemann', 'Ich habe den Eingang um 23:20 Uhr gesehen. Die Zustellung war bereits eingetragen, als ich das Register aufgeschlagen habe.'],
+           ['bodo', 'Abteilung IV war für Seezeichen zuständig. Für den Leuchtturm. Das war meine Abteilung.'],
+         ],
+       },
+@@ -65,7 +65,7 @@ export const dialogues: Dialogue[] = [
+       },
+       {
+         id: 'tm_klee', text: 'Was steht in meiner Akte?', prio: 2, if: { is: 'bodo' },
+-        lines: [['bodo', 'Was steht eigentlich in meiner Akte?'], ['tidemann', 'Bodo Klee. Zurückgetreten.'], ['bodo', 'Ich bin in Pension. Ich bin nie zurückgetreten.'], ['tidemann', 'Es ist unterschrieben.'], ['bodo', 'Von wem?'], ['tidemann', 'Unleserlich. Also von jemandem mit Befugnis.']],
++        lines: [['bodo', 'Was steht eigentlich in meiner Akte?'], ['tidemann', 'Bodo Klee. Zurückgetreten.'], ['bodo', 'Ich bin seit Juni in Pension. Ich habe nie einen Rücktritt erklärt.'], ['tidemann', 'Es ist unterschrieben.'], ['bodo', 'Von wem?'], ['tidemann', 'Unleserlich. Also von jemandem mit Befugnis.']],
+       },
+       {
+         id: 'tm_sehen', text: 'Kann ich Sie auch ganz sehen?', prio: 1, if: { any: [{ is: 'mara' }, { is: 'ada' }] },
+@@ -83,7 +83,7 @@ export const dialogues: Dialogue[] = [
+         effects: [{ set: 'c_schenk' }],
+         lines: [
+           'Wir müssen durch das Wartungstor.',
+-          ['schenk', 'Mit zwei Papieren gern. Einem Wartungsnachweis und einem Beleg für eine Zeitabweichung.'],
++          ['schenk', 'Mit zwei Belegen gern. Einem Wartungsnachweis und einem nachvollziehbaren Beleg für eine Zeitabweichung. Das muss nicht beides Papier sein.'],
+           ['schenk', 'Reihenfolge egal. Ich bin kein Unmensch.'],
+           ['schenk', 'Was genau darauf stehen muss, sagt das Schild. Ich habe es nie bis zum Ende gelesen.'],
+         ],
+@@ -93,9 +93,9 @@ export const dialogues: Dialogue[] = [
+         effects: [{ set: 'd_zeit' }],
+         lines: [
+           'Hören Sie sich das an.',
+-          ['', 'Schenk legt das Ohr an die Scheibe und hört bis zum Ende zu.'],
++          ['', 'Schenk schiebt das Seitenfenster einen Spalt auf. Er legt die Kassette in sein altes Dienstgerät und hört die Aufnahme ab.'],
+           ['schenk', 'Empfangen heute um 21:10 Uhr, datiert auf morgen.'],
+-          ['schenk', 'Falsches Datum, richtige Unterschrift. Das ist bei uns normalerweise andersrum.'],
++          ['schenk', 'Die Empfangszeit und der angegebene Tag widersprechen sich. Das ist ein belegter Fehler. Ich nehme das Datum auf, nicht das Lied.'],
+         ],
+       },
+       {
+@@ -113,7 +113,7 @@ export const dialogues: Dialogue[] = [
+       },
+       {
+         id: 'sk_faehre', text: 'Wer ist von der Fähre gestiegen?', prio: 4,
+-        lines: ['Wer ist von der Henriette gestiegen?', ['schenk', 'Niemand. Um 22:35 Uhr, sehr geordnet.'], 'Auf der Liste stehen einundvierzig Leute.', ['schenk', 'Auf der Liste schon.']],
++        lines: ['Wer ist von der Henriette gestiegen?', ['schenk', 'Die Henriette lag um 22:35 Uhr fest. Ich habe die Rampe gesehen. Es ist niemand heruntergekommen.'], 'Auf der Liste stehen einundvierzig Leute.', ['schenk', 'Auf der Liste schon.']],
+       },
+       {
+         id: 'sk_nacht', text: 'Ist die Nacht sonst ruhig?', prio: 1,
+@@ -142,7 +142,7 @@ export const dialogues: Dialogue[] = [
+     again: [['bodo', 'Zu Ihren Diensten. Zu deinen. Entschuldigung.']],
+     topics: [
+       { id: 'bo_warten', text: 'Worauf wartest du hier?', prio: 5, until: 'P',
+-        lines: ['Worauf wartest du hier?', ['bodo', 'Auf morgen. Um acht hätte ich einen Termin gehabt.'], 'Wegen was?', ['bodo', 'Laut Aushang bin ich zurückgetreten. Ich wollte fragen, wovon.']] },
++        lines: ['Worauf wartest du hier?', ['bodo', 'Auf morgen. Um acht hätte ich einen Termin gehabt.'], 'Wegen was?', ['bodo', 'Laut meiner Akte bin ich vom Dienst zurückgetreten. Dabei bin ich regulär pensioniert. Ich wollte wissen, wer in meiner Akte herumgeschrieben hat.']] },
+       { id: 'bo_morgen', text: 'Geht das überhaupt, einen Tag streichen?', prio: 4,
+         lines: ['Kann man einen Tag überhaupt streichen?', ['bodo', 'Einen halben, 1978. Wegen Schnee. Aber da gab es vorher eine Anhörung.']] },
+       { id: 'bo_stempel', text: 'Kennst du dich mit Stempeln aus?', prio: 6, if: 'a_etikett', until: 'A2',
+@@ -161,9 +161,9 @@ export const dialogues: Dialogue[] = [
+       { id: 'ad_signal', text: 'Was genau hast du gehört?', prio: 6, until: 'B2',
+         lines: ['Was genau hast du gehört?', ['ada', 'Drei Gruppen, sauber gesendet. Sender, Tag, Meldung.'], ['ada', 'Mein Empfänger sagt Freitag. Mein Kalender sagt Donnerstag. Einer von beiden ist neu.']] },
+       { id: 'ad_band', text: 'Was beweist das Band?', prio: 6, if: 'B2',
+-        lines: ['Was beweist das Band?', ['ada', 'Um 21:10 Uhr wurde etwas übernommen. Im Register taucht es erst um 23:20 Uhr auf.'], ['ada', 'Zwei Stunden, die keiner aufgeschrieben hat.']] },
+-      { id: 'ad_turm', text: 'Kann das Signal vom Leuchtturm kommen?', prio: 4,
+-        lines: ['Kann das Signal vom Leuchtturm kommen?', ['ada', 'Die Richtung stimmt. Aber dort sitzt seit Jahren niemand mehr.'], ['ada', 'Oder niemand, der es zugibt.']] },
++        lines: ['Was beweist das Band?', ['ada', 'Um 21:10 Uhr ging eine Übernahmemeldung ein. Das Gerät hat die Empfangszeit unabhängig vom übermittelten Datum gespeichert.'], ['ada', 'Damit weiß ich nicht, was übernommen wurde. Aber die Meldung kann nicht erst morgen eingegangen sein.']] },
++      { id: 'ad_turm', text: 'Woher könnte das Signal stammen?', prio: 4,
++        lines: ['Woher könnte das Signal stammen?', ['ada', 'Das Hafenamt ist als Absender angegeben. Ob jemand dort oder am alten Relais im Leuchtturm gesendet hat, weiß ich noch nicht.'], ['ada', 'Seit Jahren soll das Relais nur im Notbetrieb laufen. Heute sendet jedenfalls etwas.']] },
+       { id: 'ad_schlaf', text: 'Schläfst du eigentlich?', prio: 1,
+         lines: ['Schläfst du eigentlich?', ['ada', 'Zwischen zwei Frequenzen.']] },
+     ],
+diff --git a/src/content/panels.ts b/src/content/panels.ts
+index 618374a..929b6e4 100644
+--- a/src/content/panels.ts
++++ b/src/content/panels.ts
+@@ -41,7 +41,7 @@ export const panels: Panel[] = [
+     lines: [
+       ['bodo', 'Oval, doppelter Rand, NZ 4. Derselbe Stempel wie auf dem Paket.'],
+       ['', 'Eingang: 11. November, 23:20 Uhr. Zugestellt: 12. November, 00:15 Uhr.'],
+-      ['bodo', 'Zugestellt um Viertel nach zwölf. Das ist in einer halben Stunde.'],
++      ['bodo', 'Die angebliche Zustellung ist erst um Viertel nach zwölf. Jetzt ist es 23:47 Uhr, das Paket kann also nicht schon zugestellt sein.'],
+       ['bodo', 'Was NZ 4 heißt, muss mir Fräulein Tidemann erklären.'],
+     ],
+   },
+@@ -64,7 +64,7 @@ export const panels: Panel[] = [
+     ] }],
+     solution: { stecker: 'z3mond' },
+     wrong: [
+-      { when: { stecker: 'z2mond' }, lines: [['ada', 'Die Kerbe stimmt. Aber in der Buchse stecken drei abgebrochene Zähne, nicht zwei.']] },
++      { when: { stecker: 'z2mond' }, lines: [['ada', 'Die Kerbe stimmt. Aber das Modul zeigt drei Kontakte an, nicht zwei.']] },
+       { when: { stecker: 'z3dreieck' }, lines: [['ada', 'Drei Zähne, gut. Das Geräteblatt will aber eine andere Kerbe.']] },
+       { when: { stecker: 'z4dreieck' }, lines: [['ada', 'Vier Zähne. Das ist kein Stecker, das ist eine Gabel.']] },
+     ],
+@@ -140,7 +140,7 @@ export const panels: Panel[] = [
+   {
+     id: 'uhren',
+     title: 'Drei Uhren',
+-    intro: 'Häng die drei Belege in der Reihenfolge auf, in der alles wirklich passiert ist.',
++    intro: 'Häng die drei Belege in der Reihenfolge ihrer nachweisbaren Zeiten auf. Empfang, alte Anlegezeit und Eingang zählen; nicht die nachträglich eingetragenen Zeiten.',
+     room: 'leuchtturm',
+     fields: [
+       { id: 'uhr1', label: 'Zuerst', options: [{ id: 'band', label: 'Adas Band' }, { id: 'plan', label: 'Fahrplan' }, { id: 'register', label: 'Registereintrag' }] },
+@@ -150,7 +150,7 @@ export const panels: Panel[] = [
+     solution: { uhr1: 'band', uhr2: 'plan', uhr3: 'register' },
+     wrong: [
+       { when: { uhr1: 'plan' }, lines: [['ada', 'Mein Funkspruch kam vor der Fähre. Die Empfangszeit steht auf dem Streifen.']] },
+-      { when: { uhr1: 'register' }, lines: [['bodo', 'Das Register hat das Paket erst aufgenommen, als es an Land war. Es zählt der Eingang, nicht die Zustellung.']] },
++      { when: { uhr1: 'register' }, lines: [['bodo', 'Der bestätigte Eingang im Register war um 23:20 Uhr. Die Zustellung um 00:15 Uhr ist nur eine Behauptung.']] },
+       { when: { uhr1: 'band', uhr2: 'register' }, lines: [['mara', 'Erst legt die Fähre an, dann kommt das Paket an Land. Sonst wäre es geschwommen. Die überklebte Zeit zählt nicht.']] },
+     ],
+     otherwise: [['ada', 'Jede Uhr braucht genau einen Beleg.']],
+@@ -190,7 +190,7 @@ export const panels: Panel[] = [
+   {
+     id: 'buch',
+     title: 'Schichtbuch',
+-    intro: 'Ein Eintrag passt zu keinem der drei Belege. Welcher?',
++    intro: 'Welcher Eintrag ist als bereits erledigt vermerkt, obwohl die dort angegebene Zeit noch in der Zukunft liegt?',
+     room: 'leuchtturm',
+     if: 'e_rolle',
+     denied: [{ if: '!e_rolle', lines: ['Verschlossen. Die Schließe hängt an der Datumsrolle.'] }],
+@@ -210,14 +210,16 @@ export const panels: Panel[] = [
+     done: 'E',
+     lines: [
+       ['mara', 'Viertel nach zwölf. Das war noch gar nicht.'],
+-      ['ada', 'Die Tinte ist noch feucht.'],
+-      ['bodo', 'Und daneben NZ 4. Das ist der Stempel meiner Abteilung. Die gibt es seit April nicht mehr.'],
+-      ['', 'Jemand hat den Tag zu Ende geschrieben, bevor er zu Ende war. Und den nächsten gestrichen.'],
+-      ['mara', 'Damit keiner nachsieht.'],
+-      ['ada', 'Der Stempel fehlt im Fundbüro. Das Papier kommt aus dem Rathaus.'],
+-      ['bodo', 'Dann gehen wir morgen ins Rathaus.'],
+-      ['mara', 'Bodo.'],
+-      ['bodo', 'Dann gehen wir jetzt.'],
++      ['mara', 'Und wir haben das Paket immer noch. Keiner hat die Zustellung unterschrieben.'],
++      ['ada', 'Die Tinte ist noch feucht. Das ist nicht bloß eine falsch gehende Uhr. Jemand hat die Datumsrolle von Hand vorgestellt.'],
++      ['bodo', 'Daneben steht NZ 4. Mein alter Dienststempel. Seit April gibt es diese Abteilung nicht mehr.'],
++      ['mara', 'Die Henriette ist leer, obwohl 41 Leute auf der Liste stehen. Und hier soll schon alles zugestellt sein. Wer hat ein Interesse daran?'],
++      ['bodo', 'Wenn der Freitag amtlich ausfällt, wird morgen niemand nach den fehlenden Unterschriften fragen. Hier steht ja, dass alles in Ordnung ist.'],
++      ['ada', 'Das ist eine Möglichkeit. Wir brauchen noch die echten Fracht- und Passagierlisten.'],
++      ['bodo', 'Und ich brauche die Originalakte aus dem Rathaus.'],
++      ['mara', 'Dann gehen wir morgen ins Rathaus.'],
++      ['bodo', 'Mara.'],
++      ['mara', 'Ich weiß. Jetzt.'],
+     ],
+   },
+ ];
+diff --git a/src/render/scene.ts b/src/render/scene.ts
+index ab18ade..24499ef 100644
+--- a/src/render/scene.ts
++++ b/src/render/scene.ts
+@@ -13,9 +13,16 @@ interface Prop {
+   /** Unterkante Mitte, normalisiert. */
+   at: Point;
+   scale?: number;
++  svg?: boolean;
+   if?: (s: GameState) => boolean;
+ }
++// Anzeigen liegen über den gemalten Zifferblättern. Zeiten stimmen mit den Belegen überein.
+ const PROPS: Prop[] = [
++  { key: 'uhr-platz', room: 'hafenplatz', at: [647 / 1672, (123 + 61) / 941], svg: true },
++  { key: 'uhr-tor', room: 'hafentor', at: [412 / 1672, (260 + 50) / 941], svg: true },
++  { key: 'uhr-turm-band', room: 'leuchtturm', at: [720 / 1672, (348 + 50) / 941], svg: true, if: (s) => !!s.flags.e_uhren },
++  { key: 'uhr-turm-plan', room: 'leuchtturm', at: [858 / 1672, (344 + 58) / 941], svg: true, if: (s) => !!s.flags.e_uhren },
++  { key: 'uhr-turm-register', room: 'leuchtturm', at: [990 / 1672, (349 + 50) / 941], svg: true, if: (s) => !!s.flags.e_uhren },
+   { key: 'paket', room: 'hafenplatz', at: [0.1755, 0.6748], if: (s) => !s.flags.p_paket },
+   { key: 'zettel', room: 'hafenplatz', at: [0.3475, 0.47] },
+   { key: 'dutt', room: 'fundbuero', at: [0.592, 0.5815] },
+@@ -78,7 +85,10 @@ export class SceneView {
+         scene: {
+           preload(this: Phaser.Scene) {
+             for (const c of CHARS) this.load.spritesheet(c, art(`cast/${c}.png`), { frameWidth: cast[c].frameWidth, frameHeight: cast[c].frameHeight });
+-            for (const p of PROPS) this.load.image(p.key, art(`props/${p.key}.png`));
++            for (const p of PROPS) {
++              if (p.svg) this.load.svg(p.key, art(`props/${p.key}.svg`));
++              else this.load.image(p.key, art(`props/${p.key}.png`));
++            }
+           },
+           create(this: Phaser.Scene) {
+             self.scene = this;
+diff --git a/src/ui/app.ts b/src/ui/app.ts
+index b5f4bbe..30b670a 100644
+--- a/src/ui/app.ts
++++ b/src/ui/app.ts
+@@ -684,7 +684,7 @@ export class App {
+       h('div', { class: 'titelbild', 'aria-hidden': 'true', style: `background-image:url(${art('rooms/leuchtturm.webp')})` }), h('div', { class: 'raster', 'aria-hidden': 'true' }),
+       h('p', { class: 'klein oben' }, 'Ende von Kapitel 1'),
+       h('h1', {}, h('s', {}, 'Freitag')),
+-      h('p', { class: 'unter' }, 'Im Rathaus brennt noch Licht.'),
++      h('p', { class: 'unter' }, 'Im Rathaus brennt noch Licht. Die drei haben bewiesen, dass jemand den morgigen Tag im Schichtbuch vorgetäuscht hat. Wer dahintersteckt, müssen sie erst herausfinden.'),
+       h('div', { class: 'start' }, h('button', { type: 'button', class: 'haupt', 'data-start': 'titel', onclick: () => { this.close(true); this.title(); } }, 'Zum Titel'),
+         h('button', { type: 'button', 'data-start': 'umsehen', onclick: () => this.close() }, 'Weiter umsehen'))), 'voll');
+   }
+diff --git a/src/ui/docs.ts b/src/ui/docs.ts
+index 726fb33..ab10202 100644
+--- a/src/ui/docs.ts
++++ b/src/ui/docs.ts
+@@ -48,7 +48,7 @@ export const docs: Record<string, { title: string; cls: string; html: () => stri
+         <tr class="wichtig"><td>Do 11.11.</td><td><s>22:35</s> <span class="streifen">00:35</span></td></tr>
+         <tr><td><s>Fr 12.11.</s></td><td><s>22:35</s></td></tr>
+       </table>
+-      <p>Der Streifen ist frisch aufgeklebt.</p>`,
++      <p>Die Liste zur heutigen Fahrt enthält 41 Namen. Der Streifen ist frisch aufgeklebt.</p>`,
+   },
+   etikett: {
+     title: 'Paketetikett',
+diff --git a/tools/build_art.py b/tools/build_art.py
+index eeb498c..c805f7e 100644
+--- a/tools/build_art.py
++++ b/tools/build_art.py
+@@ -266,6 +266,12 @@ def main() -> None:
+     frames = build_cast()
+     (ROOT / "src" / "content" / "cast.gen.json").write_text(json.dumps(frames, indent=2) + "\n")
+     build_props()
++    # Freigegebene Originalmotive ersetzen die temporäre Rastergrafik.
++    polish = SRC / "p1-polish"
++    for folder in ("props", "items"):
++        for asset in sorted((polish / folder).glob("*")):
++            if asset.suffix in (".png", ".svg"):
++                shutil.copyfile(asset, OUT / folder / asset.name)
+     print("public/art fertig:", sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file()) // 1024, "KB")
+ 
+ 

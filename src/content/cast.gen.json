@@ -1,0 +1,80 @@
+{
+  "mara": {
+    "frameWidth": 126,
+    "frameHeight": 224,
+    "height": 210,
+    "anchor": [
+      0.5,
+      0.9744
+    ],
+    "idle": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "walk": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "placeholder": "walk"
+  },
+  "bodo": {
+    "frameWidth": 146,
+    "frameHeight": 196,
+    "height": 182,
+    "anchor": [
+      0.5,
+      0.9716
+    ],
+    "idle": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "walk": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "placeholder": "walk"
+  },
+  "ada": {
+    "frameWidth": 126,
+    "frameHeight": 213,
+    "height": 199,
+    "anchor": [
+      0.5,
+      0.9744
+    ],
+    "idle": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "walk": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "placeholder": "walk"
+  }
+}
