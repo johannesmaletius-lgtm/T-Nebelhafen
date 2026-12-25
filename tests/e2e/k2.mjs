@@ -15,7 +15,7 @@ const zahl = async (g, ziel) => {
   for (let i = 0; i < 60; i++) {
     const d = ziel - Number(await g.page.textContent('[data-feld="rad"] output'));
     if (!d) return g.page.click('.k2-bedien .haupt');
-    await g.page.click(`[data-feld="rad"] [aria-label="${Math.abs(d) >= 10 ? 'Zehn' : 'Eins'} ${d > 0 ? 'vor' : 'zurück'}"]`);
+    await g.page.click(`[data-feld="rad"] [aria-label="${Math.abs(d) >= 10 ? 'Ten' : 'One'} ${d > 0 ? 'forward' : 'back'}"]`);
   }
   throw new Error(`Drehknopf kommt nicht auf ${ziel}`);
 };
@@ -26,7 +26,7 @@ const loesung = {
   },
   async tee(g) {
     await g.falsch(() => g.page.click('.k2-stellen .haupt'));
-    await mal(g, 5, '[aria-label="Fünf Minuten zurück"]');
+    await mal(g, 5, '[aria-label="Five minutes back"]');
     await g.page.click('.k2-stellen .haupt');
   },
   async tresor(g, how) {
@@ -63,7 +63,7 @@ const loesung = {
     await g.page.click('.k2-zentrale .haupt');
   },
   async telex(g, how) {
-    const wort = (await g.state()).mode === 'standard' ? 'KREISBLATT' : 'BLATT';
+    const wort = (await g.state()).mode === 'standard' ? 'GAZETTE' : 'ETTE';
     await g.falsch(() => g.page.click('[data-taste="Q"]'));
     for (const b of wort) {
       if (how === 'tasten') await g.page.keyboard.press(b.toLowerCase());
@@ -158,7 +158,7 @@ const E = [
   ['E', async (g) => (await g.spot('tisch_mitte'), g.raetsel('bescheid'))],
 ];
 async function ende(g) {
-  assert((await g.page.textContent('.epilog h1')) === 'Anlage 4', 'Schlussbild fehlt');
+  assert((await g.page.textContent('.epilog h1')) === 'Annex 4', 'Schlussbild fehlt');
   if (g.foto) await g.shot(`${g.vorn}k2-schluss`);
   await g.page.click('[data-start="titel"]');
   assert(await g.page.locator('[data-start="weiter"]').count(), 'Titel bietet kein Weiterspielen an');
@@ -266,7 +266,7 @@ async function fenster(neu, gross) {
   await g.start('standard');
   if (gross) {
     await page.click('[data-tool="menue"]');
-    await page.click('.wahl button:has-text("Groß")');
+    await page.click('.wahl button:has-text("Large")');
     await page.keyboard.press('Escape');
   }
   await alle('platz', true);

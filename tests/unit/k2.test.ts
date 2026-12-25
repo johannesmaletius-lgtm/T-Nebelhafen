@@ -78,7 +78,7 @@ describe('Kapitel 2', () => {
 
   it('verrät nicht, was erst spätere Kapitel auflösen', () => {
     const text = JSON.stringify(chapter2);
-    for (const w of [/\bEis\b/, /Seezeichenlampe/, /41 Kisten/, /Durchschläge/, /Passagiere sind/]) expect(text).not.toMatch(w);
+    for (const w of [/\bice\b/i, /navigation(al)? (lamp|light)s?/i, /(41|forty-one) crates/i, /carbon copies/i, /passengers are/i]) expect(text).not.toMatch(w);
   });
 
   it('erreicht das Ende aus jedem Zufallszustand mit Übergaben, Fehlern und Moduswechsel', () => {
