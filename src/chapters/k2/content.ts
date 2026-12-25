@@ -212,13 +212,13 @@ export const chapter2: Content = {
 
   triggers: [
     {
-      id: 'k2_bote', if: { all: ['P', { in: 'k2-foyer' }, { with: 'mara' }, { with: 'bodo' }] },
-      lines: [["rux", "So the parcel is for the Time Office. Mr Klee, your messenger can take the paternoster up."], ["bodo", "Mara, would you, and on the way perhaps also …"], ["mara", "I'm not your messenger, Bodo. I'm taking my own parcel to somebody who might know who it's for."], ["bodo", "You're right. I've been out of an office for five months and I'm already giving orders."], ["mara", "Ask me again nicely, and I'll think about it."]],
+      id: 'k2_bote', if: { all: ['A1', { in: 'k2-foyer' }, { is: 'mara' }, { with: 'bodo' }] },
+      lines: [["bodo", "Mara, you are going up and down anyway. Would you fetch me …"], ["mara", "I'm not your messenger, Bodo. I'm trying to find out who this parcel is for."], ["bodo", "You're right. I've been out of an office for five months, and I'm already giving orders again."], ["mara", "Ask me nicely next time, and I'll think about it."]],
     },
     { id: 'k2_drin', if: { all: ['P', { in: 'k2-rathausplatz' }] }, effects: [{ discover: 'k2-foyer' }], lines: [["", "The lock of the main door clicks open, very quietly."]] },
     { id: 'k2_oben', if: { in: 'k2-zeitstelle' }, lines: [["", "Room 22, the Time Office. This is where the light was. The lamp is on, there is a cup of tea on the desk, and nobody is here."]] },
     {
-      id: 'k2_lobby', if: { all: ['P', { in: 'k2-foyer' }] },
+      id: 'k2_lobby', if: { all: ['P', { in: 'k2-foyer' }] }, effects: [{ goto: 'k2-foyer', who: 'all' }],
       lines: [
         ['', 'The town hall lobby. Rux is back in his lodge. A lift with open cabins glides past, and nothing else moves.'],
         ['mara', 'The Time Office is on the second floor. That is where the light was, so that is where I take my parcel.'],
@@ -235,7 +235,7 @@ export const chapter2: Content = {
     },
     {
       id: 'k2_ankunft', if: { all: ['A2', 'A3', 'B2', 'C2'] }, effects: [{ set: 'D' }],
-      lines: [["", "A long whistle runs through the walls. Then something lands with a thud in Department IV."], ["ada", "That's the Tube Mail. Something has been stuck in the pipe since the cables were pulled, and now it's arrived."], ["mara", "The message said the order is held by Department IV. That must be it. Let's go and look."]],
+      lines: [["", "A long whistle runs through the walls. Then something lands with a thud in the Tube Mail of Department IV."], ["ada", "That must have been stuck in the pipe since the cables were pulled. Now it's arrived."], ["mara", "The message to the Gazette said the order is held by Department IV. That's probably it. Let's all have a look."]],
     },
     {
       id: 'k2_zusammen', if: { all: ['D', { in: 'k2-abteilung4' }] }, effects: [{ set: 'd_da' }, { goto: 'k2-abteilung4', who: 'all' }],
