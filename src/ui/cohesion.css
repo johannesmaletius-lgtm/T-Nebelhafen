@@ -286,3 +286,15 @@ button.fach[aria-pressed='true'] { background:#e4a04c13; border-color:#e4a04c88;
   .title-rain::before,.title-rain::after { animation:none; }
   .archive-card:hover,.press-card:hover { transform:none; }
 }
+
+/* Phones: the pixel lettering is wider than the old typeface. The bar may never grow past the screen, not even with large text. */
+.schmal .hud { grid-template-columns:minmax(0,1fr); }
+.schmal .figuren { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); }
+.schmal .figuren button { grid-template-columns:min(2.9em,11vw) minmax(0,1fr); column-gap:min(9px,1.6vw); padding:5px 2px; }
+.schmal .figuren img { width:100%; }
+.schmal .verben button { padding-inline:min(12px,2.4vw); }
+#app.gross .seitlich .hud { gap:2px; }
+#app.gross .seitlich .satz { min-height:1.2em; line-height:1.2; }
+#app.gross .seitlich .verben button { min-height:36px; }
+#app.gross .seitlich .inventar { grid-auto-columns:minmax(0,54px); }
+#app.gross .seitlich .werkzeug button { min-height:34px; line-height:1; font-size:.84em; }
