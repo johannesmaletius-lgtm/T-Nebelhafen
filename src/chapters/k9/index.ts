@@ -7,14 +7,13 @@ import './style.css';
 
 export const chapter: Chapter = {
   nr: 9,
-  title: 'Morgen findet statt',
-  date: 'Donnerstag, 11. November 1993, 29:10 Uhr',
+  title: 'Through the Proper Channels',
+  date: 'Officially Thu 11 Nov 1993, 30:10',
   cover: 'k5-hafenplatz',
   content,
   stage,
   docs,
   views,
-  // Zum Schluss reden alle in den Ratssaal hinein, auch wer draußen steht.
-  voices: { sommer: 'sommer_saal', tidemann: 'tidemann_saal', schenk: 'saalfenster', matthes: 'saalfenster', boysen: 'saalfenster' },
-  end: { plate: 'k5-schluss', headline: 'Freitag', bright: true, text: '12. November 1993, 8:00 Uhr. Findet statt.' },
+  voices: { sommer: 'sommer_saal' },
+  end: { plate: 'k5-ratssaal', headline: 'Received', text: 'Case 41/78 has a custodian, fifteen pink copies and a hearing at eight o’clock.' },
 };
