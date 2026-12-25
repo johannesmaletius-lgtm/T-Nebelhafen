@@ -1,6 +1,7 @@
 import { clocks, lines, match, order, wheel } from '../../puzzles/kit';
 import { h } from '../../ui/dom';
 import { reversible, type Builder } from '../../ui/panels';
+import './style.css';
 
 const FACT: Record<'local' | 'manual', { source: string; header: string; seen: string }> = {
   local: { source: 'LOCAL', header: 'WED', seen: 'Mara reads the slip: “Received Wednesday noon, header Wednesday.” Bodo reads the bench clock: “Wednesday noon.”' },

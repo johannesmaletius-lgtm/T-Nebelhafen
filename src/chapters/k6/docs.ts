@@ -2,7 +2,7 @@ import { STAMPS, stamp, type Doc } from '../../ui/docs';
 
 const row = (time: string, text: string) => `<tr><th scope="row">${time}</th><td>${text}</td></tr>`;
 const TOP = row('21:10', 'Message TRANSFER. Date in the header set by hand: FRI. Local clock: Thu.');
-const BOTTOM = `<table>${row('23:45', 'Town Hall display overridden by hand. Thursday continued.')}</table>
+const BOTTOM = `<table class="k6-tab">${row('23:45', 'Town Hall display overridden by hand. Thursday continued.')}</table>
       <p>Authorisation:</p>
       <div class="rot">${stamp(STAMPS.nz4)}</div>
       <p class="fein">Name of operator: “See stamp.”</p>`;
@@ -22,13 +22,13 @@ export const docs: Record<string, Doc> = {
     title: 'The message and the receiver’s log',
     cls: 'plan',
     html: () => `<h3>The message, as sent</h3>
-      <table>
+      <table class="k6-tab">
         <tr><th scope="row">Header</th><td>FRI</td></tr>
         <tr><th scope="row">Text</th><td>TRANSFER</td></tr>
         <tr><th scope="row">From</th><td>Harbour Office</td></tr>
       </table>
       <h3>The receiver’s own log</h3>
-      <table>
+      <table class="k6-tab">
         <tr><th scope="row">Received</th><td>Thu 11 Nov, 21:10</td></tr>
         <tr><th scope="row">Signal</th><td>steady</td></tr>
       </table>
@@ -38,7 +38,7 @@ export const docs: Record<string, Doc> = {
     title: 'Relay manual, page 4',
     cls: 'plan',
     html: () => `<h3>Where does the date in the header come from?</h3>
-      <table>
+      <table class="k6-tab">
         <tr><th scope="row">LOCAL</th><td>The header copies the clock of the sending station.</td></tr>
         <tr><th scope="row">SCHEDULE</th><td>The header copies the official rota.</td></tr>
         <tr><th scope="row">MANUAL</th><td>The header says whatever somebody has set by hand.</td></tr>
@@ -51,7 +51,7 @@ export const docs: Record<string, Doc> = {
     cls: 'plan',
     html: () => `<h3>How the log sheets are filed</h3>
       <p>Outer ring: <b>source</b> of the date. Middle ring: <b>shift</b> in which the message really went through. Inner ring: day in the <b>header</b>.</p>
-      <table>
+      <table class="k6-tab">
         <tr><th scope="row">DAY</th><td>06:00 to 14:00</td></tr>
         <tr><th scope="row">LATE</th><td>14:00 to 22:00</td></tr>
         <tr><th scope="row">NIGHT</th><td>22:00 to 06:00</td></tr>
@@ -69,14 +69,14 @@ export const docs: Record<string, Doc> = {
     title: 'Log sheet, top half',
     cls: 'plan',
     html: () => `${HEAD}
-      <table>${TOP}</table>
+      <table class="k6-tab">${TOP}</table>
       <p class="fein">Scratched in by a dry pen, brown with tea. The bottom edge is torn.</p>`,
   },
   protokoll: {
     title: 'Log sheet, relay station',
     cls: 'plan',
     html: () => `${HEAD}
-      <table>${TOP}</table>
+      <table class="k6-tab">${TOP}</table>
       <p class="fein">Up to here the pen was dry.</p>
       ${BOTTOM}`,
   },
@@ -85,7 +85,7 @@ export const docs: Record<string, Doc> = {
     cls: 'plan',
     html: () => `<h3>Harbour and Public Order Office</h3>
       <p>Thursday 11 November is continued for the purposes of account closing.</p>
-      <table>
+      <table class="k6-tab">
         <tr><th scope="row">24:20</th><td>Porter: first round</td></tr>
         <tr><th scope="row">25:10</th><td>Pier 2: lights out</td></tr>
         <tr><th scope="row">26:30</th><td>Fish Hall: cold store check</td></tr>
@@ -116,7 +116,7 @@ export const docs: Record<string, Doc> = {
     title: 'Copy of the loft inventory',
     cls: 'plan',
     html: () => `<h3>Clock loft, in Mara’s handwriting</h3>
-      <table>
+      <table class="k6-tab">
         <tr><th scope="row">Normal-day wheel</th><td>24 divisions. Retained.</td></tr>
         <tr><th scope="row">Extended-day wheel</th><td>32 divisions. Installed.</td></tr>
         <tr><th scope="row">FRI plate</th><td>Removed from display for archived storage. <b>Lost Property, R-11.</b></td></tr>
