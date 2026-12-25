@@ -1,11 +1,13 @@
 import { combine, fallbacks, handover } from '../../content/lines';
 import type { Condition, Content, Line, Rule } from '../../core/types';
-import { ZUSTELLUNG, dialogues } from './dialogues';
+import { EINTRAG, TINTE, ZUSTELLUNG, dialogues } from './dialogues';
 import { panels } from './panels';
 import { rooms } from './rooms';
 
 // Flags: b_ Bodo · m_ Mara (lower case = step on the way) · B objection received · M pink copies read ·
 // t_ Ada, T tape registered · Z evidence handed over, end of the chapter. '~' is cosmetic.
+// Ink: b_trocken the stamp is dry · b_glas Matthes filled a jar · b_tinte it is on the stamp · b_stempel objection stamped.
+// Tape: t_frage what evidence needs · t_schutz nobody can record over it.
 
 /** A copy given to the wrong house. */
 const wrongCopy = (npc: string, item: string, line: string): Rule => ({ id: `${npc}_${item}`, verb: 'geben', on: npc, item, lines: [[npc, line]] });
@@ -19,7 +21,30 @@ const sign = (npc: string, item: string, flag: string, full: string, empty: stri
   ];
 };
 const atCounter: Condition = { all: ['B', 'm_frei', '!M2', { is: 'mara' }, { in: 'fundbuero' }] };
+/** Only while the stamp is dry: clever places to look for ink. */
+const DRY: Condition = { all: ['b_trocken', '!b_tinte', '!b_stempel'] };
+const dry = (on: string, lines: Line[]): Rule => ({ id: `trocken_${on}`, verb: 'benutzen', on, item: 'k5-stempel', if: DRY, lines });
+/** Only while the hole in the cassette is glued shut: clever tools for it. */
+const LOCK: Condition = { all: ['t_frage', '!t_schutz', '!T'] };
+const pointed = (on: string, lines: Line[]): Rule => ({ id: `spitz_${on}`, verb: 'benutzen', on, item: 'kassette', if: LOCK, lines });
+/** People take a thing with Give and with Use. */
+const give = (r: Rule): Rule => ({ ...r, id: `${r.id}_gib`, verb: 'geben' });
+const both = (r: Rule): Rule[] => [r, give(r)];
+const topic = (npc: string, id: string): Line[] => dialogues.find((d) => d.npc === npc)!.topics.find((t) => t.id === id)!.lines!;
 const NOT_HER_JOB: Line[] = [['sommer', 'Those are for witnesses. If the inspector signs as well, somebody has to inspect me.']];
+
+const EINGEFAERBT: Line[] = [
+  ['', 'Bodo dabs the cuttlefish ink onto the rubber, one corner at a time.'],
+  ['bodo', 'Black and permanent. It smells of low tide, but the rules only mention the colour.'],
+];
+const GESTEMPELT: Line[] = [
+  ['', 'Bodo stamps all three copies: NZ 4, oval, double rim, and perfectly straight.'],
+  ['bodo', 'All night we’ve seen this mark on deliveries that never happened. Now it’s on something that’s true.'],
+];
+const SPITZE: Line[] = [
+  ['', 'Ada sets the steel tip of the umbrella on the paper strip and leans on it. The paper gives way with a crack.'],
+  ['ada', 'The hole is open. Any machine can play this tape now, but none of them can record over it.'],
+];
 
 export const content: Content = {
   id: 'nebelhafen-k9',
@@ -35,7 +60,7 @@ export const content: Content = {
   },
   intro: [
     ['', 'Harbour Square, ten past six in the morning. It ought to be Friday, but the Town Hall has cancelled Friday, so officially it’s still Thursday.'],
-    ['sommer', 'I’m the state inspector, and at eight I hold a hearing about that. So far I’ve heard a lot of stories. I need proof.'],
+    ['sommer', 'I’m the state inspector, and at eight I hold a hearing about that. So far I’ve only heard stories, and I need proof.'],
     ['bodo', 'It all comes down to case 41/78. In 1978 my old department was sent forty-one lamps for the harbour lights, and they never arrived.'],
     ['ada', 'Ever since, forty-one crates come in on the ferry every year instead. We opened one last night, and it was full of ice.'],
     ['mara', 'And I’ve got a parcel for whoever is in charge of that case. The first delivery I’ve ever had where finding the address was the easy part.'],
@@ -66,7 +91,8 @@ export const content: Content = {
     { id: 'paket', name: 'Parcel', look: { mara: 'Tied, sealed, unopened. It’s for the custodian of case 41/78 at Old Pier 4, the person in charge of the lost lamps.', bodo: 'For the custodian of case 41/78. It reads oddly when that might be oneself.', ada: 'Mara’s parcel. It weighs as much as a stack of paper, so it isn’t a radio.' } },
     { id: 'nachweis', name: 'Maintenance Certificate 23-b', look: { bodo: 'It got us into the lighthouse last night. Case 41/78, Thursday 11 November, approved by me.', alle: 'It got us into the lighthouse last night. Case 41/78, Thursday 11 November, approved: Klee.' } },
     { id: 'k5-stempel', name: 'NZ 4 stamp', look: { bodo: 'The stamp of my old department, Department IV. Somebody went on using it after we closed, until Dr Quast handed it to me.', alle: 'The stamp of Bodo’s old department. Oval, double rim, and it says NZ 4.' } },
-    { id: 'kassette', name: 'Radio message on tape', look: { ada: 'A radio message from the Harbour Office: “Friday, transfer”. Received on Thursday at 21:10, long before they cancelled Friday.', alle: 'Ada’s tape. On Thursday at 21:10 the Harbour Office announced “Friday, transfer”. The rest is washing-up music.' } },
+    { id: 'kassette', name: 'Radio message on tape', look: { ada: 'A radio message from the Harbour Office: “Friday, transfer”. Received on Thursday at 21:10, long before they cancelled Friday.', alle: 'Ada’s tape of a radio message. On Thursday at 21:10 the Harbour Office announced “Friday, transfer”.' } },
+    { id: 'k9-tinte', name: 'Jar of cuttlefish ink', look: { bodo: 'Cuttlefish ink, black and permanent. It only has to get onto the rubber of the stamp.', alle: 'Cuttlefish ink from Matthes’ barrel. It never washes out, as you can see from her cuffs.' } },
     { id: 'k5-vordruck', name: 'Objection form, loose', look: 'Three loose sheets and two sheets of carbon paper. They still have to be stacked.' },
     { id: 'k5-weiss', name: 'White copy', look: { bodo: 'The objection, first copy. White is for the authority, so a witness from the Town Hall signs it.', alle: 'Bodo’s objection, first copy. White is for the authority, so somebody from the Town Hall has to sign.' } },
     { id: 'k5-gelb', name: 'Yellow copy', look: { bodo: 'The objection, second copy. Yellow is for the store, so a witness from the Fish Hall signs it.', alle: 'Bodo’s objection, second copy. Yellow is for the store, so somebody from the Fish Hall has to sign.' } },
@@ -80,7 +106,7 @@ export const content: Content = {
     // ---------------------------------------------------------------- Harbour Square
     { id: 'fahrplan_lesen', verb: 'ansehen', on: 'fahrplan', doc: 'fahrplan', lines: ['The ferry was meant to leave on Friday at nine. Somebody has crossed that out.'] },
     { id: 'telefon_heben', verb: 'benutzen', on: 'telefon', lines: ['A dialling tone. But nobody we need is on the telephone, they’re all here.'] },
-    { id: 'aussen_klingel', verb: 'benutzen', on: 'schalter_aussen', lines: ['It rings. Inside, Miss Tidemann says: “The door is open. The counter isn’t.”'] },
+    { id: 'aussen_klingel', verb: 'benutzen', on: 'schalter_aussen', lines: ['It rings. Inside, Miss Tidemann says: “The door is open, the counter isn’t.”'] },
     { id: 'moewe_nehmen', verb: 'nehmen', on: 'moewe', lines: ['The seagull moves along one bollard. She doesn’t want to be a witness.'] },
     { id: 'fisch_nehmen', verb: 'nehmen', on: 'fischstand', lines: [['matthes', 'That’s for sale, not for picking up. Pay first.']] },
     { id: 'turm_benutzen', verb: 'benutzen', on: 'weg_turm', lines: ['Not now. Everything Ms Sommer asked for is down here.'] },
@@ -96,14 +122,14 @@ export const content: Content = {
       lines: ['The hands say ten past six in the morning. But the plate underneath says THU 11.', 'So in this building Thursday the eleventh hasn’t closed. It’s still going.'],
     },
     { id: 'uhr_andere', verb: 'ansehen', on: 'saaluhr', lines: ['The chamber clock. The plate says THU 11, so in here it’s still Thursday.'] },
-    { id: 'treppe_benutzen', verb: 'benutzen', on: 'treppe_uhr', lines: ['Not yet. Up there we can only change the clock. First the file down here has to say Friday.'] },
+    { id: 'treppe_benutzen', verb: 'benutzen', on: 'treppe_uhr', lines: ['Not yet. Up there we can only change the clock, and first the files down here have to say Friday.'] },
     {
       id: 'nachweis_rux', verb: 'geben', on: 'rux', item: 'nachweis', if: { all: ['b_theorie', '!b_amt'] },
       effects: [{ set: 'b_amt' }, { gain: 'k5-vordruck', who: 'bodo' }],
       lines: [
         ['rux', 'A maintenance certificate for case 41/78, issued on Thursday the eleventh. Approved: Klee.'],
         ['bodo', 'It got us into the lighthouse last night. And it shows that I was in charge of the case on Thursday.'],
-        ['rux', 'And it’s still Thursday. Then I may give you the form. Three copies.'],
+        ['rux', 'And officially it’s still Thursday. Then I may give you the form, in three copies.'],
         ['bodo', 'Thank you. At last, something I know how to do.'],
         ['', 'Rux unlocks a cupboard. The form is three loose sheets, with two sheets of carbon paper.'],
       ],
@@ -130,13 +156,44 @@ export const content: Content = {
     wrongCopy('boysen', 'k5-gelb', 'Yellow’s for the store! On a ship, yellow means quarantine!'),
     ...['k5-weiss', 'k5-gelb', 'k5-rosa'].map((item): Rule => ({ id: `sommer_${item}`, verb: 'geben', on: 'sommer', item, lines: NOT_HER_JOB })),
     {
-      id: 'stempeln', verb: 'benutzen', on: 'k5-widerspruch', item: 'k5-stempel', if: { all: [{ is: 'bodo' }, '!b_stempel'] }, effects: [{ set: 'b_stempel' }],
-      lines: [['', 'Bodo stamps all three copies: NZ 4, oval, double rim. Perfectly straight, three times.'], ['bodo', 'All night we’ve seen this mark on things that never happened. For once it’s on something that’s true.']],
+      id: 'stempeln', verb: 'benutzen', on: 'k5-widerspruch', item: 'k5-stempel', if: { all: [{ is: 'bodo' }, 'b_tinte', '!b_stempel'] }, effects: [{ set: 'b_stempel' }],
+      lines: GESTEMPELT,
     },
-    { id: 'stempeln_nochmal', verb: 'benutzen', on: 'k5-widerspruch', item: 'k5-stempel', if: { is: 'bodo' }, lines: ['All three copies are stamped. Now it belongs in the incoming tray.'] },
-    { id: 'stempeln_andere', verb: 'benutzen', on: 'k5-widerspruch', item: 'k5-stempel', lines: ['Stamping is Bodo’s job. It has to be done by the person in charge of the case.'] },
+    { id: 'stempeln_nochmal', verb: 'benutzen', on: 'k5-widerspruch', item: 'k5-stempel', if: 'b_stempel', lines: ['All three copies are stamped. Now the objection belongs in the incoming tray.'] },
     {
-      id: 'einreichen', verb: 'benutzen', on: 'eingang', item: 'k5-widerspruch', if: { all: [{ is: 'bodo' }, { any: ['b_stempel', { mode: 'entspannt' }] }] },
+      id: 'stempeln_trocken', verb: 'benutzen', on: 'k5-widerspruch', item: 'k5-stempel', if: { all: [{ is: 'bodo' }, '!b_trocken'] }, effects: [{ set: 'b_trocken' }],
+      lines: [['', 'Bodo presses the stamp down on the white copy. The paper stays white.'], ['bodo', 'It has run dry. I need ink, and it has to be the sort that nobody can wash off a file.']],
+    },
+    { id: 'stempeln_noch_trocken', verb: 'benutzen', on: 'k5-widerspruch', item: 'k5-stempel', if: { is: 'bodo' }, lines: ['The stamp is still dry. It needs black ink that doesn’t wash off.'] },
+    { id: 'stempeln_andere', verb: 'benutzen', on: 'k5-widerspruch', item: 'k5-stempel', lines: ['Stamping is Bodo’s job. It has to be done by the person in charge of the case.'] },
+    // Ink straight from the sea: ask for it, reach for it or dip the stamp.
+    ...(['benutzen', 'nehmen'] as const).map((verb): Rule => ({
+      id: `fass_${verb}`, verb, on: 'fass', if: { all: [{ is: 'bodo' }, 'b_trocken', '!b_glas'] }, effects: [{ set: 'b_glas' }, { gain: 'k9-tinte' }],
+      lines: [['matthes', 'Hands out of my barrel! What do you want with my cuttlefish?'], ['bodo', 'It’s their ink I need. My stamp has run dry.'], ...TINTE],
+    })),
+    {
+      id: 'fass_stempel', verb: 'benutzen', on: 'fass', item: 'k5-stempel', if: { all: [{ is: 'bodo' }, 'b_trocken', '!b_glas'] }, effects: [{ set: 'b_glas' }, { gain: 'k9-tinte' }],
+      lines: [['matthes', 'Not in there, you’ll squash them! Is it the ink you’re after?'], ['bodo', 'It is. My stamp has run dry.'], ...TINTE],
+    },
+    ...both({
+      id: 'matthes_stempel', verb: 'benutzen', on: 'matthes', item: 'k5-stempel', if: { all: [{ is: 'bodo' }, 'b_trocken', '!b_glas'] }, effects: [{ set: 'b_glas' }, { gain: 'k9-tinte' }],
+      lines: topic('matthes', 'mt_tinte'),
+    }),
+    { id: 'fass_stempel_glas', verb: 'benutzen', on: 'fass', item: 'k5-stempel', if: { all: ['b_glas', '!b_tinte'] }, lines: ['There’s a jar of the ink already. That’s tidier than dipping the stamp in the barrel.'] },
+    { id: 'fass_zu', verb: 'nehmen', on: 'fass', lines: [['matthes', 'Hands out of my barrel. They squirt ink, and you’ll never get it out of that coat.']] },
+    { id: 'fass_zu_benutzen', verb: 'benutzen', on: 'fass', lines: [['matthes', 'Hands out of my barrel. They squirt ink, and you’ll never get it out of that coat.']] },
+    {
+      id: 'tinte_kurz', verb: 'benutzen', on: 'k5-stempel', item: 'k9-tinte', if: { all: [{ is: 'bodo' }, { mode: 'entspannt' }, { has: 'k5-widerspruch' }] },
+      effects: [{ set: 'b_tinte' }, { set: 'b_stempel' }, { lose: 'k9-tinte' }], lines: [...EINGEFAERBT, ...GESTEMPELT],
+    },
+    { id: 'tinte_stempel', verb: 'benutzen', on: 'k5-stempel', item: 'k9-tinte', if: { is: 'bodo' }, effects: [{ set: 'b_tinte' }, { lose: 'k9-tinte' }], lines: EINGEFAERBT },
+    { id: 'tinte_papier', verb: 'benutzen', on: 'k5-widerspruch', item: 'k9-tinte', lines: ['Ink straight on the paper only makes a blot. It has to go on the stamp first.'] },
+    dry('ofen', ['Soot is black, but it would come off on the first finger. The mark has to last.']),
+    dry('gully', ['Rainwater would only make the rubber wet. It needs something black.']),
+    ...both(dry('tidemann', [['tidemann', 'My ink pad is red, and red is for lost property. An objection in red would be a lost objection.']])),
+    ...both(dry('rux', topic('rux', 'rx_tinte').slice(1))),
+    {
+      id: 'einreichen', verb: 'benutzen', on: 'eingang', item: 'k5-widerspruch', if: { all: [{ is: 'bodo' }, 'b_stempel'] },
       effects: [{ set: 'B' }, { lose: 'k5-widerspruch' }],
       lines: [
         ['bodo', 'Objection to the cancellation of 12 November. Three copies, three signatures, one stamp.'],
@@ -150,7 +207,7 @@ export const content: Content = {
         ['rux', 'I’ll ring the Gazette and tell them. Very quietly.'],
       ],
     },
-    { id: 'einreichen_ohne', verb: 'benutzen', on: 'eingang', item: 'k5-widerspruch', if: { is: 'bodo' }, lines: ['Not yet. Without the stamp of my department it isn’t an objection. It’s an opinion.'] },
+    { id: 'einreichen_ohne', verb: 'benutzen', on: 'eingang', item: 'k5-widerspruch', if: { is: 'bodo' }, lines: ['Without the stamp of my department it isn’t an objection. It’s an opinion.'] },
     { id: 'einreichen_andere', verb: 'benutzen', on: 'eingang', item: 'k5-widerspruch', lines: ['It’s Bodo’s objection, so Bodo has to put it in the tray himself.'] },
     { id: 'quittung_lesen', verb: 'ansehen', on: 'k9-quittung', doc: 'quittung', lines: ['One parcel, one recipient, one real signature. That’s how a delivery is done.'] },
     { id: 'nehmen_eingang', verb: 'nehmen', on: 'eingang', lines: [['rux', 'Please don’t. What’s in the tray has been received, and it stays there.']] },
@@ -158,9 +215,29 @@ export const content: Content = {
     // ---------------------------------------------------------------- Mara: the delivery
     { id: 'tide_sitzt', verb: 'ansehen', on: 'tidemann', if: '!M2', lines: ['Miss Tidemann, who runs the Lost Property Office. Nobody has ever seen her stand up.'] },
     { id: 'tide_steht', verb: 'ansehen', on: 'tidemann', lines: ['Miss Tidemann, standing. The counter suddenly looks smaller.'] },
-    ...(['ansehen', 'benutzen', 'oeffnen'] as const).map((verb): Rule => ({ id: `band_register_${verb}`, verb, on: 'register', if: { all: ['t_frage', '!T', { is: 'ada' }] }, panel: 'etikett' })),
-    { id: 'band_register', verb: 'benutzen', on: 'register', item: 'kassette', if: { all: ['t_frage', '!T'] }, panel: 'etikett' },
+    // ---------------------------------------------------------------- Ada: the tape
     { id: 'band_fertig', verb: 'benutzen', on: 'register', item: 'kassette', if: 'T', lines: ['The tape is in the register already, as Exhibit 1.'] },
+    ...['register', 'tidemann'].flatMap((on): Rule[] => [
+      ...both({ id: `band_${on}`, verb: 'benutzen', on, item: 'kassette', if: { all: [{ is: 'ada' }, 't_schutz', '!T'] }, effects: [{ set: 'T' }], lines: topic('tidemann', 'tm_etikett') }),
+      ...both({ id: `band_offen_${on}`, verb: 'benutzen', on, item: 'kassette', if: LOCK, lines: [['tidemann', 'Not as long as somebody can record over it. Everything pointed in here is either a pencil or an umbrella, I’m afraid.']] }),
+      ...both({ id: `band_frage_${on}`, verb: 'benutzen', on, item: 'kassette', if: { all: [{ is: 'ada' }, '!t_frage'] }, effects: [{ set: 't_frage' }], lines: topic('tidemann', 'tm_band') }),
+    ]),
+    {
+      id: 'schirm_kurz', verb: 'benutzen', on: 'schirme', item: 'kassette', if: { all: [{ is: 'ada' }, LOCK, { mode: 'entspannt' }] }, effects: [{ set: 't_schutz' }, { set: 'T' }],
+      lines: [...SPITZE, ...EINTRAG],
+    },
+    { id: 'schirm_spitze', verb: 'benutzen', on: 'schirme', item: 'kassette', if: { all: [{ is: 'ada' }, LOCK] }, effects: [{ set: 't_schutz' }], lines: SPITZE },
+    { id: 'schirm_fertig', verb: 'benutzen', on: 'schirme', item: 'kassette', if: { any: ['t_schutz', 'T'] }, lines: ['The hole in the cassette is open already. The umbrella has done its bit.'] },
+    { id: 'schirm_frueh', verb: 'benutzen', on: 'schirme', item: 'kassette', if: { is: 'ada' }, lines: ['A steel tip and a cassette don’t go well together. First I’ll ask Miss Tidemann what she needs for evidence.'] },
+    { id: 'schirm_idee', verb: 'benutzen', on: 'schirme', if: { all: [{ is: 'ada' }, LOCK] }, lines: ['One of them ends in a steel tip, as thin as a nail. The cassette would have to come to the umbrella, not the other way round.'] },
+    { id: 'schirm_trocken', verb: 'benutzen', on: 'schirme', lines: ['It has stopped raining. For once nobody needs an umbrella.'] },
+    { id: 'schirm_nehmen', verb: 'nehmen', on: 'schirme', lines: [['tidemann', 'Those have been reported lost. You may only take one if you were the one who lost it.']] },
+    pointed('kater', ['The cat has eighteen thin, pointed claws. He isn’t lending any of them.']),
+    pointed('ofen', ['Heat would melt the glue. It would melt the cassette first.']),
+    pointed('stempelkarussell', ['Stamps are flat at the end that counts. The hole needs something pointed.']),
+    pointed('k5-stempel', ['The stamp is as broad as my thumb. The hole needs something thin and pointed.']),
+    pointed('klingel', ['The knob on the bell is round. The hole needs something thin and pointed.']),
+    ...both(pointed('matthes', [['matthes', 'A fish bone is too bendy for that. You want something made of steel.']])),
     { id: 'register_ansehen', verb: 'ansehen', on: 'register', if: '!m_frei', panel: 'schieber' },
     { id: 'register_benutzen', verb: 'benutzen', on: 'register', panel: 'schieber' },
     { id: 'register_oeffnen', verb: 'oeffnen', on: 'register', panel: 'schieber' },
@@ -172,7 +249,7 @@ export const content: Content = {
     },
     { id: 'zustellen_amt', verb: 'geben', on: 'bodo', item: 'paket', if: { all: ['!M2', '!B'] }, lines: [['bodo', 'I mustn’t accept it yet. On paper I’ve resigned, and my objection isn’t in the tray.'], ['mara', 'Then I’ll hold on to it until it is.']] },
     { id: 'zustellen_register', verb: 'geben', on: 'bodo', item: 'paket', if: { all: ['!M2', '!m_frei'] }, lines: [['bodo', 'According to the register in the Lost Property Office I already have it. That entry has to go first.'], ['mara', 'Then I’ll talk to Miss Tidemann.']] },
-    { id: 'zustellen_ort', verb: 'geben', on: 'bodo', item: 'paket', if: '!M2', lines: [['bodo', 'Gladly. But at the counter in the Lost Property Office, in front of a witness. Otherwise it won’t count.']] },
+    { id: 'zustellen_ort', verb: 'geben', on: 'bodo', item: 'paket', if: '!M2', lines: [['bodo', 'Gladly, but at the counter in the Lost Property Office, in front of a witness. Otherwise it won’t count.']] },
     { id: 'paket_ada', verb: 'geben', on: 'ada', item: 'paket', if: '!M2', lines: [['ada', 'It hasn’t got my name on it.'], ['mara', 'Just testing.']] },
     {
       id: 'paket_auf', verb: 'oeffnen', on: 'paket', if: { all: ['M2', { is: 'bodo' }, { in: 'fundbuero' }] }, doc: 'durchschlag',
@@ -230,6 +307,10 @@ export const content: Content = {
       lines: [['bodo', 'White, yellow, pink. All three witnesses have signed.'], ['bodo', 'Now it needs the stamp of my old department. And as it happens, I have it with me.']],
     },
     {
+      id: 'trocken_leicht', if: { all: ['b_drei', '!b_trocken', '!b_stempel', '!B', { mode: 'entspannt' }] }, effects: [{ set: 'b_trocken' }],
+      lines: [['', 'Bodo tries the stamp on the back of his hand. It leaves no mark.'], ['bodo', 'It has run dry. I need ink, and it has to be the sort that nobody can wash off a file.']],
+    },
+    {
       id: 'beide', if: { all: ['B', 'M', 'T'] }, effects: [{ set: 'bm' }],
       lines: [['bodo', 'The objection is in the tray, the parcel is open, and the tape is registered. That’s everything Ms Sommer asked for.'], ['mara', 'Then let’s take it to her. She’s in the council chamber.']],
     },
@@ -242,14 +323,18 @@ export const content: Content = {
     { id: 'z_b3w', text: 'White copy: get a signature from the Town Hall', if: 'b_teile', until: 'b_weiss' },
     { id: 'z_b3g', text: 'Yellow copy: get a signature from the Fish Hall', if: 'b_teile', until: 'b_gelb' },
     { id: 'z_b3r', text: 'Pink copy: get a signature from the ferry', if: 'b_teile', until: 'b_rosa' },
-    { id: 'z_b4', text: 'Bodo: stamp the objection with the NZ 4 stamp and put it in the incoming tray', if: 'b_drei', until: 'B' },
+    { id: 'z_b4', text: 'Bodo: stamp the objection with the NZ 4 stamp', if: { all: ['b_drei', '!b_trocken', '!b_stempel'] }, until: 'B' },
+    { id: 'z_b4t', text: 'Bodo: get black, permanent ink onto the dry stamp', if: { all: ['b_trocken', '!b_tinte', '!b_stempel'] }, until: 'B' },
+    { id: 'z_b4s', text: 'Bodo: stamp the objection, the stamp has ink again', if: { all: ['b_tinte', '!b_stempel'] }, until: 'B' },
+    { id: 'z_b5', text: 'Bodo: put the stamped objection in the incoming tray', if: 'b_stempel', until: 'B' },
     { id: 'z_m1', text: 'Mara: deliver the parcel at the Lost Property Office', until: 'm_schon' },
     { id: 'z_m2', text: 'Mara: show Miss Tidemann where the parcel really was at 00:15', if: 'm_schon', until: 'm_frei' },
     { id: 'z_m3', text: 'Mara: hand Bodo the parcel at the counter, once his objection is lodged', if: 'm_frei', until: 'M2' },
     { id: 'z_m4', text: 'Bodo: open the parcel', if: 'M2', until: 'm_offen' },
     { id: 'z_m5', text: 'Bodo: go through the pink copies at the counter', if: 'm_offen', until: 'M' },
     { id: 'z_t1', text: 'Ada: ask Miss Tidemann to accept the tape as evidence', until: 't_frage' },
-    { id: 'z_t2', text: 'Ada: fill in the exhibit label for the tape', if: 't_frage', until: 'T' },
+    { id: 'z_t2', text: 'Ada: open the glued hole in the cassette, so that nobody can record over it', if: { all: ['t_frage', '!t_schutz'] }, until: 'T' },
+    { id: 'z_t3', text: 'Ada: have Miss Tidemann register the tape', if: 't_schutz', until: 'T' },
     { id: 'z_z', text: 'Take the documents to Ms Sommer in the council chamber', if: 'bm', until: 'Z' },
   ],
 
@@ -258,10 +343,13 @@ export const content: Content = {
     { id: 'i_uhr', flag: 'b_uhr', text: 'The plate on the chamber clock still says Thursday 11 November. So that Thursday hasn’t closed.' },
     { id: 'i_merk', flag: '~b_merk', text: 'Copying leaflet: white for the authority on top, yellow for the store, pink for the ship. Carbon paper with the ink side down.' },
     { id: 'i_teile', flag: 'b_teile', text: 'Each witness signs only what they saw. Rux: the folder. Matthes: the crates. Boysen: the voyage.' },
+    { id: 'i_trocken', flag: 'b_trocken', text: 'The NZ 4 stamp has run dry. It needs black ink that doesn’t wash off.' },
+    { id: 'i_glas', flag: 'b_glas', text: 'Cuttlefish ink is black and never washes out. Matthes has filled a jar with it.' },
     { id: 'i_b', flag: 'B', text: 'The objection has been received. Until it’s decided, Friday isn’t cancelled and Bodo is in charge of case 41/78.' },
     { id: 'i_schon', flag: 'm_schon', text: 'According to the register, the parcel was delivered on 12 Nov at 00:15. In fact it never left Mara’s bag.' },
     { id: 'i_frei', flag: 'm_frei', text: '00:15 on Friday is 24:15 on Thursday, and Mara was on the road then. The false entry has been crossed out.' },
-    { id: 'i_t', flag: 'T', text: 'Exhibit 1: the tape. It shows what the Harbour Office announced and when, not who was sitting at the microphone.' },
+    { id: 'i_schutz', flag: 't_frage', text: 'A tape is only evidence if nobody can record over it. The little hole that locks a cassette is glued shut on this one.' },
+    { id: 'i_t', flag: 'T', text: 'Exhibit 1, Ada’s tape: the Harbour Office announced “Friday, transfer” on Thursday at 21:10, before it cancelled Friday. It doesn’t say who spoke.' },
     { id: 'i_m2', flag: 'M2', text: 'Bodo has accepted the parcel for case 41/78, on Fri 12 Nov at 06:40. Signed “Bodo Klee.”, with the full stop.' },
     { id: 'i_m', flag: 'M', text: 'Fifteen pink copies, 1979 to 1993. Each one says “Delivery: tomorrow”, and nobody ever signed for the lamps.' },
   ],
@@ -270,16 +358,17 @@ export const content: Content = {
     { id: 'h_b1', question: 'How does Bodo get the form?', if: '!b_amt', until: 'b_amt', stages: ['Rux may only give it to the person in charge of case 41/78. Is Bodo still that?', 'His resignation counts from the end of Thursday. The notice board and the chamber clock next to it say whether that has come.', 'As Bodo, look at the notice board and the chamber clock. Ask Rux whether Thursday has ended yet. Then give him the maintenance certificate.'] },
     { id: 'h_b2', question: 'How does the carbon stack go together?', if: 'b_amt', until: 'b_satz', stages: ['Carbon paper only has ink on one side.', 'The leaflet on the form gives the order of the colours. One sheet of carbon paper goes between each two copies.', 'Use the form with the council table. From the top: white, carbon paper ink side down, yellow, carbon paper ink side down, pink.'] },
     { id: 'h_b2b', question: 'What goes into the empty sections?', if: 'b_satz', until: 'b_teile', stages: ['Nobody signs for something they haven’t seen with their own eyes.', 'Rux sat at the desk, Matthes has the store, Boysen was on the ship. One sentence is only a suspicion.', 'Use the council table as Bodo. White: blue folder. Yellow: forty-one crates and ice. Pink: the Henriette at 22:35.'] },
-    { id: 'h_b3', question: 'Who signs the objection?', if: 'b_teile', until: 'B', stages: ['Every colour belongs to a different house.', 'Authority, store, ship: three people are still awake tonight, and all of them want their Friday back.', 'Give white to Rux in the council chamber, yellow to Matthes and pink to Boysen on Harbour Square. Then, as Bodo, use the stamp with the objection and put it in the incoming tray.'] },
+    { id: 'h_b3', question: 'Who signs the objection?', if: 'b_teile', until: 'b_drei', stages: ['Every colour belongs to a different house.', 'Authority, store, ship: three people who are still awake, and all of them want their Friday back.', 'Give the white copy to Rux in the council chamber, the yellow one to Matthes and the pink one to Boysen on Harbour Square.'] },
+    { id: 'h_b4', question: 'What does the objection still need?', if: 'b_drei', until: 'B', stages: ['The mark of Bodo’s department, and then it has to be received.', 'The stamp has run dry, and so has the Town Hall’s ink pad. Somebody on Harbour Square has black cuffs that never come clean.', 'As Bodo, use the NZ 4 stamp with the objection. Ask Matthes for cuttlefish ink, use the ink with the stamp, then the stamp with the objection. Put the objection in the incoming tray.'] },
     { id: 'h_m1', question: 'Why can’t Mara deliver the parcel?', if: '!m_frei', until: 'm_frei', stages: ['Miss Tidemann knows what the register says.', 'The register counts Friday from midnight, Mara’s log counts Thursday on past 24:00. The clock on the square shows ten past six and means 30:10.', 'As Mara, ask Miss Tidemann about the delivery and use the register. Slide midnight to 24 and choose “24:10 to 24:20, on the road”.'] },
     { id: 'h_m2', question: 'How does the parcel reach its address?', if: 'm_frei', until: 'M', stages: ['The parcel is for Bodo. He only has to be allowed to accept it.', 'As soon as Bodo’s objection is in the incoming tray, Mara and Bodo can meet at the counter in the Lost Property Office.', 'As Mara, give Bodo the parcel in the Lost Property Office. Open it as Bodo, look at the pink copies and choose “Delivery: tomorrow”.'] },
-    { id: 'h_t', question: 'How does the tape become evidence?', if: '!T', until: 'T', stages: ['A tape without a label is just music.', 'Miss Tidemann registers exhibits. The label needs what was recorded, when it was received, and only what it really shows.', 'As Ada, speak to Miss Tidemann and use the register. Sender: Harbour Office. Received: Thu 11 Nov, 21:10. Announced: Friday, transfer. It shows that the Harbour Office knew before the notice went up.'] },
-    { id: 'h_z', question: 'What does Ms Sommer need?', if: 'bm', until: 'Z', stages: ['She has four questions. Each one has exactly one source.', 'A time, a mark, an empty line and a permission. A rumour is none of these.', 'Speak to Ms Sommer in the council chamber. Announced: tape. Closed: stamp NZ 4. Signed for: fifteen pink copies. Who may speak: the received objection.'] },
+    { id: 'h_t', question: 'How does the tape become evidence?', if: '!T', until: 'T', stages: ['Evidence mustn’t change any more. Ask Miss Tidemann what that means for a tape.', 'The glued hole in the cassette needs something thin, pointed and made of steel. In the Lost Property Office there are things that nobody came back for.', 'As Ada, ask Miss Tidemann about the tape. Use the cassette with the umbrella stand, then tell Miss Tidemann that nobody can record over it now.'] },
+    { id: 'h_z', question: 'What does Ms Sommer need?', if: 'bm', until: 'Z', stages: ['She asked for three things, and now we have them.', 'She is sitting at the table in the council chamber with an empty sheet of paper.', 'Talk to Ms Sommer in the council chamber and say: “We have the documents for the hearing.”'] },
   ],
 
   reactions: [
     { item: 'paket', on: 'boysen', line: '“Not to me!” she calls. “I’ve only just sent it off!”' },
-    { item: 'paket', on: 'tidemann', line: '“I can’t accept it,” she says. “But I can tell you why it can’t be delivered. Ask me.”' },
+    { item: 'paket', on: 'tidemann', line: '“I can’t accept it,” she says. “Ask me about delivering it.”' },
     { item: 'paket', on: 'sommer', line: '“Mr Klee has to sign for that first,” says Ms Sommer. “Then I may look at it.”' },
     { item: 'paket', on: 'sommer_saal', line: '“First the recipient,” says Ms Sommer. “Then the inspector.”' },
     { item: 'paket', on: 'quast', line: 'He looks at the parcel for a long time. “It was not expected that it would be so small.”' },
@@ -293,16 +382,26 @@ export const content: Content = {
     { item: 'k5-stempel', on: 'kater', line: 'The NZ 4 stamp is for deliveries. The cat was always here.' },
     { item: 'k5-stempel', on: 'quast', line: '“Keep it,” he says. “It has been looked after for long enough.”' },
     { item: 'k5-stempel', on: 'rux', line: '“A stamp says nothing about who’s in charge,” Rux whispers. “I need something with a name and a date on it.”' },
-    { item: 'nachweis', on: 'aushang', line: 'The notice says Bodo has resigned. The certificate says he was still approving things. Same case, same Thursday.' },
+    { item: 'k9-tinte', on: 'aushang', line: 'I could black out the resignation. But then it’s still there, only darker.' },
+    { item: 'k9-tinte', on: 'saaluhr', line: 'I could paint over THU. Underneath it would still be Thursday.' },
+    { item: 'k9-tinte', on: 'eingang', line: 'A jar of ink isn’t an objection. It belongs on the stamp.' },
+    { item: 'k9-tinte', on: 'rux', line: '“My ink pad has a hole in it,” Rux whispers. “Put it straight on the stamp.”' },
+    { item: 'k9-tinte', on: 'quast', line: 'Dr Quast pulls back his cuffs. “That does not wash out,” he says.' },
+    { item: 'k9-tinte', on: 'tidemann', line: '“In here everything is stamped in red,” she says. “Black is for the Town Hall.”' },
+    { item: 'k9-tinte', on: 'matthes', line: '“No returns,” says Matthes. “Not once it’s squirted.”' },
+    { item: 'k9-tinte', on: 'boysen', line: '“Lovely and black!” she calls. “My first log was written with that, and you can still read it!”' },
+    { item: 'k9-tinte', on: 'kater', line: 'The cat is grey. If I open this near him, he’s black.' },
+    { item: 'k9-tinte', on: 'nachweis', line: 'The certificate is fine as it is. A black stain would only make it look suspicious.' },
+    { item: 'nachweis', on: 'aushang', line: 'The notice says Bodo has resigned. The certificate shows he was still in charge of the same case, on the same Thursday.' },
     { item: 'nachweis', on: 'sommer', line: '“So Mr Klee was still in charge on Thursday,” says Ms Sommer. “Mr Rux should see that.”' },
     { item: 'nachweis', on: 'tidemann', line: '“I issued that last night,” she says. “It’s the porter who needs to see it now.”' },
     { item: 'kassette', on: 'quast', line: '“Music,” he says. “It is not clear what that is supposed to prove.”' },
     { item: 'kassette', on: 'sommer', line: '“It has to be registered first,” says Ms Sommer. “Miss Tidemann does that.”' },
-    { item: 'k5-vordruck', on: 'rux', line: '“That’s yours now,” Rux whispers. “The table is hard enough to write on. Quietly, please.”' },
+    { item: 'k5-vordruck', on: 'rux', line: '“That’s yours now,” Rux whispers. “Write it at the table, but quietly.”' },
     { item: 'k5-durchschlaege', on: 'ofen', line: 'Burn them? That’s what somebody did with the white ones.' },
     { item: 'k5-durchschlaege', on: 'boysen', line: '“All fifteen!” she calls. “I knew somebody would need pink one day!”' },
     { item: 'k5-durchschlaege', on: 'quast', line: 'He doesn’t look at them. He looks at the edge of the table, very closely.' },
     { item: 'k5-widerspruch', on: 'sommer', line: '“In the incoming tray, please,” says Ms Sommer. “It only counts once it’s in there.”' },
-    { item: 'k5-widerspruch', on: 'quast', line: '“In the tray, please,” he says. “Everything must be in order.” He means it.' },
+    { item: 'k5-widerspruch', on: 'quast', line: '“In the tray, please,” says Dr Quast. “Everything must be in order.”' },
   ],
 };
