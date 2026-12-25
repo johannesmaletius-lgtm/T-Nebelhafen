@@ -18,6 +18,8 @@ Direction from Jo, 24 December: new design comes from you, Claude writes code on
 
 Three plates that exist only as code-drawn placeholders should be replaced by yours, same camera and same positions: `k5-ratssaal.webp` (Council Chamber), `k5-uhrenboden.webp` (Clock Loft), `k5-laterne.webp` (Lighthouse Lantern). Hotspot positions are in `src/chapters/k9/rooms.ts` and `src/chapters/k10/rooms.ts`.
 
+**German lettering in finished plates:** the game is English now. `hafenplatz.webp`, `k5-hafenplatz.webp`, `k5-morgen.webp` and `k5-schluss.webp` still show "Fundbüro der Gemeinde" and "Fahrplan" painted into the picture. Please deliver them with blank signs, or with "Lost Property Office" and "Timetable".
+
 ## 2. Characters (first priority)
 
 | File | Who | Chapter | Stand-in now |
