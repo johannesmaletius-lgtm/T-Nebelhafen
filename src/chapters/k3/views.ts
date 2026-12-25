@@ -336,7 +336,7 @@ const kran: Builder = (c) => {
   root.addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'd') rotate(); });
   draw();
   root.append(feld, h('div', { class: 'k3-kran-neben' }, h('span', { class: 'k3-rahmen', 'aria-hidden': 'true', html: '<svg viewBox="0 0 130 70"><path d="M5 6H125V64H5Z M5 35H125 M35 6V64 M65 6V64 M95 6V64"/></svg>' }),
-    dreh, info, h('p', { class: 'klein' }, 'Click a print to put the frame’s top left corner there. Click a frame to take it away.')));
+    dreh, info, h('p', { class: 'klein' }, 'Choose a print to put the frame’s top left corner there. Choose a frame to take it away.')));
   return root;
 };
 

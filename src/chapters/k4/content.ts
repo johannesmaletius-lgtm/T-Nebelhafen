@@ -230,7 +230,7 @@ export const content: Content = {
     { id: 'foto_ada', verb: 'ansehen', on: 'foto', if: { is: 'ada' }, doc: 'foto', lines: ['Odd place. There are bollards sticking out of the snow, but only on one side.'] },
     { id: 'foto_bodo', verb: 'ansehen', on: 'foto', if: { is: 'bodo' }, doc: 'foto', lines: ['The winter of 1978. I sealed those crates myself. The young man looks proud.'] },
     { id: 'foto_mara', verb: 'ansehen', on: 'foto', doc: 'foto', lines: ['Snow, crates, a young man in a hat that’s too big for him. The only picture in the room. It’s hanging right behind him. He never turns round.'] },
-    { id: 'foto_nehmen', verb: 'nehmen', on: 'foto', lines: [['quast', 'It is requested that that be left where it is.']] },
+    { id: 'foto_nehmen', verb: 'nehmen', on: 'foto', lines: [['quast', 'It is requested that it be left where it is.']] },
     {
       id: 'gib_gewicht', verb: 'geben', on: 'quast', item: 'k4-protokoll', if: { all: ['EIS', '!q_gewicht'] }, effects: [{ set: 'q_gewicht' }],
       lines: [
