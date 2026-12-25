@@ -15,10 +15,13 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; overflow: hidden; background: var(--nacht); }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; background: var(--nacht); }
+/* Nicht `fixed`: iOS 26 verrechnet sich dort nach Tastatur und Adressleiste. Dann liegt die Tippfläche neben dem Bild. */
+body { position: relative; height: 100dvh; overflow: clip; }
 [hidden] { display: none !important; }
 #app {
-  position: fixed;
+  position: absolute;
   inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   color: var(--creme);
   font: 400 var(--basis) / 1.45 var(--text);
@@ -78,6 +81,7 @@ small, .klein, .fein { font-size: 0.8em; color: var(--leise); }
 .verben { grid-area: verben; display: grid; grid-template-columns: repeat(3, auto); gap: 0 4px; }
 .verben button { min-height: 2.35em; padding: 0 12px; text-align: left; border-radius: 3px; font-size: 1.06em; }
 .hud button { transition: color 0.12s; }
+.hud button:active:not(:disabled) { color: var(--licht); background: rgb(228 160 76 / 0.12); }
 .hud button:hover:not(:disabled) { color: var(--licht); }
 .verben button[aria-pressed='true'] { color: var(--licht); background: rgb(228 160 76 / 0.12); }
 .inventar { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; grid-area: inventar; min-width: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 3.8em); justify-content: center; gap: 6px; }

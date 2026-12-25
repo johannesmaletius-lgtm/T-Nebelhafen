@@ -348,6 +348,19 @@ export const szenarien = {
     const small = await page.evaluate(() => [...document.querySelectorAll('.hud button')].filter((b) => b.checkVisibility({ visibilityProperty: true }) && b.getBoundingClientRect().height < 40).map((b) => b.textContent));
     assert(!small.length, `Zu flach für den Finger: ${small.join(', ')}`);
 
+    // Tippflächen liegen auf ihrem Bild, auch nachdem das Telefon die Seite verschoben hat (iOS nach Tastatur und Adressleiste).
+    await page.evaluate(() => { document.body.append(Object.assign(document.createElement('i'), { id: 'schub', style: 'display:block;height:160vh' })); document.documentElement.scrollTop = document.body.scrollTop = 50; });
+    await page.waitForTimeout(300);
+    const schub = await page.evaluate(() => [scrollY, document.body.scrollTop, document.querySelector('#app').getBoundingClientRect().top, getComputedStyle(document.querySelector('#app')).position]);
+    assert(schub.slice(0, 3).every((n) => n === 0) && schub[3] !== 'fixed', `Seite bleibt verschoben: ${schub}`);
+    for (const v of ['ansehen', 'nehmen', 'benutzen', 'reden', 'oeffnen', 'geben']) {
+      const [x, y] = await page.evaluate((id) => { const r = document.createRange(); r.selectNodeContents(document.querySelector(`[data-verb="${id}"]`)); const b = r.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; }, v);
+      await page.touchscreen.tap(x, y);
+      assert((await page.getAttribute(`[data-verb="${v}"]`, 'aria-pressed')) === 'true', `Tipp auf „${v}“ trifft daneben`);
+    }
+    await page.tap('[data-verb="geben"]');
+    await page.evaluate(() => document.querySelector('#schub').remove());
+
     // Wischen zeigt mehr vom Platz, ohne dass jemand losläuft oder etwas ausgelöst wird.
     const look = () => page.evaluate(() => document.querySelector('.layer').style.transform);
     const before = [await look(), JSON.stringify(await g.state()), await page.evaluate(() => window.__laeufe)];
