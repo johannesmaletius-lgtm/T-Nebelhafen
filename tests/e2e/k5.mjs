@@ -32,16 +32,6 @@ const loesung = {
     assert(!(await g.page.locator('[data-detail="zug"][aria-pressed="true"]').count()), 'undo did not work');
     await send(g);
   },
-  async p5_testimony(g) {
-    const s = (satz, stempel) => g.page.click(`[data-satz="${satz}"] [data-stempel="${stempel}"]`);
-    for (const x of ['s1', 's2']) await s(x, 'seen');
-    for (const x of ['s3', 's4']) await s(x, 'not');
-    await s('s5', 'seen');
-    await g.falsch(() => send(g));
-    await falschBild(g, 'p5_testimony');
-    await s('s5', 'not');
-    await send(g);
-  },
   async p5_index(g) {
     const ring = async (feld, ziel) => {
       for (let i = 0; i < 5; i++) {
@@ -109,15 +99,6 @@ const loesung = {
     assert((await reihe()).join() === ziel.join(), 'slips cannot be sorted');
     await send(g);
   },
-  async p5_sign(g) {
-    const streifen = (f, w) => drehe(g, `[data-streifen="${f}"]`, 'data-wert', w, `[data-zug="${f}+"]`);
-    await streifen('wer', 'bodo');
-    await streifen('grund', 'april');
-    await g.falsch(() => send(g));
-    await falschBild(g, 'p5_sign');
-    await streifen('bis', 'zu');
-    await send(g);
-  },
   async p5_bundle(g) {
     const lege = async (karte, platz) => {
       await g.page.click(`[data-karte="${karte}"]`);
@@ -154,7 +135,8 @@ const A = [
   ['a_zeuge', async (g) => {
     await hin(g, 'bodo', 'k2-foyer');
     if (g.foto) await g.shot(`${g.vorn}raum-foyer`);
-    await thema(g, 'rux', 'rx_aussage', 'p5_testimony');
+    await g.rede('rux', 'rx_brief');
+    await g.rede('rux', 'rx_aussage');
   }],
 ];
 const B = [
@@ -163,6 +145,12 @@ const B = [
     await (await hin(g, 'ada', 'registratur')).verb('ansehen', 'karussell');
     await g.spot('karussell');
     await g.raetsel('p5_index', g.how);
+  }],
+  ['b_rahmen', async (g) => (await hin(g, 'ada', 'personalamt')).verb('nehmen', 'bild')],
+  ['b_glas', async (g) => {
+    if (g.foto) await g.shot(`${g.vorn}raum-rahmen`);
+    await g.verb('benutzen', 'k5-streifen', 'k5-rahmen');
+    await (await hin(g, 'ada', 'registratur')).verb('benutzen', 'leselampe', 'k5-glas');
   }],
   ['b_l1', async (g) => (await hin(g, 'ada', 'registratur')).verb('benutzen', 'leselampe', 'k5-w19')],
   ['b_l2', async (g) => {
@@ -183,6 +171,16 @@ const B = [
 ];
 const C = [
   ['c_kopie', async (g) => (await hin(g, 'mara', 'fundbuero')).rede('tidemann', 'tm_kopie')],
+  ['c_kater', async (g) => {
+    await hin(g, 'mara', 'fundbuero');
+    if (g.foto) await g.shot(`${g.vorn}raum-kater`);
+    await g.spot('ausgang');
+    await g.verb('nehmen', 'sessel');
+    await g.verb('benutzen', 'sessel', 'k5-plaid');
+    if (await leicht(g)) return;
+    await g.verb('benutzen', 'ofen', 'k5-plaid');
+    await g.verb('benutzen', 'sessel', 'k5-decke');
+  }],
   ['c_reg', async (g) => {
     await (await hin(g, 'mara', 'fundbuero')).spot('ausgang');
     if (g.foto) await g.shot(`${g.vorn}raum-fundbuero`);
@@ -194,11 +192,7 @@ const C = [
     await g.spot('notizwand');
     await g.raetsel('p5_order', g.how);
   }],
-  ['C', async (g) => {
-    await (await hin(g, 'mara', 'registratur')).spot('mappe');
-    await g.spot('mappe');
-    await g.raetsel('p5_sign', g.how);
-  }],
+  ['C', async (g) => (await hin(g, 'mara', 'registratur')).spot('mappe')],
 ];
 const D = [
   ['d_tide', async (g) => {

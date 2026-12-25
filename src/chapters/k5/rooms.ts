@@ -149,11 +149,14 @@ export const rooms: Room[] = [
       alle: 'Stamps for lost things: received, returned, refused. None of them was used on Bodo’s letter.',
     }, { z: 4 }),
     thing('kasse', 'Till', [0.683, 0.483, 0.078, 0.104], [0.7, 0.84], 'The till for storage fees. We aren’t collecting anything tonight.'),
-    thing('kater', 'Sleeping cat', [0.292, 0.628, 0.075, 0.08], [0.36, 0.86], {
-      mara: 'The office cat, asleep. He’s been handed in twice, both times by himself.',
-      bodo: 'The office cat, fast asleep. He always finds the warmest place in the room.',
-      ada: 'A cat, asleep and purring. He’s picked the warmest place in the room.',
-    }, { z: 5 }),
+    thing('kater', 'Sleeping cat', [0.4, 0.455, 0.078, 0.075], [0.34, 0.86], {
+      mara: 'The office cat, asleep on the outgoing register. Right under the lamp, where it’s warm.',
+      bodo: 'The office cat, fast asleep on the register. He always finds the warmest place in the room.',
+      ada: 'A cat, asleep on top of the register. The lamp above him must be warming his back.',
+    }, { z: 6, if: '!c_kater' }),
+    thing('kater_sessel', 'Contented cat', [0.175, 0.625, 0.075, 0.075], [0.21, 0.87], {
+      alle: 'The office cat, curled up on the warm blanket. He won’t want his old place back tonight.',
+    }, { z: 6, if: 'c_kater' }),
     thing('karte', 'Old harbour plan', [0.733, 0.155, 0.22, 0.305], [0.81, 0.84], {
       mara: 'The harbour in 1961. Old Pier 4 is still on it, the address on my parcel.',
       bodo: 'The old harbour plan, with every light my department looked after. One of them got a new lamp in 1987.',
@@ -165,21 +168,21 @@ export const rooms: Room[] = [
       ada: 'Lost-property reports. The list of copies is on the counter, not in here.',
     }),
     thing('ofen', 'Stove', [0.773, 0.6, 0.053, 0.18], [0.8, 0.84], {
-      mara: 'An iron stove, burning well. You could warm anything on it in a minute.',
-      bodo: 'The stove is properly hot. It’s the only thing in the whole administration that is.',
-      ada: 'An iron stove, hot enough to dry a coat on. The radiators in the Town Hall can’t do that.',
+      mara: 'An iron stove, burning well. Miss Tidemann dries wet coats on it.',
+      bodo: 'The stove is properly hot. The radiators in the Town Hall never are.',
+      ada: 'An iron stove, hot all the way round. But there’s no room on it for a cat.',
     }),
     thing('sessel', 'Armchair', [0.157, 0.565, 0.105, 0.22], [0.21, 0.87], {
-      mara: 'An armchair for people who are waiting. It’s soft, but it’s in the draught from the door.',
-      bodo: 'A comfortable armchair, a little cold from the draught. Nobody has claimed it for years.',
-      ada: 'A soft armchair in a cold draught. That explains why nobody’s asleep in it.',
+      mara: 'A soft armchair with two woollen blankets over the back. It’s in the draught from the door, so everything on it is cold.',
+      bodo: 'A comfortable armchair with two blankets, but cold from the draught. The cat used to like it in summer.',
+      ada: 'Soft seat, two blankets, cold draught from the door. That explains why nobody’s asleep in it.',
     }),
     thing('fenster_fund', 'Window', [0.19, 0.13, 0.195, 0.4], [0.25, 0.87], {
       alle: 'The ferry Henriette at her berth. She brought the crates and the parcel tonight.',
     }),
     thing('archiv', 'Back room', [0.943, 0.3, 0.057, 0.52], [0.955, 0.86], {
-      alle: 'The store room: rows of lost umbrellas, and a shelf of woollen blankets nobody came back for.',
-      bodo: 'The store room, umbrellas and blankets mostly. The old files of my department are at the back.',
+      alle: 'The store room: rows of lost umbrellas, and boxes nobody came back for. The papers we want are listed out here on the counter.',
+      bodo: 'The store room, umbrellas mostly. What was handed out is listed in the register on the counter.',
     }),
   ]),
 ];
