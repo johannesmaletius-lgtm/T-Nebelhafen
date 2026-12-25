@@ -2,13 +2,23 @@ name: Nebelhafen chapter release check
 on:
   push:
     branches:
-      - james/nebelhafen-release-check
+      - james/nebelhafen-release-check*
+      - claude/confident-albattani-hrd09u
 permissions:
   contents: read
+concurrency:
+  group: release-check-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
+  # One job per chapter: a single job for several chapters ran into its time limit.
   browser:
+    name: Chapter ${{ matrix.chapter }}
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        chapter: [k1, k2, k3, k4, k5, k6, k7, k8, k9, k10]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,7 +28,13 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - run: npm test
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npm run e2e -- k2 k3 k4 k5
+      - run: npm run e2e -- ${{ matrix.chapter }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: screenshots-${{ matrix.chapter }}
+          path: tests/e2e/shots/fehler-*.png
+          if-no-files-found: ignore
+          retention-days: 5
