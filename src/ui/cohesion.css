@@ -133,7 +133,7 @@ button.fach[aria-pressed='true'] { background:#e4a04c13; border-color:#e4a04c88;
    viewport even when an inventory or character label is unusually wide. */
 .schmal .hud {
   width:100%; max-width:100%; min-width:0; gap:6px; padding:6px 10px 8px;
-  grid-template: 'satz' auto 'figuren' auto 'werkzeug' auto 'inventar' auto 'verben' auto / minmax(0,1fr);
+  grid-template: 'satz' auto 'verben' auto 'inventar' auto 'figuren' auto 'werkzeug' auto / minmax(0,1fr);
 }
 .schmal .hud > *, .seitlich .hud > * { min-width:0; max-width:100%; }
 .schmal .verben { grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 4px; }
@@ -154,7 +154,7 @@ button.fach[aria-pressed='true'] { background:#e4a04c13; border-color:#e4a04c88;
   min-width:0; min-height:38px; padding:0 2px; text-align:center; line-height:1.13;
   white-space:normal; overflow-wrap:normal;
 }
-.schmal .themen { grid-row:4 / 6; grid-column:1; }
+.schmal .themen { grid-row:2 / 4; grid-column:1; }
 
 /* Short landscape phones: reduce spacing, not the text itself. */
 .seitlich .hud {
