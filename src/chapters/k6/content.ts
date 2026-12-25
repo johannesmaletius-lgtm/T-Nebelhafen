@@ -35,7 +35,7 @@ const KANNE: Line[] = [
 ];
 const TEE: Line[] = [
   'A little tea, spread out with one finger. The smooth paper stays pale, but the scratches soak it up and turn dark brown.',
-  '“21:10. Date in the header set by hand: FRI.” The pen was dry, so nobody could see what it had written.',
+  '“21:10, date in the header set by hand: FRI.” The pen was dry, so nobody could see what it had written.',
 ];
 
 export const content: Content = {
@@ -55,7 +55,7 @@ export const content: Content = {
     ['ada', 'It began with a message on that receiver over there. It came in on Thursday evening, and it was dated Friday.'],
     ['mara', 'And since then nobody may sign for my parcel, because it’s for “tomorrow”. I’d like to know who puts a wrong date on things.'],
     ['bodo', 'Miss Tidemann at the Lost Property Office said: “Ask Edda Böhm. She’ll know what a wrong date looks like.”'],
-    ['ada', 'Edda Böhm had this workshop before me. She left in 1986, and that’s her coat on the hook. I don’t know where she lives.'],
+    ['ada', 'Edda Böhm had this workshop before me, and that’s her coat on the hook. She left in 1986, and I don’t know where she lives now.'],
     ['mara', 'Then let’s look round. Somebody who labels every wire will have written down her address as well.'],
   ],
   rooms,
@@ -74,7 +74,7 @@ export const content: Content = {
   ],
 
   items: [
-    { id: 'paket', name: 'Parcel', look: { mara: 'My parcel, addressed to “tomorrow”. It stays shut until the right person may sign for it.', bodo: 'The parcel, unopened. It has shown more patience tonight than the rest of us.', ada: 'Mara’s parcel. Paper, by the weight, and it doesn’t tick. I checked.' } },
+    { id: 'paket', name: 'Parcel', look: { mara: 'My parcel, addressed to “tomorrow”. It stays shut until the right person may sign for it.', bodo: 'The parcel, unopened. It has shown more patience tonight than the rest of us.', ada: 'Mara’s parcel. It’s paper, by the weight, and it doesn’t tick, I checked.' } },
     { id: 'nachweis', name: 'Maintenance Certificate 23-b', look: { bodo: 'My maintenance certificate from Department IV, Navigation Aids. Valid until revoked, a phrase I have come to love.', alle: 'Bodo’s maintenance certificate. It lets him look after anything that measures, points or shines, and he carries it like a photograph.' } },
     { id: 'kassette', name: 'Tape of the message', look: 'The message from Thursday evening, on tape.' },
     { id: 'k6-vermerk', name: 'Inspection note', look: 'Edda’s request to have the display looked at.' },
@@ -314,7 +314,7 @@ export const content: Content = {
     { item: 'kassette', on: 'pruefbank', line: 'The bench makes its own messages. If we mixed in a real one, somebody might believe it.' },
     { item: 'kassette', on: 'schreiber', line: 'The recorder only knows paper. We’ve got the time from the tape anyway: 21:10.' },
     { item: 'kassette', on: 'rux', line: '“Does it have to be played?” asks Rux. He looks relieved when it doesn’t.' },
-    { item: 'nachweis', on: 'edda', line: '“The 23-b,” she says. “I can hear the paper. Show it to Rux in the Town Hall, he needs one.”' },
+    { item: 'nachweis', on: 'edda', line: '“I can hear that’s a 23-b,” she says. “Show it to Rux in the Town Hall, he needs one.”' },
     { item: 'nachweis', on: 'thermos', line: 'Not near the certificate. It is valid until revoked, not until spilt on.', who: 'bodo' },
     { item: 'nachweis', on: 'uhrwerk', line: 'The certificate allows us to look at the clock. Nothing more was asked for.' },
     { item: 'nachweis', on: 'schrank_r', line: 'The locker isn’t interested in who we are. It wants source, shift and header.' },

@@ -80,7 +80,7 @@ export const panels: Panel[] = [
     effects: [{ gain: 'k6-protokoll', who: 'bodo' }],
     lines: [
       ['', 'A drawer slides out. In it lies half a log sheet, torn off along the top.'],
-      ['bodo', '“23:45, Town Hall display overridden by hand. Thursday continued.” So that is how Friday was cancelled.'],
+      ['bodo', '“23:45, Town Hall display overridden by hand, Thursday continued.” So that is how Friday was cancelled.'],
       ['bodo', 'There is no name, only a stamp: NZ 4. It belonged to my old department and should have been destroyed when they closed us in April.'],
       ['bodo', 'A stamp tells us which drawer it came from, not whose hand was on it. I should like that noted.'],
       ['bodo', 'The entry for 21:10 is missing. It must have been on the top half.'],
@@ -125,7 +125,7 @@ export const panels: Panel[] = [
     if: { all: ['c_zettel', 'c_schein', { is: 'ada' }] },
     denied: [
       { if: { any: [{ is: 'mara' }, { is: 'bodo' }] }, lines: [['rux', 'The key book needs real times. I’d like the lady with the instruments to do that, she looks as if she has them.'], 'He means Ada.'] },
-      { if: { any: ['!c_zettel', '!c_schein'] }, lines: [['rux', 'The key book comes after the papers. I need a request for an inspection and a maintenance certificate. Quietly.']] },
+      { if: { any: ['!c_zettel', '!c_schein'] }, lines: [['rux', 'The key book comes after the papers. I need a request for an inspection and a maintenance certificate.']] },
     ],
     fields: [
       { id: 'u2420', label: '24:20', options: ZEITEN },
@@ -178,7 +178,7 @@ export const panels: Panel[] = [
       ['ada', 'Thirty-two hours of Thursday run out at eight in the morning. Then the display drops straight to Saturday.'],
       ['mara', 'I’ve got a bus ticket for Friday, so I know there is one. Someone’s just stopped us using it.'],
       ['ada', 'Give me ten minutes, and the old wheel is back in.'],
-      ['bodo', 'And the papers? They say case 41/78 was finished on Thursday. Forty-one crates of lamps, “in delivery” since 1978.'],
+      ['bodo', 'And the papers? They say that case 41/78, forty-one crates of lamps from 1978, was finished on Thursday.'],
       ['bodo', 'If we turn the clock back now, their paperwork will still say everything’s finished.'],
       ['ada', 'Then we need the original papers of that delivery first. The wheel can wait until somebody admits it’s Friday.'],
       ['mara', 'I’m carrying a parcel nobody is allowed to sign for. Now there’s a whole day with the same problem.'],

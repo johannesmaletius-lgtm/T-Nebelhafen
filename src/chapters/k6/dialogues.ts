@@ -2,7 +2,7 @@ import type { Dialogue, Line } from '../../core/types';
 
 /** Handing over a paper and talking about it lead to the same scene. */
 export const VERMERK: Line[] = [
-  ['rux', '“I request that the display be looked at. Hands stay in pockets.” That’s Mrs Böhm’s writing.'],
+  ['rux', '“I request that the display be looked at, with hands in pockets.” That’s Mrs Böhm’s writing.'],
   ['rux', 'She once told me off for breathing near the pendulum.'],
   ['rux', '“Only valid together with a maintenance certificate.” She thinks of everything.'],
 ];
@@ -81,7 +81,7 @@ export const dialogues: Dialogue[] = [
           ['edda', 'By asking Alwin Rux, the night porter in the Town Hall. He lets anybody in who has the right paper.'],
           ['edda', 'I looked after that display for twenty-five years, so I’m allowed to be worried about it.'],
           ['', 'A sheet of paper is pushed out under the kitchen door. The pen that follows it is wanted back.'],
-          ['edda', 'That’s a request for an inspection. You look, you count and you touch nothing. It needs a maintenance certificate to go with it.'],
+          ['edda', 'That’s a request for an inspection: you look, you count and you touch nothing. It needs a maintenance certificate to go with it.'],
           ['bodo', 'I happen to have one with me.'],
           ['edda', 'Of course you do.'],
         ],
