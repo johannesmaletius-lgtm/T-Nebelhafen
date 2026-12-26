@@ -1,7 +1,7 @@
-import { compare, lines, match, order, overlay, wheel } from '../../puzzles/kit';
+import { lines, match, order, overlay, sort, wheel } from '../../puzzles/kit';
 import type { Builder } from '../../ui/panels';
 import { h } from '../../ui/dom';
-import { REGISTER } from './docs';
+import { REGISTER, docs } from './docs';
 import { CARDS, MINUTES } from './panels';
 
 /** The marks both sheets share: ring with a gap, torn punch hole, three corners, the name. Text can't be selected, or dragging the sheet would drag the words. */
@@ -18,19 +18,7 @@ const R118 = `<g ${FEST}><text x="60" y="44">R-118 / 1993</text><text x="60" y="
 const beside = (html: string, b: Builder): Builder => (c) => h('div', { class: 'kit kit-match' }, h('div', { class: 'papier kit-sheet', html }), b(c));
 
 export const views: Record<string, Builder> = {
-  p5_papers: compare({
-    left: 'P-118',
-    right: 'R-118',
-    pairs: {
-      name: ['Klee, Bodo', 'Klee, Bodo'],
-      dept: ['IV, Navigation Aids', 'IV, Navigation Aids'],
-      nr: ['118', '118'],
-      was: ['his job', 'custody of case 41/78'],
-      wann: ['30 June 1993', 'close of Thu 11 Nov 1993'],
-      zug: ['<i>Bodo Klee.</i>', '<i>Bodo Klee</i>'],
-    },
-    go: 'These are identical',
-  }),
+  p5_papers: beside(docs.p118!.html() + docs.r118!.html(), sort({ go: 'Show Mrs Jürgens', head: 'Who says what?' })),
   p5_index: wheel({ start: { typ: 'p', jahr: 'j93', abt: 'ii' }, go: 'Open the drawer', note: 'Guide: P Pension, R Resignation, W Maintenance.' }),
   p5_light: overlay({
     base: W19,

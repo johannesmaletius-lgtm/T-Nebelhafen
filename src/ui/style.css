@@ -265,6 +265,8 @@ summary { cursor: pointer; color: var(--leise); }
 .pulse i { height: 8px; border-radius: 4px; background: currentColor; }
 .pulse .k { width: 8px; }
 .pulse .l { width: 26px; }
+.pulse .x { width: 17px; height: 17px; border: 1px dashed currentColor; border-radius: 4px; background: none; }
+.p-signal .geraet .fein { margin-bottom: 8px; }
 
 /* ---------------------------------------------------------------- Rätsel */
 /* Hohe Rätsel rollen als Ganzes. Mit der Höchsthöhe von .blatt endet der Hintergrund mitten im Rätsel, und die Leiste scheint durch. */

@@ -17,9 +17,13 @@ export const STAMPS = {
 
 /** k = kurz, l = lang */
 export function pulses(p: string): string {
-  const say = [...p].map((c) => (c === 'k' ? 'short' : 'long')).join(', ');
-  return `<span class="pulse" role="img" aria-label="${say}">${[...p].map((c) => `<i class="${c === 'k' ? 'k' : 'l'}"></i>`).join('')}</span>`;
+  const name = (c: string) => (c === 'k' ? 'short' : c === 'l' ? 'long' : 'unreadable');
+  const say = [...p].map(name).join(', ');
+  return `<span class="pulse" role="img" aria-label="${say}">${[...p].map((c) => `<i class="${c === 'k' ? 'k' : c === 'l' ? 'l' : 'x'}"></i>`).join('')}</span>`;
 }
+/** What actually came in: static swallowed one pulse of the day and one of the message. */
+export const HEARD: Record<'sender' | 'tag' | 'meldung', string> = { sender: 'lkk', tag: '?k', meldung: 'lk?' };
+export const fits = (code: string, heard: string) => code.length === heard.length && [...heard].every((c, i) => c === '?' || c === code[i]);
 export const CODES: Record<'sender' | 'tag' | 'meldung', Record<string, string>> = {
   sender: { wetter: 'kkl', feuer: 'llk', hafen: 'lkk' },
   tag: { mi: 'kk', do: 'kl', fr: 'lk', sa: 'll' },

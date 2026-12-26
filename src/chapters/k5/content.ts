@@ -229,11 +229,11 @@ export const content: Content = {
     { id: 'h_akten', question: 'What is Bodo supposed to have signed?', if: '!D', until: 'a_akten', stages: [
       'The resignation is in the Personnel Office, up the stairs from the lobby.', 'Mrs Jürgens only shows it to the person it’s about.', 'As Bodo, go to the Personnel Office and tell Mrs Jürgens: “I understand I’ve resigned.”'] },
     { id: 'h_papers', question: 'Do Bodo’s two papers say the same?', if: 'a_akten', until: 'a_papers', stages: [
-      'P-118 and R-118 are on Mrs Jürgens’s desk. Compare them line by line.', 'What ends, and when? And look at the very end of the signature.', 'As Bodo, use one of the two sheets. Mark name, department and staff number only. The other three are different.'] },
+      'P-118 and R-118 are on Mrs Jürgens’s desk. Sort out what each one says.', 'What ends on each sheet, and who keeps the case? Look at the very end of the signature.', 'As Bodo, use one of the two sheets. P-118: job ends, custody stays, full stop. R-118: custody ends. Number: both. Maker: neither.'] },
     { id: 'h_rux', question: 'How did the resignation get into the building?', if: '!D', until: 'a_zeuge', stages: [
       'Everything that’s delivered at night passes the porter’s booth in the lobby.', 'Ask Mr Rux about papers for Personnel, then ask for it in writing. Keep what he saw apart from what he supposes.', 'Choose: “A closed blue folder came in on Wednesday.” He didn’t see what was in it, or who sent it.'] },
     { id: 'h_index', question: 'Where was the signature copied from?', if: 'a_akten', until: 'b_w19', stages: [
-      'Read R-118 closely. Part of an older form shows along the bottom edge.', 'The edge gives department, year and form. The index wheel in the Records Office finds the file, and its guide explains the letters.', 'As Ada, set the index wheel to Maintenance, 87, IV.'] },
+      'Read R-118 closely. Part of an older form shows along the bottom edge.', 'The edge gives department, form and half a year. The index guide says how long maintenance files are kept.', 'As Ada, set the index wheel to Maintenance, 87, IV.'] },
     { id: 'h_glas', question: 'How can we shine a light through two papers?', if: 'b_w19', until: 'b_glas', stages: [
       'The reading lamp in the Records Office can be tipped to shine upwards. The papers just mustn’t touch the hot bulb.', 'You need something flat and clear to lay over it. There’s some on Mrs Jürgens’s desk, in front of a picture.', 'As Ada, take the framed picture in Personnel. Use the steel strip with the frame, then use the pane of glass with the reading lamp.'] },
     { id: 'h_licht', question: 'How can we prove that the signature is a copy?', if: 'b_glas', until: 'B', stages: [

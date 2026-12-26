@@ -224,11 +224,14 @@ const TASTEN = [
 ] as const;
 /** So viele Buchstaben stehen in Entspannt schon da. */
 const VORGABE = 3;
+/** This figure got smeared on the roll. */
+const VERWISCHT = 2;
 const telex: Builder = (c) => {
   const wort = c.panel.solution.wort!;
   const zeichen = new Map<string, string>(TASTEN.flat().map(([b, z]) => [b, z]));
   let n = c.panel.presetIn === c.state.mode ? VORGABE : 0;
-  const zellen = [...wort].map((b) => h('span', {}, h('i', {}, zeichen.get(b)!), h('b', {}, '')));
+  const figur = (b: string, k: number) => (k === VERWISCHT ? '▒' : zeichen.get(b)!);
+  const zellen = [...wort].map((b, k) => h('span', {}, h('i', {}, figur(b, k)), h('b', {}, '')));
   const zeig = () => zellen.forEach((z, k) => {
     z.querySelector('b')!.textContent = k < n ? wort[k]! : '';
     z.classList.toggle('dran', k === n);
@@ -244,7 +247,7 @@ const telex: Builder = (c) => {
   };
   zeig();
   const root = h('div', { class: 'k2-telex' },
-    h('div', { class: 'papier k2-streifen' }, h('span', { class: 'k2-kopf' }, '23.47  to'), h('div', { class: 'k2-zellen', role: 'img', 'aria-label': `Printed: ${[...wort].map((b) => zeichen.get(b)).join(' ')}` }, ...zellen)),
+    h('div', { class: 'papier k2-streifen' }, h('span', { class: 'k2-kopf' }, '23.47  to'), h('div', { class: 'k2-zellen', role: 'img', 'aria-label': `Printed: ${[...wort].map((b, k) => (k === VERWISCHT ? 'smudged' : zeichen.get(b))).join(' ')}` }, ...zellen)),
     h('div', { class: 'k2-tasten' }, ...TASTEN.map((r) => h('div', {}, ...r.map(([b, z]) =>
       h('button', { type: 'button', 'data-taste': b, 'aria-label': `${b}, figure ${z}`, onclick: () => druck(b) }, h('small', {}, z), h('span', {}, b)))))));
   root.addEventListener('keydown', (e) => {
@@ -326,19 +329,21 @@ const MOTIV: Record<string, string> = {
 };
 const halb = (m: string, seite: 'l' | 'r') => `<svg class="k2-siegel" viewBox="${seite === 'l' ? '-48' : '0'} -48 48 96" aria-hidden="true"><g>${MOTIV[m]}</g></svg>`;
 const ZEILEN = [
-  { id: 'a1', motiv: 'flocke', kopf: 'Legal basis', text: 'There has been a day like this before.' },
+  { id: 'a1', motiv: 'flocke', kopf: 'Legal basis', text: 'There has been a day like this before. A signed directive proves it.' },
   { id: 'a2', motiv: 'kiste', kopf: 'Reason', text: 'An outstanding consignment then counts as delivered.' },
   { id: 'a3', motiv: 'boje', kopf: 'Objections', text: 'None. The department has no custodian any more.' },
   { id: 'a4', motiv: 'rad', kopf: 'Confirmation', text: 'Attached.' },
 ];
 const PAPIERE: Record<string, { motiv?: string; kopf: string; text: string }> = {
-  verfuegung: { motiv: 'flocke', kopf: 'Directive', text: '29 December 1978, from 12 noon' },
+  verfuegung: { motiv: 'flocke', kopf: 'Directive', text: '29 December 1978, signed' },
+  entwurf: { motiv: 'flocke', kopf: 'Draft directive', text: '29 December 1978, not signed' },
   akte: { motiv: 'kiste', kopf: 'Consignment file 41/78', text: 'Out for delivery' },
   ruecktritt: { motiv: 'boje', kopf: 'Resignation', text: 'Bodo Klee, close of Thursday' },
   leer: { kopf: 'Gap', text: 'Nothing here' },
 };
 const bescheid: Builder = (c) => {
-  const liegt = ['akte', 'leer', 'verfuegung', 'ruecktritt'];
+  // Four places on the order, the fifth paper stays aside.
+  const liegt = ['akte', 'leer', 'entwurf', 'ruecktritt', 'verfuegung'];
   let hand: number | null = null;
   const root = h('div', { class: 'k2-bescheid' });
   const remember = reversible(c, () => ({ liegt: [...liegt], hand }), (old) => { liegt.splice(0, liegt.length, ...old.liegt); hand = old.hand; zeig(); });
@@ -361,6 +366,9 @@ const bescheid: Builder = (c) => {
           'aria-label': `Place ${i + 1}: ${p.kopf}${p.motiv ? `, half seal: ${{ flocke: 'snowflake', kiste: 'crate', boje: 'beacon' }[p.motiv]}` : ''}. Next to seal: ${{ flocke: 'snowflake', kiste: 'crate', boje: 'beacon', rad: "ship’s wheel" }[z.motiv]}`, onclick: () => tausch(i) },
           h('span', { class: 'rot', html: p.motiv ? halb(p.motiv, 'r') : '' }), h('span', {}, h('b', {}, p.kopf), h('small', {}, p.text))));
     })),
+    h('button', { type: 'button', class: `papier k2-anlage k2-rest${hand === 4 ? ' gewaehlt' : ''}`, 'data-platz': 4, 'data-papier': liegt[4], 'aria-pressed': String(hand === 4),
+      'aria-label': `Set aside: ${PAPIERE[liegt[4]!]!.kopf}`, onclick: () => tausch(4) },
+      h('span', { class: 'rot', html: PAPIERE[liegt[4]!]!.motiv ? halb(PAPIERE[liegt[4]!]!.motiv!, 'r') : '' }), h('span', {}, h('b', {}, `Set aside: ${PAPIERE[liegt[4]!]!.kopf}`), h('small', {}, PAPIERE[liegt[4]!]!.text))),
     h('div', { class: 'reihe' }, h('button', { type: 'button', class: 'haupt', onclick: () => c.submit(Object.fromEntries(ZEILEN.map((z, i) => [z.id, liegt[i]!]))) }, 'Attach annexes')));
   zeig();
   return root;

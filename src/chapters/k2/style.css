@@ -132,6 +132,7 @@
 .overlay .k2-anlage { display: flex; gap: 14px; align-items: center; padding: 0 16px 0 0; min-height: 88px; border: 0; border-left: 1px dashed rgb(27 34 48 / 0.5); border-radius: 0; text-align: left; box-shadow: none; }
 .overlay .k2-anlage.papier:hover:not(:disabled):not(.haupt) { background-color: #ebe2ca; color: var(--tinte); }
 .overlay .k2-anlage.leer { border: 1px dashed var(--linie-stark); padding-left: 44px; }
+.overlay .k2-anlage.k2-rest { justify-self: end; border: 1px dashed var(--linie-stark); border-radius: 4px; padding-left: 8px; }
 .overlay .k2-anlage.gewaehlt { outline: 3px solid var(--licht); outline-offset: -3px; }
 .geloest .k2-anlage { transform: none; }
 

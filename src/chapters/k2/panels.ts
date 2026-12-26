@@ -8,6 +8,7 @@ const stellen = [
 const papiere = [
   { id: 'verfuegung', label: 'Directive of 29 December 1978' }, { id: 'akte', label: 'Consignment file 41/78' },
   { id: 'ruecktritt', label: 'Resignation of Bodo Klee' }, { id: 'leer', label: 'Gap' },
+  { id: 'entwurf', label: 'Draft directive' },
 ];
 
 export const panels: Panel[] = [
@@ -169,6 +170,7 @@ export const panels: Panel[] = [
     fields: ['a1', 'a2', 'a3', 'a4'].map((id, i) => ({ id, label: `Annex ${i + 1}`, options: papiere })),
     solution: { a1: 'verfuegung', a2: 'akte', a3: 'ruecktritt', a4: 'leer' },
     wrong: [
+      { when: { a1: 'entwurf' }, lines: [['bodo', "That draft was never signed. The seal fits, but it proves nothing."]] },
       { when: { a1: 'verfuegung', a2: 'akte' }, lines: [['bodo', "The first two seals are complete. The buoy and the ship’s wheel aren’t right yet."]] },
       { when: { a1: 'verfuegung' }, lines: [['bodo', "The snowflake is complete. The other three aren’t yet."]] },
       { when: { a4: 'leer' }, lines: [['ada', "The gap next to the ship’s wheel looks right to me, we haven’t got a paper for it. But the others don’t match yet."]] },

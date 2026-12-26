@@ -89,13 +89,10 @@ const loesung = {
     await page.click('[data-agency-check]');
   },
   async years(g) {
+    const stempel = (satz, s) => g.page.click(`[data-satz="${satz}"] [data-stempel="${s}"]`);
+    for (const [satz, s] of Object.entries({ lost: 'log', first: 'bill', open: 'log', who: 'none' })) await stempel(satz, s);
     await g.falsch(() => senden(g));
-    const wert = (f) => async () => (await g.page.textContent(`[data-anzeige="${f}"]`)).trim();
-    await bis(g, '[data-dreh="lost-"]', wert('lost'), '1978');
-    await bis(g, '[data-dreh="first+"]', wert('first'), '1979');
-    await bis(g, '[data-dreh="open+"]', wert('open'), '14');
-    await g.falsch(() => senden(g));
-    await bis(g, '[data-dreh="open+"]', wert('open'), '15');
+    await stempel('open', 'today');
     await bild(g, 'raetsel-years-fertig');
     await senden(g);
   },

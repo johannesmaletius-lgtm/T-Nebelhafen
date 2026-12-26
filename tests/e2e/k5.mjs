@@ -23,13 +23,13 @@ const falschBild = async (g, id) => g.foto && g.shot(`${g.vorn}raetsel-${id}-fal
 
 const loesung = {
   async p5_papers(g) {
-    if (await leicht(g)) assert(await g.page.locator('[data-detail="name"][aria-pressed="true"]').count(), 'nothing preset');
-    for (const d of ['name', 'dept', 'nr']) if (!(await g.page.locator(`[data-detail="${d}"][aria-pressed="true"]`).count())) await g.page.locator(`[data-detail="${d}"]`).first().click();
-    await g.page.locator('[data-detail="zug"]').last().click();
+    const stempel = (satz, s) => g.page.click(`[data-satz="${satz}"] [data-stempel="${s}"]`);
+    for (const [satz, s] of Object.entries({ job: 'p118', keeps: 'p118', gives: 'r118', stop: 'r118', number: 'both', maker: 'none' })) await stempel(satz, s);
     await g.falsch(() => send(g));
     await falschBild(g, 'p5_papers');
     await g.page.click('[data-puzzle-undo]');
-    assert(!(await g.page.locator('[data-detail="zug"][aria-pressed="true"]').count()), 'undo did not work');
+    await stempel('maker', 'none');
+    await stempel('stop', 'p118');
     await send(g);
   },
   async p5_index(g) {

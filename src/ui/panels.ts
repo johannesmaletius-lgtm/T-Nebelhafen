@@ -3,7 +3,7 @@ import type { Engine } from '../core/engine';
 import type { GameState, Panel } from '../core/types';
 import { h } from './dom';
 import { MoveHistory } from '../core/move-history';
-import { CODES, STAMPS, calendar, pulses, stamp } from './docs';
+import { CODES, HEARD, STAMPS, fits, calendar, pulses, stamp } from './docs';
 
 type Answer = Record<string, string>;
 export interface PanelCtx {
@@ -150,7 +150,7 @@ const signal: Builder = (c) => {
     const show = () => {
       value.textContent = label(c.panel, f.id, pick[f.id]!);
       mark.textContent = '';
-      row.classList.remove('gut', 'falsch');
+      row.classList.remove('falsch');
     };
     const turn = (d: number) => {
       remember();
@@ -158,8 +158,7 @@ const signal: Builder = (c) => {
       pick[f.id] = f.options[(i + d + f.options.length) % f.options.length]!.id;
       show();
     };
-    const code = CODES[f.id as keyof typeof CODES][c.panel.solution[f.id]!]!;
-    row.append(h('span', { class: 'licht', html: pulses(code) }), h('span', { class: 'feld' }, f.label),
+    row.append(h('span', { class: 'licht', html: pulses(HEARD[f.id as keyof typeof HEARD]) }), h('span', { class: 'feld' }, f.label),
       h('button', { type: 'button', class: 'rund', 'aria-label': `${f.label}: back`, onclick: () => turn(-1) }, '‹'), value,
       h('button', { type: 'button', class: 'rund', 'aria-label': `${f.label}: forward`, onclick: () => turn(1) }, '›'), mark);
     show();
@@ -167,15 +166,16 @@ const signal: Builder = (c) => {
   });
   const test = () => {
     if (c.submit({ ...pick })) return;
-    const ok = c.engine.matches(c.panel.id, pick);
+    // Only say what contradicts an observation, never which row is right.
     for (const r of rows) {
-      r.row.classList.toggle('gut', !!ok[r.id]);
-      r.row.classList.toggle('falsch', !ok[r.id]);
-      r.mark.textContent = ok[r.id] ? '✓ matches' : "– doesn't match";
+      const id = r.id as keyof typeof CODES;
+      const why = !fits(CODES[id][pick[r.id]!]!, HEARD[id]) ? "– the pulses don't fit" : id === 'tag' && pick[r.id] === 'mi' ? '– that day is over' : '';
+      r.row.classList.toggle('falsch', !!why);
+      r.mark.textContent = why;
     }
   };
   return h('div', { class: 'p-signal' },
-    h('div', { class: 'geraet' }, ...rows.map((r) => r.row), h('button', { type: 'button', class: 'haupt', onclick: test }, easy ? 'Check suggestion' : 'Compare')),
+    h('div', { class: 'geraet' }, h('p', { class: 'fein' }, 'Receiver log: Thursday, 21:10. Lamp AHEAD is lit: the day in the message has not begun yet.'), ...rows.map((r) => r.row), h('button', { type: 'button', class: 'haupt', onclick: test }, easy ? 'Check suggestion' : 'Compare')),
     h('div', { class: 'papier plan kalender', html: calendar() }));
 };
 

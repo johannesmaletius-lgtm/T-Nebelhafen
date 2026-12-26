@@ -1,7 +1,14 @@
 import type { Line, Panel, PanelField } from '../../core/types';
 
 const CRATE = (id: string, label: string, crates: [number, number][]): PanelField => ({ id, label, options: crates.map(([n, y]) => ({ id: `c${n}`, label: `${n} · ${y}` })) });
-const YEARS = [1977, 1978, 1979, 1987, 1993].map((y) => ({ id: `y${y}`, label: String(y) }));
+const SOURCES = [{ id: 'log', label: 'Quay log' }, { id: 'bill', label: '1979 bill' }, { id: 'today', label: 'Tonight’s delivery' }, { id: 'none', label: 'No paper' }];
+const PROOF: Record<string, string> = { lost: 'log', first: 'bill', open: 'today', who: 'none' };
+const WRONG_PROOF: Record<string, string> = {
+  lost: 'Only one paper was written on the day the delivery went wrong.',
+  first: 'Carried forward means copied into the next year. Which paper is that copy?',
+  open: 'Old paper can’t say what is true tonight.',
+  who: 'None of these names a person or an order to hide anything.',
+};
 const COPIES = [
   { id: 'white', label: 'White copy' }, { id: 'blue', label: 'Blue slip' }, { id: 'pink', label: 'Pink copy' },
   { id: 'grey', label: 'Grey carbon' }, { id: 'yellow', label: 'Yellow copy' },
@@ -68,29 +75,18 @@ export const panels: Panel[] = [
   {
     id: 'years',
     title: 'Index Wheel, Case 41/78',
-    intro: 'The wheel shows how long a case has been open. Outside: the year the delivery failed. Middle: the year it was first carried forward, that is, copied into the next year. Inside: years open by 1993.',
+    intro: 'The wheel only pins what a paper can carry. For each claim, stamp the record that proves it. One claim has none.',
     room: 'k7-dispatch',
     if: 'b_board',
     denied: [{ if: '!b_board', lines: ['An index wheel, it shows how long a case has been open. First I need to know when this one began, and that’s in the folders on the desk.'] }],
     fields: [
-      { id: 'lost', label: 'Failed', options: YEARS },
-      { id: 'first', label: 'Carried on', options: YEARS },
-      { id: 'open', label: 'Years open', options: [1, 14, 15, 16, 41].map((n) => ({ id: `n${n}`, label: String(n) })) },
-    ],
-    solution: { lost: 'y1978', first: 'y1979', open: 'n15' },
-    wrong: [
-      { when: { lost: 'y1979' }, lines: ['1979 is the first bill after the loss. The quay log is older.'] },
-      { when: { lost: 'y1977' }, lines: ['In 1977 nothing had been ordered yet. The case is called 41/78 for a reason.'] },
-      { when: { lost: 'y1987' }, lines: ['1987 is one of Mrs Matthes’ bills. By then the case was an old one.'] },
-      { when: { lost: 'y1993' }, lines: ['That’s this year’s copy. The outer ring wants the year it went wrong.'] },
-      { when: { first: 'y1978' }, lines: ['Carried forward means copied into the next year. The copy in the brown folder has the date.'] },
-      { when: { first: 'y1987' }, lines: ['By 1987 it had been copied for years. The first copy is in the brown folder.'] },
-      { when: { first: 'y1993' }, lines: ['By 1993 it had been copied for years. The first copy is in the brown folder.'] },
-      { when: { first: 'y1977' }, lines: ['Nobody can carry a case forward before it exists. I hope.'] },
-      { when: { open: 'n14' }, lines: ['Fourteen is from the first copy until now. The delivery has been open since the year before that.'] },
-      { when: { open: 'n41' }, lines: ['Forty-one is the crates.'] },
-    ],
-    otherwise: ['The inner ring counts from the failed delivery to 1993.'],
+      ['lost', 'The delivery failed in 1978.'], ['first', 'It has been carried forward since 1979.'],
+      ['open', 'It is still open tonight, in 1993.'], ['who', 'Somebody ordered it to be hidden.'],
+    ].map(([id, label]) => ({ id: id!, label: label!, options: SOURCES })),
+    solution: PROOF,
+    wrong: Object.entries(WRONG_PROOF).flatMap(([field, line]) =>
+      SOURCES.filter((x) => x.id !== PROOF[field]).map((x) => ({ when: { [field]: x.id }, lines: [line] }))),
+    otherwise: ['One claim leans on the wrong paper.'],
     done: 'B',
     lines: [
       'Lost in 1978, copied since 1979, and open for fifteen years.',

@@ -40,7 +40,7 @@ export const docs: Record<string, Doc> = {
       <p>I resign as custodian of the outstanding case 41/78, effective <b>at the close of Thu 11 Nov 1993</b>.</p>
       <p>Signed B. Klee (copy). Completed.</p>
       <p class="hand"><i>Bodo Klee</i></p>
-      <p class="fein">There is a brown ring around the signature. Along the lower edge, half cut off, a line of older print: “…ept. IV · 87 · Form W…”</p>`,
+      <p class="fein">There is a brown ring around the signature. Along the lower edge, half cut off, a line of older print: “…ept. IV · 8▮ · Form W…”</p>`,
   },
   leitfaden: {
     title: 'Index guide',
@@ -48,6 +48,7 @@ export const docs: Record<string, Doc> = {
     html: () => `<h3>How to use the index wheel</h3>
       <p>Set case type, year and department. The mark at the top counts.</p>
       <table>${row('P', 'Pension')}${row('R', 'Resignation')}${row('W', 'Maintenance')}${row('IV', 'Navigation Aids, dissolved')}</table>
+      <p>Maintenance files are kept for seven years, then pulped. It is now 1993.</p>
       <p class="fein">Example: W, 90, II is a repair in 1990, Harbour Dues.</p>`,
   },
   w19: {

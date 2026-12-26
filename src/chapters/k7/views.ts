@@ -1,6 +1,6 @@
 import type { Builder } from '../../ui/panels';
 import { winterArchive } from '../../puzzles/agency-views';
-import { board, lines, match, overlay, strips, wheel } from '../../puzzles/kit';
+import { board, lines, match, overlay, sort, strips } from '../../puzzles/kit';
 import '../../puzzles/agency.css';
 import './style.css';
 
@@ -18,7 +18,7 @@ const SAME = '<text x="84" y="170">Case 41/78</text><text x="84" y="200">41 crat
 export const views: Record<string, Builder> = {
   crates: strips({ start: { y1979: 'c4', y1987: 'c23', y1993: 'c9' }, go: 'Compare the crates' }),
   archive: board(winterArchive),
-  years: wheel({ start: { lost: 'y1993', first: 'y1987', open: 'n1' }, go: 'Pin the wheel', note: 'Sources: the quay log, the copy of the 1979 bill, and this year’s delivery.' }),
+  years: sort({ go: 'Pin the wheel', head: 'Case 41/78: what proves what?' }),
   copies: match({
     go: 'Hand the forms to Miss Tidemann',
     cards: {

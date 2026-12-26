@@ -1,6 +1,5 @@
 import type { Line, Panel } from '../../core/types';
 
-const YES_NO = [{ id: 'yes', label: 'identical' }, { id: 'no', label: 'different' }];
 const opts = (o: Record<string, string>) => Object.entries(o).map(([id, label]) => ({ id, label }));
 
 export const CARDS = {
@@ -21,6 +20,11 @@ export const MINUTES = {
   r118: { src: 'R-118', title: 'Bodo’s resignation', text: 'He is no longer to be custodian when Thursday ends.' },
 } as const;
 const minutes = Object.entries(MINUTES).map(([id, c]) => ({ id, label: c.title }));
+
+const SHEETS = [{ id: 'p118', label: 'P-118' }, { id: 'r118', label: 'R-118' }, { id: 'both', label: 'Both' }, { id: 'none', label: 'Neither' }];
+const SAYS: Record<string, string> = { job: 'p118', keeps: 'p118', gives: 'r118', stop: 'p118', number: 'both', maker: 'none' };
+const wrongSheets = (lines: Record<string, Line>) => Object.entries(lines).flatMap(([field, line]) =>
+  SHEETS.filter((s) => s.id !== SAYS[field]).map((s) => ({ when: { [field]: s.id }, lines: [line] })));
 
 /** Everything the objection rests on. */
 export const READY = { all: ['a_papers', 'a_zeuge', 'C', 'd_tide', 'd_juer'] };
@@ -52,7 +56,7 @@ export const panels: Panel[] = [
   {
     id: 'p5_papers',
     title: 'Two papers, one name',
-    intro: 'On the left P-118, Bodo’s retirement in June. On the right R-118, the resignation. Mark every detail that is exactly the same on both.',
+    intro: 'P-118 is Bodo’s retirement in June, R-118 the resignation. They look alike. Stamp each sentence with the sheet that really says it.',
     room: 'personalamt',
     if: { all: ['a_akten', { is: 'bodo' }] },
     denied: [
@@ -60,23 +64,19 @@ export const panels: Panel[] = [
       { if: { any: [{ is: 'mara' }, { is: 'ada' }] }, lines: ['Bodo should compare these. He knows which one he really signed.'] },
     ],
     fields: [
-      { id: 'name', label: 'Name', options: YES_NO },
-      { id: 'dept', label: 'Department', options: YES_NO },
-      { id: 'nr', label: 'Staff number', options: YES_NO },
-      { id: 'was', label: 'What ends', options: YES_NO },
-      { id: 'wann', label: 'When', options: YES_NO },
-      { id: 'zug', label: 'Signature', options: YES_NO },
-    ],
-    solution: { name: 'yes', dept: 'yes', nr: 'yes', was: 'no', wann: 'no', zug: 'no' },
-    wrong: [
-      { when: { zug: 'yes' }, lines: [['bodo', 'Look at the very end of the signature. On one of them there’s something after my name.']] },
-      { when: { was: 'yes' }, lines: [['bodo', 'No. P-118 ends my job, and R-118 ends my custody of one old case.']] },
-      { when: { wann: 'yes' }, lines: [['bodo', 'No. One says June, the other says November.']] },
-      { when: { name: 'no' }, lines: [['bodo', 'The name is the same on both. That is me.']] },
-      { when: { dept: 'no' }, lines: [['bodo', 'Department IV is on both sheets. That was mine, Navigation Aids.']] },
-      { when: { nr: 'no' }, lines: [['bodo', 'Number 118 is on both. That’s my staff number.']] },
-    ],
-    otherwise: [['bodo', 'I’ll go line by line, and mark only what’s exactly the same.']],
+      ['job', 'Bodo’s job ends.'], ['keeps', 'Bodo stays custodian of 41/78.'], ['gives', 'Bodo gives up custody of 41/78.'],
+      ['stop', 'His name ends with the full stop he always writes.'], ['number', 'Staff number 118, Department IV.'], ['maker', 'It shows who prepared the resignation.'],
+    ].map(([id, label]) => ({ id: id!, label: label!, options: SHEETS })),
+    solution: SAYS,
+    wrong: wrongSheets({
+      job: ['bodo', 'My job. One sheet retires me. Does the other one say anything about the job?'],
+      keeps: ['bodo', 'Staying on as custodian. Only one sheet lets me keep that case.'],
+      gives: ['bodo', 'Giving the case up. I never did that in June.'],
+      stop: ['bodo', 'Look at the very end of the signature on both.'],
+      number: ['bodo', 'Number and department. Check the top of both sheets.'],
+      maker: ['bodo', 'Who made it? Read them again. Neither of them says so.'],
+    }),
+    otherwise: [['bodo', 'I’ll go sentence by sentence.']],
     done: 'a_papers',
     lines: [
       ['bodo', 'The name, the department and the number are the same. The rest isn’t.'],
@@ -91,7 +91,7 @@ export const panels: Panel[] = [
   {
     id: 'p5_index',
     title: 'Index wheel',
-    intro: 'The wheel finds a file by case type, year and department. All three are printed faintly along the bottom edge of R-118, the resignation.',
+    intro: 'The wheel finds a file by case type, year and department. The bottom edge of R-118 has them, but the year is half cut off. The guide may help.',
     room: 'registratur',
     if: { is: 'ada' },
     denied: [
@@ -100,16 +100,17 @@ export const panels: Panel[] = [
     ],
     fields: [
       { id: 'typ', label: 'Case type', options: opts({ p: 'Pension', w: 'Maintenance', r: 'Resignation', d: 'Delivery' }) },
-      { id: 'jahr', label: 'Year', options: opts({ j93: '93', j78: '78', j91: '91', j87: '87' }) },
+      { id: 'jahr', label: 'Year', options: opts({ j93: '93', j78: '78', j91: '91', j87: '87', j81: '81' }) },
       { id: 'abt', label: 'Department', options: opts({ ii: 'II', vii: 'VII', iv: 'IV' }) },
     ],
     solution: { typ: 'w', jahr: 'j87', abt: 'iv' },
     wrong: [
       { when: { abt: 'ii' }, lines: [['ada', 'Department II is Harbour Dues. Bodo worked in Department IV, Navigation Aids.']] },
       { when: { abt: 'vii' }, lines: [['ada', 'Department VII is Parks and Cemeteries. The edge of R-118 names a different one.']] },
-      { when: { jahr: 'j78' }, lines: [['ada', '1978 is when the lamps were sent. The edge of R-118 gives a different year.']] },
-      { when: { jahr: 'j93' }, lines: [['ada', '1993 is the resignation itself. The print along its edge is older than that.']] },
-      { when: { jahr: 'j91' }, lines: [['ada', 'Not 1991. The year is printed on the bottom edge of R-118.']] },
+      { when: { jahr: 'j81' }, lines: [['ada', 'An 8 fits, but a maintenance file from 1981 would have been pulped. The guide says how long they’re kept.']] },
+      { when: { jahr: 'j78' }, lines: [['ada', '1978 is when the lamps were sent. The year on the edge starts with an 8.']] },
+      { when: { jahr: 'j93' }, lines: [['ada', '1993 is the resignation itself. The year on its edge starts with an 8.']] },
+      { when: { jahr: 'j91' }, lines: [['ada', 'Not 1991. What’s left on the edge is an 8 and a gap.']] },
       { when: { typ: 'p' }, lines: [['ada', 'P is for Pension. The edge says Form W, and the guide explains the letters.']] },
       { when: { typ: 'r' }, lines: [['ada', 'R is for Resignation, and we’ve got that one already. The edge says Form W.']] },
       { when: { typ: 'd' }, lines: [['ada', 'Not Delivery. The edge says Form W, and the guide explains the letters.']] },

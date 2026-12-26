@@ -77,7 +77,7 @@ export const panels: Panel[] = [
   {
     id: 'signal',
     title: 'Test module',
-    intro: 'Three lights flash: who sent the message, for which day, and what about. Look up each pattern in the Signal Codebook and set it here.',
+    intro: 'Three lights flash: who sent the message, for which day, and what about. Static swallowed some pulses. Set what fits the codebook and the receiver log.',
     room: 'funkwerkstatt',
     if: { all: ['b_ein', { is: 'ada' }, { any: ['b_kalender', { mode: 'entspannt' }] }] },
     denied: [
@@ -91,8 +91,8 @@ export const panels: Panel[] = [
       { id: 'meldung', label: 'Message', options: [{ id: 'sturm', label: 'Storm warning' }, { id: 'ruhe', label: 'Night watch' }, { id: 'uebernahme', label: 'Transfer' }] },
     ],
     solution: { sender: 'hafen', tag: 'fr', meldung: 'uebernahme' },
-    wrong: [{ when: { sender: 'hafen', tag: 'do', meldung: 'uebernahme' }, lines: [['ada', "Today is Thursday, so that's what you'd expect. But look at the second light: that isn't the pattern for Thursday."]] }],
-    otherwise: [['ada', "Not quite. The lines marked with a dash don't match the codebook yet."]],
+    wrong: [{ when: { sender: 'hafen', tag: 'do', meldung: 'uebernahme' }, lines: [['ada', "Today is Thursday, so that's what you'd expect. But look at the second light: that isn't the pattern for Thursday."]] }, { when: { tag: 'mi' }, lines: [['ada', "Wednesday would fit the pulse that's left. But the receiver says the day in the message hasn't begun yet."]] }],
+    otherwise: [['ada', "Not quite. What I set has to fit every pulse that came through, and the receiver log."]],
     presetIn: 'entspannt',
     done: 'b_signal',
     lines: [
