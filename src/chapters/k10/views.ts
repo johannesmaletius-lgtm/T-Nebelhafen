@@ -22,47 +22,55 @@ const gearPath = (cx: number, cy: number, n: number) => {
 };
 const tagesrad: Builder = (c) => {
   let z = 32;
+  let k = 'direkt';
   let busy = false;
   const svg = h('div', { class: 'k5-werk' });
   const counter = h('output', { 'aria-live': 'polite' }, 'Thursday, 0:00');
   const flap = h('span', { class: 'k5-blech' }, 'THU');
+  // Hours until the day wheel has made one turn.
+  const span = () => z * (k === 'vorgelege' ? 2 : 1);
   const draw = () => {
-    const big = 100;
+    const big = 160;
     const small = big + z * 3.1 + 12 * 3.1 + 1;
-    svg.innerHTML = `<svg viewBox="-8 -8 294 216" role="img" aria-label="Day wheel with ${z} teeth, next to the hour wheel with 12 teeth"><g class="gross">${gearPath(big, 100, z)}</g><g class="klein12">${gearPath(small, 100, 12)}</g><text x="${big}" y="${100 + z * 3.1 * 0.5}" text-anchor="middle">${z}</text></svg>`;
+    const link = k === 'direkt' ? '' : `<text x="${(big + small) / 2 + 20}" y="196" text-anchor="middle">${k === 'zwischen' ? 'idler' : '2:1'}</text>`;
+    svg.innerHTML = `<svg viewBox="-8 -68 396 336" role="img" aria-label="Day wheel with ${z} teeth, ${c.panel.fields[1]!.options.find((o) => o.id === k)!.label.toLowerCase()} with the 12-tooth hour wheel"><g class="gross">${gearPath(big, 100, z)}</g><g class="klein12">${gearPath(small, 100, 12)}</g><text x="${big}" y="${100 + z * 3.1 * 0.5}" text-anchor="middle">${z}</text>${link}</svg>`;
     svg.dataset.klein = String(small);
     for (const b of shelf.children) b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.rad === `z${z}`));
+    for (const b of links.children) b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.kupplung === k));
   };
   const turn = (hours: number) => {
-    svg.querySelector('.gross')?.setAttribute('transform', `rotate(${(hours / z) * 360} 100 100)`);
+    const way = k === 'direkt' ? 1 : -1;
+    svg.querySelector('.gross')?.setAttribute('transform', `rotate(${way * (hours / span()) * 360} 160 100)`);
     svg.querySelector('.klein12')?.setAttribute('transform', `rotate(${-(hours / 12) * 360 + 15} ${svg.dataset.klein} 100)`);
     counter.textContent = `Thursday, ${Math.floor(hours)}:00`;
   };
-  const remember = reversible(c, () => z, (old) => { z = old; flap.textContent = 'THU'; draw(); turn(0); }, () => !busy);
+  const restart = () => { flap.textContent = 'THU'; draw(); turn(0); };
+  const remember = reversible(c, () => ({ z, k }), (old) => { ({ z, k } = old); restart(); }, () => !busy);
+  const choose = (set: () => void) => {
+    if (busy) return;
+    remember();
+    set();
+    restart();
+  };
   const shelf = h('div', { class: 'k5-regal', role: 'group', 'aria-label': 'Gearwheels' }, ...c.panel.fields[0]!.options.map((o) =>
-    h('button', { type: 'button', 'data-rad': o.id, onclick: () => {
-      if (busy) return;
-      remember();
-      z = Number(o.id.slice(1));
-      flap.textContent = 'THU';
-      draw();
-      turn(0);
-    } }, o.label)));
+    h('button', { type: 'button', 'data-rad': o.id, onclick: () => choose(() => { z = Number(o.id.slice(1)); }) }, o.label)));
+  const links = h('div', { class: 'k5-regal k5-kupplung', role: 'group', 'aria-label': 'Coupling' }, ...c.panel.fields[1]!.options.map((o) =>
+    h('button', { type: 'button', 'data-kupplung': o.id, onclick: () => choose(() => { k = o.id; }) }, o.label)));
   const crank = async () => {
     if (busy) return;
     busy = true;
     flap.textContent = 'THU';
-    const ok = await run(700 + z * 45, svg, (t) => turn(t * z));
+    const hours = span();
+    const ok = await run(700 + z * 45, svg, (t) => turn(t * hours));
     busy = false;
     if (!ok) return;
     flap.textContent = '—';
-    counter.textContent = `Plate drops at ${z}:00`;
-    c.submit({ rad: `z${z}` });
+    counter.textContent = k === 'direkt' ? `Plate drops at ${hours}:00` : `${hours}:00, the pawl slips`;
+    c.submit({ rad: `z${z}`, kupplung: k });
   };
-  draw();
-  turn(0);
+  restart();
   return h('div', { class: 'k5-tagesrad' }, svg,
-    h('div', { class: 'k5-rechts' }, h('div', { class: 'k5-anzeige' }, flap, counter), shelf, h('button', { type: 'button', class: 'haupt', onclick: () => void crank() }, 'Turn the crank')));
+    h('div', { class: 'k5-rechts' }, h('div', { class: 'k5-anzeige' }, flap, counter), shelf, links, h('button', { type: 'button', class: 'haupt', onclick: () => void crank() }, 'Turn the crank')));
 };
 
 // ------------------------------------------------------------------ Eight sharp

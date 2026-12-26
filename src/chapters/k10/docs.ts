@@ -27,6 +27,7 @@ export const docs: Record<string, Doc> = {
         <tr><th scope="row">Day wheel</th><td>one turn a day</td></tr>
       </table>
       <p>After one turn of the day wheel the next weekday plate drops.</p>
+      <p>The pawl only catches when the day wheel turns <b>against</b> the hour wheel.</p>
       <p>Removed on Thursday: normal day wheel (on the workbench), plate FRI (Lost Property Office, tag R-11), clapper of the hour bell (sent for repair).</p>
       <p class="fein">Oiling: yes. Talking: no.</p>`,
   },

@@ -137,6 +137,14 @@ describe('Kapitel 10', () => {
     }
   });
 
+  it('lässt beim Tagesrad nur eine Kombination gelten', () => {
+    const panel = engine.panels.get('tagesrad')!;
+    const [rad, kupplung] = panel.fields.map((f) => f.options.map((o) => o.id));
+    const gut = rad!.flatMap((r) => kupplung!.map((k) => [r, k] as const))
+      .filter(([r, k]) => Number(r.slice(1)) * (k === 'vorgelege' ? 2 : 1) === 24 && k === 'direkt');
+    expect(gut).toEqual([[panel.solution.rad, panel.solution.kupplung]]);
+  });
+
   it('sendet erst, wenn Fall, Uhr, Glocke und Bescheid fertig sind', () => {
     const p = spiele(neu(), ketteA);
     const druck = () => p.as('ada').go('k5-ratssaal').verb('benutzen', 'saaluhr', 'k5-taste');
