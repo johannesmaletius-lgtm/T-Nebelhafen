@@ -81,7 +81,10 @@ export class Spiel {
   async act(click) {
     const n = await this.page.evaluate(() => window.__laeufe);
     await click();
-    await until('Handlung', () => this.page.evaluate((k) => window.__laeufe > k, n));
+    // A real path animation must finish before the action starts. On CI the
+    // software renderer can take over 20s for a long walk; don't miss a valid
+    // action at the finish line. Never repeat or force the click on timeout.
+    await until('Handlung', () => this.page.evaluate((k) => window.__laeufe > k, n), 45000);
     await this.settle();
   }
   async settle() {

@@ -29,7 +29,7 @@ export function winterArchive(hooks: Hook = {}): HTMLElement {
   const status = h('p', { class: 'agency-status', role: 'status' }, 'Select a card, then choose a place on the timeline.');
   const report = (message: string, success = false) => { status.textContent = message; root.classList.toggle('agency-solved', success); };
   const undo = control('↶ Undo', () => { const old = history.pop(); if (old) { state = old; solved = false; report('Last move undone.'); draw(); } }, { 'data-agency-undo': '' });
-  const reset = control('⟳ Reset puzzle', () => { state = blank(); solved = false; history.clear(); report('Start again. No evidence is lost.'); draw(); }, { 'data-agency-reset': '' });
+  const reset = control('⟳ Reset puzzle', () => { state = blank(); solved = false; history.clear(); report('Start again. No evidence is lost.'); draw(); const sheet = root.closest<HTMLElement>('.overlay'); if (sheet) sheet.scrollTop = 0; }, { 'data-agency-reset': '' });
   const change = (f: () => void) => { history.push(state); f(); solved = false; report(''); draw(); };
   const place = (i: number) => {
     if (!state.hand && !state.order[i]) return report('Select a record from the table first.');
@@ -85,7 +85,7 @@ export function printSchedule(hooks: Hook = {}): HTMLElement {
   const status = h('p', { class: 'agency-status', role: 'status' }, 'Select a job, then choose a starting slot or the HOLD tray. There is no time limit.');
   const report = (message: string, success = false) => { status.textContent = message; root.classList.toggle('agency-solved', success); };
   const undo = control('↶ Undo', () => { const old = history.pop(); if (old) { state = old; solved = false; report('Last move undone.'); draw(); } }, { 'data-agency-undo': '' });
-  const reset = control('⟳ Reset puzzle', () => { state = blank(); solved = false; history.clear(); report('The schedule is clear. No stories were printed.'); draw(); }, { 'data-agency-reset': '' });
+  const reset = control('⟳ Reset puzzle', () => { state = blank(); solved = false; history.clear(); report('The schedule is clear. No stories were printed.'); draw(); const sheet = root.closest<HTMLElement>('.overlay'); if (sheet) sheet.scrollTop = 0; }, { 'data-agency-reset': '' });
   const change = (f: () => void) => { history.push(state); f(); solved = false; report(''); draw(); };
   const jobDef = (id: Job) => PRESS_JOBS.find((x) => x.id === id)!;
   const at = (lane: 0 | 1, n: number): Job | undefined => PRESS_JOBS.find(({ id, duration }) => {

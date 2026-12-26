@@ -7,7 +7,7 @@ const LATE = 80;
 export interface Gestures {
   /** Waagerechter Weg seit dem letzten Aufruf, in CSS-Pixeln. */
   pan?: (dx: number) => void;
-  /** Finger liegt still. */
+  /** Ein lange und ohne Bewegung gehaltener Finger wird losgelassen. */
   hold?: (x: number, y: number) => void;
   /** Kurzer Tipp, zu dem der Browser keinen Klick geschickt hat. Kommt nach einem Wisch vor. */
   tap?: (x: number, y: number) => void;
@@ -27,29 +27,25 @@ export function gestures(el: HTMLElement, g: Gestures): void {
   let moved = false;
   /** Nach Wischen oder Halten folgt noch ein Klick. Der gilt nicht. */
   let swallow = false;
-  let timer = 0;
+  let started = 0;
   let late = 0;
 
   el.addEventListener('pointerdown', (e) => {
     // Der erste Finger beginnt immer neu, auch wenn das Ende des letzten verloren ging.
     if (!e.isPrimary || e.button !== 0) return;
-    clearTimeout(timer);
+    // A previous pointerup may still be waiting for its fallback click.
+    // It may not read coordinates belonging to this new gesture.
+    clearTimeout(late);
     id = e.pointerId;
+    started = e.timeStamp;
     startX = lastX = e.clientX;
     startY = e.clientY;
     moved = swallow = false;
-    if (g.hold && e.pointerType === 'touch') {
-      timer = window.setTimeout(() => {
-        swallow = true;
-        g.hold!(startX, startY);
-      }, HOLD);
-    }
   });
   el.addEventListener('pointermove', (e) => {
     if (e.pointerId !== id) return;
     if (!moved && Math.hypot(e.clientX - startX, e.clientY - startY) > SLOP) {
       moved = true;
-      clearTimeout(timer);
       if (g.pan && !swallow) {
         swallow = true;
         el.setPointerCapture(e.pointerId);
@@ -61,11 +57,17 @@ export function gestures(el: HTMLElement, g: Gestures): void {
   const end = (e: PointerEvent) => {
     if (e.pointerId !== id) return;
     id = null;
-    clearTimeout(timer);
-    if (g.tap && e.type === 'pointerup' && e.pointerType === 'touch' && !moved && !swallow) {
+    if (e.type !== 'pointerup' || e.pointerType !== 'touch' || moved || swallow) return;
+    // Do not inspect while the finger is still down. A slow or delayed swipe
+    // can start moving after the hold threshold; only release distinguishes it.
+    if (g.hold && e.timeStamp - started >= HOLD) {
+      swallow = true;
+      g.hold(startX, startY);
+    } else if (g.tap) {
+      const x = startX, y = startY;
       late = window.setTimeout(() => {
         swallow = true;
-        g.tap!(startX, startY);
+        g.tap!(x, y);
       }, LATE);
     }
   };
