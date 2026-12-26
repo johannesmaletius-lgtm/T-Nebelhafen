@@ -1,5 +1,5 @@
 // Kapitel 9 im Browser: alle Rätsel, beide Modi, mehrere Reihenfolgen, Bedienung der Ansichten, Fenstergrößen.
-import { ansichten, fenster, hin, legen, leicht, senden } from './finale.mjs';
+import { ansichten, fenster, gross, hin, legen, leicht, senden } from './finale.mjs';
 import { TELEFON, assert, finger, layout, spiele, until } from './spiel.mjs';
 
 const wege = {
@@ -204,6 +204,22 @@ export const szenarien = {
     await spiele(g, [...P, ...Z]);
     await ende(g);
     return 'nur Finger, einmal gedreht';
+  },
+  // Character labels grow with the option 'Large' and change independently
+  // as characters travel. Check the actual lost-property/HUD combination.
+  async portrait_gross(neu) {
+    const g = await neu({ width: 1280, height: 720 }, { wege: 'karte' }, { reducedMotion: 'reduce' });
+    const { page } = g;
+    await g.start('standard');
+    await gross(g);
+    await g.geh('fundbuero');
+    for (const width of [620, 640, 700, 768, 820, 834, 900, 1024, 1180, 1280]) {
+      await page.setViewportSize({ width, height: 1180 });
+      await page.evaluate(() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))));
+      const problems = await layout(page);
+      assert(!problems.length, `${width}×1180 large text: ${problems.join('; ')}`);
+    }
+    return '10 medium portrait sizes with large text and different room labels';
   },
   fenster: (neu) => fenster(neu, false, wege),
   fenster_gross: (neu) => fenster(neu, true, wege),

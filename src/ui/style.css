@@ -141,8 +141,15 @@ button.fach[aria-pressed='true'] { border-color: var(--licht); background: rgb(2
 }
 
 @container hud-viewport (620px <= width < 77em) and ((height >= 480px) or (aspect-ratio <= 29 / 20)) {
-  .stage > .hud { gap: 8px 16px; grid-template: 'satz satz' auto 'verben inventar' auto 'figuren werkzeug' auto / auto minmax(0, 1fr); }
-  .werkzeug { justify-self: end; }
+  /* The portrait names and room labels can grow in large-text mode. Both tracks
+     must stay bounded rather than letting an intrinsic width consume the tools. */
+  .stage > .hud { gap: 8px 16px; grid-template: 'satz satz' auto 'verben inventar' auto 'figuren werkzeug' auto / minmax(0, 3fr) minmax(0, 2fr); }
+  .figuren { min-width: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .figuren button { min-width: 0; grid-template-columns: min(2.5em, 6cqw) minmax(0, 1fr); column-gap: 5px; padding-inline: 3px; }
+  .figuren img { width: 100%; }
+  .figuren b, .figuren small { min-width: 0; overflow-wrap: anywhere; }
+  .werkzeug { width: 100%; min-width: 0; justify-self: stretch; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; }
+  .werkzeug button { min-width: 0; overflow-wrap: anywhere; }
 }
 @container hud-viewport (width < 620px) and ((height >= 480px) or (aspect-ratio <= 29 / 20)) {
   .stage > .hud { padding: 8px 12px; grid-template: 'satz' auto 'verben' auto 'inventar' auto 'figuren' auto 'werkzeug' auto / minmax(0, 1fr); gap: 12px; }

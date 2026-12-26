@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PLATE, follow, frame, pickTarget, reveal, type Target } from '../../src/core/view';
+import { PLATE, follow, frame, pickTarget, reveal, within, type Target } from '../../src/core/view';
 
 describe('Bildausschnitt', () => {
   it('zeigt auf breiten Fenstern immer die volle Breite', () => {
@@ -29,6 +29,14 @@ describe('Kamera', () => {
   });
   it('steht still, wenn alles ins Bild passt', () => {
     expect(follow(0.9, PLATE.w)).toBe(0);
+  });
+  it('begrenzt die manuelle Kameraposition nach dem Drehen des Telefons', () => {
+    const portrait = frame(390, 324, true);
+    const landscape = frame(664, 350, false);
+    const pin = within(PLATE.w, portrait.width);
+    expect(pin).toBeGreaterThan(0);
+    expect(within(pin, landscape.width)).toBe(0);
+    expect(within(-200, portrait.width)).toBe(0);
   });
   it('schwenkt nur so weit wie nötig zu einer Stelle', () => {
     expect(reveal(400, 700, 750 / PLATE.w, 100)).toBe(400);

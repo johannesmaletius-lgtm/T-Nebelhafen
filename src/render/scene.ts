@@ -4,7 +4,7 @@ import type { Stage } from '../chapters/types';
 import cast from '../content/cast.gen.json';
 import { findPath } from '../core/nav';
 import { CHARS, type CharId, type GameState, type Point, type Room } from '../core/types';
-import { PLATE, follow, reveal, type Frame } from '../core/view';
+import { PLATE, follow, reveal, within, type Frame } from '../core/view';
 
 const art = (path: string) => `${import.meta.env.BASE_URL}art/${path}`;
 
@@ -127,13 +127,19 @@ export class SceneView {
     if (f.width === this.width && f.height === this.height && !this.jump) return;
     this.width = f.width;
     this.height = f.height;
+    // A pin from the previous portrait frame must not scroll past the wider plate.
+    if (this.pinned !== null) this.pinned = within(this.pinned, f.width);
+    this.left = within(this.left, f.width);
     this.game.scale.resize(f.width, f.height);
     this.jump = true;
   }
 
   /** Verschiebt das Bild von Hand, in Plattenpixeln. */
   pan(dx: number): void {
-    this.left = this.pinned = Math.max(0, Math.min(PLATE.w - this.width, this.left + dx));
+    this.left = this.pinned = within(this.left + dx, this.width);
+    // Keep the DOM hitboxes and camera in step with the finger, including when
+    // the next animation frame is delayed on a slower phone.
+    this.publishView();
   }
   /** Holt eine Stelle ins Bild und bleibt dort. */
   bring(x: number): void {
@@ -335,9 +341,7 @@ export class SceneView {
       this.top = near(this.top, down);
       this.left = near(this.left, side);
       this.jump = false;
-      const v = { left: Math.round(this.left), top: Math.round(this.top), width: this.width, height: this.height };
-      this.scene.cameras.main.setScroll(v.left, v.top);
-      this.onView(v);
+      this.publishView();
     }
     if (this.calm) {
       for (const r of this.rain) r.setVisible(false);
@@ -353,6 +357,12 @@ export class SceneView {
       }
     }
     this.signals(time);
+  }
+
+  private publishView(): void {
+    const v = { left: Math.round(this.left), top: Math.round(this.top), width: this.width, height: this.height };
+    this.scene.cameras.main.setScroll(v.left, v.top);
+    this.onView(v);
   }
 
   private signals(time: number): void {

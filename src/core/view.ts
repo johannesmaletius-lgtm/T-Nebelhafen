@@ -20,7 +20,7 @@ export function frame(roomW: number, roomH: number, tall: boolean): Frame {
   return { aspect, width: PLATE.w, height: Math.min(PLATE.h, Math.round(PLATE.w / aspect)) };
 }
 
-const within = (left: number, width: number) => Math.max(0, Math.min(PLATE.w - width, left));
+export const within = (left: number, width: number) => Math.max(0, Math.min(PLATE.w - width, left));
 
 /** Linke Kante, die x (0 bis 1) in die Mitte rückt. */
 export const follow = (x: number, width: number): number => within(x * PLATE.w - width / 2, width);

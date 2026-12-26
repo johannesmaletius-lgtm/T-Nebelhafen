@@ -175,14 +175,30 @@ export class Spiel {
         const el = document.querySelector(`.spot[data-ziel="${id}"]`);
         if (!el) return null;
         const r = el.getBoundingClientRect();
+        // Search the actually visible part rather than sampling positions outside
+        // the scene when portrait panning has clipped the target.
+        const s = document.querySelector('.scene').getBoundingClientRect();
+        const left = Math.max(r.left, s.left, 0), right = Math.min(r.right, s.right, innerWidth);
+        const top = Math.max(r.top, s.top, 0), bottom = Math.min(r.bottom, s.bottom, innerHeight);
+        if (right <= left || bottom <= top) return null;
         for (const fy of [0.5, 0.3, 0.7, 0.15, 0.85]) for (const fx of [0.5, 0.3, 0.7, 0.12, 0.88]) {
-          const x = r.left + r.width * fx;
-          const y = r.top + r.height * fy;
+          const x = left + (right - left) * fx;
+          const y = top + (bottom - top) * fy;
           if (document.elementFromPoint(x, y)?.closest('.spot') === el) return [x, y];
         }
         return null;
       }, id);
-      if (!p && attempt < 2) await this.page.waitForTimeout(80);
+      if (!p && attempt < 2) {
+        // A partly visible rectangle can still be covered. Try moving its
+        // centre into view, using a real swipe, before repeating the hit test.
+        const dx = await this.page.evaluate((id) => {
+          const r = document.querySelector(`.spot[data-ziel="${id}"]`)?.getBoundingClientRect();
+          const s = document.querySelector('.scene').getBoundingClientRect();
+          return r ? (s.left + s.right - r.left - r.right) / 2 : 0;
+        }, id);
+        if (Math.abs(dx) >= 12) await this.wisch(Math.sign(dx) * Math.min(Math.abs(dx), 240));
+        await this.page.waitForTimeout(80);
+      }
     }
     assert(p, `Ziel ${id} ist nicht anklickbar`);
     return p;
