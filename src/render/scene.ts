@@ -10,7 +10,7 @@ const art = (path: string) => `${import.meta.env.BASE_URL}art/${path}`;
 
 interface Figure {
   sprite: Phaser.GameObjects.Sprite;
-  shadow: Phaser.GameObjects.Ellipse;
+  shadow: Phaser.GameObjects.Image;
   x: number;
   y: number;
 }
@@ -46,6 +46,7 @@ export class SceneView {
   private def: Stage = { props: [], lights: {} };
   calm = false;
   onView: (v: View) => void = () => {};
+  onStep: () => void = () => {};
 
   async boot(parent: HTMLElement): Promise<void> {
     await new Promise<void>((ready) => {
@@ -58,6 +59,7 @@ export class SceneView {
         backgroundColor: '#0b1422',
         pixelArt: true,
         banner: false,
+        // The separate Soundscape mixer handles audio after a user gesture.
         audio: { noAudio: true },
         input: { mouse: false, touch: false, keyboard: false, gamepad: false },
         scale: { mode: Phaser.Scale.NONE },
@@ -92,6 +94,21 @@ export class SceneView {
     g.fillStyle = r;
     g.fillRect(0, 0, 128, 128);
     glow.refresh();
+    // Broad, soft occlusion fades into the painted floor; the centre anchors the shoes.
+    const contact = this.scene.textures.createCanvas('contact-shadow', 128, 48)!;
+    const c = contact.getContext();
+    c.save();
+    c.translate(64, 24);
+    c.scale(1, 0.375);
+    const shade = c.createRadialGradient(0, 0, 0, 0, 0, 64);
+    shade.addColorStop(0, 'rgba(5,10,18,0.64)');
+    shade.addColorStop(0.35, 'rgba(5,10,18,0.46)');
+    shade.addColorStop(0.72, 'rgba(5,10,18,0.16)');
+    shade.addColorStop(1, 'rgba(5,10,18,0)');
+    c.fillStyle = shade;
+    c.fillRect(-64, -64, 128, 128);
+    c.restore();
+    contact.refresh();
     for (const [key, n, len, alpha] of [['regen0', 46, 14, 0.3], ['regen1', 20, 26, 0.42]] as const) {
       const t = this.scene.textures.createCanvas(key, 512, 512)!;
       const c = t.getContext();
@@ -184,10 +201,21 @@ export class SceneView {
       const there = this.stage.find((o) => o.name === id);
       const want = !p.if || p.if(state);
       if (want && !there) {
-        this.stage.push(this.scene.add.image(p.at[0] * PLATE.w, p.at[1] * PLATE.h, `ding-${p.key}`).setOrigin(0.5, 1).setScale(p.scale ?? 1).setDepth(-2).setName(id));
+        const x = p.at[0] * PLATE.w;
+        const y = p.at[1] * PLATE.h;
+        const actor = this.scene.add.image(x, y, `ding-${p.key}`).setOrigin(0.5, 1).setScale(p.scale ?? 1).setDepth(-2).setName(id);
+        if (p.shadow) {
+          const shadow = this.scene.add.image(x, y - 2, 'contact-shadow')
+            .setDisplaySize(actor.displayWidth * 0.88, Math.max(12, actor.displayHeight * 0.07))
+            .setDepth(-3).setName(`${id}-shadow`);
+          this.stage.push(shadow);
+        }
+        this.stage.push(actor);
       } else if (!want && there) {
         there.destroy();
-        this.stage = this.stage.filter((o) => o !== there);
+        const shadow = this.stage.find((o) => o.name === `${id}-shadow`);
+        shadow?.destroy();
+        this.stage = this.stage.filter((o) => o !== there && o !== shadow);
       }
     }
     for (const c of CHARS) {
@@ -203,7 +231,7 @@ export class SceneView {
   }
 
   private addFigure(c: CharId, x: number, y: number): void {
-    const shadow = this.scene.add.ellipse(0, 0, 10, 10, 0x050a12, 0.42);
+    const shadow = this.scene.add.image(0, 0, 'contact-shadow');
     const sprite = this.scene.add.sprite(0, 0, c).setOrigin(cast[c].anchor[0]!, cast[c].anchor[1]!);
     if (this.calm) sprite.setFrame(0);
     else sprite.play({ key: `${c}-idle`, startFrame: CHARS.indexOf(c) });
@@ -223,7 +251,7 @@ export class SceneView {
     const px = Math.round(f.x * PLATE.w);
     const py = Math.round(f.y * PLATE.h);
     f.sprite.setPosition(px, py).setScale(k).setDepth(py);
-    f.shadow.setPosition(px, py - 4 * k).setSize(cast[c].frameWidth * k * 0.62, 15 * k).setDepth(py - 1);
+    f.shadow.setPosition(px, py - 2 * k).setDisplaySize(cast[c].frameWidth * k * 0.68, 21 * k).setDepth(py - 1);
   }
 
   /** Läuft auf dem kürzesten Weg. false, wenn ein neuer Auftrag dazwischenkam. */
@@ -246,6 +274,7 @@ export class SceneView {
 
   private leg(id: number, f: Figure, c: CharId, to: Point): Promise<boolean> {
     return new Promise((done) => {
+      let footDistance = 0;
       const step = (_: number, delta: number) => {
         if (id !== this.walkId || !f.sprite.active) {
           this.scene.events.off('update', step);
@@ -256,6 +285,8 @@ export class SceneView {
         const dy = (to[1] - f.y) * PLATE.h * 1.7;
         const d = Math.hypot(dx, dy);
         const go = (Math.min(delta, 150) / 1000) * 390 * f.sprite.scale;
+        footDistance += Math.min(go, d) / Math.max(.1, f.sprite.scale);
+        if (footDistance >= 99) { footDistance %= 99; this.onStep(); }
         if (d <= go || d < 1) {
           f.x = to[0];
           f.y = to[1];

@@ -137,9 +137,10 @@ button.fach[aria-pressed='true'] { background:#e4a04c13; border-color:#e4a04c88;
 .werkzeug button { color:#cdbda0; letter-spacing:.025em; }
 .themen button { color:#eadcbf; }
 .themen .gehoert,.themen .ende { color:#a6987e; }
-.seitlich .hud { border-top:0; border-left:1px solid #ab8b5555; }
-.seitlich .hud::after { display:none; }
-.schmal .verben button { min-height:44px; }
+@container hud-viewport (height < 480px) and (aspect-ratio > 29 / 20) {
+  .stage > .hud { border-top:0; border-left:1px solid #ab8b5555; }
+  .hud::after { display:none; }
+}
 
 /* Dialogue belongs to the scene, as in the old adventure games.
    Use a restrained shadow/backing for busy rain and bright windows. */
@@ -298,13 +299,23 @@ button.fach[aria-pressed='true'] { background:#e4a04c13; border-color:#e4a04c88;
 }
 
 /* Phones: the pixel lettering is wider than the old typeface. The bar may never grow past the screen, not even with large text. */
-.schmal .hud { grid-template-columns:minmax(0,1fr); }
-.schmal .figuren { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); }
-.schmal .figuren button { grid-template-columns:min(2.9em,11vw) minmax(0,1fr); column-gap:min(9px,1.6vw); padding:5px 2px; }
-.schmal .figuren img { width:100%; }
-.schmal .verben button { padding-inline:min(12px,2.4vw); }
-#app.gross .seitlich .hud { gap:2px; }
-#app.gross .seitlich .satz { min-height:1.2em; line-height:1.2; }
-#app.gross .seitlich .verben button { min-height:36px; }
-#app.gross .seitlich .inventar { grid-auto-columns:minmax(0,54px); }
-#app.gross .seitlich .werkzeug button { min-height:34px; line-height:1; font-size:.84em; }
+@container hud-viewport (width < 620px) and ((height >= 480px) or (aspect-ratio <= 29 / 20)) {
+  .stage > .hud { grid-template-columns:minmax(0,1fr); }
+  .figuren { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); }
+  .figuren button { grid-template-columns:min(2.9em,11cqw) minmax(0,1fr); column-gap:min(9px,1.6cqw); padding:5px 2px; }
+  .figuren img { width:100%; }
+  .verben button { min-height:44px; padding-inline:min(12px,2.4cqw); }
+}
+@container hud-viewport (height < 480px) and (aspect-ratio > 29 / 20) {
+  #app.gross .hud { gap:2px; }
+  #app.gross .satz { min-height:1.2em; line-height:1.2; }
+  #app.gross .verben button { min-height:36px; }
+  #app.gross .inventar { grid-auto-columns:minmax(0,54px); }
+  #app.gross .werkzeug button { min-height:34px; line-height:1; font-size:.84em; }
+}
+@container hud-viewport (height < 350px) and (aspect-ratio > 29 / 20) {
+  .hud .satz { min-height:1.2em; line-height:1.2; }
+  .hud .verben button { min-height:34px; padding-inline:2px; }
+  .hud .inventar { grid-auto-columns:minmax(0,46px); }
+  .hud .werkzeug button { min-height:32px; font-size:.84em; }
+}

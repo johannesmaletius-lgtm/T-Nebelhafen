@@ -15,8 +15,8 @@ export const ZUSTELLUNG: Line[] = [
   ['bodo', 'Naturally.'],
   ['mara', 'Delivered, Friday 12 November, 06:40. I’ve been trying to get this out of my hands all night.'],
   ['bodo', 'You could have left it on that bench.'],
-  ['mara', 'No. I couldn’t.'],
-  ['bodo', 'Thank you, Miss Fink. Then I may open it now.'],
+  ['mara', 'I wanted to. Twice tonight. But I’ve spent nine years putting things into the right hands. I wasn’t going to get the last one wrong.'],
+  ['bodo', 'Thank you, Miss Fink. For the trouble, not the signature. Then I may open it now.'],
 ];
 
 /** Matthes fills a jar. Reached by asking her, by reaching into the barrel and by dipping the stamp. */

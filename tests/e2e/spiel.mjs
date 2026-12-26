@@ -165,18 +165,25 @@ export class Spiel {
 
   /** Sucht einen Punkt, an dem das Ziel wirklich oben liegt. Verdeckte Ziele fallen so auf. */
   async point(id) {
-    await this.insBild(id);
-    const p = await this.page.evaluate((id) => {
-      const el = document.querySelector(`.spot[data-ziel="${id}"]`);
-      if (!el) return null;
-      const r = el.getBoundingClientRect();
-      for (const fy of [0.5, 0.3, 0.7, 0.15, 0.85]) for (const fx of [0.5, 0.3, 0.7, 0.12, 0.88]) {
-        const x = r.left + r.width * fx;
-        const y = r.top + r.height * fy;
-        if (document.elementFromPoint(x, y)?.closest('.spot') === el) return [x, y];
-      }
-      return null;
-    }, id);
+    // Phaser applies a manual pan on its next update. Under load Chromium can
+    // report the old `elementFromPoint` result once after the CSS transform
+    // was requested. Retry the real hit test, never synthesize an invisible hit.
+    let p = null;
+    for (let attempt = 0; attempt < 3 && !p; attempt++) {
+      await this.insBild(id);
+      p = await this.page.evaluate((id) => {
+        const el = document.querySelector(`.spot[data-ziel="${id}"]`);
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        for (const fy of [0.5, 0.3, 0.7, 0.15, 0.85]) for (const fx of [0.5, 0.3, 0.7, 0.12, 0.88]) {
+          const x = r.left + r.width * fx;
+          const y = r.top + r.height * fy;
+          if (document.elementFromPoint(x, y)?.closest('.spot') === el) return [x, y];
+        }
+        return null;
+      }, id);
+      if (!p && attempt < 2) await this.page.waitForTimeout(80);
+    }
     assert(p, `Ziel ${id} ist nicht anklickbar`);
     return p;
   }

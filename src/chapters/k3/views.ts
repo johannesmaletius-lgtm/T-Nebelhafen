@@ -16,12 +16,25 @@ const dalben: Builder = (c) => {
   const x = (m: number) => 20 + ((m - TIDE.von) / (TIDE.bis - TIDE.von)) * 560;
   const kurve = Array.from({ length: 87 }, (_, i) => TIDE.von + i * 5).map((m, i) => `${i ? 'L' : 'M'}${x(m).toFixed(1)} ${(62 - pegel(m) * 42).toFixed(1)}`).join('');
   const wrap = h('div', { class: 'k3-dalben' });
-  wrap.innerHTML = `<svg class="k3-kai" viewBox="0 0 420 340" role="img" aria-label="Ship at the mooring post. Red rub rail and paint mark.">
-      <rect width="420" height="340" class="himmel"/>
-      <g class="schiff"><path class="rumpf" d="M190 -460 H420 V60 H214Z"/><path class="leiste" d="M197 -70 H420 V-50 H199Z"/><circle cx="290" cy="-120" r="17" class="licht"/><circle cx="366" cy="-120" r="17" class="licht"/></g>
-      <g class="see"><rect y="0" width="420" height="400" class="wasser"/><path d="M0 3 q26 -9 52 0 t52 0 t52 0 t52 0 t52 0 t52 0 t52 0 t52 0 t52 0"/></g>
-      <rect x="120" y="14" width="62" height="326" class="pfahl"/><path class="maser" d="M136 20V336M152 20V336M168 20V336"/>
-      <rect x="118" y="${strich}" width="66" height="20" class="strich"/><path class="zeiger" d="M96 ${strich + 10} l-16 -9 v18z"/>
+  wrap.innerHTML = `<svg class="k3-kai" viewBox="0 0 420 340" role="img" aria-label="Ship at the mooring post. Red rub rail and paint mark." shape-rendering="crispEdges">
+      <defs>
+        <pattern id="pier-sky" patternUnits="userSpaceOnUse" width="38" height="48"><rect width="38" height="48" fill="#172c3c"/><path d="M4 3v4M21 19v4M32 36v5" stroke="#4c6972" opacity=".3"/></pattern>
+        <pattern id="pier-hull" patternUnits="userSpaceOnUse" width="42" height="40"><rect width="42" height="40" fill="#a3a99b"/><rect y="1" width="42" height="3" fill="#bfc4ac"/><rect y="35" width="42" height="4" fill="#7f8e85"/><path d="M7 39V3M34 39V3" stroke="#87948a"/><rect x="3" y="5" width="3" height="3" fill="#d6cfb0"/><rect x="36" y="33" width="3" height="3" fill="#657e78"/></pattern>
+        <pattern id="pier-water" patternUnits="userSpaceOnUse" width="72" height="35"><rect width="72" height="35" fill="#214951"/><rect y="4" width="22" height="2" fill="#6d8d85"/><rect x="26" y="11" width="25" height="2" fill="#537b7b"/><rect x="16" y="24" width="34" height="3" fill="#173844"/><rect x="52" y="28" width="15" height="2" fill="#4d7174"/><rect x="3" y="17" width="10" height="2" fill="#71918b"/></pattern>
+        <pattern id="pier-grain" patternUnits="userSpaceOnUse" width="18" height="84"><rect width="18" height="84" fill="#71543b"/><rect x="1" width="4" height="84" fill="#97704a"/><rect x="7" width="2" height="84" fill="#4a362b"/><path d="M13 2v22l2 5v27l-3 4v20" stroke="#bf8d52" stroke-width="2" fill="none"/><path d="M3 19v12l2 4v28M10 9v8M10 66v14" stroke="#594432" stroke-width="2" fill="none"/></pattern>
+      </defs>
+      <rect width="420" height="340" class="himmel"/><rect x="0" y="0" width="190" height="350" fill="url(#pier-sky)"/>
+      <path d="M0 125h40v-13h34v11h37v53H0zM40 104h33v2H40z" fill="#23363c"/><path d="M17 118v-12h5v12M84 126v-19h4v19" stroke="#516166" stroke-width="3"/>
+      <g class="schiff"><path class="rumpf" d="M190 -460 H420 V60 H214Z"/><path d="M198 -460H420V-82H201Z" fill="#b8bca7"/><path d="M198 -460H420V-80H201Z" fill="url(#pier-hull)"/><path d="M206 -84H420v7H203Z" fill="#596e68"/>
+      <path class="leiste" d="M197 -70 H420 V-50 H199Z"/><path d="M198 -68H420v4H198Z" fill="#d58a60"/><path d="M199 -53H420v3H199Z" fill="#7b362c"/>
+      <path d="M205 -48H420v7H202Z" fill="#576c68"/><path d="M201 -32H420M211 22H420" stroke="#71817b" stroke-width="2"/><path d="M216 -22v43M260 -22v43M302 -22v43M344 -22v43M386 -22v43" stroke="#7d8d83"/>
+      <circle cx="290" cy="-120" r="20" fill="#465653" stroke="#cfbd91" stroke-width="3"/><circle cx="290" cy="-120" r="17" class="licht"/><path d="M285 -133v26M277 -120h26" stroke="#826849" stroke-width="3"/>
+      <circle cx="366" cy="-120" r="20" fill="#465653" stroke="#cfbd91" stroke-width="3"/><circle cx="366" cy="-120" r="17" class="licht"/><path d="M361 -133v26M353 -120h26" stroke="#826849" stroke-width="3"/>
+      </g>
+      <g class="see"><rect y="0" width="420" height="400" class="wasser"/><path d="M0 3 q26 -9 52 0 t52 0 t52 0 t52 0 t52 0 t52 0 t52 0 t52 0"/><rect y="5" width="420" height="3" fill="#41666b" opacity=".85"/></g>
+      <rect x="120" y="14" width="62" height="326" class="pfahl"/><rect x="120" y="14" width="62" height="7" fill="#ae8057"/><rect x="120" y="21" width="7" height="319" fill="#4f392e"/><rect x="176" y="22" width="6" height="318" fill="#4a352b"/>
+      <path class="maser" d="M136 20V336M152 20V336M168 20V336"/><path d="M126 70h10v6h-10zM169 155h9v5h-9zM147 280h9v5h-9z" fill="#837151"/><path d="M127 321h48v19h-48z" fill="#4d5750" opacity=".6"/>
+      <rect x="118" y="${strich}" width="66" height="20" class="strich"/><rect x="120" y="${strich + 3}" width="61" height="2" fill="#e39069"/><rect x="122" y="${strich + 15}" width="58" height="2" fill="#923d36"/><path class="zeiger" d="M96 ${strich + 10} l-16 -9 v18z"/>
     </svg>
     <div class="k3-tide"><output class="k3-uhr" aria-live="polite"></output>
       <svg viewBox="0 0 600 124" aria-hidden="true"><path class="null" d="M20 62H580"/><path class="kurve" d="${kurve}"/><circle r="8" class="punkt"/><g class="skala">${[19, 21, 23].map((s) => `<text x="${x(s * 60)}" y="121">${s}:00</text>`).join('')}</g></svg>

@@ -306,6 +306,20 @@ describe('Kapitel 7', () => {
     for (const fact of ['the ice on the quay, and crate 17', 'It was empty', 'only read about them', 'what became of the other forty', 'don’t know whether the lamps ever turned up']) expect(worte(q)).toContain(fact);
   });
 
+  it('lets the player challenge Nissen’s testimony without inventing evidence or losing progress', () => {
+    const p = run(neu(), chainB.slice(0, 4)).as('bodo').go(OFFICE);
+    const before = JSON.stringify(p.state.flags);
+    for (const id of ['ns_statement_all', 'ns_statement_recovered']) {
+      p.topic('nissen', id);
+      expect(p.has('b_memory')).toBe(false);
+      expect(JSON.stringify(p.state.flags)).toBe(before);
+      expect(p.last.beats.length).toBeGreaterThan(0);
+    }
+    p.topic('nissen', 'ns_statement');
+    expect(p.has('b_memory')).toBe(true);
+    expect(finish(p).last.ended).toBe(true);
+  });
+
   describe('alte Spielstände', () => {
     const alt = (flags: string[], mode: Mode = 'standard') => {
       const p = neu(mode);

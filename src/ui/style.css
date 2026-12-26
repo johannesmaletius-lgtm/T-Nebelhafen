@@ -23,6 +23,7 @@ body { position: relative; height: 100dvh; overflow: clip; }
 #app {
   position: absolute;
   inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  container: hud-viewport / size;
   color: var(--creme);
   font: 400 var(--basis) / 1.45 var(--text);
   -webkit-tap-highlight-color: transparent;
@@ -36,7 +37,15 @@ button:disabled { cursor: default; opacity: 0.38; }
 small, .klein, .fein { font-size: 0.8em; color: var(--leise); }
 
 /* ---------------------------------------------------------------- Bühne */
-.stage { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+/* Keep the HUD in its own viewport-bounded track. A viewport rotation changes
+   the CSS tracks immediately, before the next JS resize/Phaser frame. */
+.stage {
+  width: 100%; height: 100%; display: grid;
+  grid-template: 'scene' minmax(0, 1fr) 'hud' auto / minmax(0, 1fr);
+  justify-items: center; align-items: center;
+}
+.stage > .scene { grid-area: scene; max-width: 100%; max-height: 100%; min-width: 0; min-height: 0; }
+.stage > .hud { grid-area: hud; min-width: 0; }
 .scene { position: relative; overflow: clip; flex: none; background: var(--tief); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
 /* Hochkant geht das Bild seitlich weiter. */
 .scene::before, .scene::after { content: '‹'; position: absolute; z-index: 30; top: 0; bottom: 0; left: 0; width: 30px; display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity 0.2s; color: var(--creme); font: 400 28px / 1 var(--text); background: linear-gradient(90deg, rgb(10 17 28 / 0.62), transparent); }
@@ -108,31 +117,44 @@ button.fach[aria-pressed='true'] { border-color: var(--licht); background: rgb(2
 .hud > :not(.satz) { transition: opacity 0.2s; }
 [data-laeuft] .hud > :not(.satz) { opacity: 0.4; }
 
-/* Flache Bildschirme: Leiste rechts neben der Szene */
-.seitlich { flex-direction: row; }
-.seitlich .hud { width: 250px; height: 100%; padding: 6px 10px; gap: 4px; align-content: space-between; overflow-y: auto; grid-template: 'satz' auto 'verben' auto 'inventar' auto 'figuren' auto 'werkzeug' auto / 1fr; }
-.seitlich .themen { grid-row: 2 / 4; grid-column: 1; }
-.seitlich .verben { grid-template-columns: repeat(2, 1fr); }
-.seitlich .verben button { padding: 0 6px; }
-.seitlich .fach.leer { display: none; }
-.seitlich .figuren { justify-content: space-between; }
-.seitlich .figuren button { grid-template-columns: auto; justify-items: center; padding: 3px 4px; }
-.seitlich .figuren small { display: none; }
-.seitlich .figuren img { grid-row: auto; width: 32px; height: 36px; }
-.seitlich .werkzeug { gap: 0 10px; }
+/* The app container excludes notches and browser safe-area insets. These
+   queries change layout synchronously on rotation; no stale JS class can push
+   the controls out of the viewport. The camera reads the same grid geometry. */
+@container hud-viewport (height < 480px) and (aspect-ratio > 29 / 20) {
+  .stage { grid-template: 'scene hud' minmax(0, 1fr) / minmax(0, 1fr) min(250px, 46cqw); }
+  .stage > .hud { width: 100%; height: 100%; padding: 6px 10px; gap: 4px; align-content: space-between; overflow-y: auto; grid-template: 'satz' auto 'verben' auto 'inventar' auto 'figuren' auto 'werkzeug' auto / minmax(0, 1fr); }
+  .themen { grid-row: 2 / 4; grid-column: 1; }
+  .verben { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .verben button { padding: 0 6px; }
+  .fach.leer { display: none; }
+  .figuren { justify-content: space-between; }
+  .figuren button { grid-template-columns: auto; justify-items: center; padding: 3px 4px; }
+  .figuren small { display: none; }
+  .figuren img { grid-row: auto; width: 32px; height: 36px; }
+  .werkzeug { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; }
+}
+@container hud-viewport (height < 350px) and (aspect-ratio > 29 / 20) {
+  .stage > .hud { gap: 2px; padding-block: 4px; }
+  .verben { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .figuren img { width: 28px; height: 30px; }
+  .werkzeug button { font-size: .84em; }
+}
 
-/* Schmal oder hochkant: Leiste gestapelt */
-.mittel .hud { gap: 8px 16px; grid-template: 'satz satz' auto 'verben inventar' auto 'figuren werkzeug' auto / auto 1fr; }
-.mittel .werkzeug { justify-self: end; }
-.schmal .hud { padding: 8px 12px; grid-template: 'satz' auto 'verben' auto 'inventar' auto 'figuren' auto 'werkzeug' auto / 1fr; gap: 12px; }
-.schmal .verben { grid-template-columns: repeat(3, 1fr); }
-.schmal .verben button { min-height: 44px; }
-.schmal .themen { grid-row: 2 / 4; grid-column: 1; }
-.schmal .themen button { min-height: 40px; }
-.schmal .figuren small { display: none; }
-.schmal .figuren b { grid-row: 1 / 3; align-self: center; }
-.schmal .werkzeug { grid-template-columns: repeat(4, 1fr); justify-self: stretch; }
-.schmal .werkzeug button { min-height: 44px; }
+@container hud-viewport (620px <= width < 77em) and ((height >= 480px) or (aspect-ratio <= 29 / 20)) {
+  .stage > .hud { gap: 8px 16px; grid-template: 'satz satz' auto 'verben inventar' auto 'figuren werkzeug' auto / auto minmax(0, 1fr); }
+  .werkzeug { justify-self: end; }
+}
+@container hud-viewport (width < 620px) and ((height >= 480px) or (aspect-ratio <= 29 / 20)) {
+  .stage > .hud { padding: 8px 12px; grid-template: 'satz' auto 'verben' auto 'inventar' auto 'figuren' auto 'werkzeug' auto / minmax(0, 1fr); gap: 12px; }
+  .verben { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .verben button { min-height: 44px; }
+  .themen { grid-row: 2 / 4; grid-column: 1; }
+  .themen button { min-height: 40px; }
+  .figuren small { display: none; }
+  .figuren b { grid-row: 1 / 3; align-self: center; }
+  .werkzeug { grid-template-columns: minmax(0,1.1fr) minmax(0,.72fr) minmax(0,1.45fr) minmax(0,.8fr); gap: 0 6px; justify-self: stretch; }
+  .werkzeug button { min-height: 44px; text-align:center; text-wrap:balance; overflow-wrap:anywhere; }
+}
 
 .blende { position: absolute; inset: 0; z-index: 70; background: var(--nacht); opacity: 0; pointer-events: none; transition: opacity 0.22s; }
 .blende.zu { opacity: 1; }
@@ -140,7 +162,9 @@ button.fach[aria-pressed='true'] { border-color: var(--licht); background: rgb(2
 .toast.an { animation: toast 2.8s; }
 .toast.an.lang { animation-duration: 6s; }
 /* Auf dem Telefon liegt unten die Leiste. */
-.schmal ~ .toast { top: 14px; bottom: auto; }
+@container hud-viewport (width < 620px) and ((height >= 480px) or (aspect-ratio <= 29 / 20)) {
+  .toast { top: 14px; bottom: auto; }
+}
 @keyframes toast { 0%, 100% { opacity: 0; } 8%, 80% { opacity: 1; } }
 
 /* ---------------------------------------------------------------- Überlagerungen */

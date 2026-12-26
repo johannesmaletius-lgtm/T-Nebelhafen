@@ -18,14 +18,19 @@
 /* P */
 .k2-sendung { display: grid; grid-template-columns: 1fr 1.15fr; gap: 30px; align-items: center; }
 .k2-fassade svg { width: 100%; max-height: 56vh; display: block; }
-.k2-fassade .dach { fill: #26303e; }
-.k2-fassade .wand { fill: #4a2f30; }
+.k2-fassade .dach { fill: url(#hall-shingles); }
+.k2-fassade .wand { fill: url(#hall-bricks); }
 .k2-fassade .uhr { fill: #ded3b8; }
 .k2-fassade .zeiger { fill: none; stroke: #1b2230; stroke-width: 2; }
 .k2-fassade .tor { fill: #1f4440; }
-.k2-fassade g rect { fill: #131f33; stroke: #8d8169; stroke-width: 3; }
-.k2-fassade g path { fill: none; stroke: #8d8169; stroke-width: 1.5; }
-.k2-fassade .an rect { fill: var(--licht); filter: drop-shadow(0 0 14px rgb(228 160 76 / 0.9)); }
+.k2-fassade .window-shadow { fill: #332b29; stroke: #806850; stroke-width: 2; }
+.k2-fassade .window-lintel { fill: none; stroke: #b08d61; stroke-width: 2; }
+.k2-fassade .window-glass { fill: url(#hall-dark-glass); stroke: #8d8169; stroke-width: 2; }
+.k2-fassade .window-reflection { fill: #58727a; opacity: .7; }
+.k2-fassade .window-muntin { fill: none; stroke: #826b51; stroke-width: 2; }
+.k2-fassade .an .window-glass { fill: url(#hall-lit-glass); stroke: #efd188; filter: drop-shadow(0 0 7px rgb(228 160 76 / .7)); }
+.k2-fassade .an .window-reflection { fill: #fff0b0; }
+.k2-fassade .an .window-muntin { stroke: #9c7139; }
 .k2-fassade .wasser { fill: none; stroke: #6f93a0; stroke-width: 2.5; }
 .k2-fassade text { fill: var(--leise); font: 600 13px var(--text); text-anchor: middle; }
 .k2-fassade .hafen { fill: var(--creme); }

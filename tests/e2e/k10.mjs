@@ -135,6 +135,10 @@ async function ende(g) {
   assert((await g.page.textContent('.epilog h1')) === 'Friday', 'Schlussbild fehlt');
   assert((await g.page.locator('.epilog h1 s').count()) === 0, 'Freitag ist noch durchgestrichen');
   assert((await g.page.textContent('.epilog .unter')).startsWith('12 November 1993, 08:00'), 'Datum fehlt');
+  assert(await g.page.locator('.epilog.finale .finale-night').count() === 1, 'Night-to-dawn layer missing');
+  assert(await g.page.locator('.finale-clock .finale-time').textContent() === '08:00', 'Final clock time missing');
+  assert(await g.page.locator('.epilog [data-start="titel"]').isEnabled(), 'Animation must never block the title button');
+  assert(await g.page.locator('.epilog [data-start="umsehen"]').isEnabled(), 'Animation must never block exploration');
   if (g.foto) await g.shot(`${g.vorn}schluss`);
   // Wer sich noch umsieht, trifft alle am Freitag wieder.
   await g.page.click('[data-start="umsehen"]');

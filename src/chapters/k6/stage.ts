@@ -2,8 +2,11 @@ import { clock, lights } from '../places';
 import type { Stage } from '../types';
 
 export const stage: Stage = {
-  props: [{ key: 'k2-rux', room: 'k2-foyer', at: [534 / 1672, 585 / 941] }],
-  lights: lights({ funkwerkstatt: 'funkwerkstatt', 'k6-flat': 'k4-kontor', 'k6-relay': 'k4-kranhaus', 'k2-foyer': 'k2-foyer', 'k5-uhrenboden': 'k5-uhrenboden' }),
+  props: [
+    { key: 'k2-rux', room: 'k2-foyer', at: [534 / 1672, 585 / 941] },
+    { key: 'edda', room: 'k6-flat', at: [0.9625, 0.815], shadow: true },
+  ],
+  lights: lights({ funkwerkstatt: 'funkwerkstatt', 'k6-flat': 'k6-flat', 'k6-relay': 'k6-relay', 'k2-foyer': 'k2-foyer', 'k5-uhrenboden': 'k5-uhrenboden' }),
   signals({ g, room, state: s, time, calm }) {
     // Real clocks show actual time: 04:20.
     if (room === 'k6-flat') clock(g, 1377, 180, 50, 4, 20);

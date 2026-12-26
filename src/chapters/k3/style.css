@@ -14,9 +14,9 @@
 .k3-kai .rumpf { fill: #cfd2cf; }
 .k3-kai .leiste { fill: #b04a36; }
 .k3-kai .licht { fill: var(--licht); }
-.k3-kai .wasser { fill: #1d4650; opacity: 0.94; }
+.k3-kai .wasser { fill: url(#pier-water); opacity: 0.96; }
 .k3-kai .see path { fill: none; stroke: #6d9a9c; stroke-width: 3; }
-.k3-kai .pfahl { fill: #5f4833; }
+.k3-kai .pfahl { fill: url(#pier-grain); stroke: #362d29; stroke-width: 2; }
 .k3-kai .maser { stroke: #46331f; stroke-width: 2; }
 .k3-kai .strich { fill: #c25a43; stroke: #ece2cc; stroke-width: 3; }
 .k3-kai .zeiger { fill: var(--licht); }

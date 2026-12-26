@@ -21,11 +21,11 @@ export const rooms: Room[] = [
       { mara: 'Fish crates. The label says what’s in them, and then it is.', bodo: 'Empty fish crates, and the labels say “empty”. I find that very restful tonight.', ada: 'Fish crates, pine, nailed together. They last about six winters.' }),
   ]),
 
-  room('k7-dispatch', 'anlegerbuero', 'Old Dispatch Office', [
+  room('k7-dispatch', 'k7-dispatch', 'Old Dispatch Office', [
     door('do_exit', 'To Pier 2', [0.855, 0.14, 0.14, 0.7], [0.915, 0.885], 'k3-anleger', [0.2, 0.8],
       'The door back to the pier. It sticks a little, and it’s still raining behind it.'),
     person('nissen', 'Walter Nissen', [0.045, 0.34, 0.115, 0.19], [0.19, 0.885],
-      { mara: 'Walter Nissen, the old harbour inspector. The shutter hides all of him except a cardigan, a cup and a careful voice.', bodo: 'Harbour Inspector Nissen. His reports always stopped where his knowledge did, and that is rarer than it sounds.', ada: 'Walter Nissen, behind the shutter. I can see one hand and a teacup, and the hand is steady.' }),
+      { mara: 'Walter Nissen, the old harbour inspector. Above the counter I can make out a weathered face under a cap, and that careful voice.', bodo: 'Harbour Inspector Nissen. His reports always stopped where his knowledge did, and that is rarer than it sounds.', ada: 'Walter Nissen, behind the shutter. He observes the room with the patience of a man who knows how tides work.' }),
     thing('do_shutter', 'Half-closed shutter', [0.04, 0.17, 0.125, 0.16], [0.19, 0.885],
       'The shutter over the counter is stuck half-way down. Nissen sits behind it and doesn’t seem to mind.'),
     thing('log78', 'Blue folder: quay log 1978', [0.42, 0.535, 0.09, 0.085], [0.47, 0.87], undefined, { z: 2 }),

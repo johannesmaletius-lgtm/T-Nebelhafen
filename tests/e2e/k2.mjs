@@ -1,5 +1,6 @@
 // Kapitel 2 im Browser: alle Rätsel, beide Modi, zwei Reihenfolgen, Rätsel und Räume in allen Fenstergrößen.
 import { TELEFON, assert, finger, layout, spiele } from './spiel.mjs';
+import { hudRotation } from './hud-rotation.mjs';
 
 const [PLATZ, FOYER, ZEIT, VIER] = ['k2-rathausplatz', 'k2-foyer', 'k2-zeitstelle', 'k2-abteilung4'];
 const wege = {
@@ -175,6 +176,7 @@ export const plan = { nr: 2, wege, loesung, optional: [], ende: 'E' };
 const foto = (g, name) => async () => (await g.page.waitForTimeout(400), g.shot(`${g.vorn}${name}`));
 
 export const szenarien = {
+  hud_rotate: hudRotation,
   // Standard, jede Zeile gelesen, Reihenfolge Mara, Ada, Bodo, Türen zu Fuß, Drehknopf gezogen
   async standard(neu) {
     const g = await neu({ width: 1440, height: 900 }, { text: 'klick' });

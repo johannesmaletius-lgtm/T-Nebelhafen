@@ -5,7 +5,7 @@ import { flap } from './sign';
 export const stage: Stage = {
   props: [
     { key: 'k5-sommer-bank', room: 'k5-hafenplatz', at: [0.125, 0.79], scale: 0.98, if: (s) => !s.flags.B },
-    { key: 'k5-boysen', room: 'k5-hafenplatz', at: [0.684, 0.7], scale: 0.84 },
+    { key: 'k5-boysen', room: 'k5-hafenplatz', at: [0.684, 0.7], scale: 0.84, shadow: true },
     { key: 'k5-matthes', room: 'k5-hafenplatz', at: [0.842, 0.502] },
 
     { key: 'dutt', room: 'fundbuero', at: [0.592, 0.5815], if: (s) => !s.flags.M2 },

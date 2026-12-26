@@ -16,10 +16,32 @@ const empfaenger: Builder = (c) => {
   const leicht = c.state.mode === 'entspannt';
   const fenster = Object.entries(FENSTER).map(([n, [x, y]]) => {
     const hoch = n[0] === '3' ? 22 : 44;
-    return `<g class="${n === HELL ? 'an' : ''}"><rect x="${x}" y="${y}" width="28" height="${hoch}"/><path d="M${x + 14} ${y}v${hoch}M${x} ${y + hoch / 3}h28"/></g>${leicht ? `<text x="${x + 14}" y="${y + hoch + 16}">${n}</text>` : ''}`;
+    return `<g class="k2-window ${n === HELL ? 'an' : ''}"><rect class="window-shadow" x="${x - 3}" y="${y - 3}" width="34" height="${hoch + 6}"/><path class="window-lintel" d="M${x - 2} ${y - 3}h32M${x - 2} ${y + hoch + 2}h32"/><rect class="window-glass" x="${x}" y="${y}" width="28" height="${hoch}"/><rect class="window-reflection" x="${x + 3}" y="${y + 3}" width="3" height="${hoch - 6}"/><path class="window-muntin" d="M${x + 14} ${y}v${hoch}M${x} ${y + hoch / 3}h28"/></g>${leicht ? `<text x="${x + 14}" y="${y + hoch + 16}">${n}</text>` : ''}`;
   }).join('');
   return h('div', { class: 'k2-sendung' },
-    h('div', { class: 'k2-fassade', html: `<svg viewBox="0 0 400 250" role="img" aria-label="Town hall front: three windows on the first floor, six on the second, two in the roof. The lit one is the second from the right on the second floor. The harbour is on the right."><path class="dach" d="M8 50 L30 2 H314 L336 50Z"/><rect class="wand" x="16" y="50" width="312" height="190"/><circle class="uhr" cx="171" cy="92" r="17"/><path class="zeiger" d="M171 92v-9M171 92l11 6"/>${fenster}<path class="tor" d="M148 240 V176 a23 23 0 0 1 46 0 V240Z"/><rect class="tor" x="218" y="176" width="20" height="22"/><path class="wasser" d="M344 224 q7 -7 14 0 t14 0 t14 0 M344 236 q7 -7 14 0 t14 0 t14 0"/><text class="hafen" x="366" y="210">Harbour</text></svg>` }),
+    h('div', { class: 'k2-fassade', html: `<svg viewBox="0 0 400 250" role="img" aria-label="Town hall front: three windows on the first floor, six on the second, two in the roof. The lit one is the second from the right on the second floor. The harbour is on the right." shape-rendering="crispEdges">
+      <defs>
+        <pattern id="hall-bricks" width="32" height="14" patternUnits="userSpaceOnUse"><rect width="32" height="14" fill="#513a37"/><rect x="1" y="1" width="14" height="5" fill="#69453d"/><rect x="17" y="1" width="14" height="5" fill="#704a43"/><rect x="1" y="8" width="6" height="5" fill="#63413b"/><rect x="9" y="8" width="14" height="5" fill="#795048"/><rect x="25" y="8" width="6" height="5" fill="#66433c"/><path d="M2 2h10M18 2h9M10 9h11" stroke="#8a5a4b" opacity=".55"/></pattern>
+        <pattern id="hall-shingles" width="22" height="10" patternUnits="userSpaceOnUse"><rect width="22" height="10" fill="#273340"/><path d="M0 1h22M0 6h22M6 1v5M17 6v4" stroke="#4a5861" stroke-width="1"/><path d="M1 4h3M10 4h8M2 9h6" stroke="#18232d"/></pattern>
+        <pattern id="hall-sky" width="32" height="40" patternUnits="userSpaceOnUse"><rect width="32" height="40" fill="#142833"/><path d="M8 3v5M26 16v4M15 31v4" stroke="#597477" opacity=".3"/></pattern>
+        <pattern id="hall-paving" width="32" height="16" patternUnits="userSpaceOnUse"><rect width="32" height="16" fill="#2c3d43"/><path d="M0 4h32M0 12h32M6 4v8M20 12v4" stroke="#536267" stroke-width="2"/><path d="M8 7h8M23 15h7" stroke="#8b7b62" opacity=".55"/></pattern>
+        <pattern id="hall-lit-glass" width="10" height="12" patternUnits="userSpaceOnUse"><rect width="10" height="12" fill="#efb95b"/><rect width="3" height="12" fill="#ffd67b"/><rect x="7" width="3" height="12" fill="#ca7f39"/><path d="M1 10h7" stroke="#f8c56d"/></pattern>
+        <pattern id="hall-dark-glass" width="10" height="12" patternUnits="userSpaceOnUse"><rect width="10" height="12" fill="#182731"/><rect width="2" height="12" fill="#38505a"/><path d="M2 2h6" stroke="#273c48"/></pattern>
+      </defs>
+      <rect x="0" y="0" width="400" height="250" fill="url(#hall-sky)"/><path d="M341 163h59v77h-59z" fill="#203843"/><path d="M341 188h59M341 197h59M341 210h59M349 248h47" stroke="#4b686b" stroke-width="2"/>
+      <rect x="0" y="231" width="400" height="19" fill="url(#hall-paving)"/>
+      <path class="dach" d="M8 50 L30 2 H314 L336 50Z"/><path class="roof-rim" d="M11 49h323M29 4h286" stroke="#65736e" stroke-width="3"/><path d="M13 46H331" stroke="#16252e" stroke-width="4"/>
+      <rect class="wand" x="16" y="50" width="312" height="190"/>
+      <path d="M16 53h312M16 140h312M16 232h312" stroke="#302a27" stroke-width="5"/><path d="M16 57h312M16 144h312" stroke="#a47455" stroke-width="2"/>
+      <path d="M18 59v170M326 59v170" stroke="#9d6d50" stroke-width="3"/><path d="M24 147v86M320 147v86" stroke="#392d29" stroke-width="2"/>
+      <circle cx="171" cy="92" r="20" fill="#412c2a" stroke="#a58055" stroke-width="3"/><circle class="uhr" cx="171" cy="92" r="17"/><circle cx="171" cy="92" r="14" fill="none" stroke="#b69d79"/>
+      <path d="M171 78v4M185 92h-4M171 106v-4M157 92h4" stroke="#584839" stroke-width="2"/><path class="zeiger" d="M171 92v-9M171 92l11 6"/>
+      ${fenster}
+      <path d="M144 240V176a27 27 0 0 1 54 0V240Z" fill="#79614e" stroke="#332729" stroke-width="3"/><path class="tor" d="M148 240 V176 a23 23 0 0 1 46 0 V240Z"/>
+      <path d="M171 158v82M154 184h34M155 188v40M187 188v40" stroke="#887455" stroke-width="2"/><path d="M157 192h8v31h-8zM177 192h8v31h-8z" fill="#263e3a" stroke="#142d2d"/><rect x="166" y="213" width="3" height="4" fill="#bca264"/><rect x="173" y="213" width="3" height="4" fill="#bca264"/>
+      <rect x="215" y="173" width="26" height="28" fill="#453e34" stroke="#927456"/><rect class="tor" x="218" y="176" width="20" height="22"/><path d="M222 180h12M222 184h12M222 188h12" stroke="#9a8363"/><rect x="225" y="191" width="6" height="3" fill="#a6814c"/>
+      <path d="M145 240h52v4h-52zM142 244h58v4h-58z" fill="#7c6c56" stroke="#4b4640"/>
+      <path class="wasser" d="M344 224 q7 -7 14 0 t14 0 t14 0 M344 236 q7 -7 14 0 t14 0 t14 0"/><text class="hafen" x="366" y="210">Harbour</text></svg>` }),
     h('div', { class: 'papier k2-schild' }, ...STOCK.map((s) => h('section', { 'aria-label': GESCHOSS[s] },
       ...Object.keys(ZIMMER).filter((n) => n[0] === s).map((n) =>
         h('button', { type: 'button', 'data-wahl': n, onclick: () => c.submit({ zimmer: n }) }, h('b', {}, n), h('span', {}, ZIMMER[n]!))))),
@@ -47,7 +69,19 @@ const tee: Builder = (c) => {
   };
   zeig();
   return h('div', { class: 'k2-teetisch' },
-    h('div', { class: 'k2-tasse', html: `<svg viewBox="0 0 200 200" role="img" aria-label="Full cup of tea. The thermometer reads 70 degrees."><g class="dampf"><path d="M66 62c-9-12 9-18 0-32"/><path d="M92 60c-9-12 9-18 0-32"/></g><path class="glas" d="M126 12h12v86h-12z"/><path class="saeule" d="M130 40h4v58h-4z"/><path class="skala" d="M138 24h8M138 40h12M138 56h8M138 72h8"/><text x="154" y="46">70°</text><path class="porzellan" d="M34 84H150L140 158H46Z"/><path class="porzellan henkel" d="M147 98c32-6 32 44-5 42"/><path class="tee" d="M38 88H146L144 100H40Z"/><ellipse class="porzellan" cx="92" cy="170" rx="80" ry="11"/></svg>` }),
+    h('div', { class: 'k2-tasse', html: `<svg viewBox="0 0 200 200" role="img" aria-label="Full cup of tea. The thermometer reads 70 degrees." shape-rendering="crispEdges">
+      <defs><pattern id="tea-wood" patternUnits="userSpaceOnUse" width="32" height="13"><rect width="32" height="13" fill="#4a362c"/><path d="M0 2h32M0 12h32M5 8h13M25 5h7" stroke="#77543b" stroke-width="2"/><path d="M8 6h12M24 9h5" stroke="#372f2a"/></pattern>
+      <pattern id="tea-dither" patternUnits="userSpaceOnUse" width="4" height="4"><rect width="4" height="4" fill="#c8b68c"/><rect width="2" height="2" fill="#d9cb9d"/><rect x="2" y="2" width="2" height="2" fill="#d9cb9d"/></pattern></defs>
+      <rect x="5" y="157" width="190" height="35" rx="1" fill="url(#tea-wood)" stroke="#634c3b"/><path d="M13 188h175" stroke="#241f23" stroke-width="3"/>
+      <ellipse cx="92" cy="175" rx="86" ry="15" fill="#231f25" opacity=".7"/>
+      <ellipse class="porzellan" cx="92" cy="170" rx="80" ry="11" stroke="#806a50" stroke-width="3"/><ellipse cx="92" cy="169" rx="70" ry="7" fill="#a89571"/><ellipse cx="92" cy="166" rx="60" ry="5" fill="#e1cf9f"/>
+      <g class="dampf"><path d="M66 62V52H61V42H67V30"/><path d="M92 60V49H98V39H92V28"/></g>
+      <path d="M122 9h19v93h-19z" fill="#786b4f" stroke="#b39866" stroke-width="2"/><path class="glas" d="M126 12h12v86h-12z"/><path d="M127 13h2v85h-2z" fill="#cfddd0" opacity=".8"/><path class="saeule" d="M130 40h4v58h-4z"/><circle cx="132" cy="98" r="5" fill="#ba4b40" stroke="#7b392f"/><path class="skala" d="M138 24h8M138 40h12M138 56h8M138 72h8"/><text x="154" y="46">70°</text>
+      <path class="porzellan henkel" d="M147 98c32-6 32 44-5 42"/><path d="M150 103c23-3 23 26-4 30" fill="none" stroke="#ad9872" stroke-width="4"/><path d="M160 102h10v4h-10" fill="#f3e4b7"/>
+      <path class="porzellan" d="M34 84H150L140 158H46Z" stroke="#6b5947" stroke-width="2"/><path d="M36 86h15l8 66H47z" fill="#e9dbad"/><path d="M130 88h18l-9 68h-15z" fill="url(#tea-dither)"/><path d="M46 153h94v5H46z" fill="#a89370"/><path d="M55 108h72M57 114h68M59 139h63" stroke="#527c7e" stroke-width="4"/><path d="M58 123h65v8H58z" fill="#37565d"/><path d="M73 122v9M90 122v9M107 122v9" stroke="#cdb279" stroke-width="2"/>
+      <path class="tee" d="M38 88H146L144 100H40Z" stroke="#6d462e" stroke-width="2"/><path d="M42 89h100v3H42z" fill="#b77738"/><path d="M45 95h24M79 95h35M121 95h17" stroke="#d99848" stroke-width="2"/>
+      <path d="M34 84h116v4H34z" fill="#f1dfae" stroke="#8b7654"/>
+      </svg>` }),
     h('div', { class: 'k2-stellen', 'data-feld': 'zeit' }, uhr,
       h('div', { class: 'k2-drehen' }, knopf('rund', 'Five minutes back', () => dreh(-1), '−'), zeit, knopf('rund', 'Five minutes forward', () => dreh(1), '+')),
       h('button', { type: 'button', class: 'haupt', onclick: () => c.submit({ zeit: zeiten[i]! }) }, "That’s when it was")),

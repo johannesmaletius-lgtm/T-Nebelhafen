@@ -4,11 +4,11 @@ import { door, person, room, thing } from '../places';
 // First what it is and why it matters tonight, then at most one joke. The dark windows, the pencils, the basket
 // and the stove carry the clues for the three object puzzles.
 export const rooms: Room[] = [
-  room('k8-gazette', 'k2-zeitstelle', 'Gazette Office', [
+  room('k8-gazette', 'k8-gazette', 'Gazette Office', [
     door('out_gazette', 'To Harbour Square', [0.92, 0.25, 0.075, 0.55], [0.94, 0.86], 'k5-hafenplatz', [0.07, 0.88],
       'The stairs down to Harbour Square.'),
     person('ruth', 'Ruth Seidel', [0.7, 0.44, 0.16, 0.335], [0.71, 0.83],
-      { mara: "Ruth Seidel, the night editor. She’s on the floor behind the teleprinter with the ribbon in her teeth, and she can hear us.", bodo: 'Miss Seidel, the night editor. She is repairing her ribbon lying down, and takes notes in the same position.', ada: "Ruth Seidel, the night editor. She’s threading the ribbon the wrong way round, and says it has always gone in like that." }),
+      { mara: "Ruth Seidel, the night editor. She’s just emerged from behind the teleprinter. She has ink on her fingers and her pencil behind her ear.", bodo: 'Miss Seidel, the night editor. She is repairing her ribbon, with a notebook tucked firmly under one arm.', ada: "Ruth Seidel, the night editor. She just threaded the ribbon the wrong way round and says it has always gone in like that." }),
     thing('board', 'Night desk board', [0.462, 0.328, 0.054, 0.132], [0.49, 0.83]),
     thing('tray', "Evidence tray", [0.463, 0.54, 0.04, 0.036], [0.47, 0.83], undefined, { z: 3 }),
     thing('desk', 'Night desk', [0.29, 0.56, 0.23, 0.21], [0.38, 0.84],
@@ -18,7 +18,7 @@ export const rooms: Room[] = [
     thing('calendar', 'Desk calendar', [0.341, 0.503, 0.036, 0.066], [0.36, 0.83],
       { mara: "Ruth’s calendar says Friday the twelfth. She tore Thursday off at midnight, like anybody would.", bodo: 'It shows Friday the twelfth. She turns the page herself and has never applied for permission.', ada: "Friday. It’s the only calendar in town that isn’t wired to the Town Hall." }, { z: 3 }),
     thing('cup', 'Cup of tea', [0.433, 0.495, 0.028, 0.08], [0.44, 0.83],
-      { mara: "Ruth’s tea, still steaming. So she does stand up sometimes.", bodo: 'Her tea, still hot. I feel at once more confident about the press.', ada: "Tea, made about ten minutes ago. That’s the latest news on this desk." }, { z: 3 }),
+      { mara: "Ruth’s tea, still steaming. She hasn’t stopped for a sip yet.", bodo: 'Her tea, still hot. I feel at once more confident about the press.', ada: "Tea, made about ten minutes ago. That’s the latest news on this desk." }, { z: 3 }),
     thing('clocks', 'Five clocks', [0.137, 0.303, 0.157, 0.078], [0.24, 0.84],
       { mara: 'Five clocks. Four show foreign cities, and the fifth shows what the Harbour Office calls the time.', bodo: 'Four foreign capitals and one official Thursday. Miss Seidel files the fifth under "Humour".', ada: 'Four of them agree once you take off the time zones. The fifth is the Harbour Office, and you have to take that off altogether.' }),
     thing('safe', 'Archive safe', [0.147, 0.4, 0.11, 0.36], [0.21, 0.85],
@@ -96,7 +96,7 @@ export const rooms: Room[] = [
       { mara: 'The archive. Fifteen years of paper about one delivery are back there somewhere.', bodo: 'My personnel file is in there, under K. It has put on weight tonight.', ada: 'Paper up to the ceiling, and no index worth the name.' }),
   ]),
 
-  room('k8-cafe', 'k3-salon', 'Dock Café', [
+  room('k8-cafe', 'k8-cafe', 'Dock Café', [
     door('out_cafe', 'To Harbour Square', [0.012, 0.23, 0.06, 0.6], [0.075, 0.87], 'k5-hafenplatz', [0.93, 0.87],
       'Back along the quay to Harbour Square.'),
     person('schenk', 'Schenk', [0.41, 0.385, 0.085, 0.145], [0.45, 0.8],

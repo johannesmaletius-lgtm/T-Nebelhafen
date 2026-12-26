@@ -25,11 +25,11 @@ export const HOLD: Line[] = [
   ['ruth', 'The Harbour Office will say that somebody carried it out again.'],
   ['mara', "And here’s the blotting paper from under that entry. Miss Tidemann took it out of the book at eight last night."],
   ['ruth', "So by eight in the evening somebody had already written down a delivery for midnight. Let’s hear what Dr Quast says to that."],
-  ['', 'Ruth sits up, takes the parcel on her lap and pulls the telephone down to the floor.'],
+  ['', 'Ruth sets the parcel beside her typewriter and reaches for the telephone.'],
   ['quast', 'It has been decided that the notice will stand.'],
   ['ruth', 'Can you give me a signed receipt for this parcel?'],
   ['quast', 'The delivery has been recorded.'],
-  ['mara', "It’s on your correspondent’s lap, if that helps."],
+  ['mara', "It’s next to your correspondent’s typewriter, if that helps."],
   ['', 'For a while there is only the humming of the line.'],
   ['ruth', "I’ll hold the notice until someone can check the original."],
   ['', 'She hands the parcel back. The string has not moved.'],
@@ -56,7 +56,7 @@ export const QUOTES: Line[] = [
   ['ruth', 'And the fishmonger has forty-one crates of ice.'],
   ['bodo', 'One crate of ice. It was opened while she stood there, and the other forty were shut.'],
   ['ruth', "Then I’ll print one. Three people, three sentences, and each of them signed."],
-  ['bodo', 'They were all quite strict about where their own knowledge ends.'],
+  ['bodo', 'It took me thirty years to learn that a signature isn’t proof. I’m rather glad I had to go out and ask them.'],
   ['ruth', 'I get four letters a day from people who have never found that place.'],
 ];
 export const QUOTES_EFFECTS: Effect[] = [{ set: 'B' }, { lose: 'k8-notes' }];
@@ -81,8 +81,8 @@ const later = (id: string, flag: string, npc: string, line: string) => [
 export const dialogues: Dialogue[] = [
   {
     npc: 'ruth',
-    greet: [['ruth', "Yes? I’m still back here on the floor, but I’m listening."]],
-    again: [['ruth', 'Still down here. Go on.']],
+    greet: [['ruth', "Yes? You’ll have to excuse my fingers. Ink and news have much the same habits."]],
+    again: [['ruth', 'Still here. Go on.']],
     topics: [
       { id: 'ru_story', text: 'What do you need from us again?', prio: 7, until: 'P',
         lines: ['What do you need from us again?', ['ruth', 'Three things: which claims are true, who saw the ferry come in, and a reason to hold back that closure notice.'], ['ruth', 'In any order you like. Then we can print.']] },
@@ -114,7 +114,7 @@ export const dialogues: Dialogue[] = [
           'Who saw the ferry come in?',
           ['ruth', 'Three people: the watchman Schenk, Captain Boysen, and Mrs Matthes from the fish hall. I have their names and not one sentence.'],
           ['ruth', 'Your Mr Klee sounds like a man who asks before he writes. He can have my notebook.'],
-          ['', 'A hand slides a notebook across the floor. Bodo picks it up and wipes it.'],
+          ['', 'She slides a notebook across the desk. Bodo wipes the ink from its corner.'],
           ['ruth', 'Only what they saw themselves, Mr Klee. And read it back to them, so that they can sign it.'],
         ] },
       { id: 'ru_where', text: 'Where do we find the witnesses?', prio: 5, if: 'b_notes', until: 'B',

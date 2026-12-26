@@ -126,6 +126,21 @@ const blaetter: Builder = (c) => {
   let i = 0;
   const range = h('input', { type: 'range', min: 0, max: BLAETTER.length - 1, value: 0, 'aria-label': 'Year', oninput: () => change(Number(range.value)) });
   const year = h('output', { class: 'k5-jahr' });
+  // These are actual papers from the parcel: the first sheet can be laid beside any later one.
+  // Optional comparison, never a progression gate. Keep it accessible and undoable.
+  let pinned = false;
+  const first = BLAETTER[0]!;
+  const reference = h('aside', { class: 'papier k5-rosa k9-reference', hidden: true, 'aria-label': 'Pinned first delivery note' },
+    h('h3', {}, 'First sheet · 1979'),
+    h('dl', {}, ...[
+      ['Date', first.datum], ['Contents', '41 crates, navigation-aid lamps'],
+      ['Weight', first.laden + ' kg loaded, ' + first.loeschen + ' kg unloaded'],
+      ['Delivery', 'tomorrow'], ['Captain’s note', first.vermerk], ['Issued by', 'Harbour Office'],
+      ['Received by', '________________'],
+    ].flatMap(([name,value]) => [h('dt', {}, name),h('dd', {}, value)])));
+  const compare = h('button', { type: 'button', class: 'k9-compare', 'data-k9-compare': '', 'aria-pressed': 'false',
+    onclick: () => { remember(); pin(!pinned); } }, 'Pin first sheet');
+  const pin = (on: boolean) => { pinned = on; reference.hidden = !on; compare.setAttribute('aria-pressed', String(on)); compare.textContent = on ? 'Put first sheet away' : 'Pin first sheet'; };
   const cells = new Map<string, HTMLElement>();
   const row = (id: string) => {
     const value = h('span', {});
@@ -143,14 +158,14 @@ const blaetter: Builder = (c) => {
     for (const [id, el] of cells) el.textContent = text[id]!;
     if (sheet.isConnected && !calm()) sheet.animate([{ transform: 'rotate(-1.4deg) translateY(-5px)' }, { transform: 'none' }], { duration: 140 });
   };
-  const remember = reversible(c, () => i, (old) => show(old));
+  const remember = reversible(c, () => ({ index: i, pinned }), (old) => { show(old.index); pin(old.pinned); });
   const change = (n: number) => { remember(); show(n); };
   show(0);
   return h('div', { class: 'k5-blaettern' },
     h('div', { class: 'k5-jahre' }, year,
       h('div', { class: 'k5-knoepfe' },
         h('button', { type: 'button', class: 'rund', 'data-blatt': '-1', 'aria-label': 'Previous year', onclick: () => change(i - 1) }, '‹'), range,
-        h('button', { type: 'button', class: 'rund', 'data-blatt': '1', 'aria-label': 'Next year', onclick: () => change(i + 1) }, '›'))),
+        h('button', { type: 'button', class: 'rund', 'data-blatt': '1', 'aria-label': 'Next year', onclick: () => change(i + 1) }, '›')), compare, reference),
     sheet);
 };
 

@@ -1,0 +1,30 @@
+/* The harbour in the final shot is the same composition as the opening.
+   The night layer gives way to the existing, registered daytime plate.
+   This is presentation only; links and save state are immediately available. */
+.epilog.finale { isolation: isolate; background: #10202d; }
+.epilog.finale > .titelbild { z-index: -4; mask-image: none; background-position: 50% 50%; }
+.epilog.finale > .finale-night {
+  position: absolute; inset: 0; z-index: -3; pointer-events: none;
+  background-position: 50% 50%; background-size: cover;
+  opacity: 0; animation: finale-dawn 4.2s ease-in-out both;
+}
+.epilog.finale > .finale-vignette {
+  position: absolute; inset: 0; z-index: -2; pointer-events: none;
+  background: linear-gradient(0deg,#071523ef 0%,#071523b3 22%,#07152330 53%,transparent 73%), linear-gradient(180deg,#07152377,transparent 25%);
+}
+.epilog.finale > .finale-clock {
+  position: absolute; top: clamp(12px,4vw,48px); right: clamp(12px,4vw,48px);
+  font: 400 clamp(.95rem,2.1vw,1.35rem)/1.1 var(--akte);
+  text-align: center; display: grid; grid-template-columns: auto auto; gap: 5px;
+  padding: 9px; color: #e9c88e; border: 1px solid #b69a6477; background: #10191ee8;
+  box-shadow: 0 3px 0 #070e17, inset 0 0 0 2px #090f16; pointer-events: none;
+}
+.finale-clock .finale-time { grid-column: 1/-1; color:#f8e6bf; font-size: 1.65em; letter-spacing: .1em; }
+.finale-clock .finale-date { position: relative; min-width: 6.1em; grid-column: 1/-1; padding: 5px 7px; color:#172129; background:#e9d8ae; font-weight:700; }
+.finale-date .date-old { position:absolute; inset:0; display:grid;place-items:center; background:#353640; color:#e7d3b5; opacity:0; animation: finale-flip 2.7s steps(1,end) both; }
+.epilog.finale h1 { color:#fff1cf; text-shadow:0 3px #12262c,0 6px 25px #0a1626; }
+.epilog.finale .unter { color:#fff1d2; text-shadow:0 2px #101e22; }
+@keyframes finale-dawn { 0%,12% {opacity:1} 100% {opacity:0} }
+@keyframes finale-flip { 0%,75% {opacity:1} 100% {opacity:0} }
+@media (prefers-reduced-motion: reduce) { .finale-night,.finale-date .date-old { animation:none !important; opacity:0 !important; } }
+.epilog.finale[data-calm] .finale-night,.epilog.finale[data-calm] .date-old { animation:none;opacity:0; }

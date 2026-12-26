@@ -11,6 +11,8 @@ export interface Prop {
   /** Unterkante Mitte, normalisiert. */
   at: Point;
   scale?: number;
+  /** Soft floor contact beneath a full-body NPC, not behind-counter busts. */
+  shadow?: boolean;
   /** Gezeichnet statt gemalt: <key>.svg statt .png. */
   svg?: boolean;
   if?: (s: GameState) => boolean;

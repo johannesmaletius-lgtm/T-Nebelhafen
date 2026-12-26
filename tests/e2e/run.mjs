@@ -17,7 +17,7 @@ for (const f of files) {
   }
 }
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.CHROMIUM_EXECUTABLE ? { executablePath: process.env.CHROMIUM_EXECUTABLE, args: ['--no-sandbox', '--disable-dev-shm-usage', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : {});
 let failed = 0;
 const eins = async ([name, run, plan]) => {
   const t = Date.now();
@@ -45,7 +45,8 @@ const eins = async ([name, run, plan]) => {
   for (const p of problems) console.log(`       ${p}`);
 };
 // Ohne Grafikkarte rechnet jeder Browser auf der CPU. Zu viele zugleich, und die Figuren laufen in Zeitlupe.
-const plaetze = Math.max(1, availableParallelism() - 1);
+const specified = Number(process.env.E2E_WORKERS || 0);
+const plaetze = specified > 0 ? Math.max(1, Math.min(laeufe.length, Math.floor(specified))) : Math.max(1, availableParallelism() - 1);
 await Promise.all(Array.from({ length: plaetze }, async () => {
   for (let l = laeufe.shift(); l; l = laeufe.shift()) await eins(l);
 }));

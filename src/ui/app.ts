@@ -10,6 +10,8 @@ import { SceneView, type View } from '../render/scene';
 import { art, h, wait } from './dom';
 import { AUTO, SLOTS, loadOptions, read, saveOptions, write, type Options } from './store';
 import { byFinger, gestures } from './touch';
+import { Soundscape } from '../audio/soundscape';
+import { journalObjectives } from './journal-objectives';
 
 const VERBS: [VerbId, string][] = [['ansehen', 'Look'], ['nehmen', 'Take'], ['benutzen', 'Use'], ['reden', 'Talk'], ['oeffnen', 'Open'], ['geben', 'Give']];
 const NAMES: Record<CharId, string> = { mara: 'Mara', bodo: 'Bodo', ada: 'Ada' };
@@ -27,6 +29,7 @@ export class App {
   private chapter: Chapter = CHAPTERS[0]!;
   private engine = new Engine(this.chapter.content);
   private readonly view = new SceneView();
+  private readonly sound = new Soundscape();
   private options: Options = loadOptions();
   private state: GameState | null = null;
   private casebook = newCasebook();
@@ -80,6 +83,10 @@ export class App {
     this.layer.append(this.spots);
     this.scene.append(this.bubble);
     this.root.append(this.stage, this.fade, this.overlay, this.toast);
+    // Never autoplay; resume only from a real pointer/keyboard gesture.
+    for (const event of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(event, (e) => { if (e.isTrusted) this.sound.unlock(); }, { capture: true, passive: true });
+    document.addEventListener('visibilitychange', () => this.sound.visibility(document.hidden));
+    this.view.onStep = () => this.sound.step();
     this.applyOptions();
     this.title();
     for (const [id, name] of VERBS) this.verbs.append(h('button', { type: 'button', 'data-verb': id, onclick: () => this.pickVerb(id) }, name));
@@ -142,6 +149,7 @@ export class App {
     this.root.classList.toggle('ruhig', this.options.calm);
     this.root.classList.toggle('marken', this.options.marks);
     this.view.calm = this.options.calm;
+    this.sound.level(this.options.sound);
     saveOptions(this.options);
     if (this.root.dataset.bereit) this.layout();
   }
@@ -153,9 +161,11 @@ export class App {
     const side = hh < 480 && w > hh * 1.45;
     const em = parseFloat(getComputedStyle(this.root).fontSize);
     this.stage.className = `stage ${side ? 'seitlich' : w < 620 ? 'schmal' : w < 77 * em ? 'mittel' : ''}`;
+    // CSS gives the HUD its own grid track immediately on resize, including
+    // safe-area insets and text metrics. The camera must use that geometry.
     const hud = side ? 0 : Math.max(this.hud.offsetHeight, 96);
-    const roomW = side ? w - 250 : w;
-    const roomH = hh - hud;
+    const roomW = Math.max(1, side ? w - this.hud.offsetWidth : w);
+    const roomH = Math.max(1, hh - hud);
     const f = frame(roomW, roomH, !side && w < 620);
     const sw = Math.min(roomW, roomH * f.aspect);
     this.scene.style.width = `${Math.floor(sw)}px`;
@@ -197,6 +207,8 @@ export class App {
   }
 
   private title(): void {
+    this.sound.stopFinale();
+    this.sound.room('hafenplatz', true);
     this.state = null;
     this.stage.inert = true;
     const saved = this.load(AUTO);
@@ -239,6 +251,7 @@ export class App {
 
   private async begin(o: Outcome, chapter: Chapter = this.chapter, book: Casebook = this.casebook): Promise<void> {
     if (this.starting) return;
+    this.sound.stopFinale();
     this.starting = true;
     while (this.root.dataset.bereit !== 'ja') await wait(30);
     this.starting = false;
@@ -286,6 +299,7 @@ export class App {
       await wait(200);
     }
     const room = this.engine.here(s);
+    this.sound.room(room.id, room.outdoor, this.chapter.nr === 10 && !!s.flags[this.chapter.content.end]);
     await this.view.show(room, s);
     this.scene.setAttribute('aria-label', `Scene: ${room.name}`);
     this.scene.dataset.raum = room.id;
@@ -567,7 +581,20 @@ export class App {
     if (!this.state || this.busy) return;
     this.view.stop();
     this.keepPlace();
-    await this.apply(this.engine.dispatch(this.state, a));
+    const before = this.state;
+    const o = this.engine.dispatch(before, a);
+    if (a.t === 'verb' && o.applied.length) {
+      const changedRoom = before.pos[before.active].room !== o.state.pos[o.state.active].room;
+      const itemCount = (s: GameState) => CHARS.reduce((n, c) => n + s.inv[c].length, 0);
+      const name = this.engine.nameOf(before, a.on);
+      if (changedRoom) this.sound.cue('door');
+      else if (itemCount(o.state) > itemCount(before)) this.sound.cue('pick');
+      else if (itemCount(o.state) < itemCount(before)) this.sound.cue('place');
+      else if (a.verb === 'oeffnen') this.sound.cue('door', .48);
+      else if (a.verb === 'benutzen' && /radio|receiver|transmitter|recorder|cassette|telephon|switchboard/i.test(name)) this.sound.cue('radio-signal');
+      else if (a.verb === 'benutzen' && o.panel) this.sound.cue('switch', .7);
+    }
+    await this.apply(o);
   }
 
   private async apply(o: Outcome): Promise<void> {
@@ -581,27 +608,31 @@ export class App {
     if (newRoom) await this.enter();
     else if (moved) this.refresh();
     this.busy = false;
-    await this.after(o);
+    await this.after(o, this.chapter.nr === 10 && o.ended && !before.flags[this.chapter.content.end]);
     if (o.ended && !before.flags[this.chapter.content.end]) this.epilogue();
   }
 
-  private async after(o: Outcome): Promise<void> {
+  private async after(o: Outcome, finale = false): Promise<void> {
     this.busy = true;
     this.refresh();
     if (o.doc) await this.doc(o.doc);
-    await this.play(o.beats);
+    await this.play(o.beats, finale);
     this.busy = false;
     this.refresh();
     if (o.panel) this.panel(o.panel);
   }
 
-  private async play(beats: Beat[]): Promise<void> {
-    if (!beats.length) return;
+  private async play(beats: Beat[], finale = false): Promise<void> {
+    const signalBeat = finale ? beats.findIndex((b) => /bell|get[s]? its signal|lighthouse|kitchen radio/i.test(b.text)) : -1;
+    let sounded = false;
+    const signal = () => { if (finale && !sounded) { sounded = true; this.sound.finalSignal(); } };
+    if (!beats.length) { signal(); return; }
     this.said = [...this.said, ...beats].slice(-14);
     this.catcher.hidden = false;
     let all = false;
-    for (const b of beats) {
+    for (const [i, b] of beats.entries()) {
       if (all) break;
+      if (i === (signalBeat < 0 ? Math.min(1, beats.length - 1) : signalBeat)) signal();
       this.speak(b);
       all = await new Promise<boolean>((next) => {
         const time = this.options.flow ? setTimeout(() => done(false), 1500 + b.text.length * 58) : 0;
@@ -613,6 +644,7 @@ export class App {
         this.advance = done;
       });
     }
+    signal(); // If captions were skipped, the resolved case still rings in Friday.
     this.advance = null;
     this.catcher.hidden = true;
     this.speaker = null;
@@ -692,6 +724,7 @@ export class App {
 
   private doc(id: string): Promise<void> {
     const d = this.chapter.docs[id]!;
+    this.sound.cue('paper');
     this.casebook = recordDocument(this.casebook, this.chapter, id);
     this.save();
     return new Promise((done) => {
@@ -770,7 +803,7 @@ export class App {
   private journal(): void {
     const s = this.state;
     if (!s || this.busy) return;
-    const goals = this.chapter.content.goals.filter((g) => this.engine.holds(s, g.if) && !s.flags[g.until]);
+    const goals = journalObjectives(this.chapter.nr, this.chapter.content.goals.filter((g) => this.engine.holds(s, g.if) && !s.flags[g.until]).map((g) => g.id));
     const facts = this.chapter.content.insights.filter((i) => s.flags[i.flag]).reverse();
     const hints = this.engine.openHints(s);
     const hintList = h('div', { class: 'hinweise' });
@@ -795,7 +828,7 @@ export class App {
         })))) : null;
     this.show(this.sheet('Journal', this.engine.here(s).name, 'notizbuch',
       h('div', { class: 'spalten' },
-        h('section', {}, h('h3', {}, 'Still open'), h('ul', { class: 'ziele' }, ...(goals.length ? goals.map((g) => h('li', {}, g.text)) : [h('li', {}, "Everything's noted for today.")]))),
+        h('section', {}, h('h3', {}, 'Still open'), h('ul', { class: 'ziele' }, ...(goals.length ? goals.map((goal) => h('li', {}, goal)) : [h('li', {}, "Everything's noted for today.")]))),
         h('section', {}, h('h3', {}, 'Established'), facts.length ? h('ul', { class: 'fakten' }, ...facts.map((f) => h('li', {}, f.text))) : h('p', { class: 'fein' }, 'Nothing yet that anyone would sign.')),
         h('section', {}, h('h3', {}, 'Hints'), hintList)),
       archiveView,
@@ -857,7 +890,8 @@ export class App {
           choice('Dialogue', this.options.flow, [[true, 'Runs on'], [false, 'On click']], (v) => set({ flow: v })),
           choice('Text size', this.options.text, [['normal', 'Normal'], ['gross', 'Large']], (v) => set({ text: v })),
           choice('Motion', this.options.calm, [[false, 'Full'], [true, 'Reduced']], (v) => set({ calm: v })),
-          choice('Highlights', this.options.marks, [[false, 'Off'], [true, 'Always']], (v) => set({ marks: v })))))); 
+          choice('Highlights', this.options.marks, [[false, 'Off'], [true, 'Always']], (v) => set({ marks: v })),
+          choice('Sound', this.options.sound, [['normal', 'Normal'], ['quiet', 'Quiet'], ['off', 'Mute']], (v) => { set({ sound: v }); this.sound.unlock(); })))));
   }
 
   private async licences(): Promise<void> {
@@ -872,10 +906,15 @@ export class App {
 
   private epilogue(): void {
     const { nr, end } = this.chapter;
+    if (nr === 10) this.sound.room('hafenplatz', true, true);
     const next = CHAPTERS.find((c) => c.nr === nr + 1);
     const mode = this.state!.mode;
-    this.show(h('section', { class: `titel epilog${end.bright ? ' hell' : ''}`, 'aria-label': `End of chapter ${nr}` },
-      h('div', { class: 'titelbild', 'aria-hidden': 'true', style: `background-image:url(${art(`rooms/${end.plate}.webp`)})` }), h('div', { class: 'raster', 'aria-hidden': 'true' }),
+    this.show(h('section', { class: `titel epilog${end.bright ? ' hell' : ''}${nr === 10 ? ' finale' : ''}`, 'data-calm': nr === 10 && this.options.calm, 'aria-label': `End of chapter ${nr}` },
+      h('div', { class: 'titelbild', 'aria-hidden': 'true', style: `background-image:url(${art(`rooms/${end.plate}.webp`)})` }),
+      nr === 10 && h('div', { class: 'finale-night', 'aria-hidden': 'true', style: `background-image:url(${art('rooms/k5-hafenplatz.webp')})` }),
+      nr === 10 && h('div', { class: 'finale-vignette', 'aria-hidden': 'true' }),
+      nr === 10 && h('div', { class: 'finale-clock', 'aria-hidden': 'true' }, h('b', { class: 'finale-time' }, '08:00'), h('span', { class: 'finale-date' }, 'FRI 12', h('span', { class: 'date-old' }, 'THU 11'))),
+      h('div', { class: 'raster', 'aria-hidden': 'true' }),
       h('p', { class: 'klein oben' }, `End of chapter ${nr}`),
       h('h1', {}, end.struck ? h('s', {}, end.headline) : end.headline),
       h('p', { class: 'unter' }, end.text),

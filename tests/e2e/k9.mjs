@@ -43,6 +43,11 @@ const loesung = {
       await g.page.keyboard.press('End');
     } else for (let i = 0; i < 14; i++) await g.page.click('[data-blatt="1"]');
     assert((await jahr()) === '1993', 'Blättern endet nicht 1993');
+    await g.page.click('[data-k9-compare]');
+    assert(await g.page.locator('.k9-reference').isVisible(), 'Pinned first delivery note missing');
+    assert((await g.page.textContent('.k9-reference')).includes('1979'), 'First note was not pinned');
+    await g.page.click('[data-puzzle-undo]');
+    assert(!(await g.page.locator('.k9-reference').isVisible()), 'Undo does not put first note away');
     await g.falsch(() => g.page.click('[data-feld="name"]'));
     await g.page.click('[data-feld="zustellung"]');
   },

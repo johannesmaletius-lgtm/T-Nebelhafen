@@ -171,6 +171,23 @@ async function ende(g) {
 export const plan = { nr: 1, wege, loesung, optional: ['a_stempel', 'c_beleg', 'b_kontakte', 'b_schutz'], ende: 'E' };
 
 export const szenarien = {
+  async journal_objectives(neu) {
+    const g = await neu({ width: 1280, height: 720 });
+    await g.start('standard');
+    const before = await g.state();
+    await g.page.click('[data-tool="notizbuch"]');
+    assert((await g.page.textContent('.ziele')).includes('What has changed at the harbour tonight?'), 'Journal lost its investigative objective');
+    assert(!(await g.page.textContent('.ziele')).includes('timetable'), 'Journal leaked the exact first action');
+    assert(await g.page.locator('.hinweis ol').count() === 0, 'Hint text was visible before requesting it');
+    for (const label of ['Small hint', 'Clearer hint', 'Show solution']) {
+      await g.page.getByRole('button', { name: label }).first().click();
+    }
+    assert(await g.page.locator('.hinweis ol li').count() === 3, 'Three explicit hint levels were not available');
+    const after = await g.state();
+    assert(JSON.stringify(before.flags) === JSON.stringify(after.flags), 'Hints changed puzzle progress');
+    assert(after.hints.h_p === 3, 'Hint progression was not saved');
+    return 'objective plus three opt-in hint stages';
+  },
   // Standard, jede Zeile gelesen und weitergeklickt, Rätsel gezogen, Türen zu Fuß
   async standard(neu) {
     const g = await neu({ width: 1440, height: 900 }, { text: 'klick' });

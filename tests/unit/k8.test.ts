@@ -73,6 +73,18 @@ describe('Kapitel 8', () => {
     });
   }
 
+  it('allows Ada to repair the tape using Schenk’s spare pencil, with no transfer or new flag required', () => {
+    for (const mode of modes) {
+      const p = run(neu(mode), A.slice(0, 3)).as('ada').go(CAFE);
+      p.verb('geben', 'schenk', 'kassette');
+      expect(p.has('a_wound')).toBe(true);
+      expect(p.owner('kassette')).toBe('ada');
+      p.go(GAZETTE).verb('geben', 'ruth', 'kassette').topic('ruth', 'ru_a_thu');
+      expect(p.has('A')).toBe(true);
+      expect(ende(p).last.ended).toBe(true);
+    }
+  });
+
   it('beginnt mit dem vereinbarten Inventar', () => {
     expect(neu().state.inv).toEqual({ mara: ['paket'], bodo: ['nachweis'], ada: ['kassette'] });
   });
@@ -133,7 +145,7 @@ describe('Kapitel 8', () => {
     const replies = new Set(['desk', 'cup'].map((on) => text(p.verb('benutzen', on, 'kassette'))));
     p.go(CAFE).verb('benutzen', 'punch', 'kassette');
     replies.add(text(p));
-    expect(text(p.verb('geben', 'schenk', 'kassette'))).toMatch(/pencil/);
+    expect(text(p.topic('schenk', 'sk_eaten'))).toMatch(/Pencil/);
     expect(replies.size).toBe(3);
     expect(p.has('a_wound') || p.has('a_tape')).toBe(false);
     p.go(GAZETTE).verb('benutzen', 'pencils', 'kassette');

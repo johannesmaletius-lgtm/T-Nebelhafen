@@ -106,3 +106,17 @@
   .k5-achse, .k5-spur .k5-knoepfe { grid-column: 1 / 3; }
   .k5-beweise { grid-template-columns: 1fr 1fr; }
 }
+
+
+/* Lay the oldest pink copy beside the one in hand, not another modal. */
+.k9-compare { margin: 8px 0; min-height: 44px; }
+.k9-reference { margin: 0; padding: 14px; text-align: left; transform: rotate(-1deg); overflow-wrap: anywhere; }
+.k9-reference[hidden] { display: none; }
+.k9-reference h3 { margin: 0 0 8px; }
+.k9-reference dl { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr); gap: 5px 8px; margin: 0; font-size: .85em; }
+.k9-reference dt { font-weight: bold; }
+.k9-reference dd { margin: 0; min-width: 0; }
+@media (max-width: 600px) {
+  .k9-reference { transform: none; }
+  .k9-reference dl { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}

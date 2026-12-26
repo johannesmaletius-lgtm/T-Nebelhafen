@@ -35,11 +35,11 @@ export const rooms: Room[] = [
       { ada: 'My stool. I was sitting on it when the message came in.', alle: 'Ada’s work stool. It has a great many nights behind it.' }),
   ]),
 
-  room('k6-flat', 'k4-kontor', 'Edda Böhm’s Flat', [
+  room('k6-flat', 'k6-flat', 'Edda Böhm’s Flat', [
     door('aus_wohnung', 'Stairs down to the workshop', [0, 0.22, 0.08, 0.6], [0.08, 0.87], 'funkwerkstatt', [0.09, 0.9],
       { ada: 'Seventeen steps down to my workshop. I’ve been working under this floor for seven years.', alle: 'The stairs down to the Radio Workshop.' }),
     person('edda', 'Edda Böhm, in the kitchen', [0.925, 0.22, 0.075, 0.58], [0.9, 0.87],
-      { mara: 'The kitchen door, with a kettle, a radio and Edda Böhm behind it. She talks through the door and sees no reason to stop.', bodo: 'Mrs Böhm is in the kitchen, making tea. She has asked us to carry on as though she were in the room.', ada: 'Edda Böhm is behind that door. She can hear which switch I touch, and I’d like to be like that one day.' }),
+      { mara: 'Edda Böhm stands in the kitchen doorway, a mug in her hand and her glasses around her neck. Behind her, a kettle and a radio compete for attention.', bodo: 'Mrs Böhm is at the kitchen door with her tea. She has asked us to carry on; she can hear every word.', ada: 'Edda Böhm watches from the kitchen doorway. She can hear which switch I touch without looking, and I’d like to be like that one day.' }),
     thing('pruefbank', 'Test bench', [0.612, 0.53, 0.148, 0.07], [0.68, 0.86], undefined, { z: 3 }),
     thing('handbuch', 'Open manual', [0.512, 0.535, 0.095, 0.062], [0.56, 0.86], undefined, { z: 3 }),
     thing('schreibtisch', 'Desk', [0.4, 0.605, 0.435, 0.21], [0.5, 0.86]),
@@ -59,7 +59,7 @@ export const rooms: Room[] = [
       { mara: 'An office cabinet full of jam, sorted by year. The padlock is only for show.', bodo: 'A Harbour Office cabinet, now used for jam. The labels are exemplary.', ada: 'Jam, in an office cabinet. She sorts it by shelf life.' }),
   ]),
 
-  room('k6-relay', 'k4-kranhaus', 'Old Relay Station', [
+  room('k6-relay', 'k6-relay', 'Old Relay Station', [
     door('aus_relais', 'Quay path, back to the workshop', [0.02, 0.19, 0.115, 0.66], [0.13, 0.875], 'funkwerkstatt', [0.93, 0.94],
       'The way back along the quay to the Radio Workshop.'),
     thing('codetafel', 'Code table', [0.55, 0.205, 0.072, 0.24], [0.58, 0.86], undefined, { z: 3 }),

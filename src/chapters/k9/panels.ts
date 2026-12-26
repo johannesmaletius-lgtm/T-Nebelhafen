@@ -114,7 +114,7 @@ export const panels: Panel[] = [
   {
     id: 'blaetter',
     title: 'Fifteen pink sheets',
-    intro: 'One delivery note for every year. One entry is on every single sheet, and it has never come true.',
+    intro: 'One delivery note for every year. Turn the pages, or pin the oldest sheet beside them. Which entry never comes true?',
     room: 'fundbuero',
     if: { all: ['m_offen', { is: 'bodo' }] },
     denied: [

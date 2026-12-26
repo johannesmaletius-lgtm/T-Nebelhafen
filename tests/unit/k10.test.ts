@@ -74,6 +74,18 @@ describe('Kapitel 10', () => {
     });
   }
 
+  it('does not tell the player Quast is the culprit before the hearing', () => {
+    const intro = JSON.stringify(content.intro);
+    expect(intro).not.toMatch(/he cancelled Friday|nobody would look into|Quast.*cancelled Friday/i);
+    const p = neu();
+    p.as('ada').go('k5-uhrenboden').verb('ansehen', 'schild_glocke');
+    p.go('k5-ratssaal').topic('rux', 'rx_glocke');
+    expect(text(p)).not.toMatch(/Quast signed|Quast.*midnight/i);
+    expect(ende(neu()).last.ended).toBe(true);
+    const confession = content.dialogues.find((d) => d.npc === 'quast')!.topics.find((t) => t.id === 'qu_lampen')!;
+    expect(JSON.stringify(confession.lines)).toContain('So you cancelled Friday too.');
+  });
+
   it('beginnt mit dem vereinbarten Inventar, alle drei im Ratssaal', () => {
     const { inv, pos } = neu().state;
     expect(inv).toEqual({ mara: ['k9-quittung'], bodo: ['k5-stempel', 'k5-durchschlaege'], ada: ['kassette'] });

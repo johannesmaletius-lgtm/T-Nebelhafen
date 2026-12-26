@@ -11,24 +11,24 @@ export const stage: Stage = {
   props: [
     // Lies under all figures.
     { key: 'k5-morgen', room: 'k5-hafenplatz', at: [0.5, 1], if: day },
-    { key: 'k5-boysen', room: 'k5-hafenplatz', at: [0.684, 0.7], scale: 0.84 },
+    { key: 'k5-boysen', room: 'k5-hafenplatz', at: [0.684, 0.7], scale: 0.84, shadow: true },
     { key: 'k5-matthes', room: 'k5-hafenplatz', at: [0.842, 0.502] },
 
     { key: 'k5-fenster-tag', room: 'fundbuero', at: [0.2793, 0.5441] },
     { key: 'kater', room: 'fundbuero', at: [0.595, 0.583], scale: 0.92 },
 
     { key: 'k5-fenster-tag', room: 'k5-ratssaal', at: [0.2374, 0.5505] },
-    { key: 'k5-fenster-tag', room: 'k5-ratssaal', at: [0.7147, 0.5505] },
+    { key: 'k5-fenster-tag-r', room: 'k5-ratssaal', at: [0.7147, 0.5505] },
     { key: 'k5-rux', room: 'k5-ratssaal', at: [0.293, 0.602], scale: 1.2 },
     { key: 'k5-quast', room: 'k5-ratssaal', at: [0.5, 0.602], scale: 0.92 },
     { key: 'k5-sommer', room: 'k5-ratssaal', at: [0.648, 0.602], scale: 0.92 },
-    { key: 'k5-tidemann-saal', room: 'k5-ratssaal', at: [0.775, 0.808], scale: 1.5 },
+    { key: 'k5-tidemann-saal', room: 'k5-ratssaal', at: [0.775, 0.808], scale: 1.5, shadow: true },
     { key: 'k5-korb-voll', room: 'k5-ratssaal', at: [0.392, 0.603] },
     { key: 'k5-verlust', room: 'k5-ratssaal', at: [0.583, 0.605], if: (s) => !!s.flags.L && !s.flags.V },
 
     { key: 'k5-blech', room: 'k5-uhrenboden', at: [0.8122, 0.5314], if: (s) => !!s.flags.a_blech },
 
-    { key: 'k5-schenk', room: 'k5-laterne', at: [0.247, 0.845], scale: 1.18 },
+    { key: 'k5-schenk', room: 'k5-laterne', at: [0.247, 0.845], scale: 1.18, shadow: true },
   ],
   lights: lights({ 'k5-ratssaal': 'k5-ratssaal', 'k5-hafenplatz': 'k5-hafenplatz', fundbuero: 'k5-fundbuero', 'k5-uhrenboden': 'k5-uhrenboden', 'k5-laterne': 'k5-laterne' }),
   signals({ g, room, state: s, time, calm }) {

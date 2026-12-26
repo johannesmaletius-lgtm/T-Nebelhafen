@@ -1,5 +1,6 @@
 // Chapter 7 in the browser: every puzzle view with a wrong answer, three chain orders, both modes, phone.
 import { TELEFON, assert, finger, layout, spiele, until } from './spiel.mjs';
+import { hudRotation } from './hud-rotation.mjs';
 
 const FISH = 'k4-fischhalle', OFFICE = 'k7-dispatch', LOST = 'k5-fundbuero', PIER = 'k3-anleger';
 const wege = {
@@ -228,6 +229,7 @@ async function raeume(g) {
 export const plan = { nr: 7, wege, loesung, optional: [], ende: 'E' };
 
 export const szenarien = {
+  hud_rotate: hudRotation,
   // Standard, every line clicked through, doors on foot: Matthes, Nissen, Tidemann
   async standard(neu) {
     const g = await neu({ width: 1440, height: 900 }, { text: 'klick' });
