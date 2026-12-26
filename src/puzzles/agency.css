@@ -73,3 +73,20 @@
   .archive-question { padding:9px 12px; }
   .press-card { min-height:182px; }
 }
+
+/* The in-game overlay's generic button states must not erase the paper or
+   selected/primary colours. Retain the same readable contrast on keyboard focus. */
+.overlay .agency-panel button.archive-card:hover:not(:disabled),
+.overlay .agency-panel button.press-card:hover:not(:disabled),
+.overlay .agency-panel button.archive-card:focus-visible,
+.overlay .agency-panel button.press-card:focus-visible {
+  background:linear-gradient(145deg,#f3e5c7,#d7c8a4); color:#253132; border-color:#f4ba61;
+}
+.overlay .agency-panel .agency-options button[aria-pressed=true]:hover:not(:disabled),
+.overlay .agency-panel .agency-options button[aria-pressed=true]:focus-visible {
+  background:#e1c89d; color:#1e2c2d;
+}
+.overlay .agency-panel button.agency-primary:hover:not(:disabled),
+.overlay .agency-panel button.agency-primary:focus-visible {
+  background:#e1b77a; color:#1b282b;
+}

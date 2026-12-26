@@ -399,6 +399,23 @@ export const szenarien = {
     assert((await look()) !== before[0], 'Wischen bewegt das Bild nicht');
     assert(JSON.stringify(await g.state()) === before[1] && (await page.evaluate(() => window.__laeufe)) === before[2], 'Wischen hat etwas ausgelöst');
 
+    // A slow swipe must not inspect the timetable, even if the finger pauses
+    // longer than the long-press threshold before moving (slow devices).
+    const [sx, sy] = await g.point('fahrplan');
+    const beforeSlow = [JSON.stringify(await g.state()), await page.evaluate(() => window.__laeufe)];
+    const swipeX = sx > scene.width / 2 ? -100 : 100;
+    const touch = (type, x) => g.finger.send('Input.dispatchTouchEvent', {
+      type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: sy }],
+    });
+    await touch('touchStart', sx);
+    await page.waitForTimeout(620);
+    for (let i = 1; i <= 5; i++) await touch('touchMove', sx + swipeX * i / 5);
+    await touch('touchEnd', sx + swipeX);
+    await page.waitForTimeout(1800);
+    assert(JSON.stringify(await g.state()) === beforeSlow[0] &&
+      (await page.evaluate(() => window.__laeufe)) === beforeSlow[1] &&
+      !(await page.locator('.dokument').count()), 'Ein langsamer Wisch hat den Fahrplan geöffnet');
+
     // Halten sieht an, statt zu reden.
     const [bx, by] = await g.point('bodo');
     await g.act(() => g.halten(bx, by)).catch((e) => { throw new Error(`Halten: ${e.message}`); });
