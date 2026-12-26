@@ -93,3 +93,6 @@
   .kit-clock > div:not(.kit-moves) { width: 74px; }
   .kit-flap { font-size: 1.5em; }
 }
+
+/* Sorting beside its sources: each sentence sits above its stamps. */
+.kit-match .kit-sort .kit-row { display: grid; grid-template-columns: 1fr; gap: 6px; }
