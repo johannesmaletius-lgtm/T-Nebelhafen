@@ -48,7 +48,7 @@ export const content: Content = {
     { id: 'nachweis', name: 'Maintenance Certificate 23-b', look: { bodo: 'From my old department, Department IV, navigation aids. It lets me service anything that measures, points or shines.', alle: 'Bodo’s certificate from Department IV. With this he may service lamps and measuring equipment.' } },
     { id: 'kassette', name: 'Time Evidence on Tape', look: { ada: 'The Harbour Office radio message I taped: “Friday, transfer.” It was sent at 21:10, before the crates had even arrived.', alle: 'Ada’s tape of the Harbour Office radio message: “Friday, transfer.” Sent on Thursday at 21:10.' } },
     { id: 'k4-frachtliste', name: 'Freight Manifest', look: { alle: 'The Harbour Office list for consignment 41/78. Forty-one lamps, each with a different weight.' } },
-    { id: 'k4-protokoll', name: 'Weighing Record', look: { bodo: 'My record: three crates, 33 kilos each. The manifest says 18, 41 and 27, so the manifest is wrong.', alle: 'Three crates weighed: 33 kilos each. The manifest says 18, 41 and 27.' } },
+    { id: 'k4-protokoll', name: 'Weighing Record', look: { bodo: 'My record: after subtracting the empty hall trays, three crates weigh 33 kilos each. The manifest says 18, 41 and 27.', alle: 'Three crates, each 33 kilos after subtracting the empty trays. The manifest says 18, 41 and 27.' } },
     { id: 'k4-karte', name: 'Driver Card 2', look: { ada: 'The crane driver’s card. It should open the recorder in the Crane Office.', alle: 'A metal card with a two on it, for the crane. Ada knows what it opens.' } },
     { id: 'k4-kranstreifen', name: 'Crane Strip', look: { alle: 'The crane’s own record. The last trip was at 24:50, with driver card 1, and the load was never set down.' } },
     { id: 'k4-brot', name: 'Herring Roll', look: { mara: 'A herring roll for Dr. Quast in the Harbour Accounts, no onions. Mrs Matthes wants a receipt for it.', bodo: 'A herring roll for Dr. Quast. Mara is to deliver it and bring back a receipt.', ada: 'A herring roll for Dr. Quast in the Harbour Accounts. No onions, so he’s considerate.' } },
@@ -270,7 +270,7 @@ export const content: Content = {
       id: 'gib_gewicht', verb: 'geben', on: 'quast', item: 'k4-protokoll', if: { all: [{ any: ['s_frei', 'q_ankunft'] }, '!q_gewicht'] }, effects: [{ set: 'q_gewicht' }],
       lines: [
         ['quast', 'Three crates, thirty-three kilos each. In all those years, that was never noticed.'],
-        ['bodo', 'Because nobody ever weighed them.'],
+        ['bodo', 'Because nobody in the Harbour Office checked the weights against the manifest.'],
         ['quast', 'No. Every November it was expected that somebody would.'],
       ],
     },
@@ -405,7 +405,7 @@ export const content: Content = {
 
   insights: [
     { id: 'i_liste', flag: 'a_liste', text: 'According to the freight manifest every lamp weighs something different: No. 8 is 18 kilos, No. 23 is 41, No. 35 is 27.' },
-    { id: 'i_a', flag: 'A', text: 'On the scales, each of the three crates weighs exactly 33 kilos.' },
+    { id: 'i_a', flag: 'A', text: 'After subtracting the empty Fish Hall trays, all three crates weigh 33 kilos each. The manifest gives different weights.' },
     { id: 'i_takt', flag: 'b_takt', text: 'The cooling unit briefly defrosts itself every two hours. Tonight somebody set the switch to manual, and the key’s gone.' },
     { id: 'i_zettel', flag: 'b_zettel', text: 'Two visits to the cold store were signed in: 19:30 and 22:55.' },
     { id: 'i_scheibe', flag: 'b_scheibe', text: 'At 24:50 somebody was in the cold store without signing in. It has been defrosting since 26:00, switched on by hand.' },
@@ -420,7 +420,7 @@ export const content: Content = {
 
   hints: [
     { id: 'h_a1', question: 'Are those really lamps?', if: '!a_liste', until: 'a_liste', stages: ['You aren’t allowed to open the crates. You are allowed to compare them.', 'The labels say where the weights are listed. Bodo knows how one gets to see that sort of thing.', 'With Bodo, look at the crates on the conveyor. Then ask Dr. Quast in the Harbour Accounts to let you inspect the manifest.'] },
-    { id: 'h_a2', question: 'How do we get to use the scales?', if: 'a_liste', until: 'A', stages: ['Mrs Matthes only lets people near the scales if they’ve got a piece of paper for it.', 'Bodo’s been carrying one around since the Lost Property Office. And with those scales, a weight only counts when the beam is level.', 'Give Mrs Matthes the maintenance certificate. Put on the weights 20, 10, 2 and 1 and record all three crates.'] },
+    { id: 'h_a2', question: 'How do we get to use the scales?', if: 'a_liste', until: 'A', stages: ['Mrs Matthes only lets people near the scales if they’ve got a piece of paper for it.', 'Bodo’s been carrying one around since the Lost Property Office. And the beam only gives a valid reading when level. Deduct the empty tray and predict both loaded-tray weights.', 'Give Mrs Matthes the maintenance certificate. Balance at 41 kg, subtract 8, then predict 37 and 39 kg. Test and record the discrepancy, not the contents.'] },
     { id: 'h_b1', question: 'When was somebody in the cold store?', if: '!b_scheibe', until: 'b_scheibe', stages: ['The needle wrote everything down. Including what nobody signed in.', 'Rule out the spikes the unit makes itself, and the visits on the sign-in slip. One’s left over.', 'With Ada, look at the cooling unit and the sign-in slip. On the temperature recorder, mark 24:50 for the door and 26:00 for the rise.'] },
     { id: 'h_b2', question: 'What did the crane do?', if: '!b_streifen', until: 'b_streifen', stages: ['In the Crane Office, a roll of paper records every trip.', 'A driver card opens its flap. The cards are kept in the Harbour Accounts.', 'With Ada, take driver card 2 from the card cabinet in the Harbour Accounts and use it with the crane recorder. If the flap’s already open a crack, “Open” is enough.'] },
     { id: 'h_c1', question: 'How do we get the old freight slips?', if: '!c_mappe', until: 'c_mappe', stages: ['Mrs Matthes keeps everything and gives nothing away.', 'At this time of night she needs somebody to make a delivery. Mara makes deliveries.', 'With Mara, ask Mrs Matthes about the freight slips. If she gives you a roll, give it to Dr. Quast and take her the receipt.'] },

@@ -67,7 +67,7 @@ export const reactions: Content['reactions'] = [
   { item: 'k4-mappe', on: 'quast', line: '“The yellow copies are for the warehouse,” says Dr. Quast. He doesn’t ask why I’ve got them.' },
   { item: 'k4-kranstreifen', on: 'schreiber_temp', line: 'Both recorders say 24:50. The door opened and the crane moved at the same time.' },
   { item: 'k4-kranstreifen', on: 'hebel', line: 'The strip shows how the crate got out there. To bring it back, I do the same moves backwards.' },
-  { item: 'k4-protokoll', on: 'band', line: '33 kilos each. Whatever’s in these three crates, it’s the same thing in the same amount.' },
+  { item: 'k4-protokoll', on: 'band', line: '33 kilos each, despite different declared weights. Something isn’t right; weight alone doesn’t say what is inside.' },
   { item: 'k4-eisblock', on: 'matthes', line: '“The ice is mine, I know my own saw cuts,” says Mrs Matthes. “The paper in it isn’t.”' },
   { item: 'k4-eisblock', on: 'abfluss', line: 'The water would run off here. But the slip would go down the drain with it, unless it’s lying in something.' },
   { item: 'k4-eisblock', on: 'tee_quast', line: 'Hot tea would melt it in seconds. It would also wash the pencil right off the paper.' },

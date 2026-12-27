@@ -1,14 +1,16 @@
 import type { Panel } from '../../core/types';
+import { scaleGross } from './docs';
 
 const others = (a: 'mara' | 'bodo' | 'ada', b: 'mara' | 'bodo' | 'ada') => ({ any: [{ is: a }, { is: b }] });
-const kg = (id: string, nr: string) => ({ id, label: nr, options: [{ id: '33', label: '33 kg' }, { id: 'anders', label: 'anders' }] });
+const weights = (values: number[]) => values.map((n) => ({ id: String(n), label: `${n} kg` }));
+export const SCALE_HYPOTHESES = [25, 33, 35, 41];
 const NAMEN = [{ id: 'schnee', label: 'The snow' }, { id: 'abt4', label: 'Dept. IV' }, { id: 'matthes', label: 'H. Matthes' }, { id: 'quast', label: 'H. Quast' }, { id: 'kranfuehrer', label: 'Crane driver' }];
 
 export const panels: Panel[] = [
   {
     id: 'k4-waage',
     title: 'Scales',
-    intro: 'How heavy are the crates really? Add brass weights until the beam is level, write it down, then do the next crate.',
+    intro: 'Weigh crate 23 in its removable tray. Subtract the empty tray, predict the other two loaded tray weights if the crates are alike, then test the hypothesis.',
     room: 'k4-fischhalle',
     if: { all: ['a_band', 'a_waage', { is: 'bodo' }, { has: 'k4-frachtliste' }] },
     denied: [
@@ -17,18 +19,32 @@ export const panels: Panel[] = [
       { if: '!a_band', lines: ['The scales are free, but first I should look at the crates on the conveyor. Those are what we want to weigh.'] },
       { if: '!a_liste', lines: ['I could weigh the crates now, but I’d have nothing to compare with. I need the freight manifest from the Harbour Accounts.'] },
     ],
-    fields: [kg('k8', 'No. 8'), kg('k23', 'No. 23'), kg('k35', 'No. 35')],
-    solution: { k8: '33', k23: '33', k35: '33' },
-    wrong: [],
-    otherwise: [['bodo', 'The beam isn’t level yet, so that isn’t the weight.']],
+    fields: [
+      { id: 'k23', label: 'Crate 23 without its tray', options: weights(SCALE_HYPOTHESES) },
+      { id: 'k8', label: 'Predicted loaded tray, No. 8', options: weights(SCALE_HYPOTHESES.map((n) => scaleGross('k8', n))) },
+      { id: 'k35', label: 'Predicted loaded tray, No. 35', options: weights(SCALE_HYPOTHESES.map((n) => scaleGross('k35', n))) },
+      { id: 'nachweis', label: 'Balance checks', options: [{ id: 'verified', label: 'Both tested level' }, { id: 'untested', label: 'Not both tested' }] },
+      { id: 'schluss', label: 'Weighing record', options: [
+        { id: 'manifest', label: 'Crate 23 matches the manifest; all three declared weights are correct.' },
+        { id: 'gleich', label: 'The crates weigh the same, unlike the manifest. The contents are not yet proven.' },
+        { id: 'inhalt', label: 'Matching weights prove exactly what is inside each crate.' },
+      ] },
+    ],
+    solution: { k23: '33', k8: '37', k35: '39', nachweis: 'verified', schluss: 'gleich' },
+    wrong: [
+      { when: { schluss: 'manifest' }, lines: [['bodo', 'Forty-one kilos included the empty tray as well as crate 23. The manifest excludes the hall’s trays.']] },
+      { when: { schluss: 'inhalt' }, lines: [['bodo', 'Matching weights are evidence of a discrepancy, not an X-ray. We still don’t know what is inside.']] },
+      { when: { nachweis: 'untested' }, lines: [['bodo', 'Two predictions aren’t a record until the beam has checked them.']] },
+    ],
+    otherwise: [['bodo', 'Use the actual crate weight, not the weight of the removable tray. Each predicted balance must account for its own tray.']],
     presetIn: 'entspannt',
     done: 'A',
     effects: [{ gain: 'k4-protokoll', who: 'bodo' }],
     lines: [
-      ['bodo', 'Thirty-three kilos. And thirty-three, and thirty-three again.'],
+      ['bodo', 'Thirty-three kilos without the tray. Our two checks agree, Mrs Matthes. Three crates, thirty-three kilos each.'],
       ['bodo', 'The manifest says eighteen, forty-one and twenty-seven. So the manifest is wrong.'],
       ['matthes', 'I weigh fish all day, and no three of them ever weigh the same.'],
-      ['bodo', 'Nor would three handmade lamps. I’ll write a weighing record, so nobody can say we made it up.'],
+      ['bodo', 'Nor would three handmade lamps. I’ll write a weighing record, with the tray weights deducted. It doesn’t say what’s inside, yet.'],
     ],
   },
   {
