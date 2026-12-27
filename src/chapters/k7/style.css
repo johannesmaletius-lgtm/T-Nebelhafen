@@ -21,3 +21,41 @@
 /* Papers of this chapter: a gap between the label and the text beside it. */
 .k7-tab th { padding: .15em .9em .15em 0; text-align: left; vertical-align: top; }
 .k7-tab td { vertical-align: top; }
+
+/* Signed paper scraps and reusable wooden stock tags, not colour-dependent. */
+.k7-crate-audit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px; }
+.k7-audit-evidence, .k7-audit-board { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.k7-audit-evidence article, .k7-audit-summary { padding: 10px 12px; color: #30291f; }
+.k7-audit-evidence h3, .k7-audit-evidence h4, .k7-audit-evidence p, .k7-audit-board p { margin: 0; }
+.k7-audit-evidence h3 { font-size: 15px; margin-bottom: 5px; }
+.k7-audit-evidence h4 { font-size: 13px; }
+.k7-audit-evidence p { font-size: 13px; line-height: 1.45; }
+.k7-audit-summary p + p { margin-top: 6px; font-style: italic; }
+.k7-audit-note { border-left: 4px solid #8e7451; }
+.k7-audit-numbers { display: flex; gap: 6px; margin: 6px 0; }
+.k7-audit-numbers span { border: 1px solid #8d795c; font-weight: bold; padding: 2px 8px; background: #e7d8b8; }
+.k7-audit-trays { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.k7-audit-tray { border: 1px solid #75644b; min-width: 0; padding: 9px; display: grid; grid-template-rows: auto minmax(50px, 1fr) auto; gap: 7px; background: #1d2b2c; }
+.k7-audit-tray.loose { grid-column: 1 / -1; }
+.k7-audit-tray.original { grid-column: 1 / -1; }
+.k7-audit-tray header { display: flex; flex-direction: column; gap: 3px; }
+.k7-audit-tray header small { color: #c4b695; }
+.k7-audit-tags { display: flex; flex-wrap: wrap; align-content: start; gap: 5px; min-height: 50px; }
+.raetsel button.k7-wood-tag { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 54px; min-height: 44px; padding: 4px 8px; background: linear-gradient(175deg, #ab8359, #c2a277 54%, #a67e52); color: #211a12; font-family: var(--font-mono, monospace); font-size: 18px; font-weight: 700; border: 2px solid #5b462f; border-radius: 2px; }
+.raetsel button.k7-wood-tag[aria-pressed='true'] { outline: 3px solid #f7bd77; outline-offset: 1px; border-color: #302318; }
+.raetsel button.k7-wood-tag:hover:not(:disabled) { color: #211a12; background: #d9b786; }
+.k7-tag-nail { width: 4px; height: 4px; border: 1px solid #453726; border-radius: 50%; background: #5c5343; }
+.k7-audit-move { display: grid; gap: 4px; }
+.k7-audit-count, .k7-audit-status { color: #c9b99b; font-size: 13px; }
+.k7-audit-move button { min-height: 44px; font-size: 13px; }
+@media (max-width: 680px) { .k7-crate-audit { grid-template-columns: 1fr; } .k7-audit-trays { gap: 8px; } .k7-audit-evidence article { padding: 8px 10px; } }
+/* Explicit ink colour: the generic puzzle heading is ivory on the dark shell. */
+.raetsel .k7-audit-evidence h4 { color: #38281b; font-family: var(--font-mono, 'Courier Prime', monospace); font-size: 13px; font-weight: 700; }
+.k7-audit-note { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 5px 9px; }
+.k7-audit-note h4 { grid-column: 1 / -1; }
+.k7-audit-note .k7-audit-numbers { margin: 0; align-self: start; }
+.k7-audit-note .k7-audit-numbers span { padding: 2px 6px; }
+.raetsel .k7-audit-tray header { padding: 0 0 4px; margin: 0; }
+.k7-audit-tray { grid-template-rows: auto minmax(44px, 1fr) auto; gap: 5px; }
+.k7-audit-tags { min-height: 44px; }
+@media (max-width: 430px) { .k7-audit-note { grid-template-columns: 1fr; } }

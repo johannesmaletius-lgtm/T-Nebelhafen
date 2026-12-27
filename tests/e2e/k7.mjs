@@ -52,18 +52,32 @@ const leicht = async (g) => (await g.state()).mode === 'entspannt';
 
 const loesung = {
   async crates(g) {
-    await g.falsch(() => senden(g));
-    const wert = (f) => () => g.page.getAttribute(`[data-streifen="${f}"]`, 'data-wert');
-    if ((await g.state()).mode === 'standard') {
-      // A crate that lasted for two lists gets its own answer.
-      await bis(g, '[data-zug="y1979+"]', wert('y1979'), 'c9');
-      await bis(g, '[data-zug="y1987-"]', wert('y1987'), 'c9');
-      await g.falsch(() => senden(g));
-      assert((await g.page.textContent('.antwort')).includes('Crate 9'), 'crate 9 has no answer of its own');
-      await bild(g, 'raetsel-crates-falsch');
-    }
-    for (const f of ['y1979', 'y1987', 'y1993']) await bis(g, `[data-zug="${f}+"]`, wert(f), 'c17');
-    await senden(g);
+    const { page } = g;
+    const activate = async (selector) => {
+      if (g.how === 'tasten') { await page.focus(selector); await page.keyboard.press('Enter'); }
+      else await page.click(selector);
+    };
+    const place = async (n, to) => { await activate(`[data-audit-tag="c${n}"]`); await activate(`[data-audit-to="${to}"]`); };
+    const bin = (id) => page.locator(`[data-audit-bin="${id}"] .k7-wood-tag`);
+    const submit = page.locator('[data-senden]');
+    assert(await submit.isDisabled(), 'Empty audit can be submitted');
+    await place(4, 'early'); await place(9, 'early');
+    await activate('[data-puzzle-undo]');
+    assert(await bin('early').count() === 1 && await bin('loose').count() === 4, 'undo did not lift the second tag');
+    await activate('[data-audit-to="late"]');
+    await place(9, 'loose'); assert(await bin('late').count() === 0, 'lift did not return tag');
+    // Totals right, overlapping notes wrong: five complete but false placements.
+    await place(9, 'original'); await place(17, 'late'); await place(23, 'early'); await place(33, 'late');
+    await g.falsch(() => activate('[data-senden]'));
+    assert((await page.textContent('.antwort')).includes('inspection notes'), 'wrong audit got no evidence-based response');
+    assert(await bin('early').count() === 2 && await bin('late').count() === 2 && await bin('original').count() === 1, 'wrong audit discarded tags');
+    await bild(g, 'raetsel-crates-falsch');
+    await activate('[data-puzzle-reset]');
+    assert(await bin('loose').count() === 5 && await submit.isDisabled(), 'reset did not restore all five tags');
+    await place(4, 'early'); await place(23, 'early'); await place(9, 'late'); await place(33, 'late'); await place(17, 'original');
+    for (const p of await layout(page)) g.problems.push(`completed stock audit: ${p}`);
+    await bild(g, 'raetsel-crates-fertig');
+    await activate('[data-senden]');
   },
   async archive(g) {
     const { page } = g;
@@ -269,10 +283,10 @@ export const szenarien = {
     await g.page.waitForTimeout(200);
     await g.shot('k7-handy-quer');
     for (const p of await layout(g.page)) g.problems.push(`landscape: ${p}`);
-    await spiele(g, A);
-    // The tag on a tall phone.
+    // The full audit and brass tag on a tall phone.
     await g.page.setViewportSize({ width: 390, height: 844 });
     await until('tall portrait', () => g.page.evaluate(() => innerWidth === 390 && innerHeight === 844));
+    await spiele(g, A);
     for (const p of await layout(g.page)) g.problems.push(`tall portrait: ${p}`);
     await spiele(g, M);
     await g.page.setViewportSize({ width: 390, height: 664 });

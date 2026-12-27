@@ -3,6 +3,7 @@ import { chapter } from '../../src/chapters/k7';
 import { Engine } from '../../src/core/engine';
 import { parse, serialize } from '../../src/core/save';
 import { CHARS, type Action, type GameState, type Mode } from '../../src/core/types';
+import { CRATE_NUMBERS, CRATE_PERIODS, crateAuditFits } from '../../src/chapters/k7/panels';
 import { ARCHIVE_CARDS, checkArchive } from '../../src/puzzles/agency-model';
 import { Player, rng, run, type Step } from './helpers';
 
@@ -141,9 +142,29 @@ describe('Kapitel 7', () => {
     expect(Object.keys(before).sort()).toEqual(content.panels.map((x) => x.id).sort());
   });
 
-  it('hat in den drei Kistenlisten genau eine gemeinsame Kiste', () => {
-    const lists = engine.panels.get('crates')!.fields.map((f) => new Set(f.options.map((o) => o.label)));
-    expect([...lists[0]!].filter((x) => lists.every((l) => l.has(x)))).toEqual(['17 · 1978']);
+  it('hat aus überlappenden Reparaturnotizen eine eindeutige Lösung und lässt alle falschen Entwürfe folgenlos', () => {
+    const p = run(neu(), chainA.slice(0, 1));
+    p.as('mara').go(FISH).verb('ansehen', 'dockets');
+    const panel = engine.panels.get('crates')!;
+    const before = serialize(content, p.state);
+    const answers: Record<string, string>[] = [{}];
+    for (const n of CRATE_NUMBERS) {
+      const prev = answers.splice(0);
+      answers.push(...prev.flatMap(a => CRATE_PERIODS.map(x => ({ ...a, [`c${n}`]: x.id }))));
+    }
+    expect(answers.length).toBe(243);
+    expect(answers.filter(crateAuditFits)).toEqual([panel.solution]);
+    for (const answer of answers.filter(a => !crateAuditFits(a))) {
+      p.panel('crates', answer);
+      expect(p.last.panel).toBe('crates');
+      expect(serialize(content, p.state)).toBe(before);
+    }
+    p.panel('crates', { y1979: 'c17', y1987: 'c17', y1993: 'c17' });
+    expect(serialize(content, p.state)).toBe(before);
+    p.panel('crates', panel.solution);
+    expect(p.has('a_crate')).toBe(true);
+    const saved = new Player('standard', parse(content, serialize(content, p.state))!, engine);
+    expect(run(saved, [...chainA.slice(2), ...chainB, ...chainC, ...ending]).last.ended).toBe(true);
   });
 
   it('nimmt am Archivbrett beide gültigen Reihenfolgen an und kein Gerücht', () => {
