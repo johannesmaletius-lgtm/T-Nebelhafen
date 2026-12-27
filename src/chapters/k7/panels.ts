@@ -7,12 +7,12 @@ export const CRATE_PERIODS = [
   { id: 'original', label: 'Original wood', short: 'Never replaced' },
 ] as const;
 export const CRATE_NOTES = [
-  { title: '1987 · Door inspection', numbers: [4, 9], period: 'early', count: 1, line: 'Of these two, one had been replaced since the 1979 list.' },
-  { title: '1987 · Drain inspection', numbers: [4, 17], period: 'early', count: 1, line: 'Of these two, one had been replaced since the 1979 list.' },
-  { title: '1987 · Stencil inspection', numbers: [4, 33], period: 'early', count: 1, line: 'Of these two, one had been replaced since the 1979 list.' },
-  { title: '1993 · Joiner’s receipt', numbers: [4, 9, 33], period: 'late', count: 2, line: 'Of these three, two were replaced AFTER the 1987 list.' },
+  { title: '1993 · Door inspection', numbers: [4, 9], period: 'late', count: 1, line: 'Of these two, one was replaced after the 1987 list.' },
+  { title: '1993 · Drain inspection', numbers: [4, 17], period: 'late', count: 1, line: 'Of these two, one was replaced after the 1987 list.' },
+  { title: '1993 · Stencil inspection', numbers: [4, 33], period: 'late', count: 1, line: 'Of these two, one was replaced after the 1987 list.' },
+  { title: '1987 · Joiner’s receipt', numbers: [4, 9, 33], period: 'early', count: 2, line: 'Of these three, two were replaced BEFORE this inspection.' },
 ] as const;
-const CRATE_SOLUTION = { c4: 'early', c9: 'late', c17: 'original', c23: 'early', c33: 'late' };
+const CRATE_SOLUTION = { c4: 'late', c9: 'early', c17: 'original', c23: 'late', c33: 'early' };
 /** The two stock counts and the overlapping signed inspections are the whole proof. */
 export const crateAuditFits = (answer: Record<string, string>) =>
   CRATE_NUMBERS.filter(n => answer[`c${n}`] === 'early').length === 2 &&

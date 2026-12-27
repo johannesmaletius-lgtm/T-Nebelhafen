@@ -1,5 +1,7 @@
 # Wave 2 — Chapter 7: an independent stock audit
 
+**Historical handoff:** the original K7 commit’s mechanics and tests are described below. A later continuity correction aligns the repair intervals with Chapter 4; see [K7 continuity correction](PUZZLE-QA-WAVE2-K7-CONTINUITY.md) for the updated solution and exact dates.
+
 **Parent:** `af6a7cc0cd8d58c5ba3fab27a644c033f04ffc50` (the K3 chart, K4 scales and K9 evidence changes based on Claude's `7a438ed8099b5e7f89f593fb7bd0a5bea7b5cb8a`). Only the K7 crate panel, its context and tests change in this commit. No release or merge to main.
 
 ## Why this puzzle should stay

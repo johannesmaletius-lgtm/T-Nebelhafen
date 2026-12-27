@@ -3,6 +3,7 @@ import { chapter } from '../../src/chapters/k7';
 import { Engine } from '../../src/core/engine';
 import { parse, serialize } from '../../src/core/save';
 import { CHARS, type Action, type GameState, type Mode } from '../../src/core/types';
+import { ZETTEL } from '../../src/chapters/k4/docs';
 import { CRATE_NUMBERS, CRATE_PERIODS, crateAuditFits } from '../../src/chapters/k7/panels';
 import { ARCHIVE_CARDS, checkArchive } from '../../src/puzzles/agency-model';
 import { Player, rng, run, type Step } from './helpers';
@@ -165,6 +166,22 @@ describe('Kapitel 7', () => {
     expect(p.has('a_crate')).toBe(true);
     const saved = new Player('standard', parse(content, serialize(content, p.state))!, engine);
     expect(run(saved, [...chainA.slice(2), ...chainB, ...chainC, ...ending]).last.ended).toBe(true);
+  });
+
+  it('K7 repair intervals are consistent with the earlier Chapter 4 repair slips', () => {
+    const answer = engine.panels.get('crates')!.solution;
+    for (const n of CRATE_NUMBERS) {
+      const references = ZETTEL.filter(slip => slip.lieferung === '41/78' && slip.ersetzt.includes(n));
+      if (answer[`c${n}`] === 'original') expect(references).toHaveLength(0);
+      else {
+        expect(references).toHaveLength(1);
+        const [from, to] = references[0]!.jahre.split('–').map(Number);
+        const end = to === undefined ? from! : to < 100 ? Math.floor(from! / 100) * 100 + to : to;
+        const early = answer[`c${n}`] === 'early';
+        expect(Math.max(from!, early ? 1979 : 1988)).toBeLessThanOrEqual(Math.min(end, early ? 1987 : 1993));
+      }
+    }
+    expect(answer).toEqual({ c4: 'late', c9: 'early', c17: 'original', c23: 'late', c33: 'early' });
   });
 
   it('nimmt am Archivbrett beide gültigen Reihenfolgen an und kein Gerücht', () => {

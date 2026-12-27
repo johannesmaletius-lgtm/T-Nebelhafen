@@ -74,7 +74,7 @@ const loesung = {
     await bild(g, 'raetsel-crates-falsch');
     await activate('[data-puzzle-reset]');
     assert(await bin('loose').count() === 5 && await submit.isDisabled(), 'reset did not restore all five tags');
-    await place(4, 'early'); await place(23, 'early'); await place(9, 'late'); await place(33, 'late'); await place(17, 'original');
+    await place(9, 'early'); await place(33, 'early'); await place(4, 'late'); await place(23, 'late'); await place(17, 'original');
     for (const p of await layout(page)) g.problems.push(`completed stock audit: ${p}`);
     await bild(g, 'raetsel-crates-fertig');
     await activate('[data-senden]');
