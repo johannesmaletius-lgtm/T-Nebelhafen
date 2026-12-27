@@ -1,17 +1,33 @@
 import type { Doc } from '../../ui/docs';
 
+/** Survey numbers were reassigned; the old Dept IV service plaques did not change. */
+export const CHART_MARKS = [
+  { id: 'tonne', label: 'Flat green barrel', x: 43, y: 15, service: 3, survey: 8, seat: 3 },
+  { id: 'boje', label: 'Round red floating mark', x: 58, y: 43, service: 8, survey: 3, seat: 8 },
+  { id: 'bake', label: 'Wooden frame', x: 34, y: 64, service: 14, survey: 14, seat: 14 },
+  { id: 'pricke', label: 'Branch, eastern side, south', x: 82, y: 62, service: 22, survey: 29, seat: 22 },
+  { id: 'spiere', label: 'Tall red pole, eastern side, north', x: 82, y: 17, service: 29, survey: 22, seat: 29 },
+  { id: 'feuer', label: 'Flashing light', x: 58, y: 85, service: 41, survey: 41, seat: 41 },
+] as const;
+export type WornMark = 'boje' | 'pricke' | 'spiere';
+export const WORN_MARKS: WornMark[] = ['boje', 'pricke', 'spiere'];
+export const LOOSE_TAGS = [8, 22, 29] as const;
+export const correctionFits = (tags: Record<WornMark, number>) =>
+  new Set(Object.values(tags)).size === 3 && Object.values(tags).every((n) => LOOSE_TAGS.includes(n as typeof LOOSE_TAGS[number])) &&
+  tags.boje > CHART_MARKS[0].service && tags.boje < CHART_MARKS[2].service && tags.pricke < tags.spiere;
+
 const NAMEN: [string, number, string][] = [
   ['Barrel, Greta', 3, 'green, stocky, flat on top'],
   ['Beacon, Jens', 14, 'prefers to stand, legs wide apart'],
   ['Buoy, Ingo', 8, 'red, round, nods at everything'],
   ['Light, Eva', 41, 'wide awake, every four seconds'],
-  ['Spar, Anders', 29, 'tall, narrow, all in red'],
-  ['Stake, Lotte', 22, 'very thin, hair in all directions'],
+  ['—, Anders', 29, 'very thin, never sits'],
+  ['—, Lotte', 22, 'very thin, never sits'],
 ];
 export const liste = () => `<h3>Passenger List, “Henriette”</h3>
   <table><tr><th scope="col">Name</th><th scope="col">Seat</th><th scope="col">Remarks</th></tr>
   ${NAMEN.map(([n, p, b]) => `<tr><td>${n}</td><td>${p}</td><td>${b}</td></tr>`).join('')}</table>
-  <p class="fein">… and 35 others. Luggage: none. Accompanied by: nobody.</p>`;
+  <p class="fein">… and 35 others. Two surnames are rubbed away; the seat numbers are still legible. Luggage: none. Accompanied by: nobody.</p>`;
 
 export const docs: Record<string, Doc> = {
   fahrplan: {

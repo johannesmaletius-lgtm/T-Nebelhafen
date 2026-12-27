@@ -98,7 +98,7 @@ export const dialogues: Dialogue[] = [
         lines: [
           'Could you sign the yellow copy of the objection? Yellow is for the store.',
           ['matthes', 'I am the store. Let me read it first.'],
-          ['matthes', '“Forty-one sealed crates came into the store. The one we opened contained ice.”'],
+          ['matthes', '“Forty-one sealed crates came into the store. Numbers 8 and 17 contained ice when opened. The other contents are not established.”'],
           ['matthes', 'That’s right. I’ll sign for what came into my store, not for what the Harbour Office thinks I sold them.'],
           ['', 'She signs with a pencil from her apron. The yellow copy now smells of herring.'],
         ] },
@@ -114,7 +114,7 @@ export const dialogues: Dialogue[] = [
       { id: 'mt_freitag', text: 'What do you do without a Friday?', prio: 6, until: 'b_gelb',
         lines: ['What do you do without a Friday?', ['matthes', 'Go under. People buy fish on Fridays, so that’s half my week’s money.']] },
       { id: 'mt_eis', text: 'What happened to the forty-one crates?', prio: 4,
-        lines: ['What happened to the forty-one crates?', ['matthes', 'We opened one, and it was full of ice. The other forty are still in my cold store, because Ms Sommer wants them untouched.'], ['matthes', 'It’s the best-guarded water in northern Germany.']] },
+        lines: ['What happened to the forty-one crates?', ['matthes', 'We opened number 8, and you opened 17. Ice in both. The other crates are still in my cold store, because Ms Sommer wants them untouched.'], ['matthes', 'It’s the best-guarded water in northern Germany.']] },
       { id: 'mt_tafel', text: 'Your price board is blank.', prio: 2,
         lines: ['Your price board is blank.', ['matthes', 'Friday prices are different. I’ll write it up when they’ve decided what day it is.']] },
     ],

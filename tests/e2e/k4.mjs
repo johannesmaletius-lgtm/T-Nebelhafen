@@ -18,19 +18,39 @@ const loesung = {
   async 'k4-waage'(g) {
     const { page } = g;
     const standard = (await g.state()).mode === 'standard';
-    if (standard) {
-      await page.click('[data-stein="20"]');
-      await g.falsch(() => page.click('.k4-waage .haupt'));
-      await page.click('[data-stein="10"]');
-      await page.click('[data-stein="5"]');
-      await bild(g, 'k4-waage-kippt');
-      await page.click('[data-stein="5"]');
-    }
-    await page.click('[data-stein="2"]');
-    await page.click('[data-stein="1"]');
-    await mal(g, '.k4-waage .haupt', 2);
+    const stone = (n) => page.click(`[data-stein="${n}"]`);
+    const pick = (field, n) => page.click(`[data-estimate="${field}"][data-value="${n}"]`);
+    const predicted = async (crate, a, b) => { await pick('k23', crate); await pick('k8', a); await pick('k35', b); };
+    const weigh = async () => {
+      if (standard) for (const n of [20, 10, 5, 4]) await stone(n);
+      await stone(2);
+      assert((await page.textContent('.k4-scale-reading')).includes('41 kg') && (await page.textContent('.k4-scale-reading')).includes('Beam level'), 'Scale reading inaccurate');
+      await page.click('[data-k4-record]');
+    };
+    await g.falsch(() => page.click('[data-k4-record]')); // not level
+    await bild(g, 'k4-waage-kippt');
+    await weigh();
+    assert(await page.locator('[data-k4-submit]').isDisabled(), 'Unverified hypothesis can sign the weighing record');
+    await predicted(41, 45, 47); // forgot to subtract the original tare
+    await g.falsch(() => page.click('[data-k4-verify]'));
+    assert((await page.textContent('[data-k4-check="k8"]')).includes('Brass weights heavier'), 'Wrong hypothesis does not produce physical imbalance');
+    await page.click('[data-puzzle-undo]');
+    assert((await page.textContent('[data-k4-check="k8"]')).includes('not tested'), 'Undo did not restore previous checks');
+    await page.click('[data-puzzle-reset]');
+    assert(!(await page.locator('[data-k4-verify]').count()), 'Reset kept the recorded balance');
+    assert((await page.textContent('.k4-scale-reading')).startsWith(standard ? '0 kg' : '39 kg'), 'Reset did not restore initial brass weights');
+    await weigh();
+    // Both samples are equivalent; change the first one for touch/relaxed routes.
+    if (!standard || g.finger) await page.click('[data-k4-sample="k35"]');
+    await predicted(33, 37, 39);
+    await page.click('[data-k4-verify]');
+    for (const id of ['k8','k35']) assert((await page.textContent(`[data-k4-check="${id}"]`)).includes('Beam level'), 'Prediction did not balance');
+    await pick('schluss', 'inhalt');
+    await g.falsch(() => page.click('[data-k4-submit]'));
+    assert((await page.textContent('[data-k4-check="k8"]')).includes('Beam level'), 'Wrong conclusion discarded verified measurements');
+    await pick('schluss', 'gleich');
     await bild(g, 'k4-waage-steht');
-    await page.click('.k4-waage .haupt');
+    await page.click('[data-k4-submit]');
   },
   async 'k4-scheibe'(g) {
     const { page } = g;

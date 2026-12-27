@@ -9,6 +9,16 @@ export const ZETTEL: { id: string; jahre: string; lieferung: string; ersetzt: nu
 ];
 export const LISTE: Record<string, number> = { k8: 18, k23: 41, k35: 27 };
 
+/** Removable hall trays are not part of the freight. The crate weights remain canonical. */
+export const SCALE_TARES = { k8: 4, k23: 8, k35: 6 } as const;
+export type Sample = keyof typeof SCALE_TARES;
+export const SCALE_WEIGHTS = [20, 10, 8, 5, 4, 2, 1] as const;
+export const CRATE_WEIGHT = 33;
+export const scaleGross = (id: Sample, crate = CRATE_WEIGHT) => crate + SCALE_TARES[id];
+export const scaleObservation = (id: Sample, brass: number) => brass === scaleGross(id) ? 'level' : brass < scaleGross(id) ? 'crate' : 'brass';
+export const scalePredictionsAgree = (crate: number, p8: number, p35: number) => p8 === scaleGross('k8', crate) && p35 === scaleGross('k35', crate);
+
+
 const pen = (d: string) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="2.5"/>`;
 /** Kranstreifen: 41 gleiche Fahrten, dann eine, die oben endet. */
 const strip = () => {
@@ -22,13 +32,13 @@ export const docs: Record<string, Doc> = {
   frachtliste: {
     title: 'Freight Manifest', cls: 'plan',
     html: () => `<h3>Consignment 41/78, Freight Manifest</h3><table>
-      <tr><th scope="col">Crate</th><th scope="col">Contents</th><th scope="col">Weight</th></tr>
+      <tr><th scope="col">Crate</th><th scope="col">Contents</th><th scope="col">Crate weight</th></tr>
       <tr><td>No. 7</td><td>1 navigation-aid lamp</td><td>36 kg</td></tr>
       <tr class="wichtig"><td>No. 8</td><td>1 navigation-aid lamp</td><td>${LISTE.k8} kg</td></tr>
       <tr class="wichtig"><td>No. 23</td><td>1 navigation-aid lamp</td><td>${LISTE.k23} kg</td></tr>
       <tr><td>No. 24</td><td>1 navigation-aid lamp</td><td>22 kg</td></tr>
       <tr class="wichtig"><td>No. 35</td><td>1 navigation-aid lamp</td><td>${LISTE.k35} kg</td></tr></table>
-      <p class="fein">Every lamp was made individually. Status: in delivery.</p>`,
+      <p class="fein">Declared weights exclude the Fish Hall’s removable weighing trays. Every lamp was made individually. Status: in delivery.</p>`,
   },
   entnahme: {
     title: 'Sign-In Slip', cls: 'plan',

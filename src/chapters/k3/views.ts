@@ -2,7 +2,7 @@
 import { h } from '../../ui/dom';
 import { label, reversible, type Builder } from '../../ui/panels';
 import { ACHSE, KARRE, LAGE, LOESUNG, MAXWORTE, SUMME, TARIF, TIDE, VERSATZ, WORTE, boden, deute, felder, mark, passt, pegel, uhr, type Rahmen } from './logik';
-import { liste } from './docs';
+import { liste, CHART_MARKS, WORN_MARKS, LOOSE_TAGS, type WornMark } from './docs';
 
 const knopf = (t: string, name: string, run: () => void) => h('button', { type: 'button', class: 'rund', 'aria-label': name, onclick: run }, t);
 const haupt = (t: string, run: () => void) => h('button', { type: 'button', class: 'haupt', onclick: run }, t);
@@ -94,63 +94,72 @@ const ansage: Builder = (c) => {
 };
 
 // ------------------------------------------------------------------ Seekarte: Platzkarten an Seezeichen stecken
-const ZEICHEN: Record<string, { x: number; y: number; nr: number; bild: string }> = {
-  tonne: { x: 43, y: 15, nr: 3, bild: '<path d="M17 16h26v26H17z" fill="#3f7a52"/><path d="M12 42h36l-5 8H17z" fill="#2c5a3c"/><path d="M12 53q9-5 18 0t18 0" class="welle"/>' },
-  boje: { x: 58, y: 43, nr: 8, bild: '<circle cx="30" cy="31" r="17" fill="#a9382f"/><path d="M30 14V6" stroke="#1b2230" stroke-width="3"/><path d="M12 51q9-5 18 0t18 0" class="welle"/>' },
-  bake: { x: 34, y: 64, nr: 14, bild: '<path d="M30 6L14 53M30 6l16 47M21 33h18M17 45h26M22 20l17 13M38 20L21 33" fill="none" stroke="#5a4028" stroke-width="4"/><path d="M22 6h16v9H22z" fill="#5a4028"/>' },
-  pricke: { x: 82, y: 62, nr: 22, bild: '<path d="M30 54V22" stroke="#5a4028" stroke-width="4"/><path d="M30 34L14 14M30 32L22 6M30 30L32 4M30 31L42 8M30 34L49 18M30 38L11 26M30 38L51 30" stroke="#5a4028" stroke-width="2.5" fill="none"/>' },
-  spiere: { x: 82, y: 17, nr: 29, bild: '<path d="M26 4h8l2 46H24z" fill="#a9382f"/><path d="M12 53q9-5 18 0t18 0" class="welle"/>' },
-  feuer: { x: 58, y: 85, nr: 41, bild: '<path d="M24 24h12l5 30H19z" fill="#ece2cc" stroke="#1b2230" stroke-width="2"/><path d="M23 14h14v10H23z" fill="#d98c2a" stroke="#1b2230" stroke-width="2"/><path d="M18 19H4M42 19h14M20 11L8 3M40 11l12-8" stroke="#d98c2a" stroke-width="3"/>' },
+const ZEICHEN: Record<string, { bild: string }> = {
+  tonne: { bild: '<path d="M17 16h26v26H17z" fill="#3f7a52"/><path d="M12 42h36l-5 8H17z" fill="#2c5a3c"/><path d="M12 53q9-5 18 0t18 0" class="welle"/>' },
+  boje: { bild: '<circle cx="30" cy="31" r="17" fill="#a9382f"/><path d="M30 14V6" stroke="#1b2230" stroke-width="3"/><path d="M12 51q9-5 18 0t18 0" class="welle"/>' },
+  bake: { bild: '<path d="M30 6L14 53M30 6l16 47M21 33h18M17 45h26M22 20l17 13M38 20L21 33" fill="none" stroke="#5a4028" stroke-width="4"/><path d="M22 6h16v9H22z" fill="#5a4028"/>' },
+  pricke: { bild: '<path d="M30 54V22" stroke="#5a4028" stroke-width="4"/><path d="M30 34L14 14M30 32L22 6M30 30L32 4M30 31L42 8M30 34L49 18M30 38L11 26M30 38L51 30" stroke="#5a4028" stroke-width="2.5" fill="none"/>' },
+  spiere: { bild: '<path d="M26 4h8l2 46H24z" fill="#a9382f"/><path d="M12 53q9-5 18 0t18 0" class="welle"/>' },
+  feuer: { bild: '<path d="M24 24h12l5 30H19z" fill="#ece2cc" stroke="#1b2230" stroke-width="2"/><path d="M23 14h14v10H23z" fill="#d98c2a" stroke="#1b2230" stroke-width="2"/><path d="M18 19H4M42 19h14M20 11L8 3M40 11l12-8" stroke="#d98c2a" stroke-width="3"/>' },
 };
 const seekarte: Builder = (c) => {
-  const steckt: Record<string, string> = {};
+  const tags: Partial<Record<WornMark, string>> = {};
   let hand: string | null = null;
-  let fertig = false;
-  const root = h('div', { class: 'k3-seekarte' });
-  const remember = reversible(c, () => ({ steckt: { ...steckt }, hand }), (old) => { for (const k of Object.keys(steckt)) delete steckt[k]; Object.assign(steckt, old.steckt); hand = old.hand; draw(); });
-  const namen = c.panel.fields[0]!.options;
+  let source = '';
+  let lotte = '';
+  let anders = '';
+  const root = h('div', { class: 'k3-seekarte k3-chart-investigation' });
+  const remember = reversible(c, () => ({ tags: { ...tags }, hand, source, lotte, anders }), (old) => {
+    for (const k of WORN_MARKS) delete tags[k]; Object.assign(tags, old.tags); hand = old.hand; source = old.source; lotte = old.lotte; anders = old.anders; draw();
+  });
+  const changeTag = (id: WornMark) => {
+    if (hand) {
+      remember();
+      for (const k of WORN_MARKS) if (tags[k] === hand) delete tags[k];
+      tags[id] = hand; hand = null;
+    } else if (tags[id]) { remember(); hand = tags[id]!; delete tags[id]; }
+    else { c.say('Pick a loose brass tag first, then its worn marker.'); return; }
+    draw();
+  };
+  const answer = (id: 'quelle' | 'lotte' | 'anders', val: string) => {
+    remember(); if (id === 'quelle') source = val; else if (id === 'lotte') lotte = val; else anders = val; draw();
+  };
+  const chosen = (id: 'quelle' | 'lotte' | 'anders') => id === 'quelle' ? source : id === 'lotte' ? lotte : anders;
+  const options = (id: 'quelle' | 'lotte' | 'anders') => {
+    const field = c.panel.fields.find((f) => f.id === id)!;
+    return h('fieldset', { class: 'k3-chart-choices' }, h('legend', {}, field.label), ...field.options.map((o) =>
+      h('button', { type: 'button', 'data-chart-answer': id, 'data-value': o.id, 'data-chart-focus': `${id}-${o.id}`, 'aria-pressed': String(chosen(id) === o.id), onclick: () => answer(id, o.id) }, o.label)));
+  };
+  const map = () => h('div', { class: 'k3-see k3-service-chart', role: 'group', 'aria-label': 'Chart with north at top, east at right; blue survey numbers and amber old service tags' },
+    h('div', { class: 'grund', 'aria-hidden': 'true', html: '<svg viewBox="0 0 800 520" preserveAspectRatio="none"><path d="M0 0H250Q210 90 262 170T190 340Q230 440 120 520H0Z" class="land"/><path d="M300 0Q250 115 320 205T250 375Q290 450 220 520M400 0Q330 150 420 237T340 400Q370 480 330 520" class="tiefe"/><path d="M0 260H800M530 0V520" class="netz"/><g fill="#273743" font-family="monospace" font-size="21" font-weight="bold"><path d="M55 76V20L41 40M55 20L69 40" stroke="#273743" stroke-width="3" fill="none"/><text x="45" y="100">N</text><text x="68" y="122">E →</text></g></svg>' }),
+    ...CHART_MARKS.map((z) => {
+      const worn = WORN_MARKS.includes(z.id as WornMark);
+      const tag = worn ? (tags[z.id as WornMark] ?? '?') : String(z.service);
+      const props = { class: `zeichen ${worn ? 'k3-rubbed' : 'k3-fixed'}${worn && hand ? ' frei' : ''}`, style: `left:${z.x}%;top:${z.y}%`, 'aria-label': `${z.label}. Survey ${z.survey}. Old service tag ${tag === '?' ? 'rubbed away' : tag}.` };
+      const symbol = h('span', { html: `<svg viewBox="0 0 60 60" aria-hidden="true">${ZEICHEN[z.id]!.bild}</svg>` });
+      const nums = h('span', { class: 'k3-chart-numbers' }, h('span', { class: 'survey' }, `S ${z.survey}`), h('span', { class: 'service' }, `D ${tag}`));
+      return worn ? h('button', { ...props, type: 'button', 'data-chart-mapmark': z.id, 'data-chart-focus': `map-${z.id}`, onclick: () => changeTag(z.id as WornMark) }, symbol, nums) : h('div', props, symbol, nums);
+    }));
   const draw = () => {
-    const fokus = document.activeElement?.getAttribute('data-karte') ?? document.activeElement?.getAttribute('data-zeichen');
+    const fokus = root.contains(document.activeElement) ? document.activeElement?.getAttribute('data-chart-focus') : null;
+    const full = WORN_MARKS.every((id) => tags[id]);
+    const submit = h('button', { type: 'button', class: 'haupt', 'data-chart-submit': '', 'data-chart-focus': 'submit', disabled: !full || !source || !lotte || !anders, onclick: () => c.submit({ ...tags, quelle: source, lotte, anders }) }, 'Compare the six records');
     root.replaceChildren(
-      h('div', { class: 'k3-links' }, h('div', { class: `k3-see${fertig ? ' fertig' : ''}` },
-        h('div', { class: 'grund', 'aria-hidden': 'true', html: '<svg viewBox="0 0 800 460" preserveAspectRatio="none"><path d="M0 0H250Q210 80 262 150T190 300Q230 390 120 460H0Z" class="land"/><path d="M300 0Q250 100 320 180T250 330Q290 400 220 460M400 0Q330 120 420 210T340 360Q370 420 330 460" class="tiefe"/><path d="M0 230H800M530 0V460" class="netz"/></svg>' }),
-        ...c.panel.fields.map((f) => {
-          const z = ZEICHEN[f.id]!;
-          const wer = steckt[f.id];
-          return h('button', { type: 'button', class: `zeichen${hand ? ' frei' : ''}`, 'data-zeichen': f.id, style: `left:${z.x}%;top:${z.y}%`, 'aria-label': `${f.label}: ${wer ? label(c.panel, f.id, wer) : 'free'}`,
-            onclick: () => {
-              if (hand) {
-                remember();
-                for (const k of Object.keys(steckt)) if (steckt[k] === hand) delete steckt[k];
-                steckt[f.id] = hand;
-                hand = null;
-              } else if (wer) {
-                remember();
-                delete steckt[f.id];
-                hand = wer;
-              } else c.say('Pick a seat card first.');
-              draw();
-            } },
-            h('span', { html: `<svg viewBox="0 0 60 60" aria-hidden="true">${z.bild}</svg>` }), h('b', {}, wer ? label(c.panel, f.id, wer) : '·'), fertig && h('i', {}, String(z.nr)));
-        })),
-        (() => {
-          const b = haupt('Compare with the list', () => {
-            fertig = c.submit({ ...steckt });
-            if (!fertig) {
-              remember();
-              const ok = c.engine.matches(c.panel.id, steckt);
-              for (const k of Object.keys(steckt)) if (!ok[k]) delete steckt[k];
-            }
-            draw();
-          });
-          b.disabled = Object.keys(steckt).length < 6;
-          return b;
-        })()),
-      h('div', { class: 'k3-neben' },
-        h('div', { class: 'k3-karten' }, ...namen.map((o) => h('button', { type: 'button', class: `papier${hand === o.id ? ' gewaehlt' : ''}`, 'data-karte': o.id, 'aria-pressed': String(hand === o.id), disabled: Object.values(steckt).includes(o.id),
-          onclick: () => { hand = hand === o.id ? null : o.id; draw(); } }, o.label))),
-        h('div', { class: 'papier plan k3-auszug', html: liste() })));
-    if (fokus) root.querySelector<HTMLElement>(`[data-karte="${fokus}"]:not(:disabled), [data-zeichen="${fokus}"]`)?.focus({ preventScroll: true });
+      h('div', { class: 'k3-chart-side' },
+        h('div', { class: 'k3-chart-legend' }, h('b', { class: 'survey' }, 'S · later survey'), h('b', { class: 'service' }, 'D · old service tag')),
+        map(), h('p', { class: 'k3-chart-guide' }, 'Pick a loose brass tag, then tap a worn marker on the chart or its named button below. Tap a placed tag again to lift it.'),
+        h('div', { class: 'k3-tag-rail', role: 'group', 'aria-label': 'Loose brass tags' }, ...LOOSE_TAGS.map((n) => h('button', { type: 'button', class: 'papier', 'data-chart-tag': n, 'data-chart-focus': `tag-${n}`, 'aria-pressed': String(hand === String(n)), disabled: Object.values(tags).includes(String(n)), onclick: () => { remember(); hand = hand === String(n) ? null : String(n); draw(); } }, `D ${n}`))),
+        h('div', { class: 'k3-mark-rail', role: 'group', 'aria-label': 'Worn service tags, named controls' }, ...WORN_MARKS.map((id) => h('button', { type: 'button', 'data-chart-mark': id, 'data-chart-focus': `mark-${id}`, onclick: () => changeTag(id) }, h('span', {}, CHART_MARKS.find((z) => z.id === id)!.label), h('b', { class: 'service' }, `D ${tags[id] ?? '?'}`)))),
+        h('p', { class: 'k3-chart-count', 'aria-live': 'polite' }, `${Object.keys(tags).length} of 3 tags restored${hand ? ` · holding D ${hand}` : ''}`)),
+      h('div', { class: 'k3-chart-files' },
+        h('article', { class: 'papier k3-correction' }, h('h3', {}, 'Chart correction slip · Dept IV'),
+          h('p', {}, 'The blue survey numbers were reassigned. The old brass service tags remained unchanged. Three impressions are worn away. No service tag appears twice.'),
+          h('ul', {}, h('li', {}, 'The round floating mark’s service number is higher than the green barrel’s and lower than the wooden frame’s.'), h('li', {}, 'The two worn tags on the east edge are in ascending service-number order from south to north.')), h('p', { class: 'fein' }, 'Captain’s lamp check: the light flashes every four seconds.')),
+        h('article', { class: 'papier plan k3-chart-passengers', html: liste() })),
+      h('section', { class: 'k3-chart-comparison' }, h('h3', {}, 'Provenance of the passenger list'),
+        h('p', {}, 'The same numbers occur in both numbering systems. A name and its seat have to agree with the same mark. Use the restored tags to place the two rubbed surnames.'),
+        options('quelle'), h('div', { class: 'k3-chart-pair' }, options('lotte'), options('anders')), submit));
+    if (fokus) root.querySelector<HTMLElement>(`[data-chart-focus="${fokus}"]:not(:disabled)`)?.focus({ preventScroll: true });
   };
   draw();
   return root;

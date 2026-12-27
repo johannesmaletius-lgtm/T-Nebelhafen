@@ -146,3 +146,35 @@
   .overlay .satz4 { padding: 5px 4px; }
   .k4-blatt { padding: 10px 20px 4px; }
 }
+
+/* Calibrated scale: actual weighing station plus a separate evidence worksheet. */
+.k4-investigation { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; gap: 18px 24px; }
+.k4-investigation .k4-bild { grid-row: auto; }
+.k4-investigation .k4-bild svg { max-height: 36vh; }
+.k4-scale-start { display: grid; gap: 10px; min-width: 0; }
+.k4-scale-reading, .k4-scale-recorded { margin: 0; font-weight: 600; }
+.k4-scale-recorded { color: var(--licht); }
+.k4-waage .k4-tare { fill: #8e969b; stroke: #202c33; stroke-width: 1.5; }
+.k4-waage .k4-tare-label { font: 700 11px var(--akte); fill: #17212b; }
+.k4-scale-ledger { padding: 14px; min-width: 0; overflow-wrap: anywhere; }
+.k4-scale-ledger table { width: 100%; }
+.k4-scale-ledger caption { caption-side: bottom; text-align: left; padding-top: 8px; }
+.k4-scale-ledger h3 { margin-bottom: 8px; }
+.k4-scale-hypothesis, .k4-scale-final { grid-column: 1 / -1; display: grid; gap: 12px; min-width: 0; }
+.k4-scale-hypothesis h3, .k4-scale-hypothesis p { margin: 0; }
+.k4-estimate { display: flex; flex-wrap: wrap; gap: 8px; border: 1px solid var(--linie); padding: 10px; min-width: 0; margin: 0; }
+.k4-estimate legend { font-weight: 700; padding: 0 5px; }
+.k4-estimate button, .k4-investigation .k4-steine button { min-height: 44px; min-width: 44px; }
+.k4-predictions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.k4-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.k4-checks p { border-left: 3px solid var(--leise); padding: 8px; }
+.k4-checks p.level { border-color: var(--licht); color: var(--licht); }
+.k4-conclusion { display: grid; }
+.k4-conclusion button { text-align: left; white-space: normal; }
+.k4-scale-final .haupt, .k4-scale-hypothesis > button { justify-self: start; }
+@media (max-width: 760px) {
+  .k4-investigation, .k4-predictions, .k4-checks { grid-template-columns: minmax(0, 1fr); }
+  .k4-investigation .k4-bild svg { max-height: none; }
+  .k4-scale-ledger { padding: 10px; }
+  .k4-scale-ledger td, .k4-scale-ledger th { padding: 5px 3px; white-space: normal; }
+}

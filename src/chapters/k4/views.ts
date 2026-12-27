@@ -1,7 +1,7 @@
 // Rätselansichten von Kapitel 4. Sie sammeln nur eine Antwort; ob sie stimmt, entscheidet der Kern.
 import { h } from '../../ui/dom';
 import { label, reversible, type Builder } from '../../ui/panels';
-import { LISTE, ZETTEL } from './docs';
+import { LISTE, ZETTEL, SCALE_TARES, SCALE_WEIGHTS, scaleGross, scaleObservation, scalePredictionsAgree, type Sample } from './docs';
 
 const easy = (c: Parameters<Builder>[0]) => c.panel.presetIn === c.state.mode;
 const click = (el: Element, run: () => void) => {
@@ -16,63 +16,92 @@ const click = (el: Element, run: () => void) => {
 
 // ------------------------------------------------------------------ Waage: Steine auflegen, bis der Balken steht
 const waage: Builder = (c) => {
-  const kisten = c.panel.fields.map((f) => f.id);
-  const real = (k: string) => Number(c.panel.solution[k]);
-  const steine = [20, 10, 5, 2, 1];
-  const on = new Set<number>(easy(c) ? [20, 10] : []);
-  const notiert: Record<string, string> = {};
-  let jetzt = kisten[0]!;
-  const root = h('div', { class: 'k4-waage' });
-  const remember = reversible(c, () => ({ stones: [...on], noted: { ...notiert }, current: jetzt }), (old) => { on.clear(); old.stones.forEach((v) => on.add(v)); for (const k of Object.keys(notiert)) delete notiert[k]; Object.assign(notiert, old.noted); jetzt = old.current; draw(); });
+  const on = new Set<number>(easy(c) ? [20, 10, 5, 4] : []);
+  let weighed = false;
+  let crate = '';
+  let p8 = '';
+  let p35 = '';
+  let sample: 'k8' | 'k35' = 'k8';
+  let checks: Partial<Record<'k8' | 'k35', ReturnType<typeof scaleObservation>>> = {};
+  let conclusion = '';
+  const root = h('div', { class: 'k4-waage k4-investigation' });
   const sum = () => [...on].reduce((a, b) => a + b, 0);
-  const svg = () => {
-    const d = sum() - real(jetzt);
+  const remember = reversible(c, () => ({ stones: [...on], weighed, crate, p8, p35, sample, checks: { ...checks }, conclusion }), (old) => {
+    on.clear(); old.stones.forEach((v) => on.add(v)); weighed = old.weighed; crate = old.crate; p8 = old.p8; p35 = old.p35; sample = old.sample; checks = old.checks; conclusion = old.conclusion; draw();
+  });
+  const obs = (o: ReturnType<typeof scaleObservation>) => o === 'level' ? 'Beam level' : o === 'crate' ? 'Crate and tray heavier' : 'Brass weights heavier';
+  const svg = (id: Sample = 'k23', brass = sum(), stones = [...on]) => {
+    const d = brass - scaleGross(id);
     const a = Math.max(-13, Math.min(13, d * 0.9));
     const pan = (x: number, inner: string) => {
       const y = 78 + Math.sin((a * Math.PI) / 180) * (x < 250 ? -170 : 170);
       return `<g class="schale" transform="translate(${x} ${y})"><path d="M0 0 L-52 92 M0 0 L52 92" class="kette"/><path d="M-64 92 H64 L50 106 H-50Z" class="teller"/>${inner}</g>`;
     };
-    let x = -56;
-    const stones = [...on].sort((p, q) => q - p).map((k) => {
-      const w = 16 + k * 0.9;
-      const r = `<g><rect x="${x}" y="${92 - w}" width="${w}" height="${w}" rx="3" class="stein"/><text x="${x + w / 2}" y="${92 - w / 2 + 4}">${k}</text></g>`;
-      x += w + 3;
-      return r;
+    const ordered = [...stones].sort((p, q) => q - p);
+    const piles = [ordered.slice(0, 4), ordered.slice(4)].map((row, i) => {
+      const widths = row.map((k) => 16 + k * 0.45);
+      let x = -(widths.reduce((p, q) => p + q, 0) + Math.max(0, row.length - 1) * 2) / 2;
+      return row.map((k, j) => {
+        const w = widths[j]!; const y = 91 - i * 31 - w;
+        const r = `<g><rect x="${x}" y="${y}" width="${w}" height="${w}" rx="3" class="stein"/><text x="${x + w / 2}" y="${y + w / 2 + 4}">${k}</text></g>`;
+        x += w + 2; return r;
+      }).join('');
     }).join('');
-    return `<svg viewBox="0 0 500 250" role="img" aria-label="${d === 0 ? 'The beam is level' : d < 0 ? 'The crate is heavier' : 'The weights are heavier'}">
+    return `<svg viewBox="0 -6 500 256" role="img" aria-label="${obs(scaleObservation(id, brass))}">
       <path d="M244 60 h12 V226 h40 v12 H204 v-12 h40Z" class="fuss"/>
       <g transform="rotate(${a} 250 78)"><rect x="76" y="73" width="348" height="10" rx="4" class="balken"/><path d="M250 74 L245 40 h10Z" class="zunge"/></g>
       <path d="M238 34 h24" class="marke${d === 0 ? ' gut' : ''}"/>
-      ${pan(80, `<rect x="-40" y="36" width="80" height="56" class="holz"/><path d="M-40 54 H40 M-40 74 H40" class="fuge"/><text x="0" y="69" class="nr">${c.panel.fields.find((f) => f.id === jetzt)!.label.replace('No. ', '')}</text>`)}
-      ${pan(420, stones)}</svg>`;
+      ${pan(80, `<rect x="-40" y="24" width="80" height="52" class="holz"/><path d="M-40 41 H40 M-40 59 H40" class="fuge"/><text x="0" y="56" class="nr">${id.slice(1)}</text><rect x="-48" y="76" width="96" height="16" rx="2" class="k4-tare"/><text x="0" y="88" class="k4-tare-label">TARE ${SCALE_TARES[id]} kg</text>`)}
+      ${pan(420, piles)}</svg>`;
   };
+  const pick = (field: 'k23' | 'k8' | 'k35' | 'schluss', value: string) => {
+    remember();
+    if (field === 'schluss') conclusion = value;
+    else { if (field === 'k23') crate = value; else if (field === 'k8') p8 = value; else p35 = value; checks = {}; }
+    draw();
+  };
+  const chosen = (field: 'k23' | 'k8' | 'k35' | 'schluss') => field === 'k23' ? crate : field === 'k8' ? p8 : field === 'k35' ? p35 : conclusion;
+  const options = (field: 'k23' | 'k8' | 'k35' | 'schluss') => h('fieldset', { class: `k4-estimate ${field === 'schluss' ? 'k4-conclusion' : ''}` },
+    h('legend', {}, c.panel.fields.find((f) => f.id === field)!.label),
+    ...c.panel.fields.find((f) => f.id === field)!.options.map((o) => h('button', { type: 'button', 'data-knopf': `${field}-${o.id}`, 'data-estimate': field, 'data-value': o.id, 'aria-pressed': String(chosen(field) === o.id), onclick: () => pick(field, o.id) }, o.label)));
+  const record = () => {
+    if (scaleObservation('k23', sum()) !== 'level') return c.say(obs(scaleObservation('k23', sum())) + '. The beam must be level for a reading.');
+    remember(); weighed = true; draw();
+  };
+  const predicted = (id: 'k8' | 'k35') => Number(id === 'k8' ? p8 : p35);
+  const verify = () => {
+    if (!weighed || !crate || !p8 || !p35) return;
+    remember(); checks = {};
+    if (!scalePredictionsAgree(Number(crate), Number(p8), Number(p35))) { draw(); return c.say('If the crates weigh alike, each loaded tray should equal your crate estimate plus its own empty tray.'); }
+    const chosenCheck = scaleObservation(sample, predicted(sample));
+    checks[sample] = chosenCheck;
+    if (chosenCheck !== 'level') { draw(); return c.say(`${obs(chosenCheck)} for crate ${sample.slice(1)}. That prediction doesn’t balance.`); }
+    const other = sample === 'k8' ? 'k35' : 'k8';
+    // Matthes independently verifies the second predicted total. Both observed results are recorded.
+    checks[other] = scaleObservation(other, predicted(other));
+    draw();
+    c.say(checks[other] === 'level' ? 'Both beams are level at the predicted totals. We can now write the crate-only weights in the record.' : `Matthes checks the other tray. ${obs(checks[other]!)}.`);
+  };
+  const checked = () => checks.k8 === 'level' && checks.k35 === 'level';
+  const evidence = () => h('div', { class: 'papier k4-scale-ledger' }, h('h3', {}, 'Freight manifest · 41/78'),
+    h('table', {}, h('caption', {}, 'Manifest excludes removable trays.'), h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Crate'), h('th', { scope: 'col' }, 'Declared'), h('th', { scope: 'col' }, 'Empty tray'))),
+      h('tbody', {}, ...(['k23', 'k8', 'k35'] as const).map((id) => h('tr', {}, h('th', { scope: 'row' }, `No. ${id.slice(1)}`), h('td', {}, `${LISTE[id]} kg`), h('td', {}, `${SCALE_TARES[id]} kg`))))));
   const draw = () => {
     const fokus = root.contains(document.activeElement) ? document.activeElement?.getAttribute('data-knopf') : null;
-    root.replaceChildren(
-      h('div', { class: 'k4-bild', html: svg() }),
-      h('div', { class: 'k4-steine', role: 'group', 'aria-label': 'Weights' }, ...steine.map((k) =>
-        h('button', { type: 'button', 'data-knopf': `s${k}`, 'data-stein': k, 'aria-pressed': String(on.has(k)), onclick: () => { remember(); on.has(k) ? on.delete(k) : on.add(k); draw(); } }, `${k} kg`))),
-      h('div', { class: 'papier k4-protokoll' }, h('table', {},
-        h('tr', {}, h('th', { scope: 'col' }, 'Crate'), h('th', { scope: 'col' }, 'on paper'), h('th', { scope: 'col' }, 'weighed')),
-        ...kisten.map((k) => h('tr', { class: k === jetzt ? 'jetzt' : '' }, h('td', {}, c.panel.fields.find((f) => f.id === k)!.label), h('td', {}, `${LISTE[k]} kg`), h('td', {}, notiert[k] ? `${notiert[k]} kg` : '…'))))),
-      h('button', { type: 'button', class: 'haupt', 'data-knopf': 'notieren', onclick: notieren }, 'Write it down'));
-    if (fokus) root.querySelector<HTMLElement>(`[data-knopf="${fokus}"]`)?.focus({ preventScroll: true });
-  };
-  const notieren = () => {
-    if (notiert[jetzt] && kisten.every((k) => notiert[k])) return;
-    const d = sum() - real(jetzt);
-    if (d) return c.say(d < 0 ? 'The crate’s still pulling down. It needs more weights.' : 'Too many weights. The beam’s tipping the other way.');
-    remember();
-    notiert[jetzt] = String(sum());
-    const next = kisten.find((k) => !notiert[k]);
-    if (!next) {
-      draw();
-      c.submit({ ...notiert });
-      return;
-    }
-    jetzt = next;
-    draw();
-    c.say(Object.keys(notiert).length === 1 ? 'The next crate’s on, with the same weights. The beam … isn’t moving.' : 'And the last one. The beam stays level again.');
+    root.replaceChildren(...[
+      h('div', { class: 'k4-scale-start' }, h('div', { class: 'k4-bild' , html: svg() }),
+        h('p', { class: 'k4-scale-reading', 'aria-live': 'polite' }, `${sum()} kg of brass · ${obs(scaleObservation('k23', sum()))}`),
+        h('div', { class: 'k4-steine', role: 'group', 'aria-label': 'Weights' }, ...SCALE_WEIGHTS.map((k) => h('button', { type: 'button', 'data-knopf': `s${k}`, 'data-stein': k, 'aria-pressed': String(on.has(k)), disabled: weighed, onclick: () => { remember(); on.has(k) ? on.delete(k) : on.add(k); draw(); } }, `${k} kg`))),
+        weighed ? h('p', { class: 'k4-scale-recorded' }, `Recorded balance: ${sum()} kg, including the tray.`) : h('button', { type: 'button', class: 'haupt', 'data-knopf': 'notieren', 'data-k4-record': '', onclick: record }, 'Record the balance')),
+      evidence(),
+      weighed && h('section', { class: 'k4-scale-hypothesis' }, h('h3', {}, 'The equal-weight hypothesis'),
+        h('p', {}, 'Subtract the empty tray from the measured total. If the other crates have that same weight, what should each loaded tray weigh?'),
+        options('k23'), h('div', { class: 'k4-predictions' }, options('k8'), options('k35')),
+        h('fieldset', { class: 'k4-estimate k4-sample' }, h('legend', {}, 'First check on the beam'), ...(['k8', 'k35'] as const).map((id) => h('button', { type: 'button', 'data-knopf': `sample-${id}`, 'data-k4-sample': id, 'aria-pressed': String(sample === id), onclick: () => { remember(); sample = id; checks = {}; draw(); } }, `Crate ${id.slice(1)}`))),
+        h('button', { type: 'button', 'data-k4-verify': '', 'data-knopf': 'verify', disabled: !crate || !p8 || !p35, onclick: verify }, 'Test both predicted balances'),
+        h('div', { class: 'k4-checks', 'aria-live': 'polite' }, ...(['k8', 'k35'] as const).map((id) => h('p', { 'data-k4-check': id, class: checks[id] === 'level' ? 'level' : '' }, `Crate ${id.slice(1)}: ${checks[id] ? obs(checks[id]!) + (sample === id ? ' · Bodo' : ' · Matthes') : 'not tested'}`)))),
+      weighed && h('section', { class: 'k4-scale-final' }, options('schluss'), h('button', { type: 'button', class: 'haupt', 'data-knopf': 'submit', 'data-k4-submit': '', disabled: !checked() || !conclusion, onclick: () => c.submit({ k23: crate, k8: p8, k35: p35, nachweis: checked() ? 'verified' : 'untested', schluss: conclusion }) }, 'Sign the weighing record'))].filter((el): el is HTMLElement => !!el));
+    if (fokus) root.querySelector<HTMLElement>(`[data-knopf="${fokus}"]:not(:disabled)`)?.focus({ preventScroll: true });
   };
   draw();
   return root;

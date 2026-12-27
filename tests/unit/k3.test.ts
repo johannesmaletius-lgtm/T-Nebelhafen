@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { content } from '../../src/chapters/k3/content';
+import { CHART_MARKS, LOOSE_TAGS, correctionFits } from '../../src/chapters/k3/docs';
 import { ACHSE, KARRE, LAGE, LOESUNG, SUMME, TARIF, TIDE, WORTE, boden, deute, felder, passt, pegel, type Rahmen } from '../../src/chapters/k3/logik';
 import { Engine } from '../../src/core/engine';
 import { parse, serialize } from '../../src/core/save';
@@ -62,6 +63,38 @@ const orders = [
 describe('Kapitel 3: Rätselgraph', () => {
   it.each(modes)('%s: alle sechs Reihenfolgen führen zum Ende', (mode) => {
     for (const o of orders) expect(finish(neu(mode), o).last.ended).toBe(true);
+  });
+
+  it('the independent correction-slip constraints reconstruct exactly one service-tag permutation', () => {
+    const good: {boje:number;pricke:number;spiere:number}[] = [];
+    for (const boje of LOOSE_TAGS) for (const pricke of LOOSE_TAGS) for (const spiere of LOOSE_TAGS) {
+      const a = { boje, pricke, spiere };
+      if (correctionFits(a)) good.push(a);
+    }
+    expect(good).toEqual([{ boje: 8, pricke: 22, spiere: 29 }]);
+    const ordered = (n: number[]) => [...n].sort((a,b)=>a-b);
+    expect(ordered(CHART_MARKS.map(m=>m.survey))).toEqual(ordered(CHART_MARKS.map(m=>m.service)));
+    // Same number set is insufficient: each named record needs the correct mark and seat.
+    expect(CHART_MARKS.every((m)=>m.service===m.seat)).toBe(true);
+    expect(CHART_MARKS.filter((m)=>m.survey!==m.seat).map(m=>m.id)).toEqual(['tonne','boje','pricke','spiere']);
+    const panel = engine.panels.get('seekarte')!;
+    const p = spiel(neu(), chainL.slice(0,1)).as('mara').go('k3-bruecke');
+    const before = serialize(content,p.state);
+    let rejected = 0;
+    for (const a of panel.fields[0]!.options) for (const b of panel.fields[1]!.options) for (const c of panel.fields[2]!.options)
+      for (const d of panel.fields[3]!.options) for (const e of panel.fields[4]!.options) for (const f of panel.fields[5]!.options) {
+        const answer = { boje: a.id, pricke: b.id, spiere: c.id, quelle: d.id, lotte: e.id, anders: f.id };
+        if (Object.entries(answer).every(([k,v])=>panel.solution[k]===v)) continue;
+        p.panel('seekarte',answer); rejected++;
+        expect(p.has('l_namen')).toBe(false); expect(serialize(content,p.state)).toEqual(before); expect(p.last.panel).toBe('seekarte');
+      }
+    expect(rejected).toBe(215);
+    p.panel('seekarte',{tonne:'grete',boje:'ingo',bake:'jens',pricke:'wiebke',spiere:'lars',feuer:'frieda'});
+    expect(p.has('l_namen')).toBe(false);
+    p.panel('seekarte',panel.solution);
+    expect(p.has('l_namen')).toBe(true); expect(p.owner('k3-liste')).toBe('mara');
+    const restored = new Player('standard',parse(content,serialize(content,p.state))!,engine);
+    expect(restored.has('l_namen')).toBe(true); expect(finish(restored).last.ended).toBe(true);
   });
 
   it.each(modes)('%s: verschränkte Ketten', (mode) => {

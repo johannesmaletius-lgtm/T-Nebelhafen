@@ -1,6 +1,24 @@
-import type { Line, Panel, PanelField } from '../../core/types';
+import type { Line, Panel } from '../../core/types';
 
-const CRATE = (id: string, label: string, crates: [number, number][]): PanelField => ({ id, label, options: crates.map(([n, y]) => ({ id: `c${n}`, label: `${n} · ${y}` })) });
+export const CRATE_NUMBERS = [4, 9, 17, 23, 33] as const;
+export const CRATE_PERIODS = [
+  { id: 'early', label: 'New crate by 1987', short: '1979–87' },
+  { id: 'late', label: 'New crate after 1987', short: '1988–93' },
+  { id: 'original', label: 'Original wood', short: 'Never replaced' },
+] as const;
+export const CRATE_NOTES = [
+  { title: '1993 · Door inspection', numbers: [4, 9], period: 'late', count: 1, line: 'Of these two, one was replaced after the 1987 list.' },
+  { title: '1993 · Drain inspection', numbers: [4, 17], period: 'late', count: 1, line: 'Of these two, one was replaced after the 1987 list.' },
+  { title: '1993 · Stencil inspection', numbers: [4, 33], period: 'late', count: 1, line: 'Of these two, one was replaced after the 1987 list.' },
+  { title: '1987 · Joiner’s receipt', numbers: [4, 9, 33], period: 'early', count: 2, line: 'Of these three, two were replaced BEFORE this inspection.' },
+] as const;
+const CRATE_SOLUTION = { c4: 'late', c9: 'early', c17: 'original', c23: 'late', c33: 'early' };
+/** The two stock counts and the overlapping signed inspections are the whole proof. */
+export const crateAuditFits = (answer: Record<string, string>) =>
+  CRATE_NUMBERS.filter(n => answer[`c${n}`] === 'early').length === 2 &&
+  CRATE_NUMBERS.filter(n => answer[`c${n}`] === 'late').length === 2 &&
+  CRATE_NUMBERS.filter(n => answer[`c${n}`] === 'original').length === 1 &&
+  CRATE_NOTES.every(note => note.numbers.filter(n => answer[`c${n}`] === note.period).length === note.count);
 const SOURCES = [{ id: 'log', label: 'Quay log' }, { id: 'bill', label: '1979 bill' }, { id: 'today', label: 'Tonight’s delivery' }, { id: 'none', label: 'No paper' }];
 const PROOF: Record<string, string> = { lost: 'log', first: 'bill', open: 'today', who: 'none' };
 const WRONG_PROOF: Record<string, string> = {
@@ -20,24 +38,15 @@ export const panels: Panel[] = [
   {
     id: 'crates',
     title: 'The Crate That Stayed',
-    intro: 'Behind each storage bill is a list of the crates: number, and the year the crate was made. Is any crate still the original? Pull the strips until the very same crate stands in all three windows.',
+    intro: 'The old department’s slips are one thing. For Bodo’s case, we need Matthes’ own figures. The cargo numbers stayed when the wood was replaced. Reconstruct the joiner’s two batches and prove which crate stayed.',
     room: 'k4-fischhalle',
     if: 'a_dockets',
     denied: [{ if: '!a_dockets', lines: ['Those are Mrs Matthes’ books. I’ll ask her before I read them.'] }],
-    // Years of make follow the replacement slips of chapter 4: crate 17 was the only one never replaced.
-    fields: [
-      CRATE('y1979', 'List of 1979', [[4, 1978], [9, 1979], [17, 1978], [23, 1978], [33, 1979]]),
-      CRATE('y1987', 'List of 1987', [[23, 1987], [33, 1979], [4, 1983], [9, 1979], [17, 1978]]),
-      CRATE('y1993', 'List of 1993', [[9, 1991], [17, 1978], [33, 1989], [4, 1983], [23, 1987]]),
-    ],
-    solution: { y1979: 'c17', y1987: 'c17', y1993: 'c17' },
-    wrong: [
-      { when: { y1979: 'c9', y1987: 'c9' }, lines: ['Crate 9 is the same in 1979 and 1987. In 1993 it has the same number and different wood.'] },
-      { when: { y1979: 'c33', y1987: 'c33' }, lines: ['Crate 33 lasted until 1987. The one on this year’s list was made in 1989.'] },
-      { when: { y1987: 'c4', y1993: 'c4' }, lines: ['Crate 4 is the same in 1987 and 1993, but the first one was made in 1978. It was replaced in between.'] },
-      { when: { y1987: 'c23', y1993: 'c23' }, lines: ['Crate 23 is the same in 1987 and 1993. In 1979 the number was on an older crate.'] },
-    ],
-    otherwise: ['The windows show different crates. Same crate means same number and same year of make, on all three lists.'],
+    // The old manufacture years still follow the chapter 4 replacement slips.
+    fields: CRATE_NUMBERS.map(n => ({ id: `c${n}`, label: `Crate ${n}`, options: CRATE_PERIODS.map(p => ({ id: p.id, label: p.label })) })),
+    solution: CRATE_SOLUTION,
+    wrong: [],
+    otherwise: ['The inspection notes don’t agree with that reconstruction. The same number may appear on several notes: it is still one crate, not several replacements.'],
     done: 'a_crate',
     lines: [
       'Crate 17, made in 1978. It’s on the list in 1979, in 1987 and tonight, and every other crate has been replaced.',

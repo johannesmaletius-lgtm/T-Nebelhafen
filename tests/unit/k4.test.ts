@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { content } from '../../src/chapters/k4/content';
-import { ZETTEL, docs } from '../../src/chapters/k4/docs';
+import { ZETTEL, docs, SCALE_TARES, SCALE_WEIGHTS, scaleGross, scaleObservation, scalePredictionsAgree, LISTE } from '../../src/chapters/k4/docs';
+import { SCALE_HYPOTHESES } from '../../src/chapters/k4/panels';
 import { Engine } from '../../src/core/engine';
 import { parse, serialize } from '../../src/core/save';
 import { CHARS, type Action, type GameState, type Mode } from '../../src/core/types';
@@ -81,6 +82,44 @@ describe('Kapitel 4: Rätselgraph', () => {
       expect(p.has('E')).toBe(true);
     });
   }
+
+  it('weighs a real tray, deduces the crate mass and accepts either corroborating sample first', () => {
+    expect(scaleGross('k23')).toBe(LISTE.k23); // deceptive coincidence, before tare
+    expect(scaleGross('k23') - SCALE_TARES.k23).toBe(33);
+    expect(scaleGross('k8')).toBe(37); expect(scaleGross('k35')).toBe(39);
+    expect(SCALE_WEIGHTS.filter((n) => [20,10,5,4,2].includes(n)).reduce((a,b)=>a+b,0)).toBe(scaleGross('k23'));
+    for (const n of SCALE_HYPOTHESES) {
+      expect(scalePredictionsAgree(n, scaleGross('k8', n), scaleGross('k35', n))).toBe(true);
+      for (const sample of ['k8','k35'] as const) {
+        expect(scaleObservation(sample, scaleGross(sample, n)) === 'level').toBe(n === 33);
+        expect(scaleGross(sample) - SCALE_TARES[sample]).toBe(33);
+        expect(scaleGross(sample) - SCALE_TARES[sample]).not.toBe(LISTE[sample]);
+      }
+    }
+  });
+
+  it('all 383 other complete scale answers and the former equal-gross shortcut stay unsolved', () => {
+    const p = run(neu(), chainA.slice(0, 3)).as('bodo').go(HALLE);
+    const panel = engine.panels.get('k4-waage')!;
+    const before = serialize(content, p.state);
+    let rejected = 0;
+    for (const net of panel.fields[0]!.options) for (const a of panel.fields[1]!.options) for (const b of panel.fields[2]!.options) for (const v of panel.fields[3]!.options) for (const c of panel.fields[4]!.options) {
+      const answer = { k23: net.id, k8: a.id, k35: b.id, nachweis: v.id, schluss: c.id };
+      if (Object.entries(answer).every(([k,n]) => panel.solution[k] === n)) continue;
+      p.panel('k4-waage', answer); rejected++;
+      expect(p.has('A')).toBe(false); expect(p.owner('k4-protokoll')).toBeUndefined();
+      expect(serialize(content, p.state)).toEqual(before);
+      expect(p.last.panel).toBe('k4-waage');
+    }
+    expect(rejected).toBe(383);
+    p.panel('k4-waage', {k23:'33', k8:'33', k35:'33'});
+    expect(p.has('A')).toBe(false);
+    p.panel('k4-waage', panel.solution);
+    expect(p.has('A')).toBe(true); expect(p.owner('k4-protokoll')).toBe('bodo');
+    // An already-solved restored save is still complete and continues normally.
+    const resumed = new Player('standard', parse(content, serialize(content, p.state))!, engine);
+    expect(resumed.has('A')).toBe(true); expect(finish(resumed).has('E')).toBe(true);
+  });
 
   it('hält die Abhängigkeiten ein: ohne Vorstufe keine Lösung', () => {
     const p = neu();
