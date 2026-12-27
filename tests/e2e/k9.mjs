@@ -1,5 +1,5 @@
 // Kapitel 9 im Browser: alle Rätsel, beide Modi, mehrere Reihenfolgen, Bedienung der Ansichten, Fenstergrößen.
-import { ansichten, fenster, gross, hin, legen, leicht, senden } from './finale.mjs';
+import { ansichten, fenster, gross, hin, leicht } from './finale.mjs';
 import { TELEFON, assert, finger, layout, spiele, until } from './spiel.mjs';
 
 const wege = {
@@ -79,11 +79,43 @@ const loesung = {
     await g.page.click('[data-k9-submit]');
   },
   async abschnitte(g) {
-    if (!(await leicht(g))) await legen(g, { weiss: 'mappe' });
-    await legen(g, { gelb: 'fahrt', rosa: 'kisten' });
-    await g.falsch(() => senden(g));
-    await legen(g, { weiss: 'mappe', gelb: 'kisten', rosa: 'fahrt' });
-    await senden(g);
+    const { page } = g;
+    const action = async (selector) => {
+      if (g.how === 'tasten') { await page.focus(selector); await page.keyboard.press('Enter'); }
+      else await page.click(selector);
+    };
+    const tab = id => action(`[data-witness-case="${id}"]`);
+    const claim = id => action(`[data-witness-claim="${id}"]`);
+    const card = id => action(`[data-witness-card="${id}"]`);
+    const fill = async (id, verdict, first, second) => { await tab(id); await claim(verdict); await card(first); await card(second); };
+    const submit = page.locator('[data-witness-submit]');
+    assert(await submit.isDisabled(), 'Empty objection can be submitted');
+    await fill('weiss', 'forged', 'rux', 'notice');
+    await action('[data-puzzle-undo]');
+    assert((await page.textContent('.k9-witness-count')).includes('1 of 2'), 'Undo did not unpin the last document');
+    await card('notice');
+    await fill('gelb', 'one', 'matthes', 'tag');
+    await fill('rosa', 'cargo', 'boysen', 'timetable');
+    await g.falsch(() => action('[data-witness-submit]'));
+    assert((await page.textContent('.antwort')).includes('forgery'), 'Speculation received no explanation');
+    assert((await page.textContent('.k9-witness-progress')).includes('3 of 3'), 'Wrong objection discarded drafts');
+    await tab('weiss'); await claim('receipt');
+    await g.falsch(() => action('[data-witness-submit]'));
+    assert((await page.textContent('.antwort')).includes('empty tag'), 'Old-year evidence was accepted');
+    await tab('gelb'); await action('[data-witness-lift="tag"]'); await card('manifest');
+    await g.falsch(() => action('[data-witness-submit]'));
+    assert((await page.textContent('.antwort')).includes('arrival time'), 'Arrival time was accepted as passenger evidence');
+    await action('[data-puzzle-reset]');
+    assert(await submit.isDisabled(), 'Reset left a finished objection');
+    assert((await page.textContent('.k9-witness-progress')).includes('0 of 3'), 'Reset did not clear drafts');
+    assert((await page.locator('[data-witness-card][aria-pressed="true"]').count()) === 0, 'Reset left a source pinned');
+    const easy = await leicht(g);
+    await fill('weiss', 'receipt', 'notice', 'rux');
+    await fill('gelb', 'one', easy ? 'slip' : 'manifest', 'matthes');
+    await fill('rosa', 'cargo', 'boysen', easy ? 'fare' : 'passengers');
+    for (const p of await layout(page)) g.problems.push(`witness draft: ${p}`);
+    if (g.foto) await g.shot(`${g.vorn}raetsel-abschnitte-fertig`);
+    await action('[data-witness-submit]');
   },
 };
 

@@ -1,0 +1,26 @@
+# Wave 2 — Chapter 9: witnesses, documents and the limits of an objection
+
+**Parent:** `482c89e6e675beee5189285bebcadf3beed86c85` (K3, K4, K7 and the separate K9 pink-sheet puzzle, based on Claude `7a438ed8099b5e7f89f593fb7bd0a5bea7b5cb8a`). Only the K9 witness inquiry, its dialogue/hints/documentation and tests change; the pink-sheet proof stays separate. This is a review branch, not the live game.
+
+## What the player actually reasons about
+
+The old board handed the player three complete correct witness sentences and one obvious suspicion, then asked them to assign the sentences by location. This was readable but not much of a deduction. Bodo now prepares three disputed propositions for the objection. Each has three plausible conclusions and needs **one firsthand testimony and one genuinely relevant paper** from the earlier investigation. The player can browse ten excerpted statements/documents and attach two citations to each of three independent draft sections. Wrong choices remain visible and editable; changing case tabs does not lose a draft. The three completion labels count filled fields, not correctness. The objection is read only after all three drafts are complete.
+
+- **Signature:** the R-118 notice says 'Signed B. Klee (copy)' and was contested. Rux received the blue folder but did not witness any signing. Neither genuine authorship nor forgery is established; arrival of the folder is. A copied signature is not another firsthand witness.
+- **Cargo:** the current freight manifest declares one lamp for crate 8; the original 1978 slip declares one for crate 17. Matthes’ account confirms the opened crates held ice. Either document is an independently relevant statement of the declared contents for an observed crate. Neither one or two observations certify all forty-one. The old brass tag saying empty is from 1978, not proof of what was opened tonight.
+- **Passengers:** Boysen observed forty-one crates and no passengers; the passenger list is not proof of actual travellers. Either the list itself (contradiction) or the fare receipt and known freight tariff (corroboration) is admissible. A correct arrival time does not establish a headcount, nor does the captain’s testimony establish the identity of the person who made up the list.
+
+Both legitimate documentary alternatives in the cargo and passenger sections, including either selection order, are accepted via the equivalent proof class. No original evidence is consumed. Every selected citation can be lifted by name or by tapping its card again; Undo and Reset are local and reopening is safe. Keyboard/finger controls are buttons with pressed states and text, not colour alone. `b_teile`, all three objection copies, witness signatures, stamp/parcel/pink-sheet mechanics and the end state stay intact. The notes reproduce facts already established in Chapters 2–7, not new historical accusations or a hidden new mandatory journey.
+
+## Continuity correction
+
+The old Chapter 9 dialogue said Matthes only opened one crate and all forty others were untouched. K4 explicitly says, after `EIS`, “Number 8, the one Mrs Matthes ripped open. Ice inside, just like crate 17.” The revised witness account/signing/optional conversation specifies 8 and 17, and limits the conclusion about the rest. The freight declaration’s 18 kg for 8 is also cross-checked from the K4 data table. This is a factual correction, not a change to the mystery's resolution.
+
+A separate pre-existing year contradiction between K4 replacement-slip ranges and K7’s earlier year strips was also discovered while cross-checking papers. It should be corrected in its own subsequent K7 patch (not silently conflated with this K9 commit).
+
+## Verification
+
+- 10 distinct sources; 45 possible unordered evidence pairs in each of 3 sections (135), both selection orders checked. Only one signature pair and the two genuine alternatives each for cargo/passengers support those claims. The old brass tag and arrival time explicitly fail as substitutes. 216 semantic complete combinations enumerated, all 215 wrong answers return a panel and preserve the serialized state. The old three-name shortcut fails. Correct proof sets `b_teile`, retains the three copies, survives serialization. K9 28/28 tests and all 417/417 tests across 22 files pass. Production TypeScript/Vite build passes.
+- Real browser tests submit a complete but speculative objection, repair the claim, reject the old empty tag, reject the timetable as headcount evidence, lift, undo, reset and submit again; standard and relaxed paths use different valid evidence pairs. Full chapter progression and the existing pink-sheet evidence are still tested. Final stable production Chromium 158 Standard **91s / 160 dialogue lines**, Entspannt **94s / 30 texts skipped** (reload after each step; native keyboard focus/Enter for witness board; alternative citations) and Handy **63s**, finger only including rotation, all pass. Desktop and portrait phone screenshots inspected; text, pressed evidence cards and controls are legible, no reported layout collision or page overflow.
+
+Blind first-time engagement/duration and physical Safari remain unverified. Only integrate against the latest Claude candidate after independent review; don't copy an old branch over main.

@@ -2,12 +2,44 @@ import type { Panel } from '../../core/types';
 
 const FOLGEN = [['weiss', 'gelb', 'rosa'], ['weiss', 'rosa', 'gelb'], ['gelb', 'weiss', 'rosa'], ['gelb', 'rosa', 'weiss'], ['rosa', 'weiss', 'gelb'], ['rosa', 'gelb', 'weiss']]
   .map((f) => ({ id: f.join('-'), label: f.map((x) => ({ weiss: 'White', gelb: 'Yellow', rosa: 'Pink' })[x]).join(', ') }));
-const TEILE = [
-  { id: 'mappe', label: 'The resignation came in a blue folder. The porter did not see it signed.' },
-  { id: 'kisten', label: 'Forty-one sealed crates came into the store. The one we opened contained ice.' },
-  { id: 'fahrt', label: 'The Henriette tied up at 22:35 with forty-one crates and no passengers.' },
-  { id: 'wusste', label: 'The Harbour Office knew all along that the lamps were gone.' },
-];
+/** Notebook extracts and papers already established in Chapters 2–7. */
+export const WITNESS_SOURCES = [
+  { id: 'rux', kind: 'Statement · Alwin Rux', title: 'The blue folder', text: 'It came to my desk in a blue folder. I saw the delivery, not anybody putting pen to the resignation.' },
+  { id: 'matthes', kind: 'Statement · Hilke Matthes', title: 'The opened crates', text: 'Forty-one came in sealed. I cut open number 8. Ice. You opened number 17 here as well; ice again. I can’t vouch for the other crates.' },
+  { id: 'boysen', kind: 'Statement · Swantje Boysen', title: 'The crossing', text: 'Tied up at 22:35. Forty-one crates. No passengers aboard. Nobody gets on my ship without me knowing.' },
+  { id: 'notice', kind: 'Town Hall · Notice R-118', title: 'The resignation on file', text: 'Signed B. Klee (copy). Contested on 11 Nov 1993, H. Jürgens, Personnel Office.' },
+  { id: 'manifest', kind: 'Consignment 41/78 · Freight manifest', title: 'Declared contents', text: 'No. 8: one navigation-aid lamp, 18 kg. Status: in delivery.' },
+  { id: 'slip', kind: 'Consignment 41/78 · Original freight slip', title: 'Crate 17, 29 Dec 1978', text: 'One navigation-aid lamp. Status: in delivery. Entered by H. Quast, trainee.' },
+  { id: 'passengers', kind: 'Henriette · Passenger list', title: 'Forty-one names', text: '41 names in one hand. Seats and remarks are entered as if they were travellers.' },
+  { id: 'fare', kind: 'Henriette · Till and fare board', title: 'The fare actually paid', text: 'DM 168.10 for 41 tickets, or DM 4.10 each. Fare S: a single crate of freight.' },
+  { id: 'tag', kind: 'Brass tag · scratched 29 Dec 1978', title: 'Empty, W. N.', text: 'Case 41/78, crate 17. “EMPTY”, signed W. N. This dates to 1978.' },
+  { id: 'timetable', kind: 'Henriette · Corrected timetable', title: 'The arrival', text: 'Thu 11 Nov: arrival 22:35. Friday 09:00 crossed out. No entries about the load.' },
+] as const;
+export const WITNESS_CASES = [
+  { id: 'weiss', title: 'The resignation', copy: 'White · authority', question: 'Does the name on the filed notice establish who signed it?', witness: 'rux', papers: ['notice'], correct: 'receipt', claims: [
+    { id: 'signed', label: 'The copy proves Bodo signed the resignation.' },
+    { id: 'forged', label: 'The porter proves somebody forged Bodo’s signature.' },
+    { id: 'receipt', label: 'The folder arrived, but who actually signed is not established.' },
+  ] },
+  { id: 'gelb', title: 'The cargo', copy: 'Yellow · store', question: 'What does opening the crates establish about the declared cargo?', witness: 'matthes', papers: ['manifest', 'slip'], correct: 'one', claims: [
+    { id: 'all-ice', label: 'All forty-one crates must have contained ice.' },
+    { id: 'one', label: 'At least one crate declared as a lamp contained ice. The others cannot all be certified.' },
+    { id: 'all-lamps', label: 'The written declaration proves that the shipment consisted of lamps.' },
+  ] },
+  { id: 'rosa', title: 'The passengers', copy: 'Pink · ship', question: 'What can be established about the forty-one names?', witness: 'boysen', papers: ['passengers', 'fare'], correct: 'cargo', claims: [
+    { id: 'passengers', label: 'The list proves forty-one people travelled.' },
+    { id: 'culprit', label: 'The captain knows who invented the names and why.' },
+    { id: 'cargo', label: 'The captain counted crates, not passengers. The names are not evidence of travellers.' },
+  ] },
+] as const;
+export type WitnessCaseId = typeof WITNESS_CASES[number]['id'];
+/** The two-source proof is order independent. Equivalent corroborating papers
+ * share a canonical proof class; unrelated records cannot substitute for them. */
+export const witnessBasis = (id: WitnessCaseId, chosen: Iterable<string>): 'supported' | 'weak' => {
+  const row = WITNESS_CASES.find(x => x.id === id)!;
+  const pair = new Set(chosen);
+  return pair.size === 2 && pair.has(row.witness) && row.papers.some(p => pair.has(p)) ? 'supported' : 'weak';
+};
 
 // Each pair is unordered: the player may select either evidence line first.
 export const DELIVERY_FIELDS = [
@@ -58,31 +90,34 @@ export const panels: Panel[] = [
   {
     id: 'abschnitte',
     title: 'Only what you saw',
-    intro: 'Each copy has room for one sentence. Give every witness what they saw with their own eyes; one sentence is left over.',
+    intro: 'The objection cannot turn suspicions into facts. For each disputed claim, pair a witness’s own observation with a relevant paper from our investigation, then write the narrowest conclusion they can sign. No guess about guilt belongs on these copies.',
     room: 'k5-ratssaal',
     if: { all: ['b_satz', { is: 'bodo' }] },
     denied: [
       { if: { any: [{ is: 'mara' }, { is: 'ada' }] }, lines: ['It’s Bodo’s objection. He should write in what the witnesses saw.'] },
       { if: '!b_satz', lines: ['First we need three copies to write on.'] },
     ],
-    fields: [
-      { id: 'weiss', label: 'White copy · Authority · Alwin Rux, porter', options: TEILE },
-      { id: 'gelb', label: 'Yellow copy · Store · Hilke Matthes, fish hall', options: TEILE },
-      { id: 'rosa', label: 'Pink copy · Ship · Swantje Boysen, captain', options: TEILE },
-    ],
-    solution: { weiss: 'mappe', gelb: 'kisten', rosa: 'fahrt' },
+    fields: WITNESS_CASES.flatMap(row => [
+      { id: row.id, label: row.title, options: row.claims.map(x => ({ id: x.id, label: x.label })) },
+      { id: `${row.id}_basis`, label: `${row.title}: evidence`, options: [{ id: 'supported', label: 'Relevant independent witness and paper' }, { id: 'weak', label: 'Insufficient evidence' }] },
+    ]),
+    solution: { weiss: 'receipt', weiss_basis: 'supported', gelb: 'one', gelb_basis: 'supported', rosa: 'cargo', rosa_basis: 'supported' },
     wrong: [
-      { when: { weiss: 'wusste' }, lines: [['bodo', 'Mr Rux was at his desk. He can’t have seen what the Harbour Office knew.']] },
-      { when: { gelb: 'wusste' }, lines: [['bodo', 'Mrs Matthes saw crates. She can’t have seen what the Harbour Office knew.']] },
-      { when: { rosa: 'wusste' }, lines: [['bodo', 'The captain may well think so, and loudly. But she didn’t see it.']] },
-      { when: { weiss: 'mappe' }, lines: [['bodo', 'The porter’s sentence is right. The other two have each other’s.']] },
-      { when: { gelb: 'kisten' }, lines: [['bodo', 'The store is right. But who saw the folder arrive, and who saw the ship arrive?']] },
-      { when: { rosa: 'fahrt' }, lines: [['bodo', 'The voyage is right. Now who was at the desk, and who was in the store?']] },
+      { when: { weiss: 'signed' }, lines: [['bodo', 'A copy has a name, but a name is not an eyewitness to the signature.']] },
+      { when: { weiss: 'forged' }, lines: [['bodo', 'Not seeing a signature is different from seeing a forgery. I will not accuse on that basis.']] },
+      { when: { gelb: 'all-ice' }, lines: [['bodo', 'Two opened crates do not establish the contents of all forty-one.']] },
+      { when: { gelb: 'all-lamps' }, lines: [['bodo', 'Written contents and the contents we saw are not the same thing.']] },
+      { when: { rosa: 'passengers' }, lines: [['bodo', 'The list is a record of names, not an actual headcount.']] },
+      { when: { rosa: 'culprit' }, lines: [['bodo', 'Seeing who was on the ship does not tell us who made the list.']] },
+      { when: { weiss_basis: 'weak' }, lines: [['bodo', 'There should be both a firsthand account of the folder and the document whose signature we are questioning.']] },
+      { when: { gelb_basis: 'weak' }, lines: [['bodo', 'The cargo claim needs a firsthand account of an opened crate and its declaration. The old empty tag is from another date.']] },
+      { when: { rosa_basis: 'weak' }, lines: [['bodo', 'An arrival time says nothing about who was aboard. We need the actual count and a relevant record of the supposed passengers or their fares.']] },
     ],
-    otherwise: [['bodo', 'They’d all be signing for somebody else’s evening. Rux was at the desk, Matthes in the store, Boysen on the ship.']],
+    otherwise: [['bodo', 'One conclusion still goes beyond the observation and the paper that supports it.']],
     done: 'b_teile',
     lines: [
-      ['bodo', 'Rux saw the folder, Matthes the crates, Boysen the voyage. They can sign that with a clear conscience.'],
+      ['bodo', 'The folder was received, but Rux didn’t witness the signature. We found ice in the opened crates, not all forty-one.'],
+      ['bodo', 'And the captain counted cargo, not passengers. That will stand up at the hearing.'],
       ['bodo', 'Whether the Harbour Office knew about the lamps, none of them saw. We’ll ask that at the hearing.'],
     ],
   },

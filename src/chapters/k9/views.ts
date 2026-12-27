@@ -1,9 +1,8 @@
 // Puzzle views of chapter 9. They only collect an answer; the core decides whether it is right.
 import { h } from '../../ui/dom';
 import { reversible, type Builder } from '../../ui/panels';
-import { match } from '../../puzzles/kit';
 import { BLAETTER, type Blatt } from './docs';
-import { DELIVERY_FIELDS, deliveryPair } from './panels';
+import { DELIVERY_FIELDS, deliveryPair, WITNESS_CASES, WITNESS_SOURCES, witnessBasis, type WitnessCaseId } from './panels';
 import { calm } from './motion';
 
 type Answer = Record<string, string>;
@@ -201,14 +200,63 @@ const blaetter: Builder = (c) => {
 };
 
 // ------------------------------------------------------------------ B1: what each witness saw
-const abschnitte = match({
-  go: 'Write it down',
-  cards: {
-    mappe: { src: 'Town Hall desk', title: 'The resignation came in a blue folder.', text: 'The porter did not see it signed.' },
-    kisten: { src: 'Fish Hall, cold store', title: 'Forty-one sealed crates came into the store.', text: 'The one we opened contained ice.' },
-    fahrt: { src: 'Pier 2', title: 'The Henriette tied up at 22:35.', text: 'Forty-one crates, no passengers.' },
-    wusste: { src: 'Our own suspicion', title: 'The Harbour Office knew all along.', text: 'The lamps were gone, and somebody knew.' },
-  },
-});
+const abschnitte: Builder = (c) => {
+  type Draft = { claim: string; sources: string[] };
+  const empty = (): Draft => ({ claim: '', sources: [] });
+  let drafts: Record<WitnessCaseId, Draft> = { weiss: empty(), gelb: empty(), rosa: empty() };
+  let active: WitnessCaseId = 'weiss';
+  const header = h('div', { class: 'k9-witness-tabs' });
+  const question = h('div', { class: 'k9-witness-question' });
+  const brief = h('div', { class: 'k9-witness-brief' });
+  const cards = h('div', { class: 'k9-witness-cards' });
+  const note = h('p', { class: 'k9-witness-count', 'aria-live': 'polite' });
+  const progress = h('p', { class: 'k9-witness-progress', 'aria-live': 'polite' });
+  const step = h('button', { type: 'button', 'data-witness-next': '', onclick: () => {
+    const i = WITNESS_CASES.findIndex(row => row.id === active);
+    active = WITNESS_CASES[(i + 1) % WITNESS_CASES.length]!.id; drawClaim(); draw(); question.scrollIntoView({ block: 'nearest' });
+  } }, 'Next section');
+  const submit = h('button', { type: 'button', class: 'haupt', 'data-witness-submit': '', onclick: () => {
+    const answer: Answer = {};
+    for (const row of WITNESS_CASES) {
+      answer[row.id] = drafts[row.id].claim;
+      answer[`${row.id}_basis`] = witnessBasis(row.id, drafts[row.id].sources);
+    }
+    c.submit(answer);
+  } }, 'Read the objection');
+  const complete = (id: WitnessCaseId) => !!drafts[id].claim && drafts[id].sources.length === 2;
+  const remember = reversible(c, () => ({ active, drafts: structuredClone(drafts) }), old => { active = old.active; drafts = old.drafts; drawClaim(); draw(); });
+  for (const row of WITNESS_CASES) header.append(h('button', { type: 'button', 'data-witness-case': row.id, 'aria-pressed': 'false', onclick: () => { active = row.id; drawClaim(); draw(); } }, h('strong', {}, row.title), h('small', {}, row.copy), h('span', { class: 'k9-draft-label' })));
+  for (const source of WITNESS_SOURCES) cards.append(h('button', { type: 'button', class: `k9-source ${source.kind.startsWith('Statement') ? 'testimony' : 'record'}`, 'data-witness-card': source.id, 'aria-pressed': 'false', onclick: () => {
+    const sources = drafts[active].sources;
+    if (sources.length === 2 && !sources.includes(source.id)) { c.say('Two citations fit on this copy. Tap a pinned card again to remove it.'); return; }
+    remember(); drafts[active].sources = sources.includes(source.id) ? sources.filter(x => x !== source.id) : [...sources, source.id]; draw();
+  } }, h('small', {}, source.kind), h('strong', {}, source.title), h('span', {}, source.text)));
+  function drawClaim() {
+    const row = WITNESS_CASES.find(x => x.id === active)!;
+    question.replaceChildren(h('h3', {}, row.question), ...row.claims.map(claim => h('button', { type: 'button', 'data-witness-claim': claim.id, 'aria-pressed': 'false', onclick: () => { if (drafts[active].claim !== claim.id) { remember(); drafts[active].claim = claim.id; draw(); } } }, claim.label)));
+  }
+  function draw() {
+    const draft = drafts[active];
+    for (const row of WITNESS_CASES) {
+      const button = header.querySelector<HTMLButtonElement>(`[data-witness-case="${row.id}"]`)!;
+      button.setAttribute('aria-pressed', String(row.id === active));
+      button.querySelector('.k9-draft-label')!.textContent = complete(row.id) ? 'Draft complete' : 'Unfinished';
+    }
+    for (const btn of question.querySelectorAll<HTMLButtonElement>('[data-witness-claim]')) btn.setAttribute('aria-pressed', String(btn.dataset.witnessClaim === draft.claim));
+    for (const btn of cards.querySelectorAll<HTMLButtonElement>('[data-witness-card]')) btn.setAttribute('aria-pressed', String(draft.sources.includes(btn.dataset.witnessCard!)));
+    brief.replaceChildren(...draft.sources.map(id => {
+      const source = WITNESS_SOURCES.find(x => x.id === id)!;
+      return h('button', { type: 'button', 'data-witness-lift': id, onclick: () => { remember(); drafts[active].sources = drafts[active].sources.filter(x => x !== id); draw(); } }, `${source.title} · remove`);
+    }));
+    note.textContent = `${draft.sources.length} of 2 citations pinned`;
+    progress.textContent = `${WITNESS_CASES.filter(row => complete(row.id)).length} of 3 drafts complete`;
+    submit.disabled = !WITNESS_CASES.every(row => complete(row.id));
+    step.textContent = `Next: ${WITNESS_CASES[(WITNESS_CASES.findIndex(row => row.id === active) + 1) % WITNESS_CASES.length]!.title}`;
+  }
+  drawClaim(); draw();
+  const body = h('div', { class: 'k9-witness-body' }, h('div', { class: 'k9-witness-draft' }, question, h('p', { class: 'k9-witness-label' }, 'Citations on this copy'), note, brief,
+    h('p', {}, 'Select one firsthand account and one relevant paper below. Tap either again, or remove a citation here. The paper may contradict a witness or support it; the claim must not go beyond both.')), h('div', {}, h('p', { class: 'k9-witness-label' }, 'Bodo’s notebook · statements and record extracts'), cards));
+  return h('div', { class: 'k9-witness-board' }, header, body, h('div', { class: 'k9-witness-footer' }, progress, step, submit));
+};
 
 export const views: Record<string, Builder> = { durchschlag, abschnitte, schieber, blaetter };

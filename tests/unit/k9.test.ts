@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { chapter } from '../../src/chapters/k9';
 import { BLAETTER } from '../../src/chapters/k9/docs';
-import { deliveryPair } from '../../src/chapters/k9/panels';
+import { deliveryPair, WITNESS_CASES, WITNESS_SOURCES, witnessBasis } from '../../src/chapters/k9/panels';
+import { LISTE } from '../../src/chapters/k4/docs';
 import { Engine } from '../../src/core/engine';
 import { parse, serialize } from '../../src/core/save';
 import { CHARS, type Action, type GameState, type Mode } from '../../src/core/types';
@@ -154,6 +155,47 @@ describe('Kapitel 9', () => {
         expect(JSON.stringify(p.state.flags)).toBe(flags);
       }
     }
+  });
+
+  it('requires independent witness and relevant documentary evidence for each limited conclusion', () => {
+    const ids = WITNESS_SOURCES.map(x => x.id);
+    expect(new Set(ids).size).toBe(10);
+    for (const row of WITNESS_CASES) {
+      let supported = 0;
+      for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+        const pair = [ids[i]!, ids[j]!];
+        const result = witnessBasis(row.id, pair);
+        expect(witnessBasis(row.id, [...pair].reverse())).toBe(result);
+        if (result === 'supported') supported++;
+      }
+      expect(supported).toBe(row.papers.length);
+      for (const paper of row.papers) expect(witnessBasis(row.id, [row.witness, paper])).toBe('supported');
+      expect(witnessBasis(row.id, [row.witness])).toBe('weak');
+      expect(witnessBasis(row.id, [row.witness, row.witness])).toBe('weak');
+    }
+    expect(witnessBasis('rosa', ['boysen', 'timetable'])).toBe('weak');
+    expect(witnessBasis('gelb', ['matthes', 'tag'])).toBe('weak');
+    expect(WITNESS_SOURCES.find(x => x.id === 'manifest')!.text).toContain(`${LISTE.k8} kg`);
+    expect(WITNESS_SOURCES.find(x => x.id === 'matthes')!.text).toMatch(/number 8.*number 17/);
+    const p = spiele(neu(), bis(ketteB, 'b_teile')).as('bodo').go('k5-ratssaal');
+    const before = serialize(content, p.state);
+    const panel = engine.panels.get('abschnitte')!;
+    let candidates: Record<string, string>[] = [{}];
+    for (const f of panel.fields) candidates = candidates.flatMap(x => f.options.map(o => ({ ...x, [f.id]: o.id })));
+    expect(candidates.length).toBe(216);
+    for (const a of candidates) {
+      if (panel.fields.every(f => panel.solution[f.id] === a[f.id])) continue;
+      p.panel('abschnitte', a);
+      expect(p.has('b_teile')).toBe(false);
+      expect(p.last.panel).toBe('abschnitte');
+      expect(serialize(content, p.state)).toBe(before);
+    }
+    p.panel('abschnitte', { weiss: 'mappe', gelb: 'kisten', rosa: 'fahrt' });
+    expect(serialize(content, p.state)).toBe(before);
+    p.panel('abschnitte', panel.solution);
+    expect(p.has('b_teile')).toBe(true);
+    expect(p.state.inv.bodo).toEqual(expect.arrayContaining(['k5-weiss', 'k5-gelb', 'k5-rosa']));
+    expect(parse(content, serialize(content, p.state))).toEqual(p.state);
   });
 
   it('each later freight note independently supports the same comparison and no alternate conclusion', () => {

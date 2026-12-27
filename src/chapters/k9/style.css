@@ -155,3 +155,29 @@
   .k9-evidence-paper.k9-pinned .k9-field-name, .k9-evidence-paper.k9-pinned .k9-sheet-head > span:first-child { grid-column: 1 / -1; }
   .k9-evidence-paper .k9-first-value, .k9-evidence-paper .k9-current-value { font-size: .88em; }
 }
+/* Objection drafting: copied documents and interview notes are readable paper. */
+.k9-witness-board { display: grid; gap: 12px; min-width: 0; }
+.k9-witness-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.raetsel .k9-witness-tabs button { text-align: left; min-height: 64px; display: grid; gap: 3px; align-content: start; }
+.k9-witness-tabs button small, .k9-draft-label { color: #d7c8a9; font-size: 13px; }
+.raetsel .k9-witness-tabs button[aria-pressed='true'] { border-color: #efb574; box-shadow: inset 3px 0 #efb574; }
+.k9-witness-body { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: start; gap: 14px; }
+.k9-witness-draft, .k9-witness-question, .k9-witness-brief { display: grid; gap: 8px; min-width: 0; align-content: start; }
+.k9-witness-draft { border: 1px solid #736143; padding: 12px; background: #192728; }
+.k9-witness-draft p, .k9-witness-label, .k9-witness-progress { margin: 0; }
+.k9-witness-question h3 { margin: 0 0 6px; font-size: 17px; line-height: 1.35; }
+.raetsel .k9-witness-question button, .raetsel .k9-witness-brief button { text-align: left; min-height: 44px; line-height: 1.4; }
+.raetsel .k9-witness-question button[aria-pressed='true'] { border-color: #efb574; box-shadow: inset 3px 0 #efb574; }
+.k9-witness-label { font-weight: bold; color: #d9b786; }
+.k9-witness-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 6px; }
+.raetsel button.k9-source { text-align: left; min-height: 44px; border: 2px solid #8a795f; border-left: 5px solid #736a55; background: #e7d8b8; color: #30291f; font-family: var(--font-mono, 'Courier Prime', monospace); font-size: 13px; line-height: 1.35; display: grid; align-content: start; gap: 4px; padding: 8px 9px; }
+.raetsel button.k9-source.testimony { background: #d6e0d6; border-left-color: #4a7569; }
+.raetsel button.k9-source small { color: #4d4738; font-size: 12px; }
+.raetsel button.k9-source strong { color: #30291f; font-size: 14px; }
+.raetsel button.k9-source:hover:not(:disabled) { color: #30291f; background: #f0dfb8; }
+.raetsel button.k9-source[aria-pressed='true'] { border-color: #b4772f; outline: 2px solid #efb574; outline-offset: -2px; box-shadow: inset 0 0 0 1px #704819; }
+.k9-witness-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+.k9-witness-footer button { min-height: 44px; }
+.k9-witness-progress { margin-right: auto; }
+@media (max-width: 700px) { .k9-witness-body { grid-template-columns: 1fr; } .k9-witness-tabs { gap: 4px; } .raetsel .k9-witness-tabs button { padding: 7px; } .k9-witness-tabs button small, .k9-draft-label { font-size: 11px; } }
+@media (max-width: 390px) { .k9-witness-cards { grid-template-columns: 1fr; } .k9-witness-footer { display: grid; } }
