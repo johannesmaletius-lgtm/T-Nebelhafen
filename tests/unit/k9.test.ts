@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { chapter } from '../../src/chapters/k9';
+import { BLAETTER } from '../../src/chapters/k9/docs';
+import { deliveryPair } from '../../src/chapters/k9/panels';
 import { Engine } from '../../src/core/engine';
 import { parse, serialize } from '../../src/core/save';
 import { CHARS, type Action, type GameState, type Mode } from '../../src/core/types';
@@ -152,6 +154,39 @@ describe('Kapitel 9', () => {
         expect(JSON.stringify(p.state.flags)).toBe(flags);
       }
     }
+  });
+
+  it('each later freight note independently supports the same comparison and no alternate conclusion', () => {
+    const first = BLAETTER[0]!;
+    const loss = first.laden - first.loeschen;
+    expect(loss).toBeGreaterThan(0);
+    for (const later of BLAETTER.slice(1)) {
+      expect(later.jahr).toBeGreaterThan(first.jahr);
+      expect(later.laden - later.loeschen).toBeGreaterThan(0);
+      expect(later.laden - later.loeschen).not.toBe(loss);
+    }
+    expect(deliveryPair(['zustellung', 'empfang'])).toBe(deliveryPair(['empfang', 'zustellung']));
+    const panel = engine.panels.get('blaetter')!;
+    const pairs = panel.fields.find((f) => f.id === 'beleg')!.options;
+    expect(pairs).toHaveLength(21);
+    expect(new Set(pairs.map((o) => o.id)).size).toBe(21);
+    const p = spiele(neu(), [...ketteB, ...ketteM, ...zustellung.slice(0, 2)]).as('bodo').go('fundbuero');
+    const before = serialize(content, p.state);
+    for (const f of panel.fields[0]!.options) for (const b of pairs) for (const c of panel.fields[2]!.options) {
+      const answer = { fahrt: f.id, beleg: b.id, schluss: c.id };
+      if (Object.entries(answer).every(([k,v]) => v === panel.solution[k])) continue;
+      p.panel('blaetter', answer);
+      expect(p.has('M')).toBe(false);
+      expect(serialize(content, p.state)).toEqual(before);
+      expect(p.last.panel).toBe('blaetter');
+    }
+    // The former one-row shortcut must no longer finish the panel.
+    p.panel('blaetter', { feld: 'zustellung' });
+    expect(p.has('M')).toBe(false);
+    p.panel('blaetter', panel.solution);
+    expect(p.has('M')).toBe(true);
+    expect(p.owner('k5-durchschlaege')).toBe('bodo');
+    expect(parse(content, serialize(content, p.state))).toEqual(p.state);
   });
 
   // ---------------------------------------------------------------- Ink

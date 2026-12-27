@@ -1,8 +1,9 @@
 // Puzzle views of chapter 9. They only collect an answer; the core decides whether it is right.
 import { h } from '../../ui/dom';
-import { label, reversible, type Builder } from '../../ui/panels';
+import { reversible, type Builder } from '../../ui/panels';
 import { match } from '../../puzzles/kit';
-import { BLAETTER } from './docs';
+import { BLAETTER, type Blatt } from './docs';
+import { DELIVERY_FIELDS, deliveryPair } from './panels';
 import { calm } from './motion';
 
 type Answer = Record<string, string>;
@@ -122,51 +123,81 @@ const schieber: Builder = (c) => {
 };
 
 // ------------------------------------------------------------------ M: Daumenkino
+const blattText = (b: Blatt): Record<string, string> => ({
+  datum: b.datum, stueck: '41 crates, navigation-aid lamps',
+  gewicht: `${b.laden} kg loaded → ${b.loeschen} kg unloaded`,
+  zustellung: 'tomorrow', vermerk: b.vermerk, name: 'Harbour Office', empfang: '— not signed —',
+});
 const blaetter: Builder = (c) => {
   let i = 0;
-  const range = h('input', { type: 'range', min: 0, max: BLAETTER.length - 1, value: 0, 'aria-label': 'Year', oninput: () => change(Number(range.value)) });
-  const year = h('output', { class: 'k5-jahr' });
-  // These are actual papers from the parcel: the first sheet can be laid beside any later one.
-  // Optional comparison, never a progression gate. Keep it accessible and undoable.
   let pinned = false;
+  const evidence = new Set<string>();
+  let comparison = '';
+  let conclusion = '';
   const first = BLAETTER[0]!;
-  const reference = h('aside', { class: 'papier k5-rosa k9-reference', hidden: true, 'aria-label': 'Pinned first delivery note' },
-    h('h3', {}, 'First sheet · 1979'),
-    h('dl', {}, ...[
-      ['Date', first.datum], ['Contents', '41 crates, navigation-aid lamps'],
-      ['Weight', first.laden + ' kg loaded, ' + first.loeschen + ' kg unloaded'],
-      ['Delivery', 'tomorrow'], ['Captain’s note', first.vermerk], ['Issued by', 'Harbour Office'],
-      ['Received by', '________________'],
-    ].flatMap(([name,value]) => [h('dt', {}, name),h('dd', {}, value)])));
-  const compare = h('button', { type: 'button', class: 'k9-compare', 'data-k9-compare': '', 'aria-pressed': 'false',
-    onclick: () => { remember(); pin(!pinned); } }, 'Pin first sheet');
-  const pin = (on: boolean) => { pinned = on; reference.hidden = !on; compare.setAttribute('aria-pressed', String(on)); compare.textContent = on ? 'Put first sheet away' : 'Pin first sheet'; };
-  const cells = new Map<string, HTMLElement>();
-  const row = (id: string) => {
-    const value = h('span', {});
-    cells.set(id, value);
-    return h('button', { type: 'button', 'data-feld': id, onclick: () => c.submit({ feld: id }) }, h('small', {}, label(c.panel, 'feld', id)), value);
+  const year = h('output', { class: 'k5-jahr', 'aria-live': 'polite' });
+  const range = h('input', { type: 'range', min: 0, max: BLAETTER.length - 1, value: 0, 'aria-label': 'Year', oninput: () => change(Number(range.value)) });
+  const reference = h('span', { class: 'k9-reference', hidden: true, 'aria-label': 'Pinned first delivery note' }, '1979 · first sheet');
+  const currentHead = h('span', { class: 'k9-current-year' });
+  const compare = h('button', { type: 'button', class: 'k9-compare', 'data-k9-compare': '', 'aria-pressed': 'false', onclick: () => { remember(); pinned = !pinned; draw(); } }, 'Pin first sheet');
+  const selection = h('p', { class: 'k9-evidence-count', 'aria-live': 'polite' });
+  const cells = new Map<string, { first: HTMLElement; current: HTMLElement; button: HTMLButtonElement }>();
+  const chooseEvidence = (id: string) => {
+    if (evidence.size === 2 && !evidence.has(id)) { c.say('Two lines fit in the evidence box. Tap a marked line again to replace it.'); return; }
+    remember(); evidence.has(id) ? evidence.delete(id) : evidence.add(id); draw();
   };
-  const sheet = h('div', { class: 'papier k5-rosa k5-kino' }, h('h3', {}, 'Delivery note 41/78'), ...['datum', 'stueck', 'gewicht', 'zustellung', 'vermerk', 'name'].map(row), h('p', { class: 'fein' }, 'Received by: ____________'));
-  const show = (n: number) => {
-    i = Math.max(0, Math.min(BLAETTER.length - 1, n));
-    const b = BLAETTER[i]!;
-    range.value = String(i);
-    range.setAttribute('aria-valuetext', String(b.jahr));
-    year.textContent = String(b.jahr);
-    const text: Record<string, string> = { datum: b.datum, stueck: '41 crates, navigation-aid lamps', gewicht: `${b.laden} kg loaded, ${b.loeschen} kg unloaded`, zustellung: 'tomorrow', vermerk: b.vermerk, name: 'Harbour Office' };
-    for (const [id, el] of cells) el.textContent = text[id]!;
-    if (sheet.isConnected && !calm()) sheet.animate([{ transform: 'rotate(-1.4deg) translateY(-5px)' }, { transform: 'none' }], { duration: 140 });
+  const row = (id: string, title: string) => {
+    const old = h('span', { class: 'k9-first-value' });
+    const current = h('span', { class: 'k9-current-value' });
+    const button = h('button', { type: 'button', 'data-feld': id, 'aria-pressed': 'false', onclick: () => chooseEvidence(id) }, h('small', { class: 'k9-field-name' }, title), old, current);
+    cells.set(id, { first: old, current, button });
+    return button;
   };
-  const remember = reversible(c, () => ({ index: i, pinned }), (old) => { show(old.index); pin(old.pinned); });
-  const change = (n: number) => { remember(); show(n); };
-  show(0);
-  return h('div', { class: 'k5-blaettern' },
+  const board = h('div', { class: 'papier k5-rosa k5-kino k9-evidence-paper' },
+    h('h3', {}, 'Delivery notes · 41/78'),
+    h('div', { class: 'k9-sheet-head' }, h('span', {}, 'Entry'), reference, currentHead),
+    ...DELIVERY_FIELDS.map((f) => row(f.id, f.label)));
+  const options = (field: 'fahrt' | 'schluss') => h('fieldset', { class: 'k9-choices' },
+    h('legend', {}, c.panel.fields.find((f) => f.id === field)!.label),
+    ...c.panel.fields.find((f) => f.id === field)!.options.map((o) => h('button', { type: 'button', 'data-k9-choice': field, 'data-value': o.id, 'aria-pressed': 'false', onclick: () => {
+      remember(); if (field === 'fahrt') comparison = o.id; else conclusion = o.id; draw();
+    } }, o.label)));
+  const question = h('div', { class: 'k9-reasoning' },
+    options('fahrt'), h('p', { class: 'k9-evidence-help' }, 'Mark two lines on the pink sheet for the handover itself. Tap again to remove a mark.'), selection, options('schluss'));
+  const submit = h('button', { type: 'button', class: 'haupt', 'data-k9-submit': '', onclick: () => c.submit({ fahrt: comparison, beleg: deliveryPair(evidence), schluss: conclusion }) }, 'Present the evidence');
+  const root = h('div', { class: 'k5-blaettern k9-proof-board' },
     h('div', { class: 'k5-jahre' }, year,
       h('div', { class: 'k5-knoepfe' },
         h('button', { type: 'button', class: 'rund', 'data-blatt': '-1', 'aria-label': 'Previous year', onclick: () => change(i - 1) }, '‹'), range,
-        h('button', { type: 'button', class: 'rund', 'data-blatt': '1', 'aria-label': 'Next year', onclick: () => change(i + 1) }, '›')), compare, reference),
-    sheet);
+        h('button', { type: 'button', class: 'rund', 'data-blatt': '1', 'aria-label': 'Next year', onclick: () => change(i + 1) }, '›')), compare),
+    board, question, submit);
+  const draw = () => {
+    const b = BLAETTER[i]!;
+    range.value = String(i); range.setAttribute('aria-valuetext', String(b.jahr)); year.textContent = String(b.jahr);
+    currentHead.textContent = `${b.jahr} · in hand`;
+    reference.hidden = !pinned; board.classList.toggle('k9-pinned', pinned);
+    compare.setAttribute('aria-pressed', String(pinned)); compare.textContent = pinned ? 'Put first sheet away' : 'Pin first sheet';
+    const old = blattText(first); const current = blattText(b);
+    for (const [id, cell] of cells) {
+      cell.first.hidden = !pinned; cell.first.textContent = old[id]!; cell.current.textContent = current[id]!;
+      cell.button.setAttribute('aria-pressed', String(evidence.has(id)));
+    }
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-k9-choice]')) b.setAttribute('aria-pressed', String(b.dataset.value === (b.dataset.k9Choice === 'fahrt' ? comparison : conclusion)));
+    selection.textContent = `${evidence.size} of 2 evidence lines marked`;
+    submit.disabled = !pinned || i === 0 || !comparison || evidence.size !== 2 || !conclusion;
+    if (!pinned || i === 0) submit.title = 'Pin 1979 and open a different year to compare.'; else submit.removeAttribute('title');
+  };
+  const remember = reversible(c, () => ({ i, pinned, evidence: [...evidence], comparison, conclusion }), (old) => {
+    i = old.i; pinned = old.pinned; evidence.clear(); old.evidence.forEach((v) => evidence.add(v)); comparison = old.comparison; conclusion = old.conclusion; draw();
+  });
+  const change = (n: number) => {
+    const next = Math.max(0, Math.min(BLAETTER.length - 1, n));
+    if (next === i) return;
+    remember(); i = next; comparison = ''; draw();
+    if (board.isConnected && !calm()) board.animate([{ opacity: 0.8 }, { opacity: 1 }], { duration: 140 });
+  };
+  draw();
+  return root;
 };
 
 // ------------------------------------------------------------------ B1: what each witness saw

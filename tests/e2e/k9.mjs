@@ -48,8 +48,35 @@ const loesung = {
     assert((await g.page.textContent('.k9-reference')).includes('1979'), 'First note was not pinned');
     await g.page.click('[data-puzzle-undo]');
     assert(!(await g.page.locator('.k9-reference').isVisible()), 'Undo does not put first note away');
-    await g.falsch(() => g.page.click('[data-feld="name"]'));
-    await g.page.click('[data-feld="zustellung"]');
+    const mark = (id) => g.page.click(`[data-feld="${id}"]`);
+    const choice = (field, id) => g.page.click(`[data-k9-choice="${field}"][data-value="${id}"]`);
+    const submit = g.page.locator('[data-k9-submit]');
+    assert(await submit.isDisabled(), 'Uncompared sheets can be submitted');
+    await g.page.click('[data-k9-compare]');
+    await choice('fahrt', 'verlust');
+    await mark('zustellung');
+    await mark('name');
+    await choice('schluss', 'offen');
+    await g.falsch(() => g.page.click('[data-k9-submit]'));
+    assert((await g.page.locator('[data-feld="name"]').getAttribute('aria-pressed')) === 'true', 'Wrong proof discarded the draft');
+    await g.page.click('[data-puzzle-undo]');
+    assert(await submit.isDisabled(), 'Undo did not remove the conclusion');
+    await g.page.click('[data-puzzle-reset]');
+    assert(!(await g.page.locator('.k9-reference').isVisible()), 'Reset did not put first note away');
+    assert((await jahr()) === '1979', 'Reset did not return to first sheet');
+    assert(await g.page.locator('[data-feld][aria-pressed="true"]').count() === 0, 'Reset kept the evidence marks');
+    assert(await submit.isDisabled(), 'Reset left a submittable proof');
+    if (how === 'tasten') {
+      await g.page.focus('.k5-blaettern input');
+      await g.page.keyboard.press('End');
+    } else for (let i = 0; i < 14; i++) await g.page.click('[data-blatt="1"]');
+    await g.page.click('[data-k9-compare]');
+    await choice('fahrt', 'verlust');
+    await mark('empfang');
+    await mark('zustellung'); // reverse order is equivalent
+    await choice('schluss', 'offen');
+    if (g.foto) await g.shot(`${g.vorn}raetsel-blaetter-belege`);
+    await g.page.click('[data-k9-submit]');
   },
   async abschnitte(g) {
     if (!(await leicht(g))) await legen(g, { weiss: 'mappe' });

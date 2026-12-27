@@ -9,6 +9,18 @@ const TEILE = [
   { id: 'wusste', label: 'The Harbour Office knew all along that the lamps were gone.' },
 ];
 
+// Each pair is unordered: the player may select either evidence line first.
+export const DELIVERY_FIELDS = [
+  { id: 'datum', label: 'Date' }, { id: 'stueck', label: 'Contents' },
+  { id: 'gewicht', label: 'Weight' }, { id: 'zustellung', label: 'Delivery' },
+  { id: 'vermerk', label: 'Captain’s note' }, { id: 'name', label: 'Issued by' },
+  { id: 'empfang', label: 'Received by' },
+];
+export const deliveryPair = (ids: Iterable<string>): string => [...ids].sort().join('-');
+const pairs = DELIVERY_FIELDS.flatMap((f, i) => DELIVERY_FIELDS.slice(i + 1).map((g) => ({
+  id: deliveryPair([f.id, g.id]), label: f.label + ' + ' + g.label,
+})));
+
 export const panels: Panel[] = [
   // ---------------------------------------------------------------- Bodo
   {
@@ -114,30 +126,34 @@ export const panels: Panel[] = [
   {
     id: 'blaetter',
     title: 'Fifteen pink sheets',
-    intro: 'One delivery note for every year. Turn the pages, or pin the oldest sheet beside them. Which entry never comes true?',
+    intro: 'Pin the oldest sheet beside a later one. Compare the loading and unloading measurements, then mark the two entries needed to prove whether the lamps were ever delivered. Decide what Bodo can put before the hearing.',
     room: 'fundbuero',
     if: { all: ['m_offen', { is: 'bodo' }] },
     denied: [
       { if: { any: [{ is: 'mara' }, { is: 'ada' }] }, lines: ['They were sent to the person in charge of case 41/78. Bodo should be the one to read them.'] },
       { if: { any: [{ in: 'k5-hafenplatz' }, { in: 'k5-ratssaal' }] }, lines: ['I’ll read these at the counter in the Lost Property Office, sitting down, with a lamp.'] },
     ],
-    fields: [{ id: 'feld', label: 'Entry', options: [
-      { id: 'datum', label: 'Date' },
-      { id: 'stueck', label: 'Contents' },
-      { id: 'gewicht', label: 'Weight' },
-      { id: 'zustellung', label: 'Delivery' },
-      { id: 'vermerk', label: 'Captain’s note' },
-      { id: 'name', label: 'Issued by' },
-    ] }],
-    solution: { feld: 'zustellung' },
-    wrong: [
-      { when: { feld: 'datum' }, lines: [['bodo', 'A different date every year, always in November. And the ship really did sail on every one of them.']] },
-      { when: { feld: 'stueck' }, lines: [['bodo', 'Forty-one crates did arrive, every time. It’s what was in them that melted.']] },
-      { when: { feld: 'gewicht' }, lines: [['bodo', 'Lighter at the end than at the start, because ice melts on the way. That did come true, every year.']] },
-      { when: { feld: 'vermerk' }, lines: [['bodo', 'The captain writes something different every year. And she seems to have been right every time.']] },
-      { when: { feld: 'name' }, lines: [['bodo', 'The Harbour Office issued every one of them, and that’s true. I’m looking for something that never happened.']] },
+    fields: [
+      { id: 'fahrt', label: 'Compare the two weight records', options: [
+        { id: 'gleich', label: 'Exactly the same quantities loaded and unloaded on both trips.' },
+        { id: 'verlust', label: 'Both unloading weights are lower, but the losses differ.' },
+        { id: 'zunahme', label: 'One trip gained weight between loading and unloading.' },
+      ] },
+      { id: 'beleg', label: 'Two pieces of evidence for the handover', options: pairs },
+      { id: 'schluss', label: 'Conclusion', options: [
+        { id: 'kopie', label: 'The records show only a single voyage copied fifteen times.' },
+        { id: 'offen', label: 'Repeated freight records, but no documented delivery of the lamps.' },
+        { id: 'erledigt', label: 'The records document completed delivery of the lamps.' },
+      ] },
     ],
-    otherwise: [['bodo', 'One sheet at a time. What stays the same every year and never happens?']],
+    solution: { fahrt: 'verlust', beleg: 'empfang-zustellung', schluss: 'offen' },
+    wrong: [
+      { when: { fahrt: 'gleich' }, lines: [['bodo', 'Subtract the unloaded weight from the loaded weight on each sheet. Do the two differences really agree?']] },
+      { when: { fahrt: 'zunahme' }, lines: [['bodo', 'Look at each pair of measurements in the order they were taken. Loading comes before unloading.']] },
+      { when: { schluss: 'kopie' }, lines: [['bodo', 'A copy would repeat the same measurements. These sheets contain different figures, and the captain’s observations change with them.']] },
+      { when: { schluss: 'erledigt' }, lines: [['bodo', 'A scheduled handover is not a completed handover. What would a real recipient have left on the paper?']] },
+    ],
+    otherwise: [['bodo', 'The freight figures describe the journey. For the handover, I need its promised status and an acknowledgement from a recipient.']],
     done: 'M',
     lines: [
       ['bodo', '“Delivery: tomorrow.” 1979, 1987, 1993, on every single sheet.'],
