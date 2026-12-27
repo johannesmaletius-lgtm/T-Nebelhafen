@@ -160,3 +160,48 @@
   .k3-boden { padding: 6px; gap: 3px; }
   .k3-blatt { padding: 16px; }
 }
+
+/* The chart comparison uses a constrained reconstruction, not six literal name matches. */
+.k3-chart-investigation { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; gap: 18px 22px; }
+.k3-chart-side, .k3-chart-files { min-width: 0; display: grid; gap: 12px; align-content: start; }
+.k3-service-chart { min-height: 300px; aspect-ratio: 800 / 560; }
+.k3-chart-legend { display: flex; flex-wrap: wrap; gap: 8px; }
+.k3-chart-legend b, .k3-chart-numbers span { padding: 3px 5px; border-radius: 2px; font-size: .86em; }
+.k3-chart-legend .survey, .k3-chart-numbers .survey { background: #d3e6ee; color: #173a53; }
+.k3-chart-legend .service, .k3-chart-numbers .service, .k3-mark-rail .service { background: #f0dfab; color: #5b3e1a; }
+.k3-chart-numbers { display: flex; gap: 2px; white-space: nowrap; }
+.overlay .k3-service-chart .zeichen { width: 23%; padding: 3px 0; min-height: 44px; }
+.overlay .k3-service-chart .k3-rubbed { border: 1px dashed #5e594a; background: rgb(245 243 222 / .36); }
+.overlay .k3-service-chart .k3-rubbed:hover, .overlay .k3-service-chart .k3-rubbed:focus-visible { background: #f5ebc7; color: #1b2230; border-color: #5e594a; }
+.k3-service-chart .k3-fixed { pointer-events: none; }
+.k3-tag-rail { display: flex; flex-wrap: wrap; gap: 8px; }
+.overlay .k3-tag-rail button { min-width: 48px; min-height: 44px; background: #f0dfab; color: #432d13; }
+.overlay .k3-tag-rail button[aria-pressed="true"] { outline: 3px solid var(--licht); }
+.k3-mark-rail { display: grid; gap: 6px; }
+.overlay .k3-mark-rail button { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; white-space: normal; }
+.k3-mark-rail b { padding: 3px 5px; white-space: nowrap; }
+.k3-chart-guide, .k3-chart-count { margin: 0; }
+.k3-chart-count { color: var(--licht); }
+.k3-correction, .k3-chart-passengers { min-width: 0; padding: 12px 14px; overflow-wrap: anywhere; }
+.k3-correction h3, .k3-chart-passengers h3 { margin-bottom: 8px; }
+.k3-chart-passengers table { width: 100%; }
+.k3-chart-passengers th, .k3-chart-passengers td { white-space: normal; padding: 4px 3px; }
+.k3-chart-comparison { grid-column: 1 / -1; display: grid; gap: 12px; min-width: 0; }
+.k3-chart-comparison h3, .k3-chart-comparison p { margin: 0; }
+.k3-chart-choices { display: grid; gap: 6px; border: 1px solid var(--linie); padding: 10px; margin: 0; min-width: 0; }
+.k3-chart-choices legend { padding: 0 4px; font-weight: 700; }
+.k3-chart-choices button { min-height: 44px; text-align: left; white-space: normal; }
+.k3-chart-choices button[aria-pressed="true"] { border-color: var(--licht); box-shadow: inset 3px 0 var(--licht); }
+.k3-chart-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.k3-chart-comparison .haupt { justify-self: start; }
+@media (max-width: 760px) {
+  .k3-chart-investigation, .k3-chart-pair { grid-template-columns: minmax(0, 1fr); }
+  .k3-service-chart { min-height: 300px; }
+  .k3-service-chart .zeichen svg { width: 40px; }
+  .k3-chart-numbers span { font-size: 11px; }
+}
+/* Keep the short seat-number column whole even inside the narrow evidence card. */
+.k3-chart-passengers th:nth-child(2), .k3-chart-passengers td:nth-child(2) { white-space: nowrap; width: 3.5em; overflow-wrap: normal; }
+.k3-correction ul { list-style: disc; padding-left: 1.15em; margin: 8px 0; }
+.k3-correction li { margin: 0 0 6px; }
+@media (max-width: 760px) { .k3-chart-numbers span { font-size: 12px; } }

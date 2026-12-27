@@ -41,17 +41,35 @@ const loesung = {
     await g.page.click('.k3-ansage .haupt');
   },
   async seekarte(g) {
-    const steck = async (k, z) => {
-      await g.page.click(`[data-karte="${k}"]`);
-      await g.page.click(`[data-zeichen="${z}"]`);
+    const place = async (n, id, map = false) => {
+      await g.page.click(`[data-chart-tag="${n}"]`);
+      await g.page.click(`[data-chart-${map ? 'mapmark' : 'mark'}="${id}"]`);
     };
-    for (const [k, z] of [['grete', 'tonne'], ['ingo', 'boje'], ['jens', 'pricke'], ['wiebke', 'bake'], ['lars', 'spiere'], ['frieda', 'feuer']]) await steck(k, z);
-    await g.falsch(() => g.page.click('.k3-links .haupt'));
-    assert((await g.page.locator('.k3-karten button:not(:disabled)').count()) === 2, 'Falsche Karten kommen nicht zurück');
-    await steck('jens', 'bake');
-    await steck('wiebke', 'pricke');
+    const pick = (field, value) => g.page.click(`[data-chart-answer="${field}"][data-value="${value}"]`);
+    const submit = g.page.locator('[data-chart-submit]');
+    const count = () => g.page.textContent('.k3-chart-count');
+    assert(await submit.isDisabled(), 'Empty map can be submitted');
+    await place(8, 'boje', true); // genuine map hit target, on touch too
+    await place(29, 'pricke');
+    await g.page.click('[data-puzzle-undo]');
+    assert((await count()).includes('1 of 3') && (await count()).includes('holding D 29'), 'Undo did not restore the lifted tag');
+    await g.page.click('[data-chart-mark="pricke"]');
+    await place(22, 'spiere');
+    await pick('quelle', 'survey'); await pick('lotte', 'spiere'); await pick('anders', 'pricke');
+    await g.falsch(() => g.page.click('[data-chart-submit]'));
+    assert((await count()).includes('3 of 3'), 'Wrong provenance discarded the tags');
+    assert((await g.page.locator('[data-chart-answer="quelle"][data-value="survey"]').getAttribute('aria-pressed')) === 'true', 'Wrong proof discarded the conclusion');
+    await pick('quelle', 'dienst'); await pick('lotte', 'pricke'); await pick('anders', 'spiere');
+    await g.falsch(() => g.page.click('[data-chart-submit]')); // right source, wrong spatial reconstruction
+    assert((await g.page.textContent('.antwort')).includes('correction slip'), 'Violated chart rule is not explained');
+    assert((await count()).includes('3 of 3'), 'Wrong tag arrangement discarded the draft');
+    await g.page.click('[data-puzzle-reset]');
+    assert((await count()).includes('0 of 3') && await submit.isDisabled(), 'Reset did not return the map to a blank draft');
+    assert(await g.page.locator('[data-chart-tag]:not(:disabled)').count() === 3, 'Reset left a tag unavailable');
+    await place(8, 'boje'); await place(22, 'pricke', true); await place(29, 'spiere');
+    await pick('quelle', 'dienst'); await pick('lotte', 'pricke'); await pick('anders', 'spiere');
     if (g.foto) await g.shot(`${g.vorn}raetsel-seekarte-voll`);
-    await g.page.click('.k3-links .haupt');
+    await g.page.click('[data-chart-submit]');
   },
   async kasse(g) {
     await g.page.click('[data-tarif="H"]');
@@ -295,11 +313,12 @@ export const szenarien = {
     assert(await g.has('a_tide'), 'Dalben per Tastatur');
 
     await (await in_(g, 'mara', 'k3-bruecke')).spot('seekarte');
-    for (const [k, z] of [['grete', 'tonne'], ['ingo', 'boje'], ['jens', 'bake'], ['wiebke', 'pricke'], ['lars', 'spiere'], ['frieda', 'feuer']]) {
-      await enter(`[data-karte="${k}"]`);
-      await enter(`[data-zeichen="${z}"]`);
+    for (const [n, z] of [[8, 'boje'], [22, 'pricke'], [29, 'spiere']]) {
+      await enter(`[data-chart-tag="${n}"]`);
+      await enter(`[data-chart-mark="${z}"]`);
     }
-    await g.act(() => enter('.k3-links .haupt'));
+    for (const [field, value] of [['quelle','dienst'],['lotte','pricke'],['anders','spiere']]) await enter(`[data-chart-answer="${field}"][data-value="${value}"]`);
+    await g.act(() => enter('[data-chart-submit]'));
     assert(await g.has('l_namen'), 'Seekarte per Tastatur');
 
     await (await in_(g, 'ada', 'k3-bruecke')).spot('schreiberpult');

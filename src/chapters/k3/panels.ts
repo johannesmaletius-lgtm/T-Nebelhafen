@@ -1,4 +1,5 @@
 import type { Panel } from '../../core/types';
+import { LOOSE_TAGS } from './docs';
 
 const ja = (id: string, label: string) => ({ id, label });
 
@@ -69,7 +70,7 @@ export const panels: Panel[] = [
   {
     id: 'seekarte',
     title: 'Sea Chart',
-    intro: 'The remarks on the passenger list don’t sound like people. They sound like the marks on this chart. Pin each name to the mark it describes.',
+    intro: 'The remarks sound like marks on this chart, but there are two numbering systems. Restore the rubbed service tags, then use both names and seat numbers to identify the source of the passenger list.',
     room: 'k3-bruecke',
     if: { all: [{ is: 'mara' }, { has: 'k3-liste' }] },
     denied: [
@@ -78,16 +79,22 @@ export const panels: Panel[] = [
       { if: '!l_liste', lines: ['A chart of the harbour, with a drawing of every buoy and beacon. It might matter later, but first I want the passenger list from the lounge.'] },
     ],
     fields: [
-      { id: 'tonne', label: 'Green, squat, flat on top' }, { id: 'boje', label: 'Red ball' }, { id: 'bake', label: 'Wooden frame on legs' },
-      { id: 'pricke', label: 'Scruffy branch' }, { id: 'spiere', label: 'Tall red pole' }, { id: 'feuer', label: 'Flashing lamp' },
-    ].map((f) => ({ ...f, options: [ja('grete', 'Barrel, Greta'), ja('jens', 'Beacon, Jens'), ja('ingo', 'Buoy, Ingo'), ja('wiebke', 'Stake, Lotte'), ja('lars', 'Spar, Anders'), ja('frieda', 'Light, Eva')] })),
-    solution: { tonne: 'grete', boje: 'ingo', bake: 'jens', pricke: 'wiebke', spiere: 'lars', feuer: 'frieda' },
-    wrong: [],
-    otherwise: [['mara', 'Not all of them fit, so I’ll take the wrong ones off. The remarks on the list say what each one looks like.']],
+      ...['boje', 'pricke', 'spiere'].map((id) => ({ id, label: 'Old Dept IV service tag', options: LOOSE_TAGS.map((n) => ja(String(n), String(n))) })),
+      { id: 'quelle', label: 'Which numbering system was copied into the passenger list?', options: [ja('survey', 'The later survey numbers'), ja('dienst', 'The old Dept IV service tags')] },
+      { id: 'lotte', label: 'Lotte, seat 22', options: [ja('spiere', 'Tall pole, north'), ja('pricke', 'Scruffy branch, south')] },
+      { id: 'anders', label: 'Anders, seat 29', options: [ja('spiere', 'Tall pole, north'), ja('pricke', 'Scruffy branch, south')] },
+    ],
+    solution: { boje: '8', pricke: '22', spiere: '29', quelle: 'dienst', lotte: 'pricke', anders: 'spiere' },
+    wrong: [
+      { when: { quelle: 'survey' }, lines: [['mara', 'The flat green mark’s survey number doesn’t match Greta’s seat. It isn’t enough that the shapes match; the numbering must agree as well.']] },
+      { when: { lotte: 'spiere' }, lines: [['mara', 'Both of those remarks say “very thin”. Lotte’s seat number has to match the right tag too.']] },
+      { when: { anders: 'pricke' }, lines: [['mara', 'The two faded surnames aren’t enough to tell these apart. Compare Anders’s seat number with the restored tags.']] },
+    ],
+    otherwise: [['mara', 'Check the correction slip: the floating mark lies between barrel and frame; the eastern pair is numbered from south to north.']],
     done: 'l_namen',
     lines: [
       ['mara', '“Buoy, Ingo. Red, round, nods at everything.” That isn’t a man, that’s a buoy.'],
-      ['', 'Each mark on the chart has a number. They’re the same as the seat numbers on the list.'],
+      ['mara', 'The old service tags match the seat numbers, not the later survey. Even the two rubbed surnames fit the eastern marks in the right order.'],
       ['mara', 'So nobody’s missing. Somebody copied forty-one names off this chart and sold them tickets.'],
       ['mara', 'I’ve been worried sick about a lot of buoys. Now I want to know what really sat in those seats.'],
     ],
